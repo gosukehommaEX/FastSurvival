@@ -3,12 +3,8 @@
 Formats and prints a `coxph_fast` object similarly to
 `summary(survival::coxph(...))`, showing the point estimate of the log
 hazard ratio, the hazard ratio, the standard error on the log scale, the
-Wald z-statistic, the p-value that follows the `side` recorded in the
-object, and the Wald confidence interval for the hazard ratio. The
-p-value column is labeled `Pr(>|z|)` for a two-sided test and `Pr(<z)`
-for a one-sided test, whose p-value is the lower tail in the direction
-of treatment benefit. The control group, the handling of tied event
-times, and the alternative are shown above the tables.
+Wald z-statistic, the corresponding two-sided p-value, and the Wald
+confidence interval for the hazard ratio.
 
 ## Usage
 
@@ -48,17 +44,16 @@ Invisibly returns `x`.
 library(survival)
 fit <- coxph_fast(ovarian$futime, ovarian$fustat, ovarian$rx, control = 1)
 print(fit)
-#> Cox proportional hazards model for two groups
+#> Pike-Halley estimator for the hazard ratio (two-group)
 #> 
 #>   control = 1
-#>   ties = efron
 #>   alternative = two.sided
 #> 
 #> Coefficients:
 #>          coef exp(coef) se(coef)      z Pr(>|z|)
-#> group -0.5964    0.5508   0.5870 -1.016     0.31
+#> group -0.5964    0.5508   0.5868 -1.016     0.31
 #> 
 #> Hazard ratio and 95% Wald confidence interval:
 #>       exp(coef) exp(-coef) lower .95 upper .95
-#> group    0.5508     1.8155    0.1743    1.7404
+#> group    0.5508     1.8155    0.1744    1.7399
 ```

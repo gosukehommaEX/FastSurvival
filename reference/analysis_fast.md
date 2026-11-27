@@ -52,15 +52,12 @@ analysis_fast(
   mc.gamma = c(0, 1, 0, 1),
   abseps = 1e-05,
   maxpts = 25000,
+  medsurv.method = c("km", "nph"),
   medsurv.bw = NULL,
   wkm.weight = c("PF", "sqrtPF", "constant"),
   wmst.tau1 = 0,
   wmst.tau2 = NULL,
-  cutoff.looks = NULL,
-  mc.alpha = NULL,
-  ties = c("efron", "breslow"),
-  tte.col = "tte",
-  event.col = "event"
+  cutoff.looks = NULL
 )
 ```
 
@@ -71,8 +68,7 @@ analysis_fast(
   A data frame from
   [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
   for a two-group trial, containing at least `sim`, `group`,
-  `accrual_time`, and the columns named by `tte.col` and `event.col` (by
-  default `tte` and `event`).
+  `accrual_time`, `tte`, and `event`.
 
 - control:
 
@@ -102,24 +98,17 @@ analysis_fast(
   A single positive numeric value, the restriction horizon for `"rmst"`,
   the truncation time for `"ahsw"` and `"ahr"`, and the milestone
   timepoint for `"milestone"`. Required only when `"rmst"`, `"ahsw"`,
-  `"milestone"`, or `"ahr"` is requested. No warning is given when it
-  exceeds the largest observed time of a group at a look (for example at
-  an early interim analysis); the Kaplan-Meier curve of that group is
-  then carried forward flat, whereas the stand-alone functions such as
-  [`rmst_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/rmst_fast.md)
-  give a warning.
+  `"milestone"`, or `"ahr"` is requested.
 
 - t.eval:
 
   A single positive numeric value, the landmark time for `"km"`.
-  Required only when `"km"` is requested. As for `tau`, no warning is
-  given when it exceeds the follow-up of a group at a look.
+  Required only when `"km"` is requested.
 
 - conf.level:
 
-  A single numeric value in (0, 1), the confidence level of all the
-  confidence-interval columns (and of the `"mover"` milestone
-  statistic). Defaults to 0.95.
+  A single numeric value in (0, 1), the confidence level for `"coxph"`,
+  `"rmst"`, and `"ahsw"`. Defaults to 0.95.
 
 - side:
 
@@ -129,15 +118,13 @@ analysis_fast(
   p-value in the direction of treatment benefit is reported for each of
   those statistics, and the one-sided max-combo test is used. The test
   statistics themselves are always reported with their natural sign, so
-  the choice of `side` affects only the p-value columns, except
-  `maxcombo.stat` and `rmw.stat`, whose definition depends on `side`
-  (see Details). For log-rank and Cox the benefit direction is a
-  negative Z (the one-sided p-value is the lower tail `pnorm(z)`); for
-  RMST it is a positive Z (the upper tail `pnorm(-z)`). The other
-  statistics follow the benefit directions given in Details. For
-  group-sequential boundary comparisons (for example with gsDesign or
-  rpact), align the sign of the reported Z with the boundary convention
-  before comparing.
+  the choice of `side` affects only the p-value columns. For log-rank
+  and Cox the benefit direction is a negative Z (the one-sided p-value
+  is the lower tail `pnorm(z)`); for RMST it is a positive Z (the upper
+  tail `pnorm(-z)`). The other statistics follow the benefit directions
+  given in Details. For group-sequential boundary comparisons (for
+  example with gsDesign or rpact), align the sign of the reported Z with
+  the boundary convention before comparing.
 
 - by.subgroup:
 
@@ -170,10 +157,7 @@ analysis_fast(
 
   A single non-negative numeric value, the timepoint of the
   modestly-weighted log-rank test. Required only when
-  `weight = "mwlrt"`. The weight is capped at the reciprocal of the
-  pooled Kaplan-Meier value just before `t_star`, and is not capped when
-  that value is 0 (see
-  [`survdiff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/survdiff_fast.md)).
+  `weight = "mwlrt"`.
 
 - strata:
 
@@ -189,8 +173,7 @@ analysis_fast(
 
   A character string naming the inference method for the `"milestone"`
   statistic, one of `"wald"` (default), `"loglog"`, or `"mover"`. See
-  [`milestone_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/milestone_fast.md);
-  the `"mover"` statistic and its p-value depend on `conf.level`.
+  [`milestone_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/milestone_fast.md).
 
 - s_star:
 
@@ -215,34 +198,34 @@ analysis_fast(
 
   A single positive numeric value, the absolute error tolerance passed
   to the multivariate normal integration of the `"maxcombo"` p-value.
-  Defaults to 1e-5. With the default weights the quasi-Monte-Carlo
-  integration usually stops at `maxpts` before reaching it (see
-  [`maxcombo_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/maxcombo_fast.md)).
+  Defaults to 1e-5.
 
 - maxpts:
 
   A single positive integer, the maximum number of function evaluations
   for the quasi-Monte-Carlo integration used by the `"maxcombo"` p-value
-  with four or more weights or with a two-sided test (see Details).
-  Defaults to 25000. Larger values reduce the integration error at a
-  higher computing cost.
+  when four or more weights are supplied. Defaults to 25000.
+
+- medsurv.method:
+
+  A character string naming the variance method for the `"medsurv"`
+  statistic, one of `"km"` (default) or `"nph"`. See
+  [`medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md).
 
 - medsurv.bw:
 
   An optional single positive numeric value, the kernel bandwidth for
-  the hazard at the median, applied to both groups. `NULL` (default)
-  uses the default bandwidth of
-  [`medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md),
-  computed per group from the cut data.
+  the median hazard used by `medsurv.method = "km"`, applied to both
+  groups. `NULL` (default) uses a Silverman type default computed per
+  group from the cut data, matching
+  [`medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md).
 
 - wkm.weight:
 
   A character string naming the weight for the `"wkm"` statistic, one of
   `"PF"` (default, Pepe-Fleming combined censoring weight), `"sqrtPF"`,
   or `"constant"`. See
-  [`wkm_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/wkm_fast.md),
-  which explains why the `"PF"` weight is recommended when follow-up
-  differs between the groups.
+  [`wkm_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/wkm_fast.md).
 
 - wmst.tau1:
 
@@ -254,8 +237,7 @@ analysis_fast(
   A single positive numeric value, the upper window limit for the
   `"wmst"` statistic, which must exceed `wmst.tau1`. `NULL` (default)
   falls back to `tau`. Required (through either argument) only when
-  `"wmst"` is requested. As for `tau`, no warning is given when it
-  exceeds the follow-up of a group at a look.
+  `"wmst"` is requested.
 
 - cutoff.looks:
 
@@ -268,43 +250,7 @@ analysis_fast(
   look. `NA` or `Inf` marks a look that is not reached. The `look.value`
   column of the output is taken from the `"look.value"` attribute of the
   matrix when it is present, and is `NA` otherwise. Mutually exclusive
-  with `event.looks` and `time.looks`. `cutoff.looks` can also be a
-  function of one argument, which is applied to `data` and must return
-  such a matrix or vector, for example
-  `function(x) cutoff_fast(x, event.looks = 150)`; the cutoffs are then
-  computed inside a chain of calls with the native pipe `|>`. The
-  function receives `data` as given, so with `tte.col` and `event.col`
-  the call of
-  [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
-  names the columns of the endpoint that triggers the looks.
-
-- mc.alpha:
-
-  An optional numeric vector of nominal levels in (0, 1), one per look
-  or a single value for all looks, at which the `"maxcombo"` p-value is
-  compared. When supplied, the p-value is computed by integration only
-  when the Bonferroni bounds do not decide the comparison (see Details),
-  and the output gains a logical column `maxcombo.p.exact`. `NULL`
-  (default) computes every p-value.
-
-- ties:
-
-  A character string, `"efron"` (default) or `"breslow"`, naming the
-  handling of tied event times in the `"coxph"` statistic; see
-  [`coxph_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md).
-
-- tte.col:
-
-  A single character string naming the column of `data` with the
-  observed time to event (numeric and non-negative). Defaults to
-  `"tte"`, as in
-  [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md).
-
-- event.col:
-
-  A single character string naming the column of `data` with the event
-  indicator (numeric or logical, 0 or 1). Defaults to `"event"`, as in
-  [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md).
+  with `event.looks` and `time.looks`.
 
 ## Value
 
@@ -315,52 +261,43 @@ rows. When `by.subgroup = TRUE`, it has
 `sim`, `look` (1-based look index), `look.value` (the requested event
 count or calendar time, or the `"look.value"` attribute of
 `cutoff.looks`), optionally `population`, `cutoff` (the calendar time
-used, `NA` when the look was not reached), `reached`, `n.enrolled`,
-`n.event`, `n.dropout` (the number of enrolled subjects whose dropout
-occurred on or before the cutoff) and `n.pipeline`
+used, `NA` when an event target was not reached), `reached`,
+`n.enrolled`, `n.event`, `n.dropout` (the number of enrolled subjects
+whose dropout occurred on or before the cutoff) and `n.pipeline`
 (`n.enrolled - n.event - n.dropout`, the subjects still in follow-up at
 the cutoff), followed by the columns of the requested statistics. A
 statistic that cannot be computed for a row (no events, or an empty
-group; for `"coxph"`, also an infinite estimate or an iteration that did
-not converge) is `NA`. The statistic columns are `logrank.z`,
-`logrank.chisq`, and `logrank.p` for `"logrank"`; `cox.coef`, `cox.hr`,
-`cox.se`, `cox.z`, `cox.p`, `cox.lower`, and `cox.upper` for `"coxph"`;
+group) is `NA`. The statistic columns are `logrank.z`, `logrank.chisq`,
+and `logrank.p` for `"logrank"`; `cox.coef`, `cox.hr`, `cox.se`,
+`cox.z`, `cox.p`, `cox.lower`, and `cox.upper` for `"coxph"`;
 `rmst.ctrl`, `rmst.trt`, `rmst.diff`, `rmst.diff.lower`,
 `rmst.diff.upper`, `rmst.z`, and `rmst.p` for `"rmst"`; `km.surv.ctrl`
-and `km.surv.trt` for `"km"`; `maxcombo.stat` and `maxcombo.p` (and
-`maxcombo.p.exact` when `mc.alpha` is supplied) for `"maxcombo"`; and
-`ahsw.ah.ctrl`, `ahsw.ah.trt`, `ahsw.rah`, `ahsw.rah.lower`,
-`ahsw.rah.upper`, `ahsw.p.rah`, `ahsw.dah`, `ahsw.dah.lower`,
-`ahsw.dah.upper`, and `ahsw.p.dah` for `"ahsw"`; `milestone.surv.ctrl`,
-`milestone.surv.trt`, `milestone.diff`, `milestone.diff.lower`,
-`milestone.diff.upper`, `milestone.z`, and `milestone.p` for
-`"milestone"`; `rmw.stat` and `rmw.p` for `"rmw"`; and `ahr.ahr`,
-`ahr.theta.ctrl`, `ahr.theta.trt`, `ahr.z`, and `ahr.p` for `"ahr"`;
-`medsurv.ctrl`, `medsurv.trt`, `medsurv.diff`, `medsurv.diff.lower`,
-`medsurv.diff.upper`, `medsurv.z`, and `medsurv.p` for `"medsurv"`;
-`wkm.wdiff`, `wkm.lower`, `wkm.upper`, `wkm.z`, and `wkm.p` for `"wkm"`;
-and `wmst.ctrl`, `wmst.trt`, `wmst.diff`, `wmst.diff.lower`,
-`wmst.diff.upper`, `wmst.z`, and `wmst.p` for `"wmst"`. The Z columns
-`logrank.z`, `cox.z`, and `rmst.z` carry the natural sign of each test,
-and the p-value columns follow `side`.
+and `km.surv.trt` for `"km"`; `maxcombo.stat` and `maxcombo.p` for
+`"maxcombo"`; and `ahsw.ah.ctrl`, `ahsw.ah.trt`, `ahsw.rah`,
+`ahsw.rah.lower`, `ahsw.rah.upper`, `ahsw.p.rah`, `ahsw.dah`,
+`ahsw.dah.lower`, `ahsw.dah.upper`, and `ahsw.p.dah` for `"ahsw"`;
+`milestone.surv.ctrl`, `milestone.surv.trt`, `milestone.diff`,
+`milestone.diff.lower`, `milestone.diff.upper`, `milestone.z`, and
+`milestone.p` for `"milestone"`; `rmw.stat` and `rmw.p` for `"rmw"`; and
+`ahr.ahr`, `ahr.theta.ctrl`, `ahr.theta.trt`, `ahr.z`, and `ahr.p` for
+`"ahr"`; `medsurv.ctrl`, `medsurv.trt`, `medsurv.diff`,
+`medsurv.diff.lower`, `medsurv.diff.upper`, `medsurv.z`, and `medsurv.p`
+for `"medsurv"`; `wkm.wdiff`, `wkm.lower`, `wkm.upper`, `wkm.z`, and
+`wkm.p` for `"wkm"`; and `wmst.ctrl`, `wmst.trt`, `wmst.diff`,
+`wmst.diff.lower`, `wmst.diff.upper`, `wmst.z`, and `wmst.p` for
+`"wmst"`. The Z columns `logrank.z`, `cox.z`, and `rmst.z` carry the
+natural sign of each test, and the p-value columns follow `side`.
 
 ## Details
 
 The input `data` is the data frame returned by
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
 for a two-group trial. The columns `sim`, `group`, `accrual_time`,
-`tte`, and `event` are required and must not contain missing values. The
-`tte` column must be numeric and non-negative, `event` must be numeric
-or logical and coded as 0 or 1, and `group` must have exactly two
-distinct values, one of which is `control`. For a multi-arm trial,
-subset the data to two arms first or use
+`tte`, and `event` are required, must not contain missing values, and
+`group` must have exactly two distinct values, one of which is
+`control`. For a multi-arm trial, subset the data to two arms first or
+use
 [`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md).
-Another endpoint is analyzed by naming its columns with `tte.col` and
-`event.col`, for example the first (`"e1_tte"` and `"e1_event"`) or the
-terminal (`"e2_tte"` and `"e2_event"`) endpoint of the illness-death
-model of
-[`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md);
-`tte` and `event` below then stand for those columns.
 
 For a look at calendar time `cutoff`, each subject with accrual time `a`
 contributes only if enrolled by then (`a <= cutoff`). The observed time
@@ -374,9 +311,7 @@ events is the calendar time of the `d`-th event in that simulated trial,
 counted over the whole trial population. If a simulation contains fewer
 than `d` events, the target is never reached: the full data are used, so
 the statistics are those of the final data, `reached` is `FALSE`, and
-`cutoff` is `NA`. When several events occur at the calendar time of the
-`d`-th event, all of them are included, so the number of events analyzed
-can exceed the target. When `time.looks` is supplied, the cutoff is the
+`cutoff` is `NA`. When `time.looks` is supplied, the cutoff is the
 specified calendar time and `reached` is always `TRUE`. In both cases
 the cutoff is determined once on the whole population and then used for
 the overall analysis and for every subgroup analysis at that look.
@@ -390,19 +325,14 @@ survival), by a subset of the subjects, or by a combination of event and
 calendar-time rules. A missing or infinite entry marks a look whose
 trigger was not met in that simulation: as for an unreached
 `event.looks` target, the full data are used, `reached` is `FALSE`, and
-`cutoff` is `NA`. In contrast,
-[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
-reports `NA` counts and statistics for an unreached look, because its
-contrasts share one cutoff and have no common final data.
+`cutoff` is `NA`.
 
 Exactly one of `event.looks`, `time.looks`, and `cutoff.looks` must be
 supplied.
 
 The statistics are selected with `stat`, which may name one or more of
 `"logrank"`, `"coxph"`, `"rmst"`, `"km"`, `"maxcombo"`, `"ahsw"`,
-`"milestone"`, `"rmw"`, `"ahr"`, `"medsurv"`, `"wkm"`, and `"wmst"`. The
-references for each statistic are given on the help page of the
-corresponding function listed under See Also.
+`"milestone"`, `"rmw"`, `"ahr"`, `"medsurv"`, `"wkm"`, and `"wmst"`.
 
 The `"logrank"` statistic is configurable. By default it is the ordinary
 unweighted, unstratified two-group log-rank test and reproduces the
@@ -419,22 +349,13 @@ single-stratum degenerate form of the general statistic. The columns
 one or more subgroup columns of `data` used as the stratification
 variable. The stratification is determined on the whole cut data,
 independently of the `population` marginalization, so a stratified
-overall analysis is the canonical primary test. When `strata` names the
-subgroup column that defines a subgroup population, the stratum is
-constant within that population and the stratified test there reduces to
-the ordinary one. Several columns define their combinations as strata.
-The same `strata` also stratify the `"coxph"` statistic, which is then
-the stratified Cox model of
+overall analysis is the canonical primary test; in a single-subgroup
+population the stratum is constant and the stratified test degenerates
+to the ordinary one within that subset. The same `strata` also stratify
+the `"coxph"` statistic, which is then the stratified Pike-Halley
+estimate of
 [`coxph_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md)
 (a common hazard ratio with a separate baseline hazard in each stratum).
-
-The `"coxph"` statistic is the maximum partial likelihood estimate of
-[`coxph_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md),
-computed by the same Newton-Raphson iteration, with the handling of tied
-event times chosen by `ties`. A row in which the estimate is infinite
-(for example, all events in one group) has `NA` in the `cox.` columns,
-and so has a row in which the iteration does not converge in 20
-iterations; a single warning then gives the number of such rows.
 
 The `"maxcombo"` statistic is the max-combo test of `mc.rho` and
 `mc.gamma` Fleming-Harrington weights. Its `maxcombo.stat` is the most
@@ -448,34 +369,7 @@ the deterministic TVPACK algorithm, and otherwise by the randomized
 quasi-Monte-Carlo GenzBretz algorithm of mvtnorm, which uses R's
 random-number generator; call
 [`set.seed()`](https://rdrr.io/r/base/Random.html) beforehand for
-p-values that are reproducible to the last digit. The correlation matrix
-of the default weights is singular, and the GenzBretz p-values then
-carry an integration error of the order of 1e-4 with the default
-`maxpts` (see
-[`maxcombo_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/maxcombo_fast.md)).
-
-The multivariate normal integration dominates the computing time of the
-`"maxcombo"` statistic in a large simulation. When only the decision at
-a nominal level matters, `mc.alpha` avoids most of these integrals. With
-`K` weights and `p_min` the smallest component p-value (`pnorm(m)` for
-`side = 1` and `2 * pnorm(-m)` for `side = 2`, where `m` is
-`maxcombo.stat`), the max-combo p-value satisfies
-`p_min <= p <= min(1, K * p_min)` (the Bonferroni inequality). When
-`p_min > mc.alpha`, `p_min` is reported; when `K * p_min <= mc.alpha`,
-`K * p_min` is reported; otherwise the p-value is computed by
-integration. A bound is reported only when it is on the same side of
-`mc.alpha` as the exact p-value, so the rejection decisions
-`maxcombo.p <= mc.alpha` (as in
-[`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md)
-with `alpha = mc.alpha`) that the bounds settle are those of the exact
-p-values, and the reported value is a bound unless `maxcombo.p.exact` is
-`TRUE`. The remaining p-values are integrated as without `mc.alpha`.
-When the randomized GenzBretz algorithm is used, the random numbers of
-each integral change with the number of integrals, so near the level a
-decision can differ from that of a run without `mc.alpha`, as it can
-between two runs with different seeds. Use exact p-values (the default
-`mc.alpha = NULL`) when the p-values themselves, or decisions at other
-levels such as Bonferroni-adjusted levels, are needed.
+p-values that are reproducible to the last digit.
 
 The `"ahsw"` statistic is the average hazard with survival weight of Uno
 and Horiguchi on the window from 0 to `tau`. It reports the per-group
@@ -483,10 +377,9 @@ average hazards, the ratio (RAH) and difference (DAH) contrasts with
 their confidence intervals, and p-values for both contrasts that follow
 `side`, matching
 [`ahsw_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/ahsw_fast.md).
-As there, a group without an event up to `tau` has an average hazard of
-0, and the contrasts are then `NA`. The benefit direction is a ratio
-below 1 (a negative log ratio) and a negative difference, so the
-one-sided p-values are lower-tail probabilities.
+The benefit direction is a ratio below 1 (a negative log ratio) and a
+negative difference, so the one-sided p-values are lower-tail
+probabilities.
 
 The `"milestone"` statistic compares the Kaplan-Meier survival
 probabilities of the two groups at the milestone timepoint `tau`. It
@@ -501,16 +394,9 @@ survival). For `"wald"` and `"mover"` a positive Z favors treatment; for
 transforms, so a negative Z favors treatment, and the one-sided p-value
 is the lower tail as in
 [`milestone_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/milestone_fast.md).
-The `"mover"` statistic is obtained by inverting the MOVER interval at
-`conf.level`, so its p-value depends on `conf.level`, consistently with
-the interval (see
-[`milestone_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/milestone_fast.md)).
-When the Kaplan-Meier estimate of a group is 0 or 1 at `tau`, its
-one-sample interval degenerates to the estimate, so the interval of the
-difference is still reported, while the `"loglog"` statistic is `NA`.
 
 The `"rmw"` statistic is the robust modestly-weighted log-rank test of
-Magirr and Öhrn, the maximum of the standard log-rank component and a
+Magirr and Ohrn, the maximum of the standard log-rank component and a
 single modestly-weighted component with survival-threshold `s_star`. Its
 `rmw.stat` is the most extreme standardized component (the minimum when
 `side = 1`, so a negative value favors treatment, and the maximum
@@ -530,15 +416,11 @@ The `"medsurv"` statistic compares the non-parametric Kaplan-Meier
 median survival times of the two groups. It reports the per-group
 medians, their difference (treatment minus control) with a plain-scale
 confidence interval, the Wald statistic, and the p-value. The variance
-is that of
-[`medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md),
-and `medsurv.bw` optionally overrides its default kernel bandwidth. The
-benefit direction is a positive difference (a longer median under
-treatment), so a positive Z favors treatment. When the Kaplan-Meier
-estimate of a group stays at 0.5 up to an infinite observed time, as for
-subjects with `tte = Inf` at a look that is not reached, the median of
-that group is not defined and the `"medsurv"` columns that depend on it
-are `NA`.
+method is selected with `medsurv.method` (`"km"` or `"nph"`), matching
+[`medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md);
+`medsurv.bw` optionally overrides the kernel bandwidth used by
+`medsurv.method = "km"`. The benefit direction is a positive difference
+(a longer median under treatment), so a positive Z favors treatment.
 
 The `"wkm"` statistic is the weighted Kaplan-Meier (Pepe-Fleming) test.
 It reports the weighted integrated survival difference (treatment minus
@@ -547,10 +429,7 @@ p-value. The weight is selected with `wkm.weight` (`"PF"`, `"sqrtPF"`,
 or `"constant"`), matching
 [`wkm_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/wkm_fast.md).
 The benefit direction is a positive weighted difference (a positive Z
-favors treatment). The integral runs over the observed range, so all the
-`"wkm"` columns are `NA` when an observed time is infinite, as for a
-subject without a finite event or dropout time (`tte = Inf`) at a look
-that is not reached.
+favors treatment).
 
 The `"wmst"` statistic compares the window mean survival time, the area
 under the Kaplan-Meier curve between `wmst.tau1` and `wmst.tau2`. It
@@ -590,10 +469,7 @@ and one row per `(sim, look)`, matching the whole-population analysis.
 [`ahr_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/ahr_fast.md),
 [`medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md),
 [`wkm_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/wkm_fast.md),
-[`wmst_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/wmst_fast.md),
-[`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md),
-[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md),
-[`switch_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/switch_fast.md).
+[`wmst_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/wmst_fast.md).
 
 ## Examples
 
@@ -638,19 +514,19 @@ head(res2)
 #> 5   5    1         24     24    TRUE        300     194         0        106
 #> 6   6    1         24     24    TRUE        300     203         0         97
 #>   logrank.z logrank.chisq    logrank.p   cox.coef    cox.hr    cox.se     cox.z
-#> 1 -3.059687      9.361684 2.215684e-03 -0.4286953 0.6513584 0.1411269 -3.037658
-#> 2 -5.125810     26.273925 2.962617e-07 -0.7470594 0.4737576 0.1489665 -5.014950
-#> 3 -5.532218     30.605431 3.162074e-08 -0.8010698 0.4488485 0.1484937 -5.394639
-#> 4 -4.736340     22.432915 2.176126e-06 -0.6711381 0.5111265 0.1440892 -4.657795
-#> 5 -3.741408     13.998135 1.829920e-04 -0.5408537 0.5822510 0.1462641 -3.697789
-#> 6 -1.584396      2.510311 1.131036e-01 -0.2229715 0.8001377 0.1410163 -1.581175
+#> 1 -3.059687      9.361684 2.215684e-03 -0.4286952 0.6513584 0.1410554 -3.039197
+#> 2 -5.125810     26.273925 2.962617e-07 -0.7470592 0.4737577 0.1487554 -5.022065
+#> 3 -5.532218     30.605431 3.162074e-08 -0.8010695 0.4488486 0.1482634 -5.403014
+#> 4 -4.736340     22.432915 2.176126e-06 -0.6711369 0.5111272 0.1438130 -4.666733
+#> 5 -3.741408     13.998135 1.829920e-04 -0.5408537 0.5822510 0.1461903 -3.699654
+#> 6 -1.584396      2.510311 1.131036e-01 -0.2229715 0.8001377 0.1410111 -1.581234
 #>          cox.p cox.lower cox.upper
-#> 1 2.384246e-03 0.4939609 0.8589096
-#> 2 5.304718e-07 0.3537983 0.6343905
-#> 3 6.866152e-08 0.3355071 0.6004790
-#> 4 3.196148e-06 0.3853713 0.6779184
-#> 5 2.174855e-04 0.4371294 0.7755511
-#> 6 1.138380e-01 0.6069200 1.0548677
+#> 1 2.372098e-03 0.4940301 0.8587893
+#> 2 5.111897e-07 0.3539448 0.6341283
+#> 3 6.553017e-08 0.3356587 0.6002083
+#> 4 3.060273e-06 0.3855805 0.6775523
+#> 5 2.158937e-04 0.4371926 0.7754391
+#> 6 1.138246e-01 0.6069262 1.0548570
 
 # Fleming-Harrington G(0, 1) weighted log-rank for delayed effects
 res3 <- analysis_fast(df, control = 1, time.looks = 24,
@@ -737,50 +613,4 @@ head(res5)
 #> 4 0.5446814      0.6473827     0.3526173 -4.280992 9.303115e-06
 #> 5 0.5873300      0.6299887     0.3700113 -3.657652 1.272682e-04
 #> 6 0.8184949      0.5499053     0.4500947 -1.364031 8.627888e-02
-
-# Cutoffs from a rule, computed inside a chain with the native pipe: the
-# final look at 140 events or at month 36, whichever comes first
-df |>
-  analysis_fast(control = 1, cutoff.looks = function(x)
-    cutoff_fast(x, event.looks = c(80, 140), max.time = c(NA, 36))) |>
-  head()
-#>   sim look look.value   cutoff reached n.enrolled n.event n.dropout n.pipeline
-#> 1   1    1         80 11.76464    TRUE        291      80         0        211
-#> 2   1    2        140 16.08387    TRUE        300     140         0        160
-#> 3   2    1         80 11.40147    TRUE        285      80         0        205
-#> 4   2    2        140 16.62229    TRUE        300     140         0        160
-#> 5   3    1         80 11.48259    TRUE        286      80         0        206
-#> 6   3    2        140 16.06186    TRUE        300     140         0        160
-#>   logrank.z logrank.chisq    logrank.p
-#> 1 -1.171526      1.372472 2.413876e-01
-#> 2 -1.555453      2.419433 1.198383e-01
-#> 3 -2.780165      7.729316 5.433132e-03
-#> 4 -4.862092     23.639938 1.161516e-06
-#> 5 -3.631606     13.188562 2.816629e-04
-#> 6 -5.043861     25.440534 4.562306e-07
-
-# The terminal endpoint (overall survival) of an illness-death model,
-# analyzed at 60 deaths
-ids <- simdata_fast(nsim = 20, n = c(100, 100), a.time = c(0, 12),
-                    a.rate = 200 / 12, h01.median = list(6, 9),
-                    h02.median = list(20, 24), h12.median = list(10, 10),
-                    seed = 2)
-ids |>
-  analysis_fast(control = 1, event.looks = 60, tte.col = "e2_tte",
-                event.col = "e2_event") |>
-  head()
-#>   sim look look.value   cutoff reached n.enrolled n.event n.dropout n.pipeline
-#> 1   1    1         60 15.35095    TRUE        200      60         0        140
-#> 2   2    1         60 13.66708    TRUE        200      60         0        140
-#> 3   3    1         60 13.00029    TRUE        200      60         0        140
-#> 4   4    1         60 15.11037    TRUE        200      60         0        140
-#> 5   5    1         60 14.71349    TRUE        200      60         0        140
-#> 6   6    1         60 14.50334    TRUE        200      60         0        140
-#>    logrank.z logrank.chisq logrank.p
-#> 1 -0.3325414    0.11058379 0.7394805
-#> 2 -1.0540929    1.11111191 0.2918404
-#> 3 -0.2891788    0.08362439 0.7724445
-#> 4  0.6123677    0.37499419 0.5402945
-#> 5  0.6159667    0.37941497 0.5379165
-#> 6 -1.7356875    3.01261115 0.0826191
 ```

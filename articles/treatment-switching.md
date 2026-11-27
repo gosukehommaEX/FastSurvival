@@ -10,11 +10,11 @@ alters only what happens afterward, typically prolonging the remaining
 overall survival (OS) of the switchers and diluting the
 intention-to-treat comparison of OS.
 
-The TrialSimulator package (Zhang, 2026) expresses such designs with
-`regimen()` (a switching rule fixed at enrollment) and `crossover()` (a
-switch that opens at a milestone), and runs the simulated trials one at
-a time. Because a switch never rewrites the history before it, the same
-designs can also be simulated with the whole set of trials at once.
+The TrialSimulator package expresses such designs with `regimen()` (a
+switching rule fixed at enrollment) and `crossover()` (a switch that
+opens at a milestone), and runs the simulated trials one at a time.
+Because a switch never rewrites the history before it, the same designs
+can also be simulated with the whole set of trials at once.
 [`switch_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/switch_fast.md)
 modifies the simulated data after their generation, and
 [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
@@ -33,12 +33,7 @@ provides the per-trial calendar time at which crossover opens:
 5.  the OS analysis is run on the modified data.
 
 The interim analysis is unaffected by step 4 by construction, which is
-checked below. Switching rules that belong to the data-generating
-process, such as a switch after or before progression with a given
-hazard, are given to
-[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
-directly (see the section on switching rules in the data-generating
-model).
+checked below.
 
 ## Design
 
@@ -64,6 +59,17 @@ df <- simdata_fast(
   d.hazard   = -log(1 - 0.05) / 12,
   seed       = seed
 )
+
+# Single-endpoint view of PFS (k = 1) or OS (k = 2) for analysis_fast().
+ep <- function(d, k) {
+  data.frame(
+    sim          = d$sim,
+    group        = d$group,
+    accrual_time = d$accrual_time,
+    tte          = d[[paste0("e", k, "_tte")]],
+    event        = d[[paste0("e", k, "_event")]]
+  )
+}
 ```
 
 ## PFS analysis and the crossover decision
@@ -72,16 +78,14 @@ df <- simdata_fast(
 counts the PFS events (the columns `e1_tte` and `e1_event`) to find the
 analysis time of each trial, and
 [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
-analyzes PFS at those times, with the same columns given by `tte.col`
-and `event.col`.
+analyzes PFS at those times.
 
 ``` r
 
-pfs_cut <- df |>
-  cutoff_fast(event.looks = 380, tte.col = "e1_tte", event.col = "e1_event")
-pfs_res <- df |>
-  analysis_fast(control = 1, cutoff.looks = pfs_cut, side = 1,
-                tte.col = "e1_tte", event.col = "e1_event")
+pfs_cut <- cutoff_fast(df, event.looks = 380,
+                       tte.col = "e1_tte", event.col = "e1_event")
+pfs_res <- analysis_fast(ep(df, 1), control = 1, cutoff.looks = pfs_cut,
+                         side = 1)
 pfs_pos <- (pfs_res$reached & pfs_res$logrank.p <= 0.025) %in% TRUE
 
 c(PFS_power = mean(pfs_pos),
@@ -97,9 +101,9 @@ Three scenarios are compared with the trial without switching.
 - Crossover after a positive PFS analysis: in the trials with a
   significant PFS result, control patients who are alive and on study
   switch at progression, but not before the PFS analysis
-  (`when = "later"`, the rule of the worked example of the milestone
-  crossover in TrialSimulator). Their remaining survival time is
-  multiplied by 1.3.
+  (`when = "later"`, the rule of the worked example of TrialSimulator’s
+  milestone crossover). Their remaining survival time is multiplied by
+  1.3.
 - The same crossover opened in every trial, regardless of the PFS
   result.
 - Switching at progression from the start of the trial
@@ -109,13 +113,12 @@ Three scenarios are compared with the trial without switching.
 
 ``` r
 
-sw_gated <- df |>
-  switch_fast(group = 1, when = "later", cutoff = pfs_cut, sims = pfs_pos,
-              aft.factor = 1.3)
-sw_all   <- df |>
-  switch_fast(group = 1, when = "later", cutoff = pfs_cut, aft.factor = 1.3)
-sw_prog  <- df |>
-  switch_fast(group = 1, prob = 0.5, when = "intermediate", median = 18)
+sw_gated <- switch_fast(df, group = 1, when = "later", cutoff = pfs_cut,
+                        sims = pfs_pos, aft.factor = 1.3)
+sw_all   <- switch_fast(df, group = 1, when = "later", cutoff = pfs_cut,
+                        aft.factor = 1.3)
+sw_prog  <- switch_fast(df, group = 1, prob = 0.5, when = "intermediate",
+                        median = 18)
 ```
 
 The OS analysis at the time of the PFS analysis is the same with and
@@ -123,12 +126,10 @@ without switching, because every switch happens after that time.
 
 ``` r
 
-os_ia0 <- df |>
-  analysis_fast(control = 1, cutoff.looks = pfs_cut, side = 1,
-                tte.col = "e2_tte", event.col = "e2_event")
-os_ia1 <- sw_gated |>
-  analysis_fast(control = 1, cutoff.looks = pfs_cut, side = 1,
-                tte.col = "e2_tte", event.col = "e2_event")
+os_ia0 <- analysis_fast(ep(df, 2), control = 1, cutoff.looks = pfs_cut,
+                        side = 1)
+os_ia1 <- analysis_fast(ep(sw_gated, 2), control = 1, cutoff.looks = pfs_cut,
+                        side = 1)
 all.equal(os_ia0, os_ia1)
 #> [1] TRUE
 ```
@@ -141,12 +142,10 @@ switching delays deaths and therefore the analysis.
 ``` r
 
 os_final <- function(d) {
-  d |>
-    analysis_fast(control = 1, stat = c("logrank", "coxph"), side = 1,
-                  tte.col = "e2_tte", event.col = "e2_event",
-                  cutoff.looks = \(x) cutoff_fast(x, event.looks = 350,
-                                                  tte.col = "e2_tte",
-                                                  event.col = "e2_event"))
+  cut <- cutoff_fast(d, event.looks = 350,
+                     tte.col = "e2_tte", event.col = "e2_event")
+  analysis_fast(ep(d, 2), control = 1, cutoff.looks = cut,
+                stat = c("logrank", "coxph"), side = 1)
 }
 
 scen <- list(
@@ -180,15 +179,15 @@ tab
 ```
 
 Switching pulls the intention-to-treat hazard ratio for OS toward one
-and lowers the power of the OS test. The two crossover scenarios differ
-only in the trials where PFS was not significant, in which crossover is
+and lowers the power of the OS test. The first two scenarios differ only
+in the trials where PFS was not significant, in which crossover is
 opened in the second scenario but not in the first, so opening crossover
 in every trial dilutes the OS comparison more.
 
 ## Computing time
 
 The whole study, from data generation to the OS analysis of one
-scenario, runs in about a second.
+scenario, runs in a few seconds.
 
 ``` r
 
@@ -198,19 +197,16 @@ system.time({
                       h01.median = list(8, 12), h02.median = list(30, 36),
                       h12.median = list(12, 12),
                       d.hazard = -log(1 - 0.05) / 12, seed = seed)
-  pc  <- d0 |>
-    cutoff_fast(event.looks = 380, tte.col = "e1_tte", event.col = "e1_event")
-  pr  <- d0 |>
-    analysis_fast(control = 1, cutoff.looks = pc, side = 1,
-                  tte.col = "e1_tte", event.col = "e1_event")
+  pc  <- cutoff_fast(d0, event.looks = 380,
+                     tte.col = "e1_tte", event.col = "e1_event")
+  pr  <- analysis_fast(ep(d0, 1), control = 1, cutoff.looks = pc, side = 1)
   pos <- (pr$reached & pr$logrank.p <= 0.025) %in% TRUE
-  r1  <- d0 |>
-    switch_fast(group = 1, when = "later", cutoff = pc, sims = pos,
-                aft.factor = 1.3) |>
-    os_final()
+  d1  <- switch_fast(d0, group = 1, when = "later", cutoff = pc, sims = pos,
+                     aft.factor = 1.3)
+  r1  <- os_final(d1)
 })
 #>    user  system elapsed 
-#>   0.473   0.042   0.515
+#>    0.72    0.02    0.79
 ```
 
 ## A check with the rank-preserving structural failure time model
@@ -222,12 +218,11 @@ is the causal model of the rank-preserving structural failure time
 treatment multiplies the time spent on it by a factor `f`, both from
 randomization in the experimental group and after the switch in the
 control group, the RPSFT estimate of `psi = -log(f)` should be close to
-the true value. The check below simulates 10 large trials in which the
+the true value. The check below simulates one large trial in which the
 experimental group has all transition hazards divided by `f` (an
 accelerated failure time effect of `f`), lets 60 percent of the control
 patients who progress switch with the same factor, and estimates `psi`
-in each trial with the rpsftm package (Allison, White, and Bond, 2017),
-ignoring censoring.
+with the rpsftm package, ignoring censoring.
 
 ``` r
 
@@ -235,135 +230,44 @@ f   <- 1.5
 h01 <- log(2) / 8
 h02 <- log(2) / 30
 h12 <- log(2) / 12
-n_rep <- 10
-big <- simdata_fast(
-  nsim = n_rep, n = c(2000, 2000), a.time = c(0, 12), a.rate = 4000 / 12,
+one <- simdata_fast(
+  nsim = 1, n = c(2000, 2000), a.time = c(0, 12), a.rate = 4000 / 12,
   h01.hazard = list(h01, h01 / f), h02.hazard = list(h02, h02 / f),
   h12.hazard = list(h12, h12 / f), seed = 7
-) |>
-  switch_fast(group = 1, prob = 0.6, when = "intermediate", aft.factor = f,
-              seed = 8)
+)
+one <- switch_fast(one, group = 1, prob = 0.6, when = "intermediate",
+                   aft.factor = f, seed = 8)
 
-suppressWarnings(suppressPackageStartupMessages({
+rp_dat <- data.frame(
+  time   = one$e2_surv_time,
+  status = 1,
+  arm    = one$group - 1,
+  cens   = 1e6
+)
+# Proportion of the observed time spent on the experimental treatment.
+rp_dat$rx <- ifelse(rp_dat$arm == 1, 1,
+                    ifelse(one$switched == 1,
+                           (one$e2_surv_time - one$switch_time) /
+                             one$e2_surv_time, 0))
+
+suppressPackageStartupMessages({
   library(survival)
   library(rpsftm)
-}))
-psi_hat <- vapply(seq_len(n_rep), function(s) {
-  one <- big[big$sim == s, ]
-  rp_dat <- data.frame(
-    time   = one$e2_surv_time,
-    status = 1,
-    arm    = one$group - 1,
-    cens   = 1e6
-  )
-  # Proportion of the observed time spent on the experimental treatment.
-  rp_dat$rx <- ifelse(rp_dat$arm == 1, 1,
-                      ifelse(one$switched == 1,
-                             (one$e2_surv_time - one$switch_time) /
-                               one$e2_surv_time, 0))
-  fit <- tryCatch(
-    rpsftm(Surv(time, status) ~ rand(arm, rx), data = rp_dat,
-           censor_time = cens),
-    error = function(e) NULL
-  )
-  if (is.null(fit)) NA_real_ else unname(fit$psi)
-}, numeric(1))
-
-round(c(true_psi = -log(f), mean_estimate = mean(psi_hat, na.rm = TRUE),
-        sd_estimate = sd(psi_hat, na.rm = TRUE),
-        se_of_mean = sd(psi_hat, na.rm = TRUE) / sqrt(sum(!is.na(psi_hat)))), 4)
-#>      true_psi mean_estimate   sd_estimate    se_of_mean 
-#>       -0.4055       -0.3929        0.0326        0.0103
-```
-
-The mean of the estimates is close to the true value relative to its
-standard error, so the RPSFT method recovers the acceleration factor
-used to generate the switched survival times.
-
-## Switching rules in the data-generating model
-
-Some switching rules are part of the data-generating process rather than
-decisions taken at an analysis.
-[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
-generates them in the illness-death model together with the other
-transitions:
-
-- `switch.prop`: a switch at progression with a given probability;
-- `h1s.hazard`: a switch after progression, for the patients who did not
-  switch at it, with a (piecewise) constant hazard that competes with
-  death;
-- `h0s.hazard`: a switch before progression, after which progression and
-  death follow `h01.switch.hazard` and `h02.switch.hazard`; with
-  `e1.censor.switch = TRUE`, PFS is censored at the switch;
-- `h12.switch.hazard` or `switch.aft.factor`: the effect of a switch on
-  survival, as a new hazard or as an acceleration factor of the
-  remaining time.
-
-The post-progression hazards are functions of the time since progression
-by default (`switch.clock = "reset"`) or of the time since randomization
-(`switch.clock = "forward"`), and `h12.switch.clock` sets whether the
-post-switch hazard is measured from the switch or on the same clock. The
-rules follow the multistate model of the
-[DesignComplexSurvival](https://github.com/gosukehommaEX/DesignComplexSurvival)
-package; the script `validation/validate_switching.R` of the installed
-package compares the data of
-[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
-with its analytic values and with independent simulations in Python.
-
-In the trial above, suppose that 30 percent of the control patients
-switch at progression, that the others switch after progression at 4
-percent per month, and that 1 percent per month switch before
-progression, in which case PFS is censored at the switch. After a switch
-at or after progression the median survival is 18 months. After a switch
-before progression, death before progression keeps the control hazard
-(`h02.median` of 30 months), and death after a later progression has the
-median of 18 months, on the clock of `switch.clock` (from progression by
-default).
-
-``` r
-
-df_rules <- simdata_fast(
-  nsim              = nsim,
-  n                 = c(300, 300),
-  a.time            = c(0, 18),
-  a.rate            = 600 / 18,
-  h01.median        = list(8, 12),
-  h02.median        = list(30, 36),
-  h12.median        = list(12, 12),
-  switch.prop       = list(0.3, 0),   # at progression
-  h1s.hazard        = list(0.04, 0),  # after progression, per month
-  h0s.hazard        = list(0.01, 0),  # before progression, per month
-  h12.switch.median = 18,             # survival after a switch
-  e1.censor.switch  = TRUE,           # PFS censored at an early switch
-  d.hazard          = -log(1 - 0.05) / 12,
-  seed              = seed
+})
+#> Warning: package 'survival' was built under R version 4.6.1
+#> Warning: package 'rpsftm' was built under R version 4.6.1
+fit <- tryCatch(
+  rpsftm(Surv(time, status) ~ rand(arm, rx), data = rp_dat,
+         censor_time = cens),
+  error = function(e) NULL
 )
-
-# Kind of switch in the control group, from the switch time and the time of
-# leaving the progression-free state
-ctl <- df_rules[df_rules$group == 1, ]
-kind <- ifelse(ctl$switched == 0, "no switch",
-               ifelse(ctl$switch_time < ctl$e1_surv_time,
-                      "before progression",
-                      ifelse(ctl$switch_time == ctl$e1_surv_time,
-                             "at progression", "after progression")))
-round(prop.table(table(kind)), 3)
-#> kind
-#>  after progression     at progression before progression          no switch 
-#>              0.192              0.209              0.080              0.519
-```
-
-The OS analysis of these data can be compared with the scenarios in the
-table above.
-
-``` r
-
-r_rules <- os_final(df_rules)
-c(control_switched = round(mean(ctl$switched == 1), 3),
-  OS_power         = round(mean(r_rules$logrank.p <= 0.025, na.rm = TRUE), 3),
-  mean_HR          = round(exp(mean(r_rules$cox.coef, na.rm = TRUE)), 3))
-#> control_switched         OS_power          mean_HR 
-#>            0.481            0.068            0.950
+if (is.null(fit)) {
+  "rpsftm could not be run"
+} else {
+  c(true_psi = -log(f), estimated_psi = unname(fit$psi))
+}
+#>      true_psi estimated_psi 
+#>    -0.4054651    -0.3261248
 ```
 
 ## Remarks
@@ -372,24 +276,17 @@ c(control_switched = round(mean(ctl$switched == 1), 3),
 covers switching rules whose timing is a function of the patient’s own
 outcomes (progression), of an opening time per trial, or of both, with
 an effect on the remaining time to the terminal event given by an
-acceleration factor or by a new hazard. It can also be applied to data
-with the switching rules of
-[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md),
-for example for a crossover after an interim analysis; the patients who
-already switched are left unchanged. Designs in which an interim
+acceleration factor or by a new hazard. Designs in which an interim
 decision changes the enrollment or the randomization itself, such as
 dropping an arm and re-randomizing new patients, change the
 data-generating process and are outside this approach.
 
 ## References
 
-Allison, A., White, I. R., & Bond, S. (2017). rpsftm: an R package for
-rank preserving structural failure time models. *The R Journal*, 9(2),
-342-353.
-
-Robins, J. M., & Tsiatis, A. A. (1991). Correcting for non-compliance in
-randomized trials using rank preserving structural failure time models.
-*Communications in Statistics - Theory and Methods*, 20(8), 2609-2631.
+Robins, J. M. and Tsiatis, A. A. (1991). Correcting for non-compliance
+in randomized trials using rank preserving structural failure time
+models. *Communications in Statistics - Theory and Methods*, 20(8),
+2609-2631.
 
 Zhang, H. (2026). TrialSimulator: Clinical Trial Simulator. R package
-version 1.39.0. <https://CRAN.R-project.org/package=TrialSimulator>
+version 1.35.8. <https://CRAN.R-project.org/package=TrialSimulator>

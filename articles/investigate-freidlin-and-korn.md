@@ -30,17 +30,15 @@ Both scenarios share a control arm with a constant hazard of 0.25 per
 year. In the weak null the experimental arm is identical to the control
 arm. In the strong null the experimental arm has a very large hazard for
 a short initial period (early harm) and a slightly lower hazard
-thereafter; the parameters are those of Fig. A1 in the Appendix of
-Freidlin and Korn (2019), which the `simtrial` package documentation
-also uses, namely an experimental hazard ratio of 16 for the first 0.1
-year (1.2 months) followed by 0.76 afterwards. The analysis is at 5
-years.
+thereafter; the parameters follow the Freidlin and Korn (2019) example
+as implemented in the `simtrial` package documentation, namely an
+experimental hazard ratio of 16 for the first 0.1 year followed by 0.76
+afterwards. The analysis is at 5 years.
 
 ``` r
 
 e_time <- c(0, 0.1, Inf)         # change point at 0.1 year
 cut    <- 5                      # analysis at 5 years
-N_HALF <- 1000L                  # subjects per arm
 
 scenarios <- list(
   equal = list(
@@ -60,26 +58,11 @@ lets them catch up. The hazard ratio, however, falls below one after the
 first 0.1 year, and it is this late region that late-emphasis tests
 reward.
 
-``` r
-
-gen_scenario_fast(
-  list("Strong null" = list(
-    e.hazard = list(scenarios$strong$haz_c, scenarios$strong$haz_e),
-    e.time   = e_time)),
-  shared = list(n = c(N_HALF, N_HALF), a.time = c(0, 1e-4), a.prop = 1)
-) |>
-  plot(tmax = cut, hr_max = 2, xlab = "Time (years)")
-```
-
 ![](investigate-freidlin-and-korn_files/figure-html/scenario-figure-1.png)
 
-The design-stage plot of
-[`gen_scenario_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gen_scenario_fast.md)
-draws the two survival curves and the hazard ratio (dashed, right axis);
-the hazard ratio of 16 during the first 0.1 year lies above the plotted
-range. The experimental arm is worse at every time point on the survival
-scale, even though its hazard is lower than the control hazard after the
-first 0.1 year.
+The experimental arm is worse at every time point on the survival scale,
+even though its hazard is lower than the control hazard after the first
+0.1 year.
 
 ## Methods compared
 
@@ -97,17 +80,12 @@ A single simulated data set is reused across the methods. The weighted
 log-rank tests each occupy the `logrank.*` columns, so they are obtained
 from separate `analysis_fast` calls; the analysis is a calendar-time cut
 at 5 years and testing is one-sided in the direction of experimental
-benefit. Only the decision at the 2.5% level is needed from the MaxCombo
-test, so `mc.alpha = ALPHA` evaluates the multivariate normal integral
-only for the p-values that the Bonferroni bounds do not place on one
-side of that level. The decisions that the bounds settle are those of
-the exact p-values, and the others carry the error of the randomized
-integration, as without `mc.alpha`.
+benefit.
 
 ``` r
 
 NSIM    <- 2000L     # raise (e.g. 5000) for tighter Monte Carlo error
-N_TOTAL <- 2L * N_HALF
+N_TOTAL <- 2000L
 ALPHA   <- 0.025
 SIDE    <- 1L
 T_STAR  <- 0.5       # modestly-weighted log-rank delay (years)
@@ -116,7 +94,7 @@ SEED    <- 20240601L
 run_one_scenario <- function(scn) {
   dataset <- simdata_fast(
     nsim     = NSIM,
-    n        = c(N_HALF, N_HALF),
+    n        = rep(N_TOTAL %/% 2L, 2L),
     a.time   = c(0, 1e-4),       # near-instantaneous enrollment
     a.prop   = 1,
     e.hazard = list(scn$haz_c, scn$haz_e),
@@ -124,20 +102,18 @@ run_one_scenario <- function(scn) {
     seed     = SEED
   )
 
-  res_lr   <- dataset |>
-    analysis_fast(control = 1, time.looks = cut, stat = "logrank",
-                  side = SIDE)
-  res_fh01 <- dataset |>
-    analysis_fast(control = 1, time.looks = cut, stat = "logrank",
-                  weight = "fh", rho = 0, gamma = 1, side = SIDE)
-  res_mb   <- dataset |>
-    analysis_fast(control = 1, time.looks = cut, stat = "logrank",
-                  weight = "mwlrt", t_star = T_STAR, side = SIDE)
-  set.seed(SEED)
-  res_mc   <- dataset |>
-    analysis_fast(control = 1, time.looks = cut, stat = "maxcombo",
-                  mc.rho = c(0, 0, 1, 1), mc.gamma = c(0, 1, 0, 1),
-                  side = SIDE, mc.alpha = ALPHA)
+  res_lr   <- analysis_fast(dataset, control = 1, time.looks = cut,
+                            stat = "logrank", side = SIDE)
+  res_fh01 <- analysis_fast(dataset, control = 1, time.looks = cut,
+                            stat = "logrank", weight = "fh",
+                            rho = 0, gamma = 1, side = SIDE)
+  res_mb   <- analysis_fast(dataset, control = 1, time.looks = cut,
+                            stat = "logrank", weight = "mwlrt",
+                            t_star = T_STAR, side = SIDE)
+  res_mc   <- analysis_fast(dataset, control = 1, time.looks = cut,
+                            stat = "maxcombo",
+                            mc.rho = c(0, 0, 1, 1), mc.gamma = c(0, 1, 0, 1),
+                            side = SIDE)
 
   reject_in_favor <- function(res, pcol) {
     ok <- res$reached
@@ -164,6 +140,17 @@ declaring a harmful treatment beneficial.
 
 rates <- vapply(scenarios, run_one_scenario, numeric(4L))
 colnames(rates) <- vapply(scenarios, function(s) s$label, character(1L))
+round(rates, 3)
+#>                   Equal survival (weak null)
+#> Log-rank                               0.028
+#> FH(0,1)                                0.026
+#> Modestly weighted                      0.028
+#> MaxCombo                               0.024
+#>                   Experimental uniformly worse (strong null)
+#> Log-rank                                               0.000
+#> FH(0,1)                                                0.610
+#> Modestly weighted                                      0.000
+#> MaxCombo                                               0.516
 ```
 
 |  | Equal survival (weak null) | Experimental uniformly worse (strong null) |
@@ -194,12 +181,9 @@ result. This is the behavior Freidlin and Korn (2019) warn against: a
 statistically significant result in favor of a treatment that is, by
 construction, never better on the survival scale. The modestly-weighted
 log-rank test of Magirr and Burman (2019) behaves like the log-rank test
-here. Its weights start at one, never fall below that value, and are
-capped, so the early events keep their full weight and the late region
-cannot dominate. The FH(0,1) weights, by contrast, lie between zero and
-one but are close to zero for the early events. This is why the
-modestly-weighted test remains a useful member of the weighted family
-even when tests that give the early events almost no weight do not.
+here, since capping the weights prevents the late region from
+dominating, which is why it remains a useful member of the weighted
+family even when unbounded late-emphasis tests do not.
 
 None of this means that emphasizing late events is never appropriate.
 Freidlin and Korn (2019) note that a test down-weighting early events
@@ -214,12 +198,12 @@ to this failure.
 
 ## Notes
 
-The strong null parameters are those of Fig. A1 in the Appendix of
-Freidlin and Korn (2019), which the `simtrial` package documentation
-also uses. The modestly-weighted log-rank delay `T_STAR` and the number
-of simulated trials `NSIM` are set at the top of the design chunk and
-can be changed; `NSIM` is kept modest so the vignette builds quickly,
-and a larger value tightens the Monte Carlo error on the reported rates.
+The strong null parameters follow the Freidlin and Korn (2019) example
+as given in the `simtrial` package documentation. The modestly-weighted
+log-rank delay `T_STAR` and the number of simulated trials `NSIM` are
+set at the top of the design chunk and can be changed; `NSIM` is kept
+modest so the vignette builds quickly, and a larger value tightens the
+Monte Carlo error on the reported rates.
 
 ## References
 

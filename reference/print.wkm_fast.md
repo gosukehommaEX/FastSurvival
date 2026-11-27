@@ -4,10 +4,7 @@ Formats and prints a `wkm_fast` object in the same layout as the other
 two-group summaries in the package. The header shows the control label
 and the inference settings. The body shows the weighted integrated
 survival difference (treatment minus control) with a confidence
-interval, the test statistic, and the p-value. The p-value column is
-labeled `Pr(>|z|)` for a two-sided test and `Pr(>z)` for a one-sided
-test, whose p-value is the upper tail in the direction of treatment
-benefit.
+interval, the test statistic, and the p-value.
 
 ## Usage
 
@@ -57,9 +54,9 @@ print(wkm_fast(time, event, group = g, control = 0))
 #>   weight = PF,  alternative = two.sided
 #> 
 #>                                             Est. lower 95% upper 95%     z
-#> weighted difference (treatment - control) 2.5230    0.4448    4.6011 2.379
+#> weighted difference (treatment - control) 2.5230    0.4581    4.5878 2.395
 #>                                           Pr(>|z|)  
-#> weighted difference (treatment - control)   0.0173 *
+#> weighted difference (treatment - control)   0.0166 *
 #> ---
-#> Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```

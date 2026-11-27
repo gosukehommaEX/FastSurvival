@@ -24,8 +24,7 @@ maxcombo_fast(
   gamma = c(0, 1, 0, 1),
   presorted = FALSE,
   abseps = 1e-05,
-  maxpts = 25000,
-  data = NULL
+  maxpts = 25000
 )
 ```
 
@@ -33,9 +32,7 @@ maxcombo_fast(
 
 - time:
 
-  A numeric vector of follow-up times for all subjects. Alternatively, a
-  formula `Surv(time, event) ~ group`, with the variables in `data`; see
-  [`formula_interface`](https://gosukehommaEX.github.io/FastSurvival/reference/formula_interface.md).
+  A numeric vector of follow-up times for all subjects.
 
 - event:
 
@@ -49,8 +46,7 @@ maxcombo_fast(
 - control:
 
   A scalar value indicating which level of `group` represents the
-  control group. With the formula interface it defaults to the first
-  level of the group variable.
+  control group.
 
 - side:
 
@@ -76,32 +72,20 @@ maxcombo_fast(
   A logical value. If `TRUE`, `time`, `event`, and `group` are assumed
   to be sorted in ascending order of `time`, and the internal
   [`order()`](https://rdrr.io/r/base/order.html) call is skipped. If
-  `FALSE` (default), sorting is handled internally. The order is
-  checked, and an error is given when it does not hold.
+  `FALSE` (default), sorting is handled internally.
 
 - abseps:
 
   A single positive numeric value, the absolute error tolerance passed
-  to the multivariate normal integration. Defaults to 1e-5. The
-  quasi-Monte-Carlo integration (four or more weights, or a two-sided
-  test) stops at `maxpts` function evaluations when the tolerance is not
-  reached, as is usual with the default weights (see Details). Larger
-  values can stop it earlier at the cost of p-value precision.
+  to the multivariate normal integration. Defaults to 1e-5. Larger
+  values speed up the four-or-more-weight case at the cost of p-value
+  precision.
 
 - maxpts:
 
   A single positive integer, the maximum number of function evaluations
-  for the quasi-Monte-Carlo integration used with four or more weights
-  or with a two-sided test (see Details). Defaults to 25000. Larger
-  values reduce the integration error at a higher computing cost.
-
-- data:
-
-  A data frame in which the variables of a formula given as `time` are
-  evaluated. Used only with the formula interface; see
-  [`formula_interface`](https://gosukehommaEX.github.io/FastSurvival/reference/formula_interface.md).
-  With the native pipe, `d |> maxcombo_fast(formula, ...)` uses the data
-  frame `d` in the same way.
+  for the quasi-Monte-Carlo integration used when four or more weights
+  are supplied. Defaults to 25000.
 
 ## Value
 
@@ -113,12 +97,7 @@ attribute `z`, their correlation matrix in `corr`, the
 Fleming-Harrington parameters in `rho` and `gamma`, the requested
 `side`, and the total sample size in `n`. Returns `NA` values (still
 with class `"maxcombo_fast"`) when any component variance is zero or not
-finite. The object also has the class `"fastsurv"`, whose
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html),
-[`coef()`](https://rdrr.io/r/stats/coef.html), and
-[`confint()`](https://rdrr.io/r/stats/confint.html) methods are
-described in
-[`as.data.frame.fastsurv`](https://gosukehommaEX.github.io/FastSurvival/reference/as.data.frame.fastsurv.md).
+finite.
 
 ## Details
 
@@ -146,33 +125,18 @@ G_K \<= m).
 
 The joint normal probability is evaluated by dimension. With a single
 weight the univariate normal is used. With two or three weights and a
-one-sided test, where the integration region is an orthant (all upper
-limits infinite), the deterministic
-[`TVPACK`](https://rdrr.io/pkg/mvtnorm/man/algorithms.html) algorithm of
-Genz (2004) is used. For the two-sided test, whose region is a bounded
-rectangle, and for four or more weights, the randomized
-quasi-Monte-Carlo
-[`GenzBretz`](https://rdrr.io/pkg/mvtnorm/man/algorithms.html)
-algorithm, based on the transformation of Genz (1992), is used. It uses
-R's random-number generator, so call
-[`set.seed()`](https://rdrr.io/r/base/Random.html) beforehand for
-reproducible p-values, and it stops when its error estimate falls below
-`abseps` or after `maxpts` function evaluations, whichever comes first.
-
-The weights of G(0,1) and G(1,0) add up to the weight of G(0,0) at every
-time, because (1 - S) + S = 1, so the numerator of the G(0,0) component
-is the sum of the other two. The correlation matrix of the default
-weights, or of any set that contains these three, is therefore singular,
-and the quasi-Monte-Carlo integral converges slowly. With the default
-`maxpts` the absolute error of the p-value is typically of the order of
-1e-4 rather than `abseps`. In a check with the default weights and a
-one-sided test, the p-values of 20,000 simulated analyses (two looks of
-10,000 trials with a delayed treatment effect) were computed twice with
-different seeds; the two values differed by less than 1e-3 in every
-analysis and by at most about 3e-4 in 99 percent of them. A larger
-`maxpts` reduces the error at a higher computing cost. In a simulation
-study, the integration error affects only the decisions for p-values
-within about that error of the nominal level.
+one-sided test, where the integration region is a half-space, the
+deterministic
+[`TVPACK`](https://rdrr.io/pkg/mvtnorm/man/algorithms.html) algorithm is
+used. For the two-sided test, whose region is a bounded rectangle, and
+for four or more weights, the quasi-Monte-Carlo
+[`GenzBretz`](https://rdrr.io/pkg/mvtnorm/man/algorithms.html) algorithm
+is used, whose precision is governed by `abseps` and `maxpts`. In a
+simulation study the Monte Carlo error of the estimated rejection rate
+is driven by the number of simulated trials rather than by the precision
+of each individual p-value, so `abseps` can be loosened to speed up the
+four-weight case with negligible effect on the operating
+characteristics.
 
 When `presorted = TRUE`, the inputs are assumed to be sorted in
 ascending order of `time` and the internal
@@ -181,14 +145,6 @@ useful inside simulation loops where the data are generated in sorted
 order.
 
 ## References
-
-Genz, A. (1992). Numerical computation of multivariate normal
-probabilities. *Journal of Computational and Graphical Statistics*,
-*1*(2), 141-149.
-
-Genz, A. (2004). Numerical computation of rectangular bivariate and
-trivariate normal and t probabilities. *Statistics and Computing*,
-*14*(3), 251-260.
 
 Karrison, T. G. (2016). Versatile tests for comparing survival curves
 based on weighted log-rank statistics. *The Stata Journal*, *16*(3),
@@ -268,36 +224,6 @@ maxcombo_fast(ovarian$futime[ord], ovarian$fustat[ord], ovarian$rx[ord],
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
-# Formula interface
-maxcombo_fast(Surv(futime, fustat) ~ rx, data = ovarian, side = 1)
-#> Max-combo weighted log-rank test (two-group)
-#> 
-#>   N = 26,  control = 1
-#> 
-#>               Z
-#> FH(0,0) -1.0309
-#> FH(0,1)  0.0101
-#> FH(1,0) -1.2980
-#> FH(1,1) -0.0576
-#> 
-#>  Max-combo statistic = -1.298 (one-sided),  p-value = 0.1512  
-#> ---
-#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-ovarian |> maxcombo_fast(Surv(futime, fustat) ~ rx, side = 1)
-#> Max-combo weighted log-rank test (two-group)
-#> 
-#>   N = 26,  control = 1
-#> 
-#>               Z
-#> FH(0,0) -1.0309
-#> FH(0,1)  0.0101
-#> FH(1,0) -1.2980
-#> FH(1,1) -0.0576
-#> 
-#>  Max-combo statistic = -1.298 (one-sided),  p-value = 0.1512  
-#> ---
-#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-
 # \donttest{
 # Cross-check against simtrial::maxcombo (one-sided)
 if (requireNamespace("simtrial", quietly = TRUE)) {
@@ -310,6 +236,6 @@ if (requireNamespace("simtrial", quietly = TRUE)) {
   simtrial::maxcombo(df, rho = c(0, 0, 1, 1), gamma = c(0, 1, 0, 1),
                      return_corr = TRUE)$p_value
 }
-#> [1] 0.1512078
+#> [1] 0.1512057
 # }
 ```

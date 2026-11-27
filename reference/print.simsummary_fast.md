@@ -54,27 +54,9 @@ alternative columns or the alpha and beta spending of an analytic design
 report. When the summary has several blocks (arms of
 [`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
 output or subgroup populations), each block is printed under its own
-heading. The object is a data frame with an additional class, so the
-unrounded values remain available by subsetting it. A selection of rows
-that keeps, in every block, all the looks in their original order (for
-example one population or one arm) is printed as a report. Any other
-selection of rows, such as some of the looks or rows in a different
-order, is printed as an ordinary data frame, because the boundaries and
-the information fractions refer to all the looks of the design. A
-selection of columns keeps the class but not the boundary settings, and
-is printed as an ordinary data frame, as is a selection without any look
-row. Only a selection by `x[i, ]` keeps the boundary settings; a
-selection by [`subset()`](https://rdrr.io/r/base/subset.html) or by
-`x[i, j]`, even with all the columns, is printed as an ordinary data
-frame. Results combined by
-[`rbind()`](https://rdrr.io/r/base/cbind.html) keep the attributes of
-the first result only, which include a copy of its rows. The report is
-therefore printed only when the rows of every block equal those of the
-first result; rows that differ, such as those of a population summarized
-with other boundaries, make the whole object print as an ordinary data
-frame, even when the block has the same name in both results.
+heading. The underlying object is an ordinary data frame, so the
+unrounded values remain available by subsetting it directly.
 
 ## See also
 
-[`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md),
-[`plot.simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.simsummary_fast.md).
+[`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md).

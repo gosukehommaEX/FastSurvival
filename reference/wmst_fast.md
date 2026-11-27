@@ -22,8 +22,7 @@ wmst_fast(
   tau2 = NULL,
   side = 2,
   conf.level = 0.95,
-  presorted = FALSE,
-  data = NULL
+  presorted = FALSE
 )
 ```
 
@@ -31,10 +30,7 @@ wmst_fast(
 
 - time:
 
-  Numeric vector of event or censoring times. Alternatively, a formula
-  `Surv(time, event) ~ group` or `Surv(time, event) ~ 1`, with the
-  variables in `data`; see
-  [`formula_interface`](https://gosukehommaEX.github.io/FastSurvival/reference/formula_interface.md).
+  Numeric vector of event or censoring times.
 
 - event:
 
@@ -48,8 +44,7 @@ wmst_fast(
 - control:
 
   The level of `group` that denotes the control group. Required when
-  `group` is supplied. With the formula interface it defaults to the
-  first level of the group variable.
+  `group` is supplied.
 
 - tau1:
 
@@ -61,10 +56,7 @@ wmst_fast(
   groups is used (the minimum over groups of the maximum observed time),
   or the maximum observed time for a single group. A supplied value
   larger than that gives a warning, because the Kaplan-Meier curve is
-  not estimated beyond it. The window must be finite: when that default
-  is infinite (for example when each group has a subject without a
-  finite event or dropout time in simulated data), `tau2` must be
-  supplied.
+  not estimated beyond it.
 
 - side:
 
@@ -79,16 +71,7 @@ wmst_fast(
 
   Logical; set to `TRUE` when `time`, `event` and `group` are already
   sorted in ascending order of `time`, to skip the internal sort.
-  Defaults to `FALSE`. The order is checked, and an error is given when
-  it does not hold.
-
-- data:
-
-  A data frame in which the variables of a formula given as `time` are
-  evaluated. Used only with the formula interface; see
-  [`formula_interface`](https://gosukehommaEX.github.io/FastSurvival/reference/formula_interface.md).
-  With the native pipe, `d |> wmst_fast(formula, ...)` uses the data
-  frame `d` in the same way.
+  Defaults to `FALSE`.
 
 ## Value
 
@@ -96,13 +79,7 @@ A named numeric vector of class `"wmst_fast"`. For a single group the
 elements are the WMST, its standard error and confidence limits. For two
 groups the elements are the control and treatment WMST values, their
 difference, the standard errors, the confidence limits and the Wald
-statistics for the difference. The object also has the class
-`"fastsurv"`, whose
-[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html),
-[`coef()`](https://rdrr.io/r/stats/coef.html), and
-[`confint()`](https://rdrr.io/r/stats/confint.html) methods are
-described in
-[`as.data.frame.fastsurv`](https://gosukehommaEX.github.io/FastSurvival/reference/as.data.frame.fastsurv.md).
+statistics for the difference.
 
 ## Details
 
@@ -110,9 +87,7 @@ The variance of the WMST estimate uses the counting process (Greenwood)
 form in which each event time at or before `tau2` contributes the
 squared remaining window area. Event times at or before `tau1`
 contribute the full window area, since the hazard before `tau1` scales
-the survival curve throughout the window. This is the variance of
-Paukner and Chappell (2021, eqs. 5-7), written as a sum over the event
-times rather than over the pairs of intervals of the window.
+the survival curve throughout the window.
 
 The difference is computed as treatment minus control, so a positive
 difference indicates a longer mean survival time within the window under
@@ -121,7 +96,7 @@ treatment.
 ## References
 
 Paukner, M., & Chappell, R. (2021). Window mean survival time.
-*Statistics in Medicine*, *40*(25), 5521-5533.
+Statistics in Medicine, 40(25), 5521-5533.
 
 ## Examples
 
@@ -134,33 +109,6 @@ cc <- rexp(n, rate = 0.02)
 time <- pmin(tt, cc)
 event <- as.integer(tt <= cc)
 wmst_fast(time, event, group = g, control = 0, tau1 = 2, tau2 = 12)
-#> Window mean survival time (two-group)
-#> 
-#>   window = [2, 12],  control = 0
-#>   alternative = two.sided
-#> 
-#>             wmst std.err lower 95% upper 95%
-#> control   5.8371   0.402    5.0491    6.6251
-#> treatment 6.6057   0.402    5.8177    7.3936
-#> 
-#>                                     Est. lower 95% upper 95%     z Pr(>|z|)
-#> difference (treatment - control)  0.7686   -0.3458    1.8829 1.352    0.176
-
-# Formula interface
-d <- data.frame(time, event, g)
-wmst_fast(Surv(time, event) ~ g, data = d, tau1 = 2, tau2 = 12)
-#> Window mean survival time (two-group)
-#> 
-#>   window = [2, 12],  control = 0
-#>   alternative = two.sided
-#> 
-#>             wmst std.err lower 95% upper 95%
-#> control   5.8371   0.402    5.0491    6.6251
-#> treatment 6.6057   0.402    5.8177    7.3936
-#> 
-#>                                     Est. lower 95% upper 95%     z Pr(>|z|)
-#> difference (treatment - control)  0.7686   -0.3458    1.8829 1.352    0.176
-d |> wmst_fast(Surv(time, event) ~ g, tau1 = 2, tau2 = 12)
 #> Window mean survival time (two-group)
 #> 
 #>   window = [2, 12],  control = 0
