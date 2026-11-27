@@ -29,3 +29,6 @@ tools/benchmarks/*
 src/*.o
 src/*.so
 src/*.dll
+
+# pkgdown site (GitHub Actions builds it and deploys it to the gh-pages branch)
+/docs/
