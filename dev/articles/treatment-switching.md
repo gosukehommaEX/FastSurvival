@@ -210,7 +210,7 @@ system.time({
     os_final()
 })
 #>    user  system elapsed 
-#>   0.508   0.050   0.558
+#>   0.423   0.039   0.462
 ```
 
 ## A check with the rank-preserving structural failure time model
@@ -304,7 +304,7 @@ by default (`switch.clock = "reset"`) or of the time since randomization
 (`switch.clock = "forward"`), and `h12.switch.clock` sets whether the
 post-switch hazard is measured from the switch or on the same clock. The
 rules follow the multistate model of the
-[DesignComplexSurvival](https://github.com/gosukehommaEX/DesignComplexSurvival)
+[DesignComplexSurvival](https://CRAN.R-project.org/package=DesignComplexSurvival)
 package; the script `validation/validate_switching.R` of the installed
 package compares the data of
 [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)

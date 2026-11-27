@@ -276,7 +276,7 @@ scenario, runs in about a second.</p>
 <span>    <span class="fu">os_final</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    user  system elapsed </span></span>
-<span><span class="co">#&gt;   0.508   0.050   0.558</span></span></code></pre></div>
+<span><span class="co">#&gt;   0.423   0.039   0.462</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="a-check-with-the-rank-preserving-structural-failure-time-model">A check with the rank-preserving structural failure time model<a class="anchor" aria-label="anchor" href="#a-check-with-the-rank-preserving-structural-failure-time-model"></a>
@@ -372,7 +372,7 @@ progression by default (<code>switch.clock = "reset"</code>) or of the
 time since randomization (<code>switch.clock = "forward"</code>), and
 <code>h12.switch.clock</code> sets whether the post-switch hazard is
 measured from the switch or on the same clock. The rules follow the
-multistate model of the <a href="https://github.com/gosukehommaEX/DesignComplexSurvival" class="external-link">DesignComplexSurvival</a>
+multistate model of the <a href="https://CRAN.R-project.org/package=DesignComplexSurvival" class="external-link">DesignComplexSurvival</a>
 package; the script <code>validation/validate_switching.R</code> of the
 installed package compares the data of <code><a href="../reference/simdata_fast.html">simdata_fast()</a></code> with
 its analytic values and with independent simulations in Python.</p>

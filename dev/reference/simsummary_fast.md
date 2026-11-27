@@ -8,11 +8,13 @@ expected analysis timing (events and calendar time at stopping). A
 group-sequential design is summarized by applying the supplied per-look
 boundaries in sequence, and a fixed design is the single-look (`K = 1`)
 degenerate case of the same logic. This function consumes boundaries
-computed elsewhere (for example by gsDesign or rpact) and does not
-compute or spend alpha itself; it estimates the stopping probabilities
-by Monte Carlo over the simulated trials rather than by the analytic
-numerical integration used by those packages, so the two agree only up
-to Monte Carlo error and converge as the number of simulations grows.
+computed elsewhere (for example by
+[`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
+gsDesign, or rpact) and does not compute or spend alpha itself; it
+estimates the stopping probabilities by Monte Carlo over the simulated
+trials rather than by the analytic numerical integration used by those
+packages, so the two agree only up to Monte Carlo error and converge as
+the number of simulations grows.
 
 ## Usage
 

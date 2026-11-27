@@ -140,9 +140,41 @@ Simulation and sequential analysis:
 - [`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.md):
 
   Aggregation of replicate-level results into operating characteristics,
-  given efficacy and futility boundaries computed elsewhere, with
+  given efficacy and futility boundaries, with
   [`print()`](https://rdrr.io/r/base/print.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+
+Group sequential bounds:
+
+- [`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md):
+
+  Error spending functions.
+
+- [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md):
+
+  Efficacy bounds by alpha spending and fixed or beta-spending futility
+  bounds, and bounds of Haybittle-Peto type, with
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+
+- [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md):
+
+  Probabilities of stopping at each look.
+
+- [`simbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simbound_fast.md):
+
+  Efficacy bounds from trials simulated under the null hypothesis.
+
+Multiple testing:
+
+- [`graph_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md):
+
+  Graph of a Bonferroni-based graphical multiple testing procedure.
+
+- [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md):
+
+  The graphical procedure with group sequential tests applied to every
+  simulated trial.
 
 Visualization:
 

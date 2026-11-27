@@ -50,6 +50,22 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | [`pairwise_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md) | Pairwise comparison of each experimental arm against a shared control on multi-arm data, at fixed calendar looks, a primary contrast’s event-driven cutoffs, or supplied per-simulation cutoffs, with an optional Bonferroni adjustment. |
 | [`simsummary_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.md) | Operating-characteristic summary (rejection and futility rates, stopping-look distribution, expected timing) from [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md) output and supplied boundaries, with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. |
 
+### Group sequential bounds
+
+| Function | Description |
+|----|----|
+| [`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md) | Error spending functions: Lan-DeMets O’Brien-Fleming and Pocock type, Hwang-Shih-DeCani, Kim-DeMets power, and user-defined cumulative proportions. |
+| [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md) | Efficacy bounds by alpha spending and fixed or beta-spending futility bounds (binding or non-binding), and bounds of Haybittle-Peto type, with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods; the same computation as `gs_bounds()` of DesignComplexSurvival. |
+| [`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md) | Probabilities of stopping for efficacy and for futility at each look for statistics with a multivariate normal distribution. |
+| [`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simbound_fast.md) | Efficacy bounds by alpha spending determined from trials simulated under the null hypothesis, for statistics that are not jointly normal, such as the max-combo test. |
+
+### Multiple testing
+
+| Function | Description |
+|----|----|
+| [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md) | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases). |
+| [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md) | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses. |
+
 ### Visualization
 
 | Function | Description |

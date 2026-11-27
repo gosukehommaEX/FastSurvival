@@ -59,6 +59,33 @@ operating characteristics.
 - [`plot(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.simsummary_fast.md)
   : Plot Method for Sequential Analysis Summaries
 
+## Group sequential bounds
+
+Spending functions, efficacy and futility bounds, and stopping
+probabilities, by numerical integration or from simulated trials.
+
+- [`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md)
+  : Error Spending Functions of Group Sequential Designs
+- [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+  : Bounds of a Group Sequential Design
+- [`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md)
+  : Stopping Probabilities of a Group Sequential Design
+- [`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simbound_fast.md)
+  : Group Sequential Bounds from Simulated Trials under the Null
+  Hypothesis
+- [`plot(`*`<gsbound_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.gsbound_fast.md)
+  : Plot Group Sequential Bounds
+
+## Multiple testing
+
+Graphical multiple testing procedures with group sequential tests,
+applied to simulated trials.
+
+- [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
+  : Graph of a Graphical Multiple Testing Procedure
+- [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  : Graphical Multiple Testing in Simulated Group Sequential Trials
+
 ## Design and visualization
 
 Assemble design-stage scenarios and build analysis-stage Kaplan-Meier
@@ -85,6 +112,12 @@ Display methods for the returned S3 objects.
   : Print Method for ahsw_fast Objects
 - [`print(`*`<coxph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.coxph_fast.md)
   : Print Method for coxph_fast Objects
+- [`print(`*`<graph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.graph_fast.md)
+  : Print the Graph of a Graphical Multiple Testing Procedure
+- [`print(`*`<graphtest_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.graphtest_fast.md)
+  : Print the Results of a Graphical Multiple Testing Procedure
+- [`print(`*`<gsbound_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.gsbound_fast.md)
+  : Print Group Sequential Bounds
 - [`print(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.kmcurve_fast.md)
   : Print Method for Kaplan-Meier Curves
 - [`print(`*`<maxcombo_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.maxcombo_fast.md)

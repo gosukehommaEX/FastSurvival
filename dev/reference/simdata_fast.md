@@ -492,7 +492,7 @@ switch, or after the intermediate event on the forward clock, by the
 inverse of the cumulative hazard given survival to that time (Bender,
 Augustin, and Blettner, 2005). The rules follow the multistate model of
 the DesignComplexSurvival package
-(<https://github.com/gosukehommaEX/DesignComplexSurvival>), and the
+(<https://CRAN.R-project.org/package=DesignComplexSurvival>), and the
 script `validation/validate_switching.R` of the installed package
 compares the simulated data with its analytic values.
 
