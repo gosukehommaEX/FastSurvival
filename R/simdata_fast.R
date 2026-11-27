@@ -296,7 +296,7 @@
 #' the inverse of the cumulative hazard given survival to that time (Bender,
 #' Augustin, and Blettner, 2005). The rules follow the multistate model of
 #' the DesignComplexSurvival package
-#' (\url{https://github.com/gosukehommaEX/DesignComplexSurvival}),
+#' (\url{https://CRAN.R-project.org/package=DesignComplexSurvival}),
 #' and the script
 #' \code{validation/validate_switching.R} of the installed package compares
 #' the simulated data with its analytic values.

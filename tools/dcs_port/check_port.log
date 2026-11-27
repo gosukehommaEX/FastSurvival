@@ -1,0 +1,17 @@
+DesignComplexSurvival 0.4.0, FastSurvival 2.0.0.9000
+PASS  gs_spend (R/gs_spend.R, MD5 5d35c4f7423a64685b0af4c04935488c) -> gsspend_fast (R/gsspend_fast.R)
+PASS  gs_bounds (R/gs_bounds.R, MD5 55b7e4d631cea94695b888136594de75) -> .gs_bounds (R/dot-gs_bounds.R)
+PASS  gs_prob (R/gs_prob.R, MD5 19e46eca7f15062164783f48f4019870) -> gsprob_fast (R/gsprob_fast.R)
+PASS  .solve_upper (R/solve_upper.R, MD5 7481cf914fcac1ec930ab7627d468b2f) -> .solve_upper (R/dot-solve_upper.R)
+PASS  .solve_lower (R/solve_lower.R, MD5 0fb1a39a98374eb05a44d2e2b72f6c83) -> .solve_lower (R/dot-solve_lower.R)
+PASS  .pmvn (R/pmvn.R, MD5 db7982d1c1e943445222aacb1550379e) -> .pmvn (R/dot-pmvn.R)
+PASS  .pmvn_genz (R/pmvn_genz.R, MD5 68fa1d6ccf190f298f07fccd757eb395) -> .pmvn_genz (R/dot-pmvn_genz.R)
+PASS  .is_markov (R/is_markov.R, MD5 417d23b1fe416cc11bf9c05bf7031d6a) -> .is_markov (R/dot-is_markov.R)
+PASS  .recycled_upper (R/recycled_upper.R, MD5 255e548f23efc4407801049eb5a000af) -> .recycled_upper (R/dot-recycled_upper.R)
+PASS  .check_prob (R/check_prob.R, MD5 d845bc9f423dd2aed5884a460436381a) -> .check_prob (R/dot-check_prob.R)
+PASS  .check_info_frac (R/check_info_frac.R, MD5 351b0701e01f3ea4eeacf01bce7df077) -> .check_info_frac (R/dot-check_info_frac.R)
+PASS  .check_sigma (R/check_sigma.R, MD5 77fb6d1eab3f52aafb413c850dfbba90) -> .check_sigma (R/dot-check_sigma.R)
+PASS  .plot_args (R/plot_args.R, MD5 26106c774a14014a298dd9e311e201ff) -> .plot_args (R/dot-plot_args.R)
+PASS  .plot_colors (R/plot_colors.R, MD5 e413d8566587b06975d95f6a4ae516e5) -> .plot_colors (R/dot-plot_colors.R)
+14 ported functions: 14 PASS, 0 FAIL
+Self-check: a one-character change was reported as FAIL for 14 of 14 functions (in each package): OK

@@ -139,6 +139,27 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// graphtest_core
+List graphtest_core(const NumericMatrix& z, const NumericMatrix& time, const IntegerVector& hyp, const IntegerVector& look, const IntegerVector& nlook, const NumericVector& keys, const NumericMatrix& bounds, const bool look_back, const int fut_hyp, const NumericVector& fut_bound, const IntegerVector& rows);
+RcppExport SEXP _FastSurvival_graphtest_core(SEXP zSEXP, SEXP timeSEXP, SEXP hypSEXP, SEXP lookSEXP, SEXP nlookSEXP, SEXP keysSEXP, SEXP boundsSEXP, SEXP look_backSEXP, SEXP fut_hypSEXP, SEXP fut_boundSEXP, SEXP rowsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type z(zSEXP);
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type time(timeSEXP);
+    Rcpp::traits::input_parameter< const IntegerVector& >::type hyp(hypSEXP);
+    Rcpp::traits::input_parameter< const IntegerVector& >::type look(lookSEXP);
+    Rcpp::traits::input_parameter< const IntegerVector& >::type nlook(nlookSEXP);
+    Rcpp::traits::input_parameter< const NumericVector& >::type keys(keysSEXP);
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type bounds(boundsSEXP);
+    Rcpp::traits::input_parameter< const bool >::type look_back(look_backSEXP);
+    Rcpp::traits::input_parameter< const int >::type fut_hyp(fut_hypSEXP);
+    Rcpp::traits::input_parameter< const NumericVector& >::type fut_bound(fut_boundSEXP);
+    Rcpp::traits::input_parameter< const IntegerVector& >::type rows(rowsSEXP);
+    rcpp_result_gen = Rcpp::wrap(graphtest_core(z, time, hyp, look, nlook, keys, bounds, look_back, fut_hyp, fut_bound, rows));
+    return rcpp_result_gen;
+END_RCPP
+}
 // km_core
 NumericVector km_core(const NumericVector& t_sorted, const NumericVector& e_sorted, double t_eval);
 RcppExport SEXP _FastSurvival_km_core(SEXP t_sortedSEXP, SEXP e_sortedSEXP, SEXP t_evalSEXP) {
@@ -420,6 +441,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_FastSurvival_combo_logrank_core", (DL_FUNC) &_FastSurvival_combo_logrank_core, 5},
     {"_FastSurvival_cox_core", (DL_FUNC) &_FastSurvival_cox_core, 6},
     {"_FastSurvival_cutoff_core", (DL_FUNC) &_FastSurvival_cutoff_core, 11},
+    {"_FastSurvival_graphtest_core", (DL_FUNC) &_FastSurvival_graphtest_core, 11},
     {"_FastSurvival_km_core", (DL_FUNC) &_FastSurvival_km_core, 3},
     {"_FastSurvival_logrank_core", (DL_FUNC) &_FastSurvival_logrank_core, 3},
     {"_FastSurvival_medsurv_core", (DL_FUNC) &_FastSurvival_medsurv_core, 5},

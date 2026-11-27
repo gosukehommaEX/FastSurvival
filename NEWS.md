@@ -1,5 +1,49 @@
 # FastSurvival (development version)
 
+## New features
+
+* Group sequential bounds. `gsspend_fast()` gives the cumulative error spent
+  by the Lan-DeMets O'Brien-Fleming and Pocock type, Hwang-Shih-DeCani,
+  Kim-DeMets power and user-defined spending functions. `gsbound_fast()`
+  computes efficacy bounds by alpha spending and fixed or beta-spending
+  futility bounds, binding or non-binding, for statistics with a multivariate
+  normal distribution, and bounds of Haybittle-Peto type
+  (`sf_eff = "HP"`). `gsprob_fast()` computes the probabilities of stopping
+  at each look. The bounds have `print()` and `plot()` methods (Z, nominal
+  p-value and hazard ratio scales). The computation is that of `gs_spend()`,
+  `gs_bounds()` and `gs_prob()` of the DesignComplexSurvival package, which
+  has the same author, so that the two packages give the same bounds;
+  `tools/dcs_port/check_port.py` in the development repository checks that
+  the code is the same.
+* `simbound_fast()` determines efficacy bounds by alpha spending from trials
+  simulated under the null hypothesis, for statistics whose values at the
+  looks are not jointly normal with the correlation of independent
+  increments, such as the max-combo test.
+* `inst/validation/validate_bounds.R` compares the bounds with
+  DesignComplexSurvival, gsDesign, rpact, lrstat and gsDesign2.
+* Graphical multiple testing in simulated group sequential trials.
+  `graph_fast()` defines the initial weights and the transition matrix of a
+  Bonferroni-based graphical procedure (Bretz et al. 2009), and
+  `graphtest_fast()` applies the procedure with group sequential tests of
+  each hypothesis (Maurer and Bretz 2013) to every simulated trial, with the
+  levels passed on after each rejection and the hypotheses tested again at
+  the same analysis, hypotheses that start with level 0, an optional look
+  back at earlier looks, and an optional futility stop. The hypotheses can
+  be endpoints, comparisons of arms with a common control, or populations,
+  each with its own statistic (a Z statistic or a one-sided p-value), its own
+  spending function and its own analyses, which are ordered by their calendar
+  times in each trial. The bounds of each level are computed once, and the
+  decisions are made in C++. The procedure with recycling between two
+  endpoints of DesignComplexSurvival is a special case, and the tests compare
+  the rejection probabilities with its `gs_prob_mtp()`.
+
+## Other changes
+
+* DesignComplexSurvival is now on CRAN. It is a suggested package (the tests
+  of `gsbound_fast()` compare the bounds with it), and the links to it in
+  `?simdata_fast`, the treatment-switching vignette and `inst/validation/`
+  point to CRAN.
+
 # FastSurvival 2.0.0
 
 ## Breaking changes
@@ -108,7 +152,7 @@
   (`switch.aft.factor`). The data of a call without these arguments are
   unchanged. The rules follow the multistate model of the
   DesignComplexSurvival package
-  (<https://github.com/gosukehommaEX/DesignComplexSurvival>), and
+  (<https://CRAN.R-project.org/package=DesignComplexSurvival>), and
   `inst/validation/validate_switching.R` checks the simulated data against its
   analytic values and against independent simulations in Python.
 

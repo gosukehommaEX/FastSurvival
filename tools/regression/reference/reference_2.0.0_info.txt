@@ -1,0 +1,2 @@
+reference_2.0.0.rds df781bf013608529a688b1630069acfb
+created 2026-11-27 23:48:29 JST with FastSurvival 2.0.0 and R version 4.6.1 (2026-06-24 ucrt)

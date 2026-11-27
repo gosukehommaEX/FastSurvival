@@ -2,6 +2,7 @@ AHR
 AHSW
 Aalen
 Allison
+arXiv
 Augustin
 BMC
 Biometrical
@@ -11,6 +12,7 @@ Biopharmaceutical
 Blettner
 Bluhmki
 Bonferroni
+Brannath
 Breslow
 Bretz
 Burman
@@ -21,6 +23,7 @@ Codecov
 Claggett
 Collett
 DAH
+DeCani
 DeMets
 DesignComplexSurvival
 Donner
@@ -40,16 +43,22 @@ GenzBretz
 Glimm
 González
 Grambsch
+graphicalMCP
+graphMTP
 Gravestock
 Halabi
 Hansen
+Haybittle
 Hayter
 Herrmann
+Holm
 Horiguchi
+Hwang
 JAMA
 Kalbfleisch
 Kaplan
 Karrison
+Kim
 Kitchin
 Korn
 Kruskal
@@ -57,6 +66,7 @@ Kuriki
 Labour
 Lachin
 Lan
+Le
 MRCT
 MRCTs
 Magirr
@@ -76,6 +86,7 @@ Pauly
 Pepe
 Peto
 Pocock
+Posch
 Raphson
 RMST
 RPSFT
@@ -87,6 +98,7 @@ Robins
 Roychoudhury
 Royston
 Schoenfeld
+Shih
 Silverman
 Springer
 Stata
@@ -105,6 +117,7 @@ WKM
 WMST
 Weibull
 Xoroshiro
+Yi
 Zhang
 Zou
 ahr

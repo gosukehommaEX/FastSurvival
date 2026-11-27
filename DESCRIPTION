@@ -30,7 +30,14 @@ Description: Provides fast alternatives to standard survival analysis functions
     (analysis_fast()), compares several experimental arms with a shared
     control (pairwise_fast()), applies treatment switching at progression or
     after an interim analysis (switch_fast()), and aggregates operating
-    characteristics (simsummary_fast()). A visualization layer assembles
+    characteristics (simsummary_fast()). Group sequential efficacy and
+    futility bounds are computed by alpha and beta spending
+    (gsbound_fast()), also from trials simulated under the null hypothesis
+    (simbound_fast()), together with their stopping probabilities
+    (gsprob_fast()). A graphical multiple testing procedure with group
+    sequential tests (graph_fast(), graphtest_fast()) is applied to every
+    simulated trial, for several endpoints, arms, or populations. A
+    visualization layer assembles
     design-stage scenarios (gen_scenario_fast()) and builds analysis-stage
     Kaplan-Meier curves (kmcurve_fast()), each with plot and print methods.
     All functions are designed for repeated
@@ -58,6 +65,7 @@ LinkingTo:
     Rcpp,
     dqrng (>= 0.4.0)
 Suggests:
+    DesignComplexSurvival (>= 0.4.0),
     survival,
     survRM2,
     survAH,

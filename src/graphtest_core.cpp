@@ -1,0 +1,68 @@
+// [[Rcpp::plugins(cpp11)]]
+#include <Rcpp.h>
+#include "graphtest_algo.h"
+using namespace Rcpp;
+
+// Rcpp interface of the graphical procedure of graphtest_algo.h for the
+// trials in 'rows' (0-based rows of z and time).
+//
+// z, time   nsim x ncol matrices (statistics on the benefit-positive scale,
+//           NaN when missing; calendar time of the analysis, Inf when the
+//           look was not reached)
+// hyp, look hypothesis (0-based) and look (0-based) of each column
+// nlook     number of looks of each hypothesis
+// keys      computed sets J (bit masks, stored as doubles to hold up to 52
+//           hypotheses exactly; graphtest_fast() allows at most 30)
+// bounds    length(keys) x ncol matrix of the bounds of each set
+// fut_hyp   hypothesis with the futility rule (0-based), -1 for none
+// fut_bound futility bound at each look of fut_hyp (-Inf for none)
+//
+// Returns a list with, for each trial of 'rows': rej_col, rej_at (columns,
+// 0-based, -1 for none) and rej_set (set J before the rejection) as
+// length(rows) x m matrices, fut_col (column of the futility stop) and
+// missing (a set J that is needed and not in 'keys', -1 for none; the other
+// results of such a trial are incomplete).
+// [[Rcpp::export]]
+List graphtest_core(const NumericMatrix& z, const NumericMatrix& time,
+                    const IntegerVector& hyp, const IntegerVector& look,
+                    const IntegerVector& nlook, const NumericVector& keys,
+                    const NumericMatrix& bounds, const bool look_back,
+                    const int fut_hyp, const NumericVector& fut_bound,
+                    const IntegerVector& rows) {
+  graphtest::Design d;
+  d.m = nlook.size();
+  d.ncol = z.ncol();
+  d.hyp.assign(hyp.begin(), hyp.end());
+  d.look.assign(look.begin(), look.end());
+  d.nlook.assign(nlook.begin(), nlook.end());
+  d.look_back = look_back;
+  d.fut_hyp = fut_hyp;
+  d.fut_bound.assign(fut_bound.begin(), fut_bound.end());
+  const int nkeys = keys.size();
+  d.bounds.resize(static_cast<size_t>(nkeys) * d.ncol);
+  for (int r = 0; r < nkeys; ++r) {
+    d.row_of[static_cast<long long>(keys[r])] = r;
+    for (int c = 0; c < d.ncol; ++c) d.bounds[static_cast<size_t>(r) * d.ncol + c] = bounds(r, c);
+  }
+  const int n = rows.size();
+  IntegerMatrix rej_col(n, d.m), rej_at(n, d.m);
+  NumericMatrix rej_set(n, d.m);
+  IntegerVector fut_col(n);
+  NumericVector missing(n);
+  std::vector<double> zr(d.ncol), tr(d.ncol);
+  for (int q = 0; q < n; ++q) {
+    const int s = rows[q];
+    for (int c = 0; c < d.ncol; ++c) { zr[c] = z(s, c); tr[c] = time(s, c); }
+    graphtest::TrialResult res = graphtest::run_trial(d, zr.data(), tr.data());
+    for (int i = 0; i < d.m; ++i) {
+      rej_col(q, i) = res.rej_col[i];
+      rej_at(q, i) = res.rej_at[i];
+      rej_set(q, i) = static_cast<double>(res.rej_set[i]);
+    }
+    fut_col[q] = res.fut_col;
+    missing[q] = static_cast<double>(res.missing);
+  }
+  return List::create(_["rej_col"] = rej_col, _["rej_at"] = rej_at,
+                      _["rej_set"] = rej_set, _["fut_col"] = fut_col,
+                      _["missing"] = missing);
+}

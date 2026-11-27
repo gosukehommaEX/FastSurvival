@@ -277,7 +277,7 @@ default (`switch.clock = "reset"`) or of the time since randomization
 (`switch.clock = "forward"`), and `h12.switch.clock` sets whether the
 post-switch hazard is measured from the switch or on the same clock. The rules
 follow the multistate model of the
-[DesignComplexSurvival](https://github.com/gosukehommaEX/DesignComplexSurvival)
+[DesignComplexSurvival](https://CRAN.R-project.org/package=DesignComplexSurvival)
 package; the script
 `validation/validate_switching.R` of the installed package compares the data
 of `simdata_fast()` with its analytic values and with independent simulations

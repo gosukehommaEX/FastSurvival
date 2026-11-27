@@ -1,0 +1,493 @@
+"key","file","index","desc","status","n_calls","deterministic","checked"
+"test-ahr_fast.R#001","test-ahr_fast.R",1,"ahr_fast returns a well-formed object","ok",1,TRUE,TRUE
+"test-ahr_fast.R#002","test-ahr_fast.R",2,"point estimate matches the independent reference","ok",1,TRUE,TRUE
+"test-ahr_fast.R#003","test-ahr_fast.R",3,"direct variance matches the literal reference","ok",1,TRUE,TRUE
+"test-ahr_fast.R#004","test-ahr_fast.R",4,"inference quantities are internally consistent","ok",2,TRUE,TRUE
+"test-ahr_fast.R#005","test-ahr_fast.R",5,"estimate recovers the true hazard ratio under proportional hazards","ok",1,TRUE,TRUE
+"test-ahr_fast.R#006","test-ahr_fast.R",6,"swapping group labels inverts the average hazard ratio","ok",2,TRUE,TRUE
+"test-ahr_fast.R#007","test-ahr_fast.R",7,"presorted gives identical results","ok",2,TRUE,TRUE
+"test-ahr_fast.R#008","test-ahr_fast.R",8,"factor group and default tau work","ok",1,TRUE,TRUE
+"test-ahr_fast.R#009","test-ahr_fast.R",9,"input validation catches bad arguments","ok",0,TRUE,FALSE
+"test-ahr_fast.R#010","test-ahr_fast.R",10,"tied event times across groups follow the AHR package convention","ok",2,TRUE,TRUE
+"test-ahr_fast.R#011","test-ahr_fast.R",11,"without ties, exchanging the reference gives the reciprocal","ok",2,TRUE,TRUE
+"test-ahr_fast.R#012","test-ahr_fast.R",12,"ahr_fast warns when a supplied tau exceeds the observed follow-up","ok",2,TRUE,TRUE
+"test-ahr_fast.R#013","test-ahr_fast.R",13,"ahr_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-ahr_fast.R#014","test-ahr_fast.R",14,"ahr_fast: event values are validated before conversion","ok",0,TRUE,FALSE
+"test-ahr_fast.R#015","test-ahr_fast.R",15,"ahr_fast: the formula interface gives the vector result","ok",2,TRUE,TRUE
+"test-ahr_fast.R#016","test-ahr_fast.R",16,"ahr_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-ahr_fast.R#017","test-ahr_fast.R",17,"ahr_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-ahsw_fast.R#001","test-ahsw_fast.R",1,"core average hazard and variances match the pure-R reference","ok",0,TRUE,FALSE
+"test-ahsw_fast.R#002","test-ahsw_fast.R",2,"per-group average hazard matches the pure-R reference","ok",1,TRUE,TRUE
+"test-ahsw_fast.R#003","test-ahsw_fast.R",3,"RAH and DAH match the pure-R reference contrasts","ok",1,TRUE,TRUE
+"test-ahsw_fast.R#004","test-ahsw_fast.R",4,"confidence interval endpoints match the pure-R reference","ok",1,TRUE,TRUE
+"test-ahsw_fast.R#005","test-ahsw_fast.R",5,"presorted = TRUE matches presorted = FALSE","ok",2,TRUE,TRUE
+"test-ahsw_fast.R#006","test-ahsw_fast.R",6,"character and factor group give the same result as numeric","ok",3,TRUE,TRUE
+"test-ahsw_fast.R#007","test-ahsw_fast.R",7,"attributes record tau, conf.level, and control","ok",1,TRUE,TRUE
+"test-ahsw_fast.R#008","test-ahsw_fast.R",8,"non-positive tau raises an error","ok",0,TRUE,FALSE
+"test-ahsw_fast.R#009","test-ahsw_fast.R",9,"mismatched input lengths raise an error","ok",0,TRUE,FALSE
+"test-ahsw_fast.R#010","test-ahsw_fast.R",10,"estimates and p-values match survAH::ah2 when available","ok",1,TRUE,TRUE
+"test-ahsw_fast.R#011","test-ahsw_fast.R",11,"ahsw_fast warns when tau exceeds the observed follow-up","ok",2,TRUE,TRUE
+"test-ahsw_fast.R#012","test-ahsw_fast.R",12,"ahsw_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-ahsw_fast.R#013","test-ahsw_fast.R",13,"ahsw_fast: the formula interface gives the vector result","ok",2,TRUE,TRUE
+"test-ahsw_fast.R#014","test-ahsw_fast.R",14,"ahsw_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-ahsw_fast.R#015","test-ahsw_fast.R",15,"ahsw_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-analysis_fast.R#001","test-analysis_fast.R",1,"analysis_fast: required inputs and statistic selection are validated","ok",1,TRUE,TRUE
+"test-analysis_fast.R#002","test-analysis_fast.R",2,"analysis_fast logrank/coxph match per-cell wrappers (time looks)","ok",50,TRUE,TRUE
+"test-analysis_fast.R#003","test-analysis_fast.R",3,"analysis_fast rmst/km/ahsw match per-cell wrappers (event looks)","ok",74,TRUE,TRUE
+"test-analysis_fast.R#004","test-analysis_fast.R",4,"analysis_fast weighted log-rank matches survdiff_fast (FH, mwlrt)","ok",27,TRUE,TRUE
+"test-analysis_fast.R#005","test-analysis_fast.R",5,"analysis_fast max-combo matches maxcombo_fast","ok",12,TRUE,TRUE
+"test-analysis_fast.R#006","test-analysis_fast.R",6,"analysis_fast by.subgroup produces correct long-form populations","ok",3,TRUE,TRUE
+"test-analysis_fast.R#007","test-analysis_fast.R",7,"analysis_fast stratified log-rank matches survdiff_fast with strata","ok",3,TRUE,TRUE
+"test-analysis_fast.R#008","test-analysis_fast.R",8,"analysis_fast medsurv/wkm/wmst match per-cell wrappers (event looks)","ok",71,TRUE,TRUE
+"test-analysis_fast.R#009","test-analysis_fast.R",9,"analysis_fast rmw and ahr match rmw_fast and ahr_fast (time looks)","ok",83,TRUE,TRUE
+"test-analysis_fast.R#010","test-analysis_fast.R",10,"analysis_fast: new statistic arguments are validated","ok",1,TRUE,TRUE
+"test-analysis_fast.R#011","test-analysis_fast.R",11,"analysis_fast milestone and ahsw p-values follow side as the wrappers do","ok",22,TRUE,TRUE
+"test-analysis_fast.R#012","test-analysis_fast.R",12,"analysis_fast validates group, control, event coding, and looks","ok",1,TRUE,TRUE
+"test-analysis_fast.R#013","test-analysis_fast.R",13,"analysis_fast handles factor and character subgroup columns","ok",4,TRUE,TRUE
+"test-analysis_fast.R#014","test-analysis_fast.R",14,"analysis_fast stratified coxph matches coxph_fast with strata","ok",10,TRUE,TRUE
+"test-analysis_fast.R#015","test-analysis_fast.R",15,"analysis_fast cutoff.looks matches per-cell wrappers at per-simulation cutoffs","ok",42,TRUE,TRUE
+"test-analysis_fast.R#016","test-analysis_fast.R",16,"analysis_fast cutoff.looks matches rows by name and validates input","ok",4,TRUE,TRUE
+"test-analysis_fast.R#017","test-analysis_fast.R",17,"analysis_fast max-combo with two or three weights matches maxcombo_fast on both sides","ok",29,TRUE,TRUE
+"test-analysis_fast.R#018","test-analysis_fast.R",18,"analysis_fast max-combo with mc.alpha keeps the decisions and bounds the p-values","ok",9,TRUE,TRUE
+"test-analysis_fast.R#019","test-analysis_fast.R",19,"analysis_fast: an event target beyond the integer range is not reached","ok",2,TRUE,TRUE
+"test-analysis_fast.R#020","test-analysis_fast.R",20,"analysis_fast: wkm is NA at an unreached look with infinite times","ok",2,TRUE,TRUE
+"test-analysis_fast.R#021","test-analysis_fast.R",21,"analysis_fast: medsurv is NA when a median at 0.5 runs up to Inf","ok",1,TRUE,TRUE
+"test-analysis_fast.R#022","test-analysis_fast.R",22,"analysis_fast: mwlrt is not capped when the pooled curve reaches 0 before t_star","ok",2,TRUE,TRUE
+"test-analysis_fast.R#023","test-analysis_fast.R",23,"analysis_fast: tte must be non-negative and -0 is treated as 0","ok",2,TRUE,TRUE
+"test-analysis_fast.R#024","test-analysis_fast.R",24,"analysis_fast: no warning when tau exceeds the follow-up at a look","ok",3,TRUE,TRUE
+"test-analysis_fast.R#025","test-analysis_fast.R",25,"analysis_fast: conf.level applies to every confidence interval","ok",6,TRUE,TRUE
+"test-analysis_fast.R#026","test-analysis_fast.R",26,"analysis_fast: ahsw reports finite average hazards as ahsw_fast does","ok",2,TRUE,TRUE
+"test-analysis_fast.R#027","test-analysis_fast.R",27,"analysis_fast: several strata columns do not merge on their labels","ok",2,TRUE,TRUE
+"test-analysis_fast.R#028","test-analysis_fast.R",28,"analysis_fast: further arguments are validated","ok",1,TRUE,TRUE
+"test-analysis_fast.R#029","test-analysis_fast.R",29,"analysis_fast coxph follows ties and matches coxph_fast","ok",11,TRUE,TRUE
+"test-analysis_fast.R#030","test-analysis_fast.R",30,"analysis_fast gives NA and one warning for a non-converged Cox fit","error: No packages loaded with pkgload",2,TRUE,FALSE
+"test-analysis_fast.R#031","test-analysis_fast.R",31,"analysis_fast: cutoff.looks can be a function of the data","ok",5,TRUE,TRUE
+"test-analysis_fast.R#032","test-analysis_fast.R",32,"analysis_fast: tte.col and event.col select the endpoint","ok",9,TRUE,TRUE
+"test-analysis_fast.R#033","test-analysis_fast.R",33,"analysis_fast: tte.col and event.col keep the subgroup columns","ok",3,TRUE,TRUE
+"test-analysis_fast.R#034","test-analysis_fast.R",34,"analysis_fast: tte.col and event.col are validated","ok",1,TRUE,TRUE
+"test-as.data.frame.fastsurv.R#001","test-as.data.frame.fastsurv.R",1,"as.data.frame.fastsurv gives the same columns for every result","ok",15,TRUE,TRUE
+"test-as.data.frame.fastsurv.R#002","test-as.data.frame.fastsurv.R",2,"as.data.frame.fastsurv reports the elements of the estimates","ok",6,TRUE,TRUE
+"test-as.data.frame.fastsurv.R#003","test-as.data.frame.fastsurv.R",3,"as.data.frame.fastsurv: ratios on the log scale and derived SEs","ok",4,TRUE,TRUE
+"test-as.data.frame.fastsurv.R#004","test-as.data.frame.fastsurv.R",4,"as.data.frame.fastsurv: milestone survival by method","ok",3,TRUE,TRUE
+"test-as.data.frame.fastsurv.R#005","test-as.data.frame.fastsurv.R",5,"as.data.frame.fastsurv: tests carry the statistic and p-value","ok",4,TRUE,TRUE
+"test-as.data.frame.fastsurv.R#006","test-as.data.frame.fastsurv.R",6,"as.data.frame.fastsurv: two-sided log-rank p-value of survival","ok",1,TRUE,TRUE
+"test-as.data.frame.fastsurv.R#007","test-as.data.frame.fastsurv.R",7,"as.data.frame.fastsurv keeps a row for an unavailable estimate","ok",1,TRUE,TRUE
+"test-as.data.frame.kmcurve_fast.R#001","test-as.data.frame.kmcurve_fast.R",1,"as.data.frame.kmcurve_fast matches a hand calculation","ok",1,TRUE,TRUE
+"test-as.data.frame.kmcurve_fast.R#002","test-as.data.frame.kmcurve_fast.R",2,"as.data.frame.kmcurve_fast agrees with the curves of the object","ok",1,TRUE,TRUE
+"test-as.data.frame.kmcurve_fast.R#003","test-as.data.frame.kmcurve_fast.R",3,"as.data.frame.kmcurve_fast matches survival::survfit","ok",1,TRUE,TRUE
+"test-coef.fastsurv.R#001","test-coef.fastsurv.R",1,"coef.fastsurv returns the estimates named by term","ok",5,TRUE,TRUE
+"test-coef.fastsurv.R#002","test-coef.fastsurv.R",2,"coef.fastsurv gives an error for a test without an estimate","ok",3,TRUE,TRUE
+"test-confint.fastsurv.R#001","test-confint.fastsurv.R",1,"confint.fastsurv returns the limits in the layout of stats","ok",2,TRUE,TRUE
+"test-confint.fastsurv.R#002","test-confint.fastsurv.R",2,"confint.fastsurv selects estimates with parm","ok",2,TRUE,TRUE
+"test-coxph_fast.R#001","test-coxph_fast.R",1,"coxph_fast returns named vector of length 5","ok",1,TRUE,TRUE
+"test-coxph_fast.R#002","test-coxph_fast.R",2,"coxph_fast exp(coef) is positive","ok",1,TRUE,TRUE
+"test-coxph_fast.R#003","test-coxph_fast.R",3,"coxph_fast CI lower <= exp(coef) <= upper","ok",1,TRUE,TRUE
+"test-coxph_fast.R#004","test-coxph_fast.R",4,"coxph_fast coef = log(exp(coef))","ok",1,TRUE,TRUE
+"test-coxph_fast.R#005","test-coxph_fast.R",5,"coxph_fast presorted=TRUE and presorted=FALSE agree","ok",2,TRUE,TRUE
+"test-coxph_fast.R#006","test-coxph_fast.R",6,"coxph_fast conf.level argument changes CI label names","ok",1,TRUE,TRUE
+"test-coxph_fast.R#007","test-coxph_fast.R",7,"coxph_fast handles factor group correctly","ok",1,TRUE,TRUE
+"test-coxph_fast.R#008","test-coxph_fast.R",8,"coxph_fast agrees with survival::coxph() (estimate and SE)","ok",8,TRUE,TRUE
+"test-coxph_fast.R#009","test-coxph_fast.R",9,"coxph_fast reproduces Therneau and Grambsch (2000), Appendix E","ok",2,TRUE,TRUE
+"test-coxph_fast.R#010","test-coxph_fast.R",10,"coxph_fast returns NA when the estimate is infinite","ok",4,TRUE,TRUE
+"test-coxph_fast.R#011","test-coxph_fast.R",11,"coxph_fast converges when steps must be halved","ok",1,TRUE,TRUE
+"test-coxph_fast.R#012","test-coxph_fast.R",12,"coxph_fast returns NA with a warning when the iteration fails","error: No packages loaded with pkgload",0,TRUE,FALSE
+"test-coxph_fast.R#013","test-coxph_fast.R",13,"coxph_fast records the fit and validates ties","ok",2,TRUE,TRUE
+"test-coxph_fast.R#014","test-coxph_fast.R",14,"coxph_fast returns all-NA when no events","ok",1,TRUE,TRUE
+"test-coxph_fast.R#015","test-coxph_fast.R",15,"coxph_fast stops when input lengths differ","ok",0,TRUE,FALSE
+"test-coxph_fast.R#016","test-coxph_fast.R",16,"coxph_fast validates event coding, group levels, and conf.level","ok",0,TRUE,FALSE
+"test-coxph_fast.R#017","test-coxph_fast.R",17,"cox_core reproduces a stratified hand calculation","ok",1,TRUE,TRUE
+"test-coxph_fast.R#018","test-coxph_fast.R",18,"a single stratum gives the unstratified estimate","ok",2,TRUE,TRUE
+"test-coxph_fast.R#019","test-coxph_fast.R",19,"stratified coxph_fast agrees with survival::coxph(strata())","ok",2,TRUE,TRUE
+"test-coxph_fast.R#020","test-coxph_fast.R",20,"stratified coxph_fast does not depend on the row order","ok",3,TRUE,TRUE
+"test-coxph_fast.R#021","test-coxph_fast.R",21,"stratified coxph_fast validates strata","ok",0,TRUE,FALSE
+"test-coxph_fast.R#022","test-coxph_fast.R",22,"coxph_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-coxph_fast.R#023","test-coxph_fast.R",23,"coxph_fast: the formula interface gives the vector result","ok",9,TRUE,TRUE
+"test-coxph_fast.R#024","test-coxph_fast.R",24,"coxph_fast: the formula interface passes every argument","ok",4,TRUE,TRUE
+"test-coxph_fast.R#025","test-coxph_fast.R",25,"coxph_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-cutoff_fast.R#001","test-cutoff_fast.R",1,"cutoff_fast: event looks equal the calendar time of the target event","ok",2,TRUE,TRUE
+"test-cutoff_fast.R#002","test-cutoff_fast.R",2,"cutoff_fast: event looks reproduce analysis_fast event.looks","ok",4,TRUE,TRUE
+"test-cutoff_fast.R#003","test-cutoff_fast.R",3,"cutoff_fast: an unmet target is NA unless capped by max.time","ok",5,TRUE,TRUE
+"test-cutoff_fast.R#004","test-cutoff_fast.R",4,"cutoff_fast: combined rules follow min(max(...), max.time)","ok",9,TRUE,TRUE
+"test-cutoff_fast.R#005","test-cutoff_fast.R",5,"cutoff_fast: event.subset counts only the selected rows","ok",2,TRUE,TRUE
+"test-cutoff_fast.R#006","test-cutoff_fast.R",6,"cutoff_fast: a matrix of event targets is applied per simulation","ok",2,TRUE,TRUE
+"test-cutoff_fast.R#007","test-cutoff_fast.R",7,"cutoff_fast: events can be counted on another endpoint","ok",2,TRUE,TRUE
+"test-cutoff_fast.R#008","test-cutoff_fast.R",8,"cutoff_fast: agrees with simtrial::get_analysis_date","ok",2,TRUE,TRUE
+"test-cutoff_fast.R#009","test-cutoff_fast.R",9,"cutoff_fast: input validation","ok",1,TRUE,TRUE
+"test-cutoff_fast.R#010","test-cutoff_fast.R",10,"cutoff_fast: a later look before the previous one gives a warning","ok",3,TRUE,TRUE
+"test-cutoff_fast.R#011","test-cutoff_fast.R",11,"cutoff_fast: the time and event columns are validated","ok",1,TRUE,TRUE
+"test-fastsurv_formula.R#001","test-fastsurv_formula.R",1,"fastsurv_formula reads Surv(time, event) ~ group from data","ok",0,TRUE,FALSE
+"test-fastsurv_formula.R#002","test-fastsurv_formula.R",2,"fastsurv_formula accepts the forms of Surv() for right censoring","ok",0,TRUE,FALSE
+"test-fastsurv_formula.R#003","test-fastsurv_formula.R",3,"fastsurv_formula combines several strata without merging them","ok",0,TRUE,FALSE
+"test-fastsurv_formula.R#004","test-fastsurv_formula.R",4,"fastsurv_formula rejects formulas outside the supported forms","ok",0,TRUE,FALSE
+"test-fastsurv_formula.R#005","test-fastsurv_formula.R",5,"fastsurv_formula checks the data and the other arguments","ok",0,TRUE,FALSE
+"test-fastsurv_formula.R#006","test-fastsurv_formula.R",6,"fastsurv_formula points a status coded 1 and 2 to status == 2","ok",0,TRUE,FALSE
+"test-gen_scenario_fast.R#001","test-gen_scenario_fast.R",1,"gen_scenario_fast merges shared and scenario arguments","ok",2,TRUE,TRUE
+"test-gen_scenario_fast.R#002","test-gen_scenario_fast.R",2,"gen_scenario_fast resolves labels in the documented order","ok",2,TRUE,TRUE
+"test-gen_scenario_fast.R#003","test-gen_scenario_fast.R",3,"gen_scenario_fast arguments reproduce a direct simdata_fast call","ok",3,TRUE,TRUE
+"test-gen_scenario_fast.R#004","test-gen_scenario_fast.R",4,"gen_scenario_fast analytic helpers match hand calculations","ok",1,TRUE,TRUE
+"test-gen_scenario_fast.R#005","test-gen_scenario_fast.R",5,"gen_scenario_fast validates its input","ok",0,TRUE,FALSE
+"test-gen_scenario_fast.R#006","test-gen_scenario_fast.R",6,"gen_scenario_fast: a scenario median replaces a shared hazard","ok",3,TRUE,TRUE
+"test-km_risk_counts.R#001","test-km_risk_counts.R",1,"km_risk_counts counts the subjects at risk (hand calculation)","ok",3,TRUE,TRUE
+"test-km_risk_counts.R#002","test-km_risk_counts.R",2,"km_risk_counts matches survival::survfit","ok",1,TRUE,TRUE
+"test-kmcurve_fast.R#001","test-kmcurve_fast.R",1,"kmcurve_fast builds a correct two-group object","ok",1,TRUE,TRUE
+"test-kmcurve_fast.R#002","test-kmcurve_fast.R",2,"kmcurve_fast supports the single-group case","ok",2,TRUE,TRUE
+"test-kmcurve_fast.R#003","test-kmcurve_fast.R",3,"kmcurve_fast validates its arguments","ok",0,TRUE,FALSE
+"test-kmcurve_fast.R#004","test-kmcurve_fast.R",4,"kmcurve_fast matches survival::survfit (survival and SE)","ok",1,TRUE,TRUE
+"test-kmcurve_fast.R#005","test-kmcurve_fast.R",5,"km_ci matches survival::survfit for log and log-log","ok",1,TRUE,TRUE
+"test-kmcurve_fast.R#006","test-kmcurve_fast.R",6,"median read from the curve matches survival::survfit","ok",1,TRUE,TRUE
+"test-kmcurve_fast.R#007","test-kmcurve_fast.R",7,"the printed median follows the survfit step convention","ok",3,TRUE,TRUE
+"test-kmcurve_fast.R#008","test-kmcurve_fast.R",8,"plot and print methods run for both single and two-group objects","ok",2,TRUE,TRUE
+"test-kmcurve_fast.R#009","test-kmcurve_fast.R",9,"kmcurve_fast: time and event are validated","ok",0,TRUE,FALSE
+"test-kmcurve_fast.R#010","test-kmcurve_fast.R",10,"kmcurve_fast: the median is NA when the curve stays at 0.5 up to Inf","ok",1,TRUE,TRUE
+"test-kmcurve_fast.R#011","test-kmcurve_fast.R",11,"kmcurve_fast: missing group values are rejected","ok",0,TRUE,FALSE
+"test-kmcurve_fast.R#012","test-kmcurve_fast.R",12,"kmcurve_fast: the formula interface gives the vector result","ok",5,TRUE,TRUE
+"test-kmcurve_fast.R#013","test-kmcurve_fast.R",13,"kmcurve_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-kmcurve_fast.R#014","test-kmcurve_fast.R",14,"kmcurve_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-maxcombo_fast.R#001","test-maxcombo_fast.R",1,"component U and V match the pure-R reference","ok",0,TRUE,FALSE
+"test-maxcombo_fast.R#002","test-maxcombo_fast.R",2,"first component FH(0,0) reproduces the ordinary log-rank Z","ok",2,TRUE,TRUE
+"test-maxcombo_fast.R#003","test-maxcombo_fast.R",3,"each component Z matches survdiff_fast with the same FH weight","ok",5,TRUE,TRUE
+"test-maxcombo_fast.R#004","test-maxcombo_fast.R",4,"statistic, correlation, and p-value match the pure-R reference","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#005","test-maxcombo_fast.R",5,"two-sided statistic and p-value match the pure-R reference","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#006","test-maxcombo_fast.R",6,"two-sided with two weights matches the pure-R reference","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#007","test-maxcombo_fast.R",7,"two-sided with three weights matches the pure-R reference","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#008","test-maxcombo_fast.R",8,"a single FH weight reduces to the one-sided weighted Z p-value","ok",2,TRUE,TRUE
+"test-maxcombo_fast.R#009","test-maxcombo_fast.R",9,"two-weight TVPACK path matches the pure-R reference","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#010","test-maxcombo_fast.R",10,"presorted = TRUE matches presorted = FALSE","ok",2,TRUE,TRUE
+"test-maxcombo_fast.R#011","test-maxcombo_fast.R",11,"character and factor group give the same result as numeric","ok",3,TRUE,TRUE
+"test-maxcombo_fast.R#012","test-maxcombo_fast.R",12,"attributes record rho, gamma, side, and n","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#013","test-maxcombo_fast.R",13,"the correlation matrix is symmetric with unit diagonal","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#014","test-maxcombo_fast.R",14,"mismatched rho and gamma lengths raise an error","ok",0,TRUE,FALSE
+"test-maxcombo_fast.R#015","test-maxcombo_fast.R",15,"mismatched input lengths raise an error","ok",0,TRUE,FALSE
+"test-maxcombo_fast.R#016","test-maxcombo_fast.R",16,"zero events raise an error","ok",0,TRUE,FALSE
+"test-maxcombo_fast.R#017","test-maxcombo_fast.R",17,"p-value is in a sensible range","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#018","test-maxcombo_fast.R",18,"one-sided p-value matches simtrial::maxcombo when available","ok",1,TRUE,TRUE
+"test-maxcombo_fast.R#019","test-maxcombo_fast.R",19,"maxcombo_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-maxcombo_fast.R#020","test-maxcombo_fast.R",20,"one-sided p-values with singular weight sets match an independent integral","ok",2,TRUE,TRUE
+"test-maxcombo_fast.R#021","test-maxcombo_fast.R",21,"maxcombo_fast: the formula interface gives the vector result","ok",4,TRUE,TRUE
+"test-maxcombo_fast.R#022","test-maxcombo_fast.R",22,"maxcombo_fast: the formula interface passes every argument","ok",4,TRUE,TRUE
+"test-maxcombo_fast.R#023","test-maxcombo_fast.R",23,"maxcombo_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-medsurv_fast.R#001","test-medsurv_fast.R",1,"medsurv_fast returns the expected structure for two groups","ok",1,TRUE,TRUE
+"test-medsurv_fast.R#002","test-medsurv_fast.R",2,"median estimate matches survival::survfit","ok",1,TRUE,TRUE
+"test-medsurv_fast.R#003","test-medsurv_fast.R",3,"difference confidence interval matches diff plus or minus z times se","ok",1,TRUE,TRUE
+"test-medsurv_fast.R#004","test-medsurv_fast.R",4,"one-sided and two-sided p-values are consistent with z","ok",2,TRUE,TRUE
+"test-medsurv_fast.R#005","test-medsurv_fast.R",5,"single-group mode returns a median and confidence interval without a test","ok",1,TRUE,TRUE
+"test-medsurv_fast.R#006","test-medsurv_fast.R",6,"bandwidth affects the standard error but not the median (km method)","ok",2,TRUE,TRUE
+"test-medsurv_fast.R#007","test-medsurv_fast.R",7,"the default bandwidth and the standard error match an independent computation","ok",1,TRUE,TRUE
+"test-medsurv_fast.R#008","test-medsurv_fast.R",8,"input validation works","ok",0,TRUE,FALSE
+"test-medsurv_fast.R#009","test-medsurv_fast.R",9,"type I error is approximately controlled under the null","ok",200,TRUE,TRUE
+"test-medsurv_fast.R#010","test-medsurv_fast.R",10,"the median follows the survfit convention on a flat stretch at 0.5","ok",3,TRUE,TRUE
+"test-medsurv_fast.R#011","test-medsurv_fast.R",11,"medsurv_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-medsurv_fast.R#012","test-medsurv_fast.R",12,"medsurv_fast: a median at 0.5 up to an infinite time is NA","ok",3,TRUE,TRUE
+"test-medsurv_fast.R#013","test-medsurv_fast.R",13,"medsurv_fast: time and event must be numeric and time non-negative","ok",2,TRUE,TRUE
+"test-medsurv_fast.R#014","test-medsurv_fast.R",14,"medsurv_fast: the formula interface gives the vector result","ok",4,TRUE,TRUE
+"test-medsurv_fast.R#015","test-medsurv_fast.R",15,"medsurv_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-medsurv_fast.R#016","test-medsurv_fast.R",16,"medsurv_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-milestone_fast.R#001","test-milestone_fast.R",1,"per-group milestone survival and CI match survfit (all transforms)","ok",3,TRUE,TRUE
+"test-milestone_fast.R#002","test-milestone_fast.R",2,"wald difference interval and statistic are computed correctly","ok",1,TRUE,TRUE
+"test-milestone_fast.R#003","test-milestone_fast.R",3,"MOVER difference interval matches the one-sample recovery formula","ok",2,TRUE,TRUE
+"test-milestone_fast.R#004","test-milestone_fast.R",4,"loglog test statistic equals the variance-stabilised contrast","ok",1,TRUE,TRUE
+"test-milestone_fast.R#005","test-milestone_fast.R",5,"presorted input gives identical results","ok",2,TRUE,TRUE
+"test-milestone_fast.R#006","test-milestone_fast.R",6,"side argument controls the p-value direction","ok",2,TRUE,TRUE
+"test-milestone_fast.R#007","test-milestone_fast.R",7,"input validation catches malformed arguments","ok",0,TRUE,FALSE
+"test-milestone_fast.R#008","test-milestone_fast.R",8,"print returns the object invisibly and produces output","ok",1,TRUE,TRUE
+"test-milestone_fast.R#009","test-milestone_fast.R",9,"milestone_fast gives a zero standard error when a curve reaches zero","ok",1,TRUE,TRUE
+"test-milestone_fast.R#010","test-milestone_fast.R",10,"milestone_fast rejects missing times and groups","ok",0,TRUE,FALSE
+"test-milestone_fast.R#011","test-milestone_fast.R",11,"milestone_fast: an estimate of 1 gives a degenerate one-sample interval","ok",6,TRUE,TRUE
+"test-milestone_fast.R#012","test-milestone_fast.R",12,"milestone_fast: event values are validated before conversion","ok",0,TRUE,FALSE
+"test-milestone_fast.R#013","test-milestone_fast.R",13,"milestone_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-milestone_fast.R#014","test-milestone_fast.R",14,"milestone_fast: the mover statistic inverts the interval at conf.level","ok",8,TRUE,TRUE
+"test-milestone_fast.R#015","test-milestone_fast.R",15,"milestone_fast: a factor event indicator is rejected","ok",2,TRUE,TRUE
+"test-milestone_fast.R#016","test-milestone_fast.R",16,"milestone_fast: the formula interface gives the vector result","ok",7,TRUE,TRUE
+"test-milestone_fast.R#017","test-milestone_fast.R",17,"milestone_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-milestone_fast.R#018","test-milestone_fast.R",18,"milestone_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-pairwise_fast.R#001","test-pairwise_fast.R",1,"pairwise_fast: fixed time.looks produces one block per contrast","ok",2,TRUE,TRUE
+"test-pairwise_fast.R#002","test-pairwise_fast.R",2,"pairwise_fast: fixed-time contrast equals a direct analysis_fast call","ok",3,TRUE,TRUE
+"test-pairwise_fast.R#003","test-pairwise_fast.R",3,"pairwise_fast: Bonferroni multiplies p by the number of contrasts","ok",2,TRUE,TRUE
+"test-pairwise_fast.R#004","test-pairwise_fast.R",4,"pairwise_fast: 'arms' restricts the set of contrasts","ok",2,TRUE,TRUE
+"test-pairwise_fast.R#005","test-pairwise_fast.R",5,"pairwise_fast: event-driven mode shares the primary cutoff","ok",3,TRUE,TRUE
+"test-pairwise_fast.R#006","test-pairwise_fast.R",6,"pairwise_fast: input validation","ok",1,TRUE,TRUE
+"test-pairwise_fast.R#007","test-pairwise_fast.R",7,"pairwise_fast: event-driven dropout and pipeline counts match analysis_fast","ok",3,TRUE,TRUE
+"test-pairwise_fast.R#008","test-pairwise_fast.R",8,"pairwise_fast: event-driven mode keeps strata columns","ok",2,TRUE,TRUE
+"test-pairwise_fast.R#009","test-pairwise_fast.R",9,"pairwise_fast: the adjusted p-value column must be unambiguous","ok",2,TRUE,TRUE
+"test-pairwise_fast.R#010","test-pairwise_fast.R",10,"pairwise_fast: event-driven mode equals re-cutting the data at the primary cutoffs","ok",7,TRUE,TRUE
+"test-pairwise_fast.R#011","test-pairwise_fast.R",11,"pairwise_fast: cutoff.looks analyzes every contrast at the supplied cutoffs","ok",5,TRUE,TRUE
+"test-pairwise_fast.R#012","test-pairwise_fast.R",12,"pairwise_fast: unreached shared cutoffs blank the statistics","ok",3,TRUE,TRUE
+"test-pairwise_fast.R#013","test-pairwise_fast.R",13,"pairwise_fast: cutoff.looks can be a function of the data of all arms","ok",5,TRUE,TRUE
+"test-pairwise_fast.R#014","test-pairwise_fast.R",14,"pairwise_fast: tte.col and event.col select the endpoint","ok",8,TRUE,TRUE
+"test-plot.kmcurve_fast.R#001","test-plot.kmcurve_fast.R",1,"plot.kmcurve_fast draws the number-at-risk table and a band","ok",2,TRUE,TRUE
+"test-plot.scenario_fast.R#001","test-plot.scenario_fast.R",1,"plot.scenario_fast draws the scenarios and restores the layout","ok",2,TRUE,TRUE
+"test-plot.simsummary_fast.R#001","test-plot.simsummary_fast.R",1,"plot.simsummary_fast draws the stopping probabilities","ok",3,TRUE,TRUE
+"test-plot.simsummary_fast.R#002","test-plot.simsummary_fast.R",2,"plot.simsummary_fast rejects incomplete results","ok",3,TRUE,TRUE
+"test-print.ahr_fast.R#001","test-print.ahr_fast.R",1,"print.ahr_fast prints the hazard shares and the average hazard ratio","ok",3,TRUE,TRUE
+"test-print.ahr_fast.R#002","test-print.ahr_fast.R",2,"print.ahr_fast labels the p-value by the side of the test","ok",3,TRUE,TRUE
+"test-print.ahsw_fast.R#001","test-print.ahsw_fast.R",1,"print.ahsw_fast prints the average hazards and contrasts","ok",3,TRUE,TRUE
+"test-print.coxph_fast.R#001","test-print.coxph_fast.R",1,"print.coxph_fast labels the p-value by the side of the test","ok",3,TRUE,TRUE
+"test-print.coxph_fast.R#002","test-print.coxph_fast.R",2,"print.coxph_fast explains an unavailable estimate","ok",1,TRUE,TRUE
+"test-print.kmcurve_fast.R#001","test-print.kmcurve_fast.R",1,"print.kmcurve_fast prints the two-group summary and returns x invisibly","ok",1,TRUE,TRUE
+"test-print.kmcurve_fast.R#002","test-print.kmcurve_fast.R",2,"print.kmcurve_fast prints the one-group summary without a hazard ratio","ok",1,TRUE,TRUE
+"test-print.kmcurve_fast.R#003","test-print.kmcurve_fast.R",3,"print.kmcurve_fast omits the hazard ratio when the estimate is infinite","ok",1,TRUE,TRUE
+"test-print.maxcombo_fast.R#001","test-print.maxcombo_fast.R",1,"print.maxcombo_fast prints the components and the combined test","ok",3,TRUE,TRUE
+"test-print.medsurv_fast.R#001","test-print.medsurv_fast.R",1,"print.medsurv_fast prints the two-group and single-group summaries","ok",3,TRUE,TRUE
+"test-print.medsurv_fast.R#002","test-print.medsurv_fast.R",2,"print.medsurv_fast labels the p-value by the side of the test","ok",3,TRUE,TRUE
+"test-print.milestone_fast.R#001","test-print.milestone_fast.R",1,"print.milestone_fast labels the p-value by the side and method","ok",5,TRUE,TRUE
+"test-print.rmst_fast.R#001","test-print.rmst_fast.R",1,"print.rmst_fast prints the two-group and single-group summaries","ok",4,TRUE,TRUE
+"test-print.rmst_fast.R#002","test-print.rmst_fast.R",2,"print.rmst_fast labels the p-value by the side of the test","ok",3,TRUE,TRUE
+"test-print.rmw_fast.R#001","test-print.rmw_fast.R",1,"print.rmw_fast prints the components and the combined test","ok",3,TRUE,TRUE
+"test-print.scenario_fast.R#001","test-print.scenario_fast.R",1,"print.scenario_fast reports the analytic medians and hazard ratios","ok",2,TRUE,TRUE
+"test-print.simsummary_fast.R#001","test-print.simsummary_fast.R",1,"print.simsummary_fast returns its input invisibly","ok",1,TRUE,TRUE
+"test-print.simsummary_fast.R#002","test-print.simsummary_fast.R",2,"print.simsummary_fast prints a selection of rows as a report","ok",1,TRUE,TRUE
+"test-print.simsummary_fast.R#003","test-print.simsummary_fast.R",3,"print.simsummary_fast prints a selection of columns as a data frame","ok",1,TRUE,TRUE
+"test-print.simsummary_fast.R#004","test-print.simsummary_fast.R",4,"print.simsummary_fast prints a selection without look rows as a data frame","ok",1,TRUE,TRUE
+"test-print.simsummary_fast.R#005","test-print.simsummary_fast.R",5,"print.simsummary_fast prints a selection of some looks as a data frame","ok",2,TRUE,TRUE
+"test-print.simsummary_fast.R#006","test-print.simsummary_fast.R",6,"print.simsummary_fast pairs each look with its own boundary","ok",1,TRUE,TRUE
+"test-print.simsummary_fast.R#007","test-print.simsummary_fast.R",7,"print.simsummary_fast prints results combined by rbind() as a data frame","ok",3,TRUE,TRUE
+"test-print.simsummary_fast.R#008","test-print.simsummary_fast.R",8,"print.simsummary_fast checks the rows of each block against the result","ok",2,TRUE,TRUE
+"test-print.simsummary_fast.R#009","test-print.simsummary_fast.R",9,"print.simsummary_fast prints arm results and old attributes as reports","ok",2,TRUE,TRUE
+"test-print.simsummary_fast.R#010","test-print.simsummary_fast.R",10,"print.simsummary_fast checks the overall rows against the result","ok",2,TRUE,TRUE
+"test-print.survdiff_fast.R#001","test-print.survdiff_fast.R",1,"print.survdiff_fast prints the two-sided log-rank test and returns x invisibly","ok",1,TRUE,TRUE
+"test-print.survdiff_fast.R#002","test-print.survdiff_fast.R",2,"print.survdiff_fast prints the one-sided Z and its lower-tail p-value","ok",1,TRUE,TRUE
+"test-print.survdiff_fast.R#003","test-print.survdiff_fast.R",3,"print.survdiff_fast names the weight and shows only the observed counts","ok",2,TRUE,TRUE
+"test-print.survdiff_fast.R#004","test-print.survdiff_fast.R",4,"print labels the unweighted stratified log-rank test","ok",1,TRUE,TRUE
+"test-print.survdiff_fast.R#005","test-print.survdiff_fast.R",5,"print.survdiff_fast reports an unavailable statistic","ok",1,TRUE,TRUE
+"test-print.survfit_fast.R#001","test-print.survfit_fast.R",1,"print.survfit_fast prints the estimate and returns x invisibly","ok",2,TRUE,TRUE
+"test-print.wkm_fast.R#001","test-print.wkm_fast.R",1,"print.wkm_fast prints the weighted Kaplan-Meier test","ok",2,TRUE,TRUE
+"test-print.wkm_fast.R#002","test-print.wkm_fast.R",2,"print.wkm_fast labels the one-sided p-value Pr(>z)","ok",3,TRUE,TRUE
+"test-print.wmst_fast.R#001","test-print.wmst_fast.R",1,"print.wmst_fast prints the two-group and single-group summaries","ok",3,TRUE,TRUE
+"test-print.wmst_fast.R#002","test-print.wmst_fast.R",2,"print.wmst_fast labels the one-sided p-value Pr(>z)","ok",3,TRUE,TRUE
+"test-rmst_fast.R#001","test-rmst_fast.R",1,"rmst_fast single-group returns named vector of length 4","ok",1,TRUE,TRUE
+"test-rmst_fast.R#002","test-rmst_fast.R",2,"rmst_fast single-group RMST is in [0, tau]","ok",1,TRUE,TRUE
+"test-rmst_fast.R#003","test-rmst_fast.R",3,"rmst_fast two-group returns difference and ratio contrasts","ok",1,TRUE,TRUE
+"test-rmst_fast.R#004","test-rmst_fast.R",4,"rmst_fast two-group stores the standard error of each group","ok",3,TRUE,TRUE
+"test-rmst_fast.R#005","test-rmst_fast.R",5,"rmst_fast diff equals treatment minus control","ok",1,TRUE,TRUE
+"test-rmst_fast.R#006","test-rmst_fast.R",6,"rmst_fast two-sided p.diff equals 2 * pnorm(-|z.diff|)","ok",1,TRUE,TRUE
+"test-rmst_fast.R#007","test-rmst_fast.R",7,"rmst_fast presorted=TRUE and presorted=FALSE agree","ok",2,TRUE,TRUE
+"test-rmst_fast.R#008","test-rmst_fast.R",8,"rmst_fast single-group agrees with survival::survfit rmean","ok",1,TRUE,TRUE
+"test-rmst_fast.R#009","test-rmst_fast.R",9,"rmst_fast two-group contrasts agree with survRM2","ok",1,TRUE,TRUE
+"test-rmst_fast.R#010","test-rmst_fast.R",10,"rmst_fast single-group returns NA with class when n = 0","ok",1,TRUE,TRUE
+"test-rmst_fast.R#011","test-rmst_fast.R",11,"rmst_fast validates event coding and the control label","ok",0,TRUE,FALSE
+"test-rmst_fast.R#012","test-rmst_fast.R",12,"rmst_fast warns when tau exceeds the observed follow-up","ok",3,TRUE,TRUE
+"test-rmst_fast.R#013","test-rmst_fast.R",13,"rmst_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-rmst_fast.R#014","test-rmst_fast.R",14,"rmst_fast: the formula interface gives the vector result","ok",6,TRUE,TRUE
+"test-rmst_fast.R#015","test-rmst_fast.R",15,"rmst_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-rmst_fast.R#016","test-rmst_fast.R",16,"rmst_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-rmw_fast.R#001","test-rmw_fast.R",1,"rmw_core matches the pure-R reference","ok",0,TRUE,FALSE
+"test-rmw_fast.R#002","test-rmw_fast.R",2,"the log-rank component equals survdiff_fast log-rank Z","ok",2,TRUE,TRUE
+"test-rmw_fast.R#003","test-rmw_fast.R",3,"the component Z-scores and correlation match the pure-R reference","ok",1,TRUE,TRUE
+"test-rmw_fast.R#004","test-rmw_fast.R",4,"s_star = 1 collapses the two components to the log-rank test","ok",1,TRUE,TRUE
+"test-rmw_fast.R#005","test-rmw_fast.R",5,"side = 1 statistic is the minimum component Z","ok",1,TRUE,TRUE
+"test-rmw_fast.R#006","test-rmw_fast.R",6,"side = 2 statistic is the maximum absolute component Z","ok",1,TRUE,TRUE
+"test-rmw_fast.R#007","test-rmw_fast.R",7,"the p-value matches an independent one-dimensional integral","ok",2,TRUE,TRUE
+"test-rmw_fast.R#008","test-rmw_fast.R",8,"the p-value lies in the unit interval","ok",2,TRUE,TRUE
+"test-rmw_fast.R#009","test-rmw_fast.R",9,"presorted = TRUE matches presorted = FALSE","ok",2,TRUE,TRUE
+"test-rmw_fast.R#010","test-rmw_fast.R",10,"invalid inputs raise informative errors","ok",0,TRUE,FALSE
+"test-rmw_fast.R#011","test-rmw_fast.R",11,"the returned object carries the expected attributes","ok",1,TRUE,TRUE
+"test-rmw_fast.R#012","test-rmw_fast.R",12,"zero component variance yields an NA result","ok",1,TRUE,TRUE
+"test-rmw_fast.R#013","test-rmw_fast.R",13,"rmw_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-rmw_fast.R#014","test-rmw_fast.R",14,"rmw_fast: the formula interface gives the vector result","ok",2,TRUE,TRUE
+"test-rmw_fast.R#015","test-rmw_fast.R",15,"rmw_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-rmw_fast.R#016","test-rmw_fast.R",16,"rmw_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-simdata_fast.R#001","test-simdata_fast.R",1,"simdata_fast: structure and schema, no subgroups, two groups","ok",1,TRUE,TRUE
+"test-simdata_fast.R#002","test-simdata_fast.R",2,"simdata_fast: rows are interleaved in (sim, group) order","ok",1,TRUE,TRUE
+"test-simdata_fast.R#003","test-simdata_fast.R",3,"simdata_fast: reproducible from seed, sensitive to seed","ok",3,TRUE,TRUE
+"test-simdata_fast.R#004","test-simdata_fast.R",4,"simdata_fast: single-group mode","ok",1,TRUE,TRUE
+"test-simdata_fast.R#005","test-simdata_fast.R",5,"simdata_fast: exponential survival recovers the hazard","ok",1,TRUE,TRUE
+"test-simdata_fast.R#006","test-simdata_fast.R",6,"simdata_fast: piecewise survival changes hazard at breakpoints","ok",1,TRUE,TRUE
+"test-simdata_fast.R#007","test-simdata_fast.R",7,"simdata_fast: prevalence is recovered (single factor)","ok",1,TRUE,TRUE
+"test-simdata_fast.R#008","test-simdata_fast.R",8,"simdata_fast: independent multi-factor prevalence","ok",1,TRUE,TRUE
+"test-simdata_fast.R#009","test-simdata_fast.R",9,"simdata_fast: per-cell subgroup hazards are recovered","ok",1,TRUE,TRUE
+"test-simdata_fast.R#010","test-simdata_fast.R",10,"simdata_fast: two-group subgroup simultaneous recovery","ok",1,TRUE,TRUE
+"test-simdata_fast.R#011","test-simdata_fast.R",11,"simdata_fast: dropout produces censoring","ok",2,TRUE,TRUE
+"test-simdata_fast.R#012","test-simdata_fast.R",12,"simdata_fast: fixed.alloc gives deterministic subgroup counts","ok",1,TRUE,TRUE
+"test-simdata_fast.R#013","test-simdata_fast.R",13,"simdata_fast: degenerate prevalence equals no-subgroup output","ok",2,TRUE,TRUE
+"test-simdata_fast.R#014","test-simdata_fast.R",14,"simdata_fast: two-group with per-cell control hazards (nested list)","ok",1,TRUE,TRUE
+"test-simdata_fast.R#015","test-simdata_fast.R",15,"simdata_fast: input validation","ok",0,TRUE,FALSE
+"test-simdata_fast.R#016","test-simdata_fast.R",16,"simdata_fast: a.rate places deterministic per-interval counts","ok",1,TRUE,TRUE
+"test-simdata_fast.R#017","test-simdata_fast.R",17,"simdata_fast: a.rate completes the final interval from the total","ok",1,TRUE,TRUE
+"test-simdata_fast.R#018","test-simdata_fast.R",18,"simdata_fast: a.prop distributes the total by proportion","ok",1,TRUE,TRUE
+"test-simdata_fast.R#019","test-simdata_fast.R",19,"simdata_fast: accrual counts split across two groups","ok",1,TRUE,TRUE
+"test-simdata_fast.R#020","test-simdata_fast.R",20,"simdata_fast: accrual specification validation","ok",0,TRUE,FALSE
+"test-simdata_fast.R#021","test-simdata_fast.R",21,"simdata_fast: a scalar n is split without losing subjects","ok",2,TRUE,TRUE
+"test-simdata_fast.R#022","test-simdata_fast.R",22,"simdata_fast: hazards and piecewise breakpoints are validated","ok",0,TRUE,FALSE
+"test-simdata_fast.R#023","test-simdata_fast.R",23,"simdata_fast: fixed.alloc subgroups are not tied to the accrual order","ok",1,TRUE,TRUE
+"test-simdata_fast.R#024","test-simdata_fast.R",24,"simdata_fast: fixed.alloc counts are robust to floating-point shares","ok",1,TRUE,TRUE
+"test-simdata_fast.R#025","test-simdata_fast.R",25,"simdata_fast: scalar n with alloc equals per-group n (issue #2)","ok",5,TRUE,TRUE
+"test-simdata_fast.R#026","test-simdata_fast.R",26,"simdata_fast: with subgroups, alloc decides per-group versus per-cell lists","ok",3,TRUE,TRUE
+"test-simdata_fast.R#027","test-simdata_fast.R",27,"simdata_fast: a shared (non-list) dropout works with two groups and subgroups","ok",2,TRUE,TRUE
+"test-simdata_fast.R#028","test-simdata_fast.R",28,"simdata_fast: list lengths are checked instead of silently truncated","ok",0,TRUE,FALSE
+"test-simdata_fast.R#029","test-simdata_fast.R",29,"simdata_fast: per-cell breakpoints are used in a one-group simulation","ok",1,TRUE,TRUE
+"test-simdata_fast.R#030","test-simdata_fast.R",30,"simdata_fast: group-specific prevalence must have matching factor levels","ok",0,TRUE,FALSE
+"test-simdata_fast.R#031","test-simdata_fast.R",31,"simdata_fast: stream gives reproducible and distinct batches","ok",8,TRUE,TRUE
+"test-simdata_fast.R#032","test-simdata_fast.R",32,"simdata_fast: a subject without a finite event or dropout time is censored","ok",3,TRUE,TRUE
+"test-simdata_fast.R#033","test-simdata_fast.R",33,"simdata_fast: a single-level prevalence gives its subgroup column","ok",3,TRUE,TRUE
+"test-simdata_fast.R#034","test-simdata_fast.R",34,"simdata_fast: 'n' must contain positive whole numbers","ok",0,TRUE,FALSE
+"test-simdata_fast.R#035","test-simdata_fast.R",35,"simdata_fast: stream = 0 gives the same data as no stream","ok",4,TRUE,TRUE
+"test-simdata_fast.R#036","test-simdata_fast.R",36,"simdata_fast: a whole number up to rounding error is not truncated","ok",2,TRUE,TRUE
+"test-simdata_fast.R#037","test-simdata_fast.R",37,"simdata_fast: error messages name the piecewise argument","ok",0,TRUE,FALSE
+"test-simdata_fast.R#038","test-simdata_fast.R",38,"simdata_fast: nsim must be a whole number","ok",0,TRUE,FALSE
+"test-simdata_fast.R#039","test-simdata_fast.R",39,"simdata_fast rounds nsim and stream within rounding error of a whole number","ok",4,TRUE,TRUE
+"test-simdata_fast_id.R#001","test-simdata_fast_id.R",1,"simdata_fast (illness-death): structure and schema, two groups","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#002","test-simdata_fast_id.R",2,"simdata_fast (illness-death): rows are interleaved in (sim, group) order","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#003","test-simdata_fast_id.R",3,"simdata_fast (illness-death): reproducible from seed, sensitive to seed","ok",3,TRUE,TRUE
+"test-simdata_fast_id.R#004","test-simdata_fast_id.R",4,"simdata_fast (illness-death): single-group mode","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#005","test-simdata_fast_id.R",5,"simdata_fast (illness-death): reduces to Fleischer Theorem 1","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#006","test-simdata_fast_id.R",6,"simdata_fast (illness-death): post-event hazard h12 is recovered (clock-reset)","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#007","test-simdata_fast_id.R",7,"simdata_fast (illness-death): treatment switching works","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#008","test-simdata_fast_id.R",8,"simdata_fast (illness-death): two-group marginal hazards are recovered","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#009","test-simdata_fast_id.R",9,"simdata_fast (illness-death): dropout censors both endpoints together","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#010","test-simdata_fast_id.R",10,"simdata_fast (illness-death): input validation","ok",0,TRUE,FALSE
+"test-simdata_fast_id.R#011","test-simdata_fast_id.R",11,"simdata_fast: single-endpoint path is not diverted by the new feature","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#012","test-simdata_fast_id.R",12,"simdata_fast (illness-death): a per-group dropout list gives two groups","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#013","test-simdata_fast_id.R",13,"simdata_fast (illness-death): scalar n with alloc gives two groups","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#014","test-simdata_fast_id.R",14,"simdata_fast (illness-death): a switch requires an observed intermediate event","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#015","test-simdata_fast_id.R",15,"simdata_fast (illness-death): infinite latent times are censored","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#016","test-simdata_fast_id.R",16,"simdata_fast (illness-death): a single cell reproduces the data without subgroups","ok",4,TRUE,TRUE
+"test-simdata_fast_id.R#017","test-simdata_fast_id.R",17,"simdata_fast (illness-death): subgroups follow their own transition hazards","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#018","test-simdata_fast_id.R",18,"simdata_fast (illness-death): a subgroup matches its separate simulation with scaled accrual","ok",2,TRUE,TRUE
+"test-simdata_fast_id.R#019","test-simdata_fast_id.R",19,"simdata_fast (illness-death): subgroup data work with the analysis functions","ok",4,TRUE,TRUE
+"test-simdata_fast_id.R#020","test-simdata_fast_id.R",20,"simdata_fast (illness-death): switching and dropout can differ by subgroup","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#021","test-simdata_fast_id.R",21,"simdata_fast (illness-death): switch.prop and per-group lists are checked without subgroups","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#022","test-simdata_fast_id.R",22,"simdata_fast (illness-death): n and nsim within rounding error are rounded","ok",2,TRUE,TRUE
+"test-simdata_fast_id.R#023","test-simdata_fast_id.R",23,"simdata_fast (illness-death): the list checks name the median arguments","ok",0,TRUE,FALSE
+"test-simdata_fast_id.R#024","test-simdata_fast_id.R",24,"simdata_fast (illness-death): switching rules at zero give the data without them","ok",5,TRUE,TRUE
+"test-simdata_fast_id.R#025","test-simdata_fast_id.R",25,"simdata_fast (illness-death): the forward and reset clocks agree for constant hazards","ok",2,TRUE,TRUE
+"test-simdata_fast_id.R#026","test-simdata_fast_id.R",26,"simdata_fast (illness-death): the switching rules give the state probabilities of a Markov model","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#027","test-simdata_fast_id.R",27,"simdata_fast (illness-death): the forward clock gives the state probabilities of a piecewise Markov model","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#028","test-simdata_fast_id.R",28,"simdata_fast (illness-death): h12.switch.clock sets the clock after a switch after the intermediate event","ok",2,TRUE,TRUE
+"test-simdata_fast_id.R#029","test-simdata_fast_id.R",29,"simdata_fast (illness-death): switch.aft.factor multiplies the remaining time","ok",2,TRUE,TRUE
+"test-simdata_fast_id.R#030","test-simdata_fast_id.R",30,"simdata_fast (illness-death): e1.censor.switch censors the first endpoint at a switch before the intermediate event","ok",2,TRUE,TRUE
+"test-simdata_fast_id.R#031","test-simdata_fast_id.R",31,"simdata_fast (illness-death): switches follow the rules with dropout and two groups","ok",1,TRUE,TRUE
+"test-simdata_fast_id.R#032","test-simdata_fast_id.R",32,"simdata_fast (illness-death): switching rules work with subgroups","ok",3,TRUE,TRUE
+"test-simdata_fast_id.R#033","test-simdata_fast_id.R",33,"simdata_fast (illness-death): the switching rules are checked","ok",0,TRUE,FALSE
+"test-simdata_fast_karm.R#001","test-simdata_fast_karm.R",1,"simdata_fast: multi-arm output has the expected structure","ok",1,TRUE,TRUE
+"test-simdata_fast_karm.R#002","test-simdata_fast_karm.R",2,"simdata_fast: multi-arm is reproducible from the seed","ok",3,TRUE,TRUE
+"test-simdata_fast_karm.R#003","test-simdata_fast_karm.R",3,"simdata_fast: multi-arm recovers the per-arm hazards","ok",1,TRUE,TRUE
+"test-simdata_fast_karm.R#004","test-simdata_fast_karm.R",4,"simdata_fast: multi-arm accepts e.hazard and per-arm dropout","ok",1,TRUE,TRUE
+"test-simdata_fast_karm.R#005","test-simdata_fast_karm.R",5,"simdata_fast: multi-arm output feeds the pairwise analysis path","ok",2,TRUE,TRUE
+"test-simdata_fast_karm.R#006","test-simdata_fast_karm.R",6,"simdata_fast: multi-arm rejects unsupported combinations","ok",0,TRUE,FALSE
+"test-simdata_fast_karm.R#007","test-simdata_fast_karm.R",7,"simdata_fast: length(n) > 2 without a per-arm list gives the length error","ok",0,TRUE,FALSE
+"test-simdata_fast_karm.R#008","test-simdata_fast_karm.R",8,"simdata_fast: multi-arm n and nsim within rounding error are rounded","ok",1,TRUE,TRUE
+"test-simsummary_blocks.R#001","test-simsummary_blocks.R",1,"simsummary_blocks returns the look rows of each block","ok",3,TRUE,TRUE
+"test-simsummary_blocks.R#002","test-simsummary_blocks.R",2,"simsummary_blocks rejects selections that the report rejects","ok",2,TRUE,TRUE
+"test-simsummary_fast.R#001","test-simsummary_fast.R",1,"simsummary_fast fixed design Z mode counts lower-tail crossings","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#002","test-simsummary_fast.R",2,"simsummary_fast fixed design p mode counts p <= alpha","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#003","test-simsummary_fast.R",3,"simsummary_fast upper direction matches positive-Z benefit","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#004","test-simsummary_fast.R",4,"simsummary_fast applies boundaries in look order with futility","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#005","test-simsummary_fast.R",5,"simsummary_fast NA statistic at a look triggers no boundary","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#006","test-simsummary_fast.R",6,"simsummary_fast efficacy precedes futility at the same look","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#007","test-simsummary_fast.R",7,"simsummary_fast judges efficacy and futility on different columns","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#008","test-simsummary_fast.R",8,"simsummary_fast efficacy-only and futility-only timing via NA","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#009","test-simsummary_fast.R",9,"simsummary_fast appends an overall row after each population","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#010","test-simsummary_fast.R",10,"simsummary_fast aggregates each population separately","ok",1,TRUE,TRUE
+"test-simsummary_fast.R#011","test-simsummary_fast.R",11,"simsummary_fast errors when both or neither boundary mode supplied","ok",0,TRUE,FALSE
+"test-simsummary_fast.R#012","test-simsummary_fast.R",12,"simsummary_fast errors on boundary length mismatch","ok",0,TRUE,FALSE
+"test-simsummary_fast.R#013","test-simsummary_fast.R",13,"simsummary_fast errors on a missing statistic column","ok",0,TRUE,FALSE
+"test-simsummary_fast.R#014","test-simsummary_fast.R",14,"simsummary_fast errors when fut.col is missing","ok",0,TRUE,FALSE
+"test-simsummary_fast.R#015","test-simsummary_fast.R",15,"simsummary_fast errors when futility supplied in p mode","ok",0,TRUE,FALSE
+"test-simsummary_fast.R#016","test-simsummary_fast.R",16,"simsummary_fast runs on analysis_fast output","ok",3,TRUE,TRUE
+"test-simsummary_fast.R#017","test-simsummary_fast.R",17,"simsummary_fast handles by.subgroup analysis_fast output","ok",3,TRUE,TRUE
+"test-simsummary_fast.R#018","test-simsummary_fast.R",18,"simsummary_fast consumes gsDesign boundaries with correct logic","ok",3,TRUE,TRUE
+"test-simsummary_fast.R#019","test-simsummary_fast.R",19,"simsummary_fast summarizes pairwise_fast output arm by arm","ok",5,TRUE,TRUE
+"test-simsummary_fast.R#020","test-simsummary_fast.R",20,"simsummary_fast rejects duplicate (sim, look) rows","ok",0,TRUE,FALSE
+"test-simsummary_plot_data.R#001","test-simsummary_plot_data.R",1,"simsummary_plot_data gives the stopping probabilities drawn","ok",1,TRUE,TRUE
+"test-simsummary_plot_data.R#002","test-simsummary_plot_data.R",2,"simsummary_plot_data places the looks by events or by time","ok",1,TRUE,TRUE
+"test-simsummary_plot_data.R#003","test-simsummary_plot_data.R",3,"simsummary_plot_data separates the blocks","ok",1,TRUE,TRUE
+"test-simsummary_plot_data.R#004","test-simsummary_plot_data.R",4,"simsummary_plot_data without futility boundaries","ok",1,TRUE,TRUE
+"test-simsummary_plot_data.R#005","test-simsummary_plot_data.R",5,"simsummary_plot_data rejects results that cannot be plotted","ok",2,TRUE,TRUE
+"test-step_vertices.R#001","test-step_vertices.R",1,"step_vertices traces a right-continuous step function","ok",0,TRUE,FALSE
+"test-survdiff_fast.R#001","test-survdiff_fast.R",1,"unstratified two-sided statistic matches survdiff","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#002","test-survdiff_fast.R",2,"strata = NULL is identical to omitting strata","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#003","test-survdiff_fast.R",3,"unstratified one-sided Z squares to the two-sided statistic","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#004","test-survdiff_fast.R",4,"stratified chi-square matches survdiff with strata()","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#005","test-survdiff_fast.R",5,"stratified observed and expected match survdiff (treatment group)","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#006","test-survdiff_fast.R",6,"a single stratum reduces to the unstratified test","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#007","test-survdiff_fast.R",7,"stratified presorted = TRUE matches presorted = FALSE","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#008","test-survdiff_fast.R",8,"stratified one-sided Z squares to the two-sided statistic","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#009","test-survdiff_fast.R",9,"the strata attribute records the number of strata","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#010","test-survdiff_fast.R",10,"strata of mismatched length raises an error","ok",0,TRUE,FALSE
+"test-survdiff_fast.R#011","test-survdiff_fast.R",11,"character and factor strata give the same result as integer","ok",3,TRUE,TRUE
+"test-survdiff_fast.R#012","test-survdiff_fast.R",12,"weight = 'logrank' is identical to the default","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#013","test-survdiff_fast.R",13,"Fleming-Harrington G(0,0) reduces to the ordinary log-rank","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#014","test-survdiff_fast.R",14,"Fleming-Harrington G(rho,0) matches survdiff with rho","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#015","test-survdiff_fast.R",15,"Fleming-Harrington G(0,1) matches the pure-R reference","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#016","test-survdiff_fast.R",16,"modestly-weighted test matches the pure-R reference","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#017","test-survdiff_fast.R",17,"modestly-weighted test with t_star = 0 reduces to the log-rank","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#018","test-survdiff_fast.R",18,"Gehan-Breslow and Tarone-Ware match the pure-R reference","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#019","test-survdiff_fast.R",19,"weighted presorted = TRUE matches presorted = FALSE","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#020","test-survdiff_fast.R",20,"weighted one-sided Z squares to the two-sided statistic","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#021","test-survdiff_fast.R",21,"mwlrt without t_star raises an error","ok",0,TRUE,FALSE
+"test-survdiff_fast.R#022","test-survdiff_fast.R",22,"the weight attribute records the scheme name","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#023","test-survdiff_fast.R",23,"stratified FH(0,1) matches the per-stratum pure-R reference","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#024","test-survdiff_fast.R",24,"stratified mwlrt matches the per-stratum pure-R reference","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#025","test-survdiff_fast.R",25,"stratified Gehan and Tarone-Ware match the pure-R reference","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#026","test-survdiff_fast.R",26,"stratified FH(0,0) reduces to the stratified ordinary log-rank","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#027","test-survdiff_fast.R",27,"a single stratum reduces to the unstratified weighted test","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#028","test-survdiff_fast.R",28,"stratified weighted presorted = TRUE matches presorted = FALSE","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#029","test-survdiff_fast.R",29,"stratified weighted records both weight and strata attributes","ok",1,TRUE,TRUE
+"test-survdiff_fast.R#030","test-survdiff_fast.R",30,"observed and expected counts include a last subject at risk alone","ok",3,TRUE,TRUE
+"test-survdiff_fast.R#031","test-survdiff_fast.R",31,"survdiff_fast validates event coding, group levels, and control","ok",0,TRUE,FALSE
+"test-survdiff_fast.R#032","test-survdiff_fast.R",32,"survdiff_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-survdiff_fast.R#033","test-survdiff_fast.R",33,"survdiff_fast: correctly presorted stratified input is accepted","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#034","test-survdiff_fast.R",34,"survdiff_fast: mwlrt is not capped when the pooled curve reaches 0 before t_star","ok",2,TRUE,TRUE
+"test-survdiff_fast.R#035","test-survdiff_fast.R",35,"survdiff_fast: a factor event indicator is rejected","ok",0,TRUE,FALSE
+"test-survdiff_fast.R#036","test-survdiff_fast.R",36,"survdiff_fast: the formula interface gives the vector result","ok",9,TRUE,TRUE
+"test-survdiff_fast.R#037","test-survdiff_fast.R",37,"survdiff_fast: the formula interface passes every argument","ok",4,TRUE,TRUE
+"test-survdiff_fast.R#038","test-survdiff_fast.R",38,"survdiff_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-survfit_fast.R#001","test-survfit_fast.R",1,"survfit_fast returns named vector of length 4","ok",1,TRUE,TRUE
+"test-survfit_fast.R#002","test-survfit_fast.R",2,"survfit_fast surv is in [0, 1]","ok",4,TRUE,TRUE
+"test-survfit_fast.R#003","test-survfit_fast.R",3,"survfit_fast CI lower <= surv <= upper","ok",3,TRUE,TRUE
+"test-survfit_fast.R#004","test-survfit_fast.R",4,"survfit_fast returns surv=1 when t_eval before first observation","ok",1,TRUE,TRUE
+"test-survfit_fast.R#005","test-survfit_fast.R",5,"survfit_fast returns all-NA when n=0","ok",1,TRUE,TRUE
+"test-survfit_fast.R#006","test-survfit_fast.R",6,"survfit_fast presorted=TRUE and presorted=FALSE agree","ok",2,TRUE,TRUE
+"test-survfit_fast.R#007","test-survfit_fast.R",7,"survfit_fast agrees with survival::survfit (plain CI)","ok",1,TRUE,TRUE
+"test-survfit_fast.R#008","test-survfit_fast.R",8,"survfit_fast agrees with survival::survfit (log CI)","ok",1,TRUE,TRUE
+"test-survfit_fast.R#009","test-survfit_fast.R",9,"survfit_fast caps the log interval at 1 and validates its input","ok",1,TRUE,TRUE
+"test-survfit_fast.R#010","test-survfit_fast.R",10,"survfit_fast: negative times are rejected","ok",0,TRUE,FALSE
+"test-survfit_fast.R#011","test-survfit_fast.R",11,"survfit_fast: the formula interface gives the vector result","ok",3,TRUE,TRUE
+"test-survfit_fast.R#012","test-survfit_fast.R",12,"survfit_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-survfit_fast.R#013","test-survfit_fast.R",13,"survfit_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-switch_fast.R#001","test-switch_fast.R",1,"switch_fast: crossover at a cutoff rescales only the post-switch time","ok",3,TRUE,TRUE
+"test-switch_fast.R#002","test-switch_fast.R",2,"switch_fast: an analysis at the opening time is unchanged","ok",7,TRUE,TRUE
+"test-switch_fast.R#003","test-switch_fast.R",3,"switch_fast: AFT crossover reproduces the analytic survival function","ok",2,TRUE,TRUE
+"test-switch_fast.R#004","test-switch_fast.R",4,"switch_fast: redrawn post-switch times follow the new hazard","ok",3,TRUE,TRUE
+"test-switch_fast.R#005","test-switch_fast.R",5,"switch_fast: prob selects a random fraction of the eligible subjects","ok",4,TRUE,TRUE
+"test-switch_fast.R#006","test-switch_fast.R",6,"switch_fast: switching at progression agrees with simdata_fast switch.prop","ok",3,TRUE,TRUE
+"test-switch_fast.R#007","test-switch_fast.R",7,"switch_fast: crossover after a cutoff can depend on the interim result","ok",5,TRUE,TRUE
+"test-switch_fast.R#008","test-switch_fast.R",8,"switch_fast: illness-death crossover at a cutoff accelerates both events","ok",2,TRUE,TRUE
+"test-switch_fast.R#009","test-switch_fast.R",9,"switch_fast: input validation","ok",2,TRUE,TRUE
+"test-switch_fast.R#010","test-switch_fast.R",10,"switch_fast: a named cutoff vector is matched by name","ok",4,TRUE,TRUE
+"test-switch_fast.R#011","test-switch_fast.R",11,"switch_fast: subjects without a finite event or dropout time stay censored","ok",2,TRUE,TRUE
+"test-switch_fast.R#012","test-switch_fast.R",12,"switch_fast: a stream within rounding error of a whole number is rounded","ok",4,TRUE,TRUE
+"test-switch_fast.R#013","test-switch_fast.R",13,"switch_fast: cutoff can be a function of the data","ok",5,TRUE,TRUE
+"test-switch_fast.R#014","test-switch_fast.R",14,"switch_fast keeps the observed columns of the subjects it does not switch","ok",3,TRUE,TRUE
+"test-wkm_fast.R#001","test-wkm_fast.R",1,"wkm_fast returns the expected structure","ok",1,TRUE,TRUE
+"test-wkm_fast.R#002","test-wkm_fast.R",2,"wkm_fast matches the survfit-based reference (PF weight)","ok",1,TRUE,TRUE
+"test-wkm_fast.R#003","test-wkm_fast.R",3,"wkm_fast reduces to the two-sample z test without censoring","ok",2,TRUE,TRUE
+"test-wkm_fast.R#004","test-wkm_fast.R",4,"wkm_fast matches values computed from Pepe and Fleming (1989)","ok",2,TRUE,TRUE
+"test-wkm_fast.R#005","test-wkm_fast.R",5,"a treatment benefit gives a positive weighted difference and z","ok",1,TRUE,TRUE
+"test-wkm_fast.R#006","test-wkm_fast.R",6,"one-sided and two-sided p-values are consistent with z","ok",2,TRUE,TRUE
+"test-wkm_fast.R#007","test-wkm_fast.R",7,"weight options run and give finite statistics","ok",3,TRUE,TRUE
+"test-wkm_fast.R#008","test-wkm_fast.R",8,"input validation works","ok",0,TRUE,FALSE
+"test-wkm_fast.R#009","test-wkm_fast.R",9,"type I error is approximately controlled under the null","ok",200,TRUE,TRUE
+"test-wkm_fast.R#010","test-wkm_fast.R",10,"wkm_fast matches the survfit-based reference for every weight","ok",3,TRUE,TRUE
+"test-wkm_fast.R#011","test-wkm_fast.R",11,"wkm_fast: the standard error is calibrated for every weight","ok",1800,TRUE,TRUE
+"test-wkm_fast.R#012","test-wkm_fast.R",12,"wkm_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-wkm_fast.R#013","test-wkm_fast.R",13,"wkm_fast: an infinite observed time gives NA statistics","ok",2,TRUE,TRUE
+"test-wkm_fast.R#014","test-wkm_fast.R",14,"wkm_fast: time and event must be numeric and time non-negative","ok",0,TRUE,FALSE
+"test-wkm_fast.R#015","test-wkm_fast.R",15,"wkm_fast: the formula interface gives the vector result","ok",2,TRUE,TRUE
+"test-wkm_fast.R#016","test-wkm_fast.R",16,"wkm_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-wkm_fast.R#017","test-wkm_fast.R",17,"wkm_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE
+"test-wmst_fast.R#001","test-wmst_fast.R",1,"wmst_fast returns the expected structure for two groups","ok",1,TRUE,TRUE
+"test-wmst_fast.R#002","test-wmst_fast.R",2,"wmst_fast with tau1 = 0 matches survRM2::rmst2","ok",1,TRUE,TRUE
+"test-wmst_fast.R#003","test-wmst_fast.R",3,"wmst_fast matches the survfit-based reference over a window","ok",1,TRUE,TRUE
+"test-wmst_fast.R#004","test-wmst_fast.R",4,"a treatment benefit gives a positive difference and z","ok",1,TRUE,TRUE
+"test-wmst_fast.R#005","test-wmst_fast.R",5,"one-sided and two-sided p-values are consistent with z","ok",2,TRUE,TRUE
+"test-wmst_fast.R#006","test-wmst_fast.R",6,"single-group mode returns a WMST and confidence interval","ok",1,TRUE,TRUE
+"test-wmst_fast.R#007","test-wmst_fast.R",7,"input validation works","ok",0,TRUE,FALSE
+"test-wmst_fast.R#008","test-wmst_fast.R",8,"type I error is approximately controlled under the null","ok",200,TRUE,TRUE
+"test-wmst_fast.R#009","test-wmst_fast.R",9,"wmst_fast warns when a supplied tau2 exceeds the observed follow-up","ok",2,TRUE,TRUE
+"test-wmst_fast.R#010","test-wmst_fast.R",10,"wmst_fast: presorted = TRUE checks the order","ok",0,TRUE,FALSE
+"test-wmst_fast.R#011","test-wmst_fast.R",11,"wmst_fast: an infinite window end is rejected","ok",1,TRUE,TRUE
+"test-wmst_fast.R#012","test-wmst_fast.R",12,"wmst_fast: time and event must be numeric and time non-negative","ok",0,TRUE,FALSE
+"test-wmst_fast.R#013","test-wmst_fast.R",13,"wmst_fast: the formula interface gives the vector result","ok",4,TRUE,TRUE
+"test-wmst_fast.R#014","test-wmst_fast.R",14,"wmst_fast: the formula interface passes every argument","ok",2,TRUE,TRUE
+"test-wmst_fast.R#015","test-wmst_fast.R",15,"wmst_fast: a data frame can be piped into the formula interface","ok",2,TRUE,TRUE

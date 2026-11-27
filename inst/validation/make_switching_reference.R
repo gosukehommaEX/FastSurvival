@@ -7,10 +7,10 @@
 # without the censoring of PFS only (dropout_pfs), which simdata_fast() does
 # not have.
 #
-# DesignComplexSurvival (0.4.0 or later,
-# https://github.com/gosukehommaEX/DesignComplexSurvival) is not a
-# dependency of FastSurvival and is needed only here. Run from the package
-# root of FastSurvival, either
+# DesignComplexSurvival (0.4.0 or later) is on CRAN
+# (https://CRAN.R-project.org/package=DesignComplexSurvival) and is installed
+# with install.packages("DesignComplexSurvival"); it is a suggested package of
+# FastSurvival. Run from the package root of FastSurvival, either
 # with DesignComplexSurvival installed or with the path of its source folder
 # in 'dcs_path' (loaded with pkgload::load_all()), for example:
 #   dcs_path <- "path/to/DesignComplexSurvival"

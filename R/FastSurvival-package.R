@@ -87,8 +87,26 @@
 #'     experimental arm against a shared control in a multi-arm trial.}
 #'   \item{\code{\link{simsummary_fast}}}{Aggregation of replicate-level
 #'     results into operating characteristics, given efficacy and futility
-#'     boundaries computed elsewhere, with \code{print()} and \code{plot()}
-#'     methods.}
+#'     boundaries, with \code{print()} and \code{plot()} methods.}
+#' }
+#'
+#' Group sequential bounds:
+#' \describe{
+#'   \item{\code{\link{gsspend_fast}}}{Error spending functions.}
+#'   \item{\code{\link{gsbound_fast}}}{Efficacy bounds by alpha spending and
+#'     fixed or beta-spending futility bounds, and bounds of Haybittle-Peto
+#'     type, with \code{print()} and \code{plot()} methods.}
+#'   \item{\code{\link{gsprob_fast}}}{Probabilities of stopping at each look.}
+#'   \item{\code{\link{simbound_fast}}}{Efficacy bounds from trials
+#'     simulated under the null hypothesis.}
+#' }
+#'
+#' Multiple testing:
+#' \describe{
+#'   \item{\code{\link{graph_fast}}}{Graph of a Bonferroni-based graphical
+#'     multiple testing procedure.}
+#'   \item{\code{\link{graphtest_fast}}}{The graphical procedure with group
+#'     sequential tests applied to every simulated trial.}
 #' }
 #'
 #' Visualization:

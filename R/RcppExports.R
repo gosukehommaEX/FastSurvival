@@ -161,6 +161,10 @@ cutoff_core <- function(sim_ptr, accrual, tte, event, count_event, time_looks, t
     .Call(`_FastSurvival_cutoff_core`, sim_ptr, accrual, tte, event, count_event, time_looks, target, max_time, min_gap, min_enrolled, min_followup)
 }
 
+graphtest_core <- function(z, time, hyp, look, nlook, keys, bounds, look_back, fut_hyp, fut_bound, rows) {
+    .Call(`_FastSurvival_graphtest_core`, z, time, hyp, look, nlook, keys, bounds, look_back, fut_hyp, fut_bound, rows)
+}
+
 #' Core Kaplan-Meier computation (C++ backend)
 #'
 #' @description

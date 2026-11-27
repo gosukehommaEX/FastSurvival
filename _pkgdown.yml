@@ -45,6 +45,25 @@ reference:
   - simsummary_fast
   - plot.simsummary_fast
 
+- title: Group sequential bounds
+  desc: >
+    Spending functions, efficacy and futility bounds, and stopping
+    probabilities, by numerical integration or from simulated trials.
+  contents:
+  - gsspend_fast
+  - gsbound_fast
+  - gsprob_fast
+  - simbound_fast
+  - plot.gsbound_fast
+
+- title: Multiple testing
+  desc: >
+    Graphical multiple testing procedures with group sequential tests,
+    applied to simulated trials.
+  contents:
+  - graph_fast
+  - graphtest_fast
+
 - title: Design and visualization
   desc: >
     Assemble design-stage scenarios and build analysis-stage Kaplan-Meier
