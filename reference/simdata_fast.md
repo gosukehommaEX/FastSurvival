@@ -43,7 +43,22 @@ simdata_fast(
   h12.switch.median = NULL,
   h12.switch.time = NULL,
   switch.clock = "reset",
-  stream = NULL
+  stream = NULL,
+  h1s.hazard = NULL,
+  h1s.median = NULL,
+  h1s.time = NULL,
+  h12.switch.clock = "switch",
+  switch.aft.factor = NULL,
+  h0s.hazard = NULL,
+  h0s.median = NULL,
+  h0s.time = NULL,
+  h01.switch.hazard = NULL,
+  h01.switch.median = NULL,
+  h01.switch.time = NULL,
+  h02.switch.hazard = NULL,
+  h02.switch.median = NULL,
+  h02.switch.time = NULL,
+  e1.censor.switch = FALSE
 )
 ```
 
@@ -121,18 +136,29 @@ simdata_fast(
 
 - seed:
 
-  Optional integer seed for the `dqrng` generator.
+  Optional integer seed for the `dqrng` generator. If `NULL` (default),
+  the data are drawn from the current state of that generator, which
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) does not control:
+  the state is initialized from R's random-number generator when `dqrng`
+  is loaded, so repeated calls give different data, and processes forked
+  from one R session (for example by
+  [`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html))
+  start from the same state. Supply `seed` (and `stream` for parallel
+  batches) for reproducible data.
 
 - prevalence:
 
   Optional subgroup prevalence specification (numeric vector, list of
   vectors, array, or a named `control`/`treatment` list for
-  group-specific prevalence).
+  group-specific prevalence), for the single-endpoint and the
+  illness-death models.
 
 - fixed.alloc:
 
   Logical; when `TRUE` subgroup sizes are deterministic rather than
-  drawn.
+  drawn. In a group of `n` subjects, each cell with probability `p`
+  receives `floor(n * p)` subjects, and the remaining subjects are added
+  one at a time to the cells in order, starting from the first cell.
 
 - h01.hazard:
 
@@ -169,10 +195,15 @@ simdata_fast(
 
   Transition hazard(s) for the terminal event after an intermediate
   event (state 1 to state 2) for subjects who do not switch. Defaults to
-  `h02.hazard`, which gives the Fleischer maximal-independence model
-  (Fleischer Theorem 1 when there is no switching and the hazards are
-  constant; with a piecewise `h02.hazard` the clock-reset `h12` restarts
-  the piecewise profile at the intermediate event).
+  `h02.hazard`, which gives the maximal-independence model of Fleischer,
+  Gaschler-Markefski, and Bluhmki (2009): with constant hazards and no
+  switching, the time to the intermediate event and the time to the
+  terminal event are independent exponential variables, and their
+  Theorem 1 gives the correlation of the two endpoints (PFS and OS) as
+  the ratio of their medians. A different constant `h12.hazard` gives
+  their more general model. With a piecewise `h02.hazard` the
+  clock-reset `h12` restarts the piecewise profile at the intermediate
+  event.
 
 - h12.median:
 
@@ -181,20 +212,22 @@ simdata_fast(
 
 - h12.time:
 
-  Breakpoints for a piecewise `h12.hazard`, measured from the
-  intermediate-event time (clock-reset).
+  Breakpoints for a piecewise `h12.hazard`, measured on the clock of
+  `switch.clock` (by default from the intermediate event).
 
 - switch.prop:
 
-  Probability that a subject with an intermediate event switches
-  treatment, a scalar or a two-element list (control, treatment).
-  Defaults to zero (no switching); the treatment group is typically left
-  at zero.
+  Probability that a subject whose intermediate event is observed (on or
+  before dropout) switches treatment at that event, a scalar or a
+  two-element list (control, treatment). Defaults to zero (no
+  switching); the treatment group is typically left at zero.
 
 - h12.switch.hazard:
 
-  Transition hazard(s) from state 1 to state 2 for subjects who switch.
-  Required when any `switch.prop` is positive.
+  Transition hazard(s) to the terminal event for subjects who switch.
+  Required when a switch is possible (`switch.prop`, `h1s.*`, or
+  `h0s.*`), unless `switch.aft.factor` is given for switches at or after
+  the intermediate event.
 
 - h12.switch.median:
 
@@ -203,13 +236,20 @@ simdata_fast(
 
 - h12.switch.time:
 
-  Breakpoints for a piecewise `h12.switch.hazard`, measured from the
-  switch (intermediate-event) time (clock-reset).
+  Breakpoints for a piecewise `h12.switch.hazard`, measured on the clock
+  of `h12.switch.clock` (by default from the switch) after a switch at
+  or after the intermediate event, and on the clock of `switch.clock`
+  after an intermediate event that follows a switch before it.
 
 - switch.clock:
 
-  Time origin for the post-event hazards. Currently only `"reset"`
-  (measured from the intermediate event) is implemented.
+  Clock of the post-event hazards (`h12.*`, `h1s.*`, `h12.switch.*`
+  after an intermediate event that follows a switch before it, and, with
+  `h12.switch.clock = "same"`, `h12.switch.*` after the other switches):
+  `"reset"` (default, the time since the intermediate event) or
+  `"forward"` (the time since randomization, so that their breakpoints
+  are also times since randomization). See the section on switching
+  rules.
 
 - stream:
 
@@ -223,18 +263,111 @@ simdata_fast(
   state, so `stream = 0` gives the same numbers as no stream. See the
   section on batches.
 
+- h1s.hazard:
+
+  Hazard(s) of switching after the intermediate event, for subjects who
+  did not switch at it, on the clock of `switch.clock`. Same group,
+  subgroup, and piecewise conventions as `h12.hazard`. Defaults to no
+  switching after the intermediate event.
+
+- h1s.median:
+
+  Median(s) of the time to a switch after the intermediate event; an
+  alternative to `h1s.hazard`.
+
+- h1s.time:
+
+  Breakpoints for a piecewise `h1s.hazard` (last element `Inf`).
+
+- h12.switch.clock:
+
+  Clock of `h12.switch.*` after a switch at or after the intermediate
+  event: `"switch"` (default, the time since the switch) or `"same"`
+  (the clock of `switch.clock`). The two give the same data for a switch
+  at the intermediate event with `switch.clock = "reset"`.
+
+- switch.aft.factor:
+
+  Optional acceleration factor of an accelerated failure time effect of
+  a switch at or after the intermediate event: the remaining time to the
+  terminal event without switching is multiplied by it, as with the
+  `aft.factor` argument of
+  [`switch_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/switch_fast.md),
+  so that a value above 1 prolongs survival. A single positive value or
+  a two-element list (control, treatment). It replaces `h12.switch.*`
+  and cannot be combined with `h0s.*`.
+
+- h0s.hazard:
+
+  Hazard(s) of switching before the intermediate event, measured from
+  randomization. Same conventions as `h01.hazard`. Defaults to no
+  switching before the intermediate event. A switch before the
+  intermediate event requires `h12.switch.*`.
+
+- h0s.median:
+
+  Median(s) of the time to a switch before the intermediate event; an
+  alternative to `h0s.hazard`.
+
+- h0s.time:
+
+  Breakpoints for a piecewise `h0s.hazard` (last element `Inf`).
+
+- h01.switch.hazard:
+
+  Hazard(s) of the intermediate event after a switch before it, measured
+  from randomization. Defaults to `h01.hazard`.
+
+- h01.switch.median:
+
+  Median(s); an alternative to `h01.switch.hazard`.
+
+- h01.switch.time:
+
+  Breakpoints for a piecewise `h01.switch.hazard`.
+
+- h02.switch.hazard:
+
+  Hazard(s) of the terminal event without an intermediate event after a
+  switch before the intermediate event, measured from randomization.
+  Defaults to `h02.hazard`.
+
+- h02.switch.median:
+
+  Median(s); an alternative to `h02.switch.hazard`.
+
+- h02.switch.time:
+
+  Breakpoints for a piecewise `h02.switch.hazard`.
+
+- e1.censor.switch:
+
+  Logical; when `TRUE`, the first endpoint is censored at a switch
+  before the intermediate event (for example progression-free survival
+  censored at the start of a new therapy). Defaults to `FALSE`, under
+  which the first endpoint is followed up to the intermediate or
+  terminal event after such a switch.
+
 ## Value
 
 A `data.frame` with `nsim * sum(n)` rows. The columns are `sim`,
 `group`, any subgroup columns, `accrual_time`, `surv_time`,
 `dropout_time`, `tte`, `event`, and `calendar_time`. In the
-illness-death model the columns are instead `sim`, `group`,
-`accrual_time`, `e1_surv_time`, `e2_surv_time`, `dropout_time`,
+illness-death model the columns are instead `sim`, `group`, any subgroup
+columns, `accrual_time`, `e1_surv_time`, `e2_surv_time`, `dropout_time`,
 `e1_tte`, `e1_event`, `e2_tte`, `e2_event`, `e1_calendar_time`,
 `e2_calendar_time`, `intermediate`, `switched`, and `switch_time`, where
 `e1` is the first (state-0 exit) endpoint and `e2` is the terminal
 endpoint. In oncology `e1` is progression-free survival, `e2` is overall
-survival, and `intermediate` flags progression.
+survival, and `intermediate` flags progression. The column
+`intermediate` describes the latent process (an intermediate event
+before the terminal event, `e1_surv_time < e2_surv_time`), also when it
+would occur after dropout; the observed intermediate event is
+`intermediate == 1` with `e1_event == 1`. With `switch.prop` only, a
+switch (`switched == 1`, at `switch_time`, the intermediate-event time)
+occurs only at an observed intermediate event; with `h1s.*` or `h0s.*`,
+`switch_time` can also be after or before it (see the section on
+switching rules).
 
 ## Details
 
@@ -242,6 +375,12 @@ For each subject the observed time-to-event is
 `tte = pmin(surv_time, dropout_time)` and `event` is 1 when the survival
 time occurs first. The calendar time of the observed event is
 `accrual_time + tte`.
+
+A hazard of zero in the last piece (for example a cure fraction, as in
+`e.hazard = c(0.1, 0)` with `e.time = c(0, 24, Inf)`) gives an infinite
+latent time to some subjects. A subject with neither a finite survival
+time nor a finite dropout time has `tte = Inf` and `event = 0`, and an
+analysis at a finite cutoff censors the subject at the cutoff.
 
 The total enrolled is fixed at `sum(n)`. With `a.rate` the rates are
 absolute (subjects per unit time): when the accrual period is fully
@@ -257,7 +396,9 @@ Survival and dropout are exponential when a single hazard (or median) is
 supplied and piecewise-exponential when a vector is supplied together
 with the corresponding `e.time` or `d.time` breakpoints, whose last
 element must be `Inf`. Group-specific parameters are supplied as a
-two-element list (control first, treatment second).
+two-element list (control first, treatment second). The times are
+generated by applying the inverse of the cumulative hazard to a unit
+exponential variable (Bender, Augustin, and Blettner, 2005).
 
 When `prevalence` is supplied the trial has subgroups. A numeric vector
 defines a single factor; a list of numeric vectors defines several
@@ -283,10 +424,11 @@ per cell of that group. So with subgroups and a scalar `n`,
 unless `alloc` is supplied, in which case it means per-group hazards. In
 a two-group simulation each specification is either shared by both
 groups (not a list) or a list of length two (control first), and each
-group's element may be a per-cell list when there are subgroups. The
-breakpoints `e.time` and `d.time` follow the same structure (per group
-in a two-group simulation, per cell in a one-group simulation with
-subgroups).
+group's element may be a per-cell list when there are subgroups. Without
+subgroups, a length-two `n` requires at least one of the survival and
+dropout specifications to be such a list. The breakpoints `e.time` and
+`d.time` follow the same structure (per group in a two-group simulation,
+per cell in a one-group simulation with subgroups).
 
 When `n` is a vector of length greater than two together with a per-arm
 survival list, the simulation is a multi-arm trial. Each arm is
@@ -300,8 +442,70 @@ so the result is reproducible. A multi-arm design is analyzed as a set
 of pairwise contrasts by subsetting the output to the control arm and
 one other arm and calling
 [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
-once per contrast. Multi-arm mode does not support subgroups or the
-illness-death model, which remain two-group.
+once per contrast, which
+[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
+does for every experimental arm. Multi-arm mode does not support
+subgroups or the illness-death model, which remain two-group.
+
+The illness-death model (activated by `h01.*` or `h02.*`) also accepts
+`prevalence` and `fixed.alloc`. The transition hazards (`h01.*`,
+`h02.*`, `h12.*`, `h12.switch.*`), `switch.prop`, and the dropout
+specification then follow the rules of `e.hazard` with subgroups: in a
+two-group simulation each is shared or a list with one element per
+group, and each group's element is shared or a list with one element per
+subgroup cell, for example `h01.hazard = list(list(0.10, 0.06), 0.05)`;
+with a scalar `n` and no `alloc`, a list without list elements holds one
+element per cell of a single group. All subjects share one accrual
+process and the subgroup cells are assigned after accrual, so the
+subgroups enroll over the same calendar in proportion to their
+prevalence. This gives a mixture of illness-death models without
+generating the subgroups separately and adjusting their accrual rates.
+With a single cell (for example `prevalence = 1`) the data equal those
+without `prevalence`, with the subgroup column added.
+
+## Switching rules in the illness-death model
+
+A subject can switch treatment before, at, or after the intermediate
+event. A switch before the intermediate event occurs with hazard `h0s.*`
+(time since randomization) when it comes before the intermediate event,
+the terminal event, and dropout. After it, the intermediate and terminal
+events follow `h01.switch.*` and `h02.switch.*` (time since
+randomization, given survival to the switch), and the terminal event
+after an intermediate event follows `h12.switch.*` on the clock of
+`switch.clock`. At an intermediate event observed before dropout, a
+subject switches with probability `switch.prop`. After the intermediate
+event, a subject who did not switch at it switches with hazard `h1s.*`
+when the switch comes before the terminal event (hazard `h12.*`) and
+before dropout. After a switch at or after the intermediate event, the
+terminal event follows `h12.switch.*` on the clock of
+`h12.switch.clock`, given survival to the switch on that clock, or, with
+`switch.aft.factor`, the remaining time without switching multiplied by
+the factor.
+
+With `switch.clock = "reset"` the post-event hazards are functions of
+the time since the intermediate event (a semi-Markov model); with
+`"forward"` they are functions of the time since randomization (a Markov
+model when the post-switch hazard is on the same clock). The two clocks
+give the same model when the post-event hazards are constant. Competing
+events are generated as independent latent times, and a time after a
+switch, or after the intermediate event on the forward clock, by the
+inverse of the cumulative hazard given survival to that time (Bender,
+Augustin, and Blettner, 2005). The rules follow the multistate model of
+the DesignComplexSurvival package
+(<https://github.com/gosukehommaEX/DesignComplexSurvival>), and the
+script `validation/validate_switching.R` of the installed package
+compares the simulated data with its analytic values.
+
+The columns `switched` and `switch_time` record all three kinds of
+switch: `switch_time` is before `e1_surv_time` for a switch before the
+intermediate event, equal to it for a switch at the intermediate event,
+and after it for a switch after the intermediate event. `e1_surv_time`
+is always the time of leaving the event-free states; with
+`e1.censor.switch = TRUE` only the observed columns of the first
+endpoint (`e1_tte`, `e1_event`, and `e1_calendar_time`) are censored at
+a switch before the intermediate event. The random numbers of these
+rules are drawn after the others and only in the groups (and subgroup
+cells) that use them, so the data of a call without them are unchanged.
 
 ## Batches and parallel execution
 
@@ -314,7 +518,7 @@ and only the analysis results are kept. Because each stream is an
 independent sequence of the `dqrng` generator, the data of batch `b` are
 the same whether the batches are run one after another or distributed
 over parallel workers (for example with
-[`parallel::mclapply()`](https://rdrr.io/r/parallel/mcdummies.html) or
+[`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html) or
 the future framework), and whatever the number of workers. The
 simulation identifiers start at 1 in every batch, so they are renumbered
 before the batch results are combined. Functions that draw further
@@ -327,9 +531,22 @@ own random-number generator, so a batch should also call
 [`set.seed()`](https://rdrr.io/r/base/Random.html) before the analysis
 for p-values that are identical across runs.
 
+## References
+
+Bender, R., Augustin, T., & Blettner, M. (2005). Generating survival
+times to simulate Cox proportional hazards models. *Statistics in
+Medicine*, *24*(11), 1713-1723.
+
+Fleischer, F., Gaschler-Markefski, B., & Bluhmki, E. (2009). A
+statistical model for the dependence between progression-free survival
+and overall survival. *Statistics in Medicine*, *28*(21), 2669-2686.
+
 ## See also
 
-[`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
+[`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
+[`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md),
+[`switch_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/switch_fast.md),
+[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
 
 ## Examples
 
@@ -515,8 +732,9 @@ head(df5)
 #> 5     1      11.31682
 #> 6     1      18.57670
 
-# Two correlated endpoints, no switching (reduces to Fleischer Theorem 1
-# because h12 defaults to h02). In oncology e1 is PFS and e2 is OS; here the
+# Two correlated endpoints, no switching (the maximal-independence model of
+# Fleischer et al., 2009, because h12 defaults to h02). In oncology e1 is PFS
+# and e2 is OS; here the
 # control has faster intermediate events and faster direct terminal events.
 dfid <- simdata_fast(
   nsim       = 100,
@@ -585,6 +803,49 @@ head(dfsw)
 #> 4        1   0.6111453
 #> 5        0          NA
 #> 6        0          NA
+
+# Switching rules: control subjects also switch after the intermediate
+# event with hazard 0.03 and before it with hazard 0.01, and the first
+# endpoint is censored at a switch before the intermediate event. The sign
+# of switch_time - e1_surv_time gives the kind of switch.
+dfr <- simdata_fast(
+  nsim              = 20,
+  n                 = c(150, 150),
+  a.time            = c(0, 12),
+  a.rate            = 300 / 12,
+  h01.median        = list(8, 12),
+  h02.median        = list(24, 30),
+  switch.prop       = list(0.4, 0),
+  h12.switch.median = list(36, 36),
+  h1s.hazard        = list(0.03, 0),
+  h0s.hazard        = list(0.01, 0),
+  e1.censor.switch  = TRUE,
+  seed              = 9
+)
+table(dfr$group, sign(dfr$switch_time - dfr$e1_surv_time),
+      useNA = "ifany")
+#>    
+#>       -1    0    1 <NA>
+#>   1  252  811  626 1311
+#>   2    0    0    0 3000
+
+# Illness-death model with two subgroups (prevalence 0.4 and 0.6): the
+# treatment effect on progression is larger in subgroup 2.
+dfsg <- simdata_fast(
+  nsim       = 100,
+  n          = c(150, 150),
+  a.time     = c(0, 12),
+  a.rate     = 300 / 12,
+  h01.median = list(8, list(10, 14)),
+  h02.median = list(24, 30),
+  prevalence = c(0.4, 0.6),
+  seed       = 8
+)
+table(dfsg$group, dfsg$subgroup) / 100
+#>    
+#>         1     2
+#>   1 59.63 90.37
+#>   2 60.12 89.88
 
 # Three-arm trial (one control and two treatment arms) analyzed as pairwise
 # contrasts against the shared control.

@@ -65,11 +65,17 @@ switch_fast(
 
   Per-simulation calendar times at which switching opens, used with
   `when = "cutoff"` or `"later"`. Either a numeric vector with one
-  element per simulated trial (in the order of the sorted distinct
-  values of `data$sim`) or a one-column matrix from
-  [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
-  (rows matched by row names). `NA` disables switching in that simulated
-  trial.
+  element per simulated trial or a one-column matrix from
+  [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md).
+  As in the `cutoff.looks` argument of
+  [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
+  the names of a vector (or the row names of a matrix) are matched to
+  the values of `data$sim`; without names the elements are taken in the
+  order of the sorted distinct values of `data$sim`. `NA` disables
+  switching in that simulated trial. `cutoff` can also be a function of
+  one argument, which is applied to `data` (before switching) and must
+  return such a vector or matrix, for example
+  `function(x) cutoff_fast(x, event.looks = 150)`.
 
 - delay:
 
@@ -107,7 +113,11 @@ switch_fast(
 
 - seed:
 
-  Optional integer seed for the `dqrng` generator.
+  Optional integer seed for the `dqrng` generator. If `NULL` (default),
+  the draws come from the current state of that generator, which
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) does not control;
+  supply `seed` for reproducible results (see
+  [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)).
 
 - stream:
 
@@ -131,10 +141,11 @@ For a single-endpoint simulation these are `surv_time` and
 (time to the first event, such as progression-free survival),
 `e2_surv_time` (time to the terminal event, such as overall survival),
 `dropout_time`, and `intermediate`. The observed columns (`tte`,
-`event`, and `calendar_time`, or their `e1_` and `e2_` counterparts) are
-recomputed from the modified latent times, and the columns `switched`
-and `switch_time` (time from accrual to the switch) record the switches.
-The columns `sim`, `group`, `accrual_time`, and the subgroup columns are
+`event`, and `calendar_time`, or their `e1_` and `e2_` counterparts) of
+the switched subjects are recomputed from the modified latent times
+(those of the other subjects are kept), and the columns `switched` and
+`switch_time` (time from accrual to the switch) record the switches. The
+columns `sim`, `group`, `accrual_time`, and the subgroup columns are
 unchanged.
 
 The switch time `s`, measured from accrual, is
@@ -153,13 +164,17 @@ The switch time `s`, measured from accrual, is
 
 A subject of the selected `group` switches with probability `prob` when
 the switch occurs before the terminal event and before dropout
-(`s < e2_surv_time` and `s < dropout_time`, or `s < surv_time` for
-single-endpoint data) and the subject has not already switched. With
-`when = "cutoff"` or `"later"`, the switch never occurs before the
-opening time, so every outcome observed by calendar time
-`cutoff + delay` is left unchanged; subjects accrued after the opening
-are also eligible, as in a protocol that opens crossover from that time
-on.
+(`s < e2_surv_time`, or `s < surv_time` for single-endpoint data, and
+`s < dropout_time`) and the subject has not already switched
+(`switched == 1`, for example through the `switch.prop`, `h1s.*`, or
+`h0s.*` arguments of
+[`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md),
+whose observed columns, such as a first endpoint censored at a switch
+before the intermediate event, are kept). With `when = "cutoff"` or
+`"later"`, the switch never occurs before the opening time, so every
+outcome observed by calendar time `cutoff + delay` is left unchanged;
+subjects accrued after the opening are also eligible, as in a protocol
+that opens crossover from that time on.
 
 The effect of switching on the terminal time `T > s` is
 
@@ -192,10 +207,9 @@ call.
 
 ## References
 
-Robins, J. M. and Tsiatis, A. A. (1991). Correcting for non-compliance
-in randomized trials using rank preserving structural failure time
-models. *Communications in Statistics - Theory and Methods*, 20(8),
-2609-2631.
+Robins, J. M., & Tsiatis, A. A. (1991). Correcting for non-compliance in
+randomized trials using rank preserving structural failure time models.
+*Communications in Statistics - Theory and Methods*, *20*(8), 2609-2631.
 
 ## See also
 
@@ -227,6 +241,27 @@ fa0 <- analysis_fast(df,  control = 1, event.looks = 220)
 fa1 <- analysis_fast(dfs, control = 1, event.looks = 220)
 c(mean(fa0$logrank.z), mean(fa1$logrank.z))
 #> [1] -3.078266 -2.112271
+
+# The same switching and final analysis in one chain with the native pipe
+df |>
+  switch_fast(group = 1, when = "cutoff", aft.factor = 1.5,
+              cutoff = function(x) cutoff_fast(x, event.looks = 150)) |>
+  analysis_fast(control = 1, event.looks = 220) |>
+  head()
+#>   sim look look.value   cutoff reached n.enrolled n.event n.dropout n.pipeline
+#> 1   1    1        220 48.83626    TRUE        300     220        49         31
+#> 2   2    1        220 48.75717    TRUE        300     220        43         37
+#> 3   3    1        220 47.02440    TRUE        300     220        45         35
+#> 4   4    1        220 53.14523    TRUE        300     220        42         38
+#> 5   5    1        220 45.46942    TRUE        300     220        49         31
+#> 6   6    1        220 57.54503    TRUE        300     220        57         23
+#>   logrank.z logrank.chisq   logrank.p
+#> 1 -1.912303      3.656902 0.055837359
+#> 2 -3.126831      9.777073 0.001767014
+#> 3 -2.498578      6.242891 0.012469274
+#> 4 -2.381197      5.670098 0.017256492
+#> 5 -1.190981      1.418437 0.233660915
+#> 6 -1.635293      2.674185 0.101987545
 
 # Switching at progression in an illness-death simulation: 50 percent of
 # the control subjects who progress switch, with a post-progression median

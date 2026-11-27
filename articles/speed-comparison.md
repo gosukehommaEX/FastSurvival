@@ -9,11 +9,23 @@ results. The benchmark code is shown but not executed when the vignette
 is built, because timing many microbenchmark replicates would exceed the
 build-time limits. To reproduce the numbers, run the code blocks
 interactively. The same code is collected in the
-`tools/benchmark_speed.R` script shipped in the package sources.
+`tools/benchmark_speed.R` script of the package’s GitHub repository,
+which writes its results to `tools/benchmarks/`; the table below is
+written from them by `tools/update_speed_table.R`.
 
-The reported figures are median times from microbenchmark replicates on
-a single desktop machine. Absolute timings depend on hardware, sample
-size, and event rate, so the ratios matter more than the raw values.
+The reported figures are median times of 1,000 microbenchmark
+replicates, measured on 2026-11-15 with R 4.6.1 on Windows 11 (x86_64)
+for the data set of 500 subjects below, all of whom have an event. The
+FastSurvival functions are timed on presorted input, so the single sort
+of the data is excluded from their times, whereas the reference
+functions sort internally; in a simulation loop the sort is paid once
+per data set.
+[`coxph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md)
+computes the same maximum partial likelihood estimate as
+[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), by
+Newton-Raphson iteration on the counts at the distinct event times.
+Absolute timings depend on hardware, sample size, and event rate, so the
+ratios matter more than the raw values.
 
 ``` r
 
@@ -158,11 +170,16 @@ microbenchmark(
 
 ## medsurv_fast vs nph::nphparams
 
+Both compute the difference in median survival time with a standard
+error and a test, but with different variance estimators (see
+[`?medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md)),
+so only the computing time is compared.
+
 ``` r
 
 microbenchmark(
   fast = medsurv_fast(t_s, e_s, g_s, control = 1, side = 1,
-                      method = "nph", presorted = TRUE),
+                      presorted = TRUE),
   ref  = nph::nphparams(time = dataset$tte, event = dataset$event,
                         group = as.integer(dataset$group == 2),
                         param_type = "Q", param_par = 0.5),
@@ -240,11 +257,11 @@ microbenchmark(
 ## ahr_fast vs AHR::ahrKM
 
 The Kalbfleisch-Prentice average hazard ratio is benchmarked against
-`ahrKM()` from the AHR package, the reference implementation used by
-Dormuth et al. (2024). Because AHR has been archived on CRAN, this
-benchmark is shown as a static block rather than a live chunk. Install
-AHR with `remotes::install_github("cran/AHR")` and run the block to
-reproduce it.
+`ahrKM()` from the AHR package (Dormuth et al. (2024) computed the
+average hazard ratio with the AHR package). Because AHR has been
+archived on CRAN, this benchmark is shown as a static block rather than
+a live chunk. Install AHR with `remotes::install_github("cran/AHR")` and
+run the block to reproduce it.
 
 ``` r
 
@@ -261,22 +278,25 @@ microbenchmark(
 The table below summarizes representative median timings on the n = 500
 two-group dataset generated above, with `presorted = TRUE` and one-sided
 tests where applicable. The exact values will differ on your machine,
-but the order of magnitude of the speedup is stable.
+but the order of magnitude of the speedup is stable. The
+[`wkm_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/wkm_fast.md)
+row is missing because nphsim was not installed when the table was
+produced.
 
 | Function | Replaces | Approximate speed gain |
 |----|----|----|
-| [`survfit_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/survfit_fast.md) | [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) + [`summary()`](https://rdrr.io/r/base/summary.html) at one time point | ~40x |
+| [`survfit_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/survfit_fast.md) | [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) + [`summary()`](https://rdrr.io/r/base/summary.html) at one time point | ~30x |
 | [`survdiff_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/survdiff_fast.md) | [`survdiff()`](https://rdrr.io/pkg/survival/man/survdiff.html) | ~25x |
-| [`coxph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md) | [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) (point estimate + Wald CI) | ~35x |
-| [`rmst_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/rmst_fast.md) | [`survRM2::rmst2()`](https://rdrr.io/pkg/survRM2/man/rmst2.html) | ~35x |
-| `survdiff_fast(weight = "fh")` | [`nph::logrank.test()`](https://rdrr.io/pkg/nph/man/logrank.test.html) | ~300x |
-| [`wmst_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/wmst_fast.md) | [`survWMST::wmst()`](https://rdrr.io/pkg/survWMST/man/wmst.html) | ~900x |
-| [`milestone_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/milestone_fast.md) | [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) + [`summary()`](https://rdrr.io/r/base/summary.html) at a milestone | ~20x |
+| [`coxph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md) | [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) (point estimate + Wald CI) | ~25x |
+| [`rmst_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/rmst_fast.md) | [`survRM2::rmst2()`](https://rdrr.io/pkg/survRM2/man/rmst2.html) | ~30x |
+| `survdiff_fast(weight = "fh")` | [`nph::logrank.test()`](https://rdrr.io/pkg/nph/man/logrank.test.html) | ~250x |
+| [`wmst_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/wmst_fast.md) | `survWMST::wmst()` | ~750x |
+| [`milestone_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/milestone_fast.md) | [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) + [`summary()`](https://rdrr.io/r/base/summary.html) at a milestone | ~15x |
 | [`medsurv_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md) | [`nph::nphparams()`](https://rdrr.io/pkg/nph/man/nphparams.html) | ~35x |
-| [`maxcombo_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/maxcombo_fast.md) | [`nph::logrank.maxtest()`](https://rdrr.io/pkg/nph/man/logrank.maxtest.html) | ~350x |
-| [`rmw_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/rmw_fast.md) | [`nphRCT::wlrt()`](https://rdrr.io/pkg/nphRCT/man/wlrt.html) (two components) | ~75x |
-| [`ahsw_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/ahsw_fast.md) | [`survAH::ah2()`](https://rdrr.io/pkg/survAH/man/ah2.html) | ~450x |
-| [`ahr_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/ahr_fast.md) | [`AHR::ahrKM()`](https://rdrr.io/pkg/AHR/man/ahrKM.html) | ~200x |
+| [`maxcombo_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/maxcombo_fast.md) | [`nph::logrank.maxtest()`](https://rdrr.io/pkg/nph/man/logrank.maxtest.html) | ~300x |
+| [`rmw_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/rmw_fast.md) | [`nphRCT::wlrt()`](https://rdrr.io/pkg/nphRCT/man/wlrt.html) (two components) | ~80x |
+| [`ahsw_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/ahsw_fast.md) | [`survAH::ah2()`](https://rdrr.io/pkg/survAH/man/ah2.html) | ~400x |
+| [`ahr_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/ahr_fast.md) | `AHR::ahrKM()` | ~150x |
 
 ## Why it is faster
 
@@ -289,3 +309,46 @@ functions take plain vectors, do the core computation in a single C++
 pass over the data, and return a lightweight numeric vector. When the
 input is already sorted the sort cost is avoided entirely. In a
 simulation loop these savings accumulate across every iteration.
+
+## Whole simulation studies
+
+The per-call gains carry over to complete simulation studies. The
+scripts in `tools/paper/` of the package’s GitHub repository run the
+same designs with FastSurvival and with other simulation packages and
+record the operating characteristics and the elapsed time. For a two-arm
+group-sequential design with 600 subjects and two event-driven log-rank
+analyses, the time per simulated trial was about two orders of magnitude
+longer with simtrial and with TrialSimulator than with FastSurvival, and
+for a crossover after a positive progression-free survival analysis in
+an illness-death model it was more than an order of magnitude longer
+with TrialSimulator. The ratios varied between runs on the same
+computer. The power and the analysis times agreed within Monte Carlo
+error. In a separate benchmark with the same sample size and looks and a
+delayed treatment effect, generating 10,000 trials and computing the
+log-rank and RMST statistics at the two looks with FastSurvival each
+took on the order of one second. The max-combo p-values, one
+multivariate normal integral per trial and look, take most of the
+computing time; when only the decisions at given nominal levels are
+needed, the `mc.alpha` argument of
+[`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
+restricts the integration to the p-values near those levels.
+
+A whole study written as one chain with the native pipe is timed in the
+same way, for example for 10,000 trials with the log-rank and RMST
+statistics at two event-driven looks:
+
+``` r
+
+system.time(
+  simdata_fast(nsim = 10000, n = c(300, 300), a.time = c(0, 12),
+               a.rate = 600 / 12, e.median = list(12, 18), seed = 1) |>
+    analysis_fast(control = 1, event.looks = c(300, 450),
+                  stat = c("logrank", "rmst"), tau = 18, side = 1)
+)
+```
+
+## References
+
+Dormuth, I., Pauly, M., Rauch, G., & Herrmann, C. (2024). Sample size
+calculation under nonproportional hazards using average hazard ratios.
+*Biometrical Journal*, 66(6), e202300271.

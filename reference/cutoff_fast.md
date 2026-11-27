@@ -85,13 +85,13 @@ cutoff_fast(
 
 - tte.col:
 
-  A single character string naming the observed-time column used to
-  count events. Defaults to `"tte"`.
+  A single character string naming the observed-time column (numeric and
+  non-negative) used to count events. Defaults to `"tte"`.
 
 - event.col:
 
-  A single character string naming the event-indicator column (0 or 1)
-  used to count events. Defaults to `"event"`.
+  A single character string naming the event-indicator column (numeric
+  or logical, 0 or 1) used to count events. Defaults to `"event"`.
 
 ## Value
 
@@ -152,6 +152,16 @@ so the analyzed event count can exceed the target, as in
 A matrix `event.looks` with one row per simulated trial gives
 simulation-specific event targets, for example targets re-estimated at
 an interim analysis.
+
+Each look is determined by its own conditions; only `min.gap` refers to
+the previous look. A look with `max.time` as its only condition is
+placed at that time. When the previous look is not reached, `t_gap` is
+infinite, so a look with `min.gap` is not reached either unless its
+`max.time` caps it. The looks are not reordered: when the conditions of
+a later look give an earlier cutoff than the previous look (for example
+`event.looks = c(150, 220)` with `max.time = c(NA, 30)`), a warning is
+given. Supplying `min.gap` (for example 0) at the later looks keeps them
+in order unless their `max.time` is earlier.
 
 ## See also
 

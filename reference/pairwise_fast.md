@@ -24,6 +24,8 @@ pairwise_fast(
   adjust = c("none", "bonferroni"),
   p.col = NULL,
   cutoff.looks = NULL,
+  tte.col = "tte",
+  event.col = "event",
   ...
 )
 ```
@@ -33,7 +35,8 @@ pairwise_fast(
 - data:
 
   A data frame of simulated trial data with columns `sim`, `group`,
-  `accrual_time`, `tte`, and `event`, as produced by
+  `accrual_time`, and the columns named by `tte.col` and `event.col` (by
+  default `tte` and `event`), as produced by
   [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md).
 
 - control:
@@ -85,7 +88,24 @@ pairwise_fast(
   [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md).
   Mutually exclusive with `event.looks` and `time.looks`. See
   [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
-  for how the rows are matched to the simulations.
+  for how the rows are matched to the simulations. It can also be a
+  function of one argument, as in
+  [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
+  which is applied to the whole `data` (all arms) before the contrasts
+  are formed.
+
+- tte.col:
+
+  A single character string naming the column of `data` with the
+  observed time to event. Defaults to `"tte"`, as in
+  [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
+  and
+  [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md).
+
+- event.col:
+
+  A single character string naming the column of `data` with the event
+  indicator. Defaults to `"event"`.
 
 - ...:
 
@@ -122,8 +142,8 @@ cutoffs. This reproduces the standard design in which the primary
 event-driven analysis fixes a single data cutoff at which all
 comparisons are performed. For a simulation in which the primary event
 target is not reached at a look, that look is marked with
-`reached = FALSE` and `NA` statistics for every contrast. The shared
-cutoffs are computed by
+`reached = FALSE`, and its counts and statistics are `NA` for every
+contrast. The shared cutoffs are computed by
 [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
 on the events of the control and primary arms.
 
@@ -132,7 +152,13 @@ per-simulation calendar cutoffs, for example those returned by
 [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
 for a combination of event and calendar-time rules. A look that is not
 reached in a simulation (`NA` cutoff) is marked with `reached = FALSE`
-and `NA` statistics, as in the event-driven regime.
+and `NA` counts and statistics, as in the event-driven regime. This
+differs from
+[`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
+which analyzes the full data at an unreached look; in
+[`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md)
+an unreached look of `pairwise_fast` output therefore never crosses a
+boundary.
 
 The Bonferroni option multiplies each p-value by the number of contrasts
 and caps it at one, controlling the family-wise error rate across the
@@ -144,14 +170,18 @@ not by this adjustment; given the output of this function,
 Bonferroni-adjusted p-values can be used there through
 `p.col = "p.adj"`).
 
-This is a single-endpoint helper: it reads the `tte` and `event` columns
-and does not support subgroups. Comparisons for a second endpoint are
-obtained by calling `pairwise_fast` again on that endpoint's columns.
+This is a single-endpoint helper: it analyzes the columns named by
+`tte.col` and `event.col` (by default `tte` and `event`) and does not
+support subgroups. Comparisons for a second endpoint are obtained by
+calling `pairwise_fast` again with that endpoint's columns. With
+`event.looks`, the events of the primary contrast are counted on the
+same columns.
 
 ## See also
 
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md),
-[`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
+[`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
+[`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
 
 ## Examples
 
@@ -204,4 +234,25 @@ head(pw2)
 #> 4         30 -1.7611765     3.1017428 0.03910426 0.07820853
 #> 5         31 -0.3822314     0.1461008 0.35114487 0.70228974
 #> 6         20 -1.3978726     1.9540478 0.08107566 0.16215132
+
+# A cutoff rule given as a function of the data, in a chain with the
+# native pipe
+dfk |>
+  pairwise_fast(control = 1, side = 1, adjust = "bonferroni",
+                cutoff.looks = function(x) cutoff_fast(x, time.looks = 30)) |>
+  head()
+#>   arm sim look look.value cutoff reached n.enrolled n.event n.dropout
+#> 1   2   1    1         30     30    TRUE        240     173         0
+#> 2   2   2    1         30     30    TRUE        240     160         0
+#> 3   2   3    1         30     30    TRUE        240     176         0
+#> 4   2   4    1         30     30    TRUE        240     176         0
+#> 5   2   5    1         30     30    TRUE        240     168         0
+#> 6   2   6    1         30     30    TRUE        240     160         0
+#>   n.pipeline  logrank.z logrank.chisq  logrank.p      p.adj
+#> 1         67 -2.0654860    4.26623257 0.01943852 0.03887704
+#> 2         80 -2.1030267    4.42272144 0.01773172 0.03546343
+#> 3         64 -0.6031565    0.36379774 0.27320230 0.54640460
+#> 4         64 -2.1304840    4.53896204 0.01656584 0.03313168
+#> 5         72  0.1039376    0.01080303 0.54139057 1.00000000
+#> 6         80 -2.0645649    4.26242820 0.01948209 0.03896419
 ```

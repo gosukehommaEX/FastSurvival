@@ -1,7 +1,7 @@
 # Robust Modestly-Weighted Log-Rank Test for Two-Group Survival Data
 
 Computes the robust modestly-weighted (rMW) log-rank test of Magirr and
-Ohrn, which combines the standard log-rank test with a single
+Öhrn, which combines the standard log-rank test with a single
 modestly-weighted log-rank test. The test statistic is the maximum of
 the two standardized components, evaluated against their joint null
 distribution. Because the standard log-rank statistic is included as one
@@ -22,7 +22,8 @@ rmw_fast(
   control,
   side = 2,
   s_star = 0.5,
-  presorted = FALSE
+  presorted = FALSE,
+  data = NULL
 )
 ```
 
@@ -30,7 +31,9 @@ rmw_fast(
 
 - time:
 
-  A numeric vector of follow-up times for all subjects.
+  A numeric vector of follow-up times for all subjects. Alternatively, a
+  formula `Surv(time, event) ~ group`, with the variables in `data`; see
+  [`formula_interface`](https://gosukehommaEX.github.io/FastSurvival/reference/formula_interface.md).
 
 - event:
 
@@ -44,7 +47,8 @@ rmw_fast(
 - control:
 
   A scalar value indicating which level of `group` represents the
-  control group.
+  control group. With the formula interface it defaults to the first
+  level of the group variable.
 
 - side:
 
@@ -66,7 +70,16 @@ rmw_fast(
   A logical value. If `TRUE`, `time`, `event`, and `group` are assumed
   to be already sorted by ascending `time`, and the internal
   [`order()`](https://rdrr.io/r/base/order.html) call is skipped. If
-  `FALSE` (default), sorting is handled internally.
+  `FALSE` (default), sorting is handled internally. The order is
+  checked, and an error is given when it does not hold.
+
+- data:
+
+  A data frame in which the variables of a formula given as `time` are
+  evaluated. Used only with the formula interface; see
+  [`formula_interface`](https://gosukehommaEX.github.io/FastSurvival/reference/formula_interface.md).
+  With the native pipe, `d |> rmw_fast(formula, ...)` uses the data
+  frame `d` in the same way.
 
 ## Value
 
@@ -76,7 +89,13 @@ Z-scores `c(logrank, mwlrt)`), `corr` (the 2 by 2 null correlation
 matrix of the two components), `s_star`, `O1` (the observed number of
 events in the treatment group), `side`, and `n` (the total sample size).
 Returns `NA` statistic and p-value (still with class `"rmw_fast"`) when
-either component variance is zero (e.g., all events in one group).
+either component variance is zero (e.g., no event time at which both
+groups are at risk). The object also has the class `"fastsurv"`, whose
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html),
+[`coef()`](https://rdrr.io/r/stats/coef.html), and
+[`confint()`](https://rdrr.io/r/stats/confint.html) methods are
+described in
+[`as.data.frame.fastsurv`](https://gosukehommaEX.github.io/FastSurvival/reference/as.data.frame.fastsurv.md).
 
 ## Details
 
@@ -105,8 +124,10 @@ the statistic is `max(abs(Z_lr), abs(Z_mw))` and the two-sided p-value
 is `P(max(abs(Z_lr), abs(Z_mw)) >= observed)`. The joint normal
 probability is evaluated with
 [`mvtnorm::pmvnorm`](https://rdrr.io/pkg/mvtnorm/man/pmvnorm.html),
-using the exact `TVPACK` algorithm for the one-sided half-space and the
-deterministic `Miwa` algorithm for the two-sided rectangle.
+using the deterministic `TVPACK` algorithm of Genz (2004) for the
+one-sided region, an orthant (all upper limits infinite), and the
+deterministic `Miwa` algorithm of Miwa, Hayter, and Kuriki (2003) for
+the two-sided rectangle.
 
 When `presorted = TRUE`, the input vectors are assumed to be sorted by
 ascending `time` and the internal
@@ -116,11 +137,19 @@ already generated in time order.
 
 ## References
 
+Genz, A. (2004). Numerical computation of rectangular bivariate and
+trivariate normal and t probabilities. *Statistics and Computing*,
+*14*(3), 251-260.
+
 Magirr, D., & Öhrn, F. (2026). Robust modestly weighted log-rank tests.
 *Pharmaceutical Statistics*, *25*(1), e70066.
 
 Magirr, D., & Burman, C.-F. (2019). Modestly weighted logrank tests.
 *Statistics in Medicine*, *38*(20), 3782-3790.
+
+Miwa, T., Hayter, A. J., & Kuriki, S. (2003). The evaluation of general
+non-centred orthant probabilities. *Journal of the Royal Statistical
+Society, Series B*, *65*(1), 223-234.
 
 ## See also
 
@@ -179,6 +208,34 @@ rmw_fast(ovarian$futime, ovarian$fustat, ovarian$rx,
 ord <- order(ovarian$futime)
 rmw_fast(ovarian$futime[ord], ovarian$fustat[ord], ovarian$rx[ord],
          control = 1, side = 1, s_star = 0.5, presorted = TRUE)
+#> Robust modestly-weighted log-rank test (two-group)
+#> 
+#>   N = 26,  control = 1,  s_star = 0.5
+#> 
+#>                         Z
+#> log-rank          -1.0309
+#> modestly-weighted -0.7583
+#> 
+#>   Null correlation = 0.9821
+#>  min Z = -1.031,  one-sided p-value = 0.169  
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+# Formula interface
+rmw_fast(Surv(futime, fustat) ~ rx, data = ovarian, side = 1)
+#> Robust modestly-weighted log-rank test (two-group)
+#> 
+#>   N = 26,  control = 1,  s_star = 0.5
+#> 
+#>                         Z
+#> log-rank          -1.0309
+#> modestly-weighted -0.7583
+#> 
+#>   Null correlation = 0.9821
+#>  min Z = -1.031,  one-sided p-value = 0.169  
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+ovarian |> rmw_fast(Surv(futime, fustat) ~ rx, side = 1)
 #> Robust modestly-weighted log-rank test (two-group)
 #> 
 #>   N = 26,  control = 1,  s_star = 0.5

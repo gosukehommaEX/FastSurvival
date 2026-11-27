@@ -18,13 +18,14 @@ the log-rank test, the Cox hazard ratio, milestone survival, and the
 median survival comparison; survRM2 for the restricted mean survival
 time; survAH for the average hazard with survival weight; nph for the
 weighted log-rank test and the max-combo test; and nphRCT for the robust
-modestly-weighted test. The window mean survival time and the weighted
-Kaplan-Meier statistic, which have no direct package counterpart on
-CRAN, are checked against a Kaplan-Meier integral computed from
-[`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) and against
-the restricted mean survival time identity, respectively. The same
-comparisons form the basis of the automated test suite shipped with the
-package.
+modestly-weighted test. The window mean survival time, which has no
+package counterpart on CRAN, is checked against a Kaplan-Meier integral
+computed from
+[`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html). The
+weighted Kaplan-Meier test is checked against the restricted mean
+survival time identity and against its reduction to the two-sample z
+test without censoring (Pepe and Fleming, 1989). The same comparisons
+form the basis of the automated test suite shipped with the package.
 
 ``` r
 
@@ -36,7 +37,6 @@ library(FastSurvival)
 ``` r
 
 library(survival)
-#> Warning: package 'survival' was built under R version 4.6.1
 
 # German Breast Cancer Study Group cohort
 str(gbsg[, c("rfstime", "status", "hormon")])
@@ -81,8 +81,8 @@ data.frame(
 ## Log-rank test
 
 [`survdiff_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/survdiff_fast.md)
-with `side = 1` returns a signed Z-score. Its square is the chi-square
-statistic from
+with `side = 1` returns the signed Z-score of the log-rank test (Mantel,
+1966). Its square is the chi-square statistic from
 [`survdiff()`](https://rdrr.io/pkg/survival/man/survdiff.html).
 
 ``` r
@@ -134,56 +134,58 @@ family, including the ordinary log-rank test recovered at
 ## Cox hazard ratio
 
 [`coxph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md)
-returns the Pike-Halley Estimator, a closed-form approximation to the
-Cox partial likelihood maximizer. We report the log hazard ratio from
-both; the sign convention is the same and `side` does not affect the
-point estimate.
+returns the maximum partial likelihood estimate of the Cox model (Cox,
+1972), found by Newton-Raphson iteration with the starting value,
+convergence criterion, and maximum number of iterations of
+[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), with the Efron
+(1977) handling of tied event times by default and the Breslow (1974)
+handling on request. We compare the log hazard ratio and its standard
+error with [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) for
+each handling, without and with stratification by tumor grade (a
+separate baseline hazard in each stratum). The reference uses
+`timefix = FALSE`, so that, as in
+[`coxph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md),
+only exactly equal times are tied.
 
 ``` r
 
-fast_hr <- coxph_fast(gbsg$rfstime, gbsg$status, gbsg$hormon,
-                      control = 0, side = 1)
-
-ref_cox <- coxph(Surv(rfstime, status) ~ hormon, data = gbsg)
-
-c(fast = unclass(fast_hr)["coef"], cox = unname(coef(ref_cox)))
-#>  fast.coef        cox 
-#> -0.3638987 -0.3640099
+cox_ctrl <- coxph.control(timefix = FALSE)
+cox_rows <- do.call(rbind, lapply(c("efron", "breslow"), function(tie) {
+  do.call(rbind, lapply(c(FALSE, TRUE), function(strat) {
+    fast <- coxph_fast(gbsg$rfstime, gbsg$status, gbsg$hormon, control = 0,
+                       strata = if (strat) gbsg$grade, ties = tie)
+    ref <- if (strat) {
+      coxph(Surv(rfstime, status) ~ hormon + strata(grade), data = gbsg,
+            ties = tie, control = cox_ctrl)
+    } else {
+      coxph(Surv(rfstime, status) ~ hormon, data = gbsg, ties = tie,
+            control = cox_ctrl)
+    }
+    data.frame(ties = tie, strata = strat,
+               coef_fast = unname(fast["coef"]),
+               coef_cox = unname(coef(ref)),
+               se_fast = unname(fast["se(coef)"]),
+               se_cox = sqrt(ref$var[1, 1]))
+  }))
+}))
+cox_rows
+#>      ties strata  coef_fast   coef_cox   se_fast    se_cox
+#> 1   efron  FALSE -0.3640099 -0.3640099 0.1250446 0.1250446
+#> 2   efron   TRUE -0.3397231 -0.3397231 0.1255153 0.1255153
+#> 3 breslow  FALSE -0.3638988 -0.3638988 0.1250441 0.1250441
+#> 4 breslow   TRUE -0.3396679 -0.3396679 0.1255131 0.1255131
+cox_diff <- max(abs(cox_rows$coef_fast - cox_rows$coef_cox),
+                abs(cox_rows$se_fast - cox_rows$se_cox))
 ```
 
-Because the Pike-Halley Estimator is a closed-form approximation rather
-than the exact partial-likelihood maximizer, the two log hazard ratios
-are not expected to be identical. They differ slightly, here in the
-fourth decimal place, which reflects the approximation and is not a sign
-of error.
-
-With `strata`,
-[`coxph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md)
-approximates the stratified Cox model, in which each stratum has its own
-baseline hazard. Stratifying by tumor grade, the estimate is compared
-with [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) using
-[`strata()`](https://rdrr.io/pkg/survival/man/strata.html) and the
-Breslow method for ties, which is the partial likelihood that the
-Pike-Halley Estimator targets.
-
-``` r
-
-fast_hr_s <- coxph_fast(gbsg$rfstime, gbsg$status, gbsg$hormon,
-                        control = 0, strata = gbsg$grade)
-
-ref_cox_s <- coxph(Surv(rfstime, status) ~ hormon + strata(grade),
-                   data = gbsg, ties = "breslow")
-
-c(fast = unclass(fast_hr_s)["coef"], cox = unname(coef(ref_cox_s)))
-#>  fast.coef        cox 
-#> -0.3396679 -0.3396679
-```
+The estimates and standard errors agree to rounding error; the largest
+absolute difference is 2.2e-15.
 
 ## Restricted mean survival time
 
 [`rmst_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/rmst_fast.md)
-integrates the Kaplan-Meier survival curve up to a horizon. We compare
-the two-group RMST difference against
+integrates the Kaplan-Meier survival curve up to a horizon (Royston and
+Parmar, 2013). We compare the two-group RMST difference against
 [`survRM2::rmst2()`](https://rdrr.io/pkg/survRM2/man/rmst2.html) at 1000
 days.
 
@@ -209,12 +211,14 @@ c(fast = unclass(fast_rmst)["diff"],
 
 [`wmst_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/wmst_fast.md)
 integrates the Kaplan-Meier curve between a lower and an upper window
-limit, generalizing the restricted mean survival time. CRAN has no
-dedicated WMST package, so we validate the per-group windowed area
-directly against a Kaplan-Meier step-function integral computed from
+limit, generalizing the restricted mean survival time (Paukner and
+Chappell, 2021). CRAN has no dedicated WMST package, so we validate the
+per-group windowed area directly against a Kaplan-Meier step-function
+integral computed from
 [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html) over the
 same window. A full comparison against the `survWMST` package, which is
-distributed on GitHub, is provided in `tools/compare_wmst_survwmst.R`.
+distributed on GitHub, is provided in `tools/compare_wmst_survwmst.R` of
+the package’s GitHub repository.
 
 ``` r
 
@@ -280,19 +284,46 @@ c(wkm.constant = unclass(fast_wk)["wdiff"], rmst = unclass(ref_rm)["diff"])
 #>           256.7207           256.7207
 ```
 
-With the default Pepe-Fleming weight,
-[`wkm_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/wkm_fast.md)
-reproduces the weighted Kaplan-Meier statistic of the `nphsim` package.
-Because `nphsim` is distributed only on GitHub, that comparison is kept
-in `tools/compare_wkm_nphsim.R` (which also bundles a survival-only
-reproduction of the statistic) and in the test suite, rather than in
-this vignette.
+The variance is the pooled estimator of Pepe and Fleming (1989, p. 501).
+Without censoring the Pepe-Fleming weight is 1, the weighted difference
+is the difference in mean survival times, and this variance estimate is
+the variance of the pooled sample, so the test is the two-sample z test.
+We check this on the recurrence times of the patients with a recurrence,
+treated as uncensored data.
+
+``` r
+
+rec   <- gbsg$status == 1
+x_rec <- gbsg$rfstime[rec]
+g_rec <- gbsg$hormon[rec]
+fast_unc <- wkm_fast(x_rec, rep(1L, length(x_rec)), g_rec,
+                     control = 0, side = 2)
+
+# Two-sample z test with the variance of the pooled sample (divisor n)
+v_rec  <- mean((x_rec - mean(x_rec))^2)
+se_rec <- sqrt(v_rec * (1 / sum(g_rec == 1) + 1 / sum(g_rec == 0)))
+z_rec  <- (mean(x_rec[g_rec == 1]) - mean(x_rec[g_rec == 0])) / se_rec
+
+c(wkm.z = unname(fast_unc["z"]), z.test = z_rec)
+#>   wkm.z  z.test 
+#> 1.80783 1.80783
+```
+
+The `Overall.test()` function of the `ComparisonSurv` package also
+reports a weighted Kaplan-Meier test. Its values differ from those of
+[`wkm_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/wkm_fast.md),
+because it evaluates the censoring weight on each interval at the
+preceding observed time and ends the integral at the last time at which
+the Kaplan-Meier estimates of survival and censoring of both groups are
+positive.
 
 ## Milestone survival
 
 [`milestone_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/milestone_fast.md)
 compares Kaplan-Meier survival between two groups at a milestone
-timepoint. The per-group survival probabilities match those from
+timepoint, here with the complementary log-log intervals and the MOVER
+interval of the difference of Tang (2021). The per-group survival
+probabilities match those from
 [`survfit()`](https://rdrr.io/pkg/survival/man/survfit.html).
 
 ``` r
@@ -331,7 +362,7 @@ per-group medians match those reported by
 ``` r
 
 fast_med <- medsurv_fast(gbsg$rfstime, gbsg$status, gbsg$hormon,
-                         control = 0, side = 1, method = "nph")
+                         control = 0, side = 1)
 
 fit_med <- survfit(Surv(rfstime, status) ~ hormon, data = gbsg)
 med_ref <- summary(fit_med)$table[, "median"]
@@ -357,11 +388,13 @@ use the Kaplan-Meier (product-limit) median, whereas
 [`nph::nphparams()`](https://rdrr.io/pkg/nph/man/nphparams.html) reads
 the median off the Nelson-Aalen curve, S(t) = exp(-H(t)), which lies
 above the Kaplan-Meier curve and so can cross 0.5 at a later time on
-tied data. The `method = "nph"` standard error reproduces the
-[`nph::nphparams()`](https://rdrr.io/pkg/nph/man/nphparams.html)
-standard error to numerical precision when the two medians coincide;
-that comparison is run on tie-free scenarios in
-`tools/compare_medsurv_nphparams.R` and in the package test suite.
+tied data. The standard error of
+[`medsurv_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md),
+from Greenwood’s variance and a kernel estimate of the hazard at the
+median (see
+[`?medsurv_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/medsurv_fast.md)),
+is checked against values computed independently in the package test
+suite.
 
 ## Average hazard with survival weight
 
@@ -452,17 +485,17 @@ The point estimates match the survival-based reference to numerical
 precision. The average hazard ratio was additionally cross-checked
 against the archived AHR package, the reference implementation used by
 Dormuth et al. (2024): the two group shares, the average hazard ratio,
-the variances, and both test statistics agree to within the order of
-1e-15. That external comparison is reproducible with the
-`tools/compare_ahr_ahrKM.R` script shipped in the package sources.
+the variances, and both test statistics agree to within about 1e-14.
+That external comparison is reproducible with the
+`tools/compare_ahr_ahrKM.R` script of the package’s GitHub repository.
 
 ## Max-combo test
 
 [`maxcombo_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/maxcombo_fast.md)
 computes the max-combo test, the most extreme of a set of
-Fleming-Harrington weighted log-rank statistics. The `nph` package
-provides `logrank.maxtest()`, whose default weight set is FH(0, 0),
-FH(0, 1), and FH(1, 0). We request the same three weights from
+Fleming-Harrington weighted log-rank statistics (Karrison, 2016). The
+`nph` package provides `logrank.maxtest()`, whose default weight set is
+FH(0, 0), FH(0, 1), and FH(1, 0). We request the same three weights from
 [`maxcombo_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/maxcombo_fast.md)
 and compare the component Z-scores. The individual Z-scores are kept in
 the `z` attribute, signed so that a negative value indicates benefit for
@@ -494,10 +527,9 @@ data.frame(
 
 The component statistics agree in absolute value. The final max-combo
 statistic is the largest of these, which for the one-sided test is the
-most extreme component Z. The p-values from the two packages are close
-but not identical, since they use different numerical methods for the
-joint distribution (a multivariate normal integral here, a
-Bonferroni-style combination in `nph`).
+most extreme component Z. The p-values are not compared here, because
+[`nph::logrank.maxtest()`](https://rdrr.io/pkg/nph/man/logrank.maxtest.html)
+reports two-sided p-values and the call above is one-sided.
 
 ## Robust modestly-weighted log-rank test
 
@@ -543,16 +575,11 @@ data.frame(
 ```
 
 The component statistics agree in absolute value. The null correlation
-of the two components, reported in the `corr` attribute, matches the
-covariance computed by the authors’ `find_cor` routine to numerical
-precision. The combined statistic and one-sided p-value then follow from
-the bivariate normal distribution of the two components, evaluated with
-[`mvtnorm::pmvnorm`](https://rdrr.io/pkg/mvtnorm/man/pmvnorm.html). On
-the POPLAR overall-survival data analyzed in the original article,
-[`rmw_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/rmw_fast.md)
-reproduces the published one-sided p-values of 0.0028 for the log-rank
-test, 0.0009 for the modestly-weighted test, and 0.0012 for the rMW
-test, with a component correlation of 0.97.
+of the two components, reported in the `corr` attribute, is checked
+against an independent implementation in the package test suite. The
+combined statistic and one-sided p-value then follow from the bivariate
+normal distribution of the two components, evaluated with
+[`mvtnorm::pmvnorm`](https://rdrr.io/pkg/mvtnorm/man/pmvnorm.html).
 
 ## Analysis cutoffs
 
@@ -573,8 +600,9 @@ subject, and in any case by month 30”.
 sim_c <- simdata_fast(nsim = 50, n = c(150, 150), a.time = c(0, 12),
                       a.rate = 300 / 12, e.median = list(12, 16),
                       d.hazard = 0.01, seed = 2026)
-cut_c <- cutoff_fast(sim_c, event.looks = 150, time.looks = 18,
-                     max.time = 30, min.enrolled = 250, min.followup = 6)
+cut_c <- sim_c |>
+  cutoff_fast(event.looks = 150, time.looks = 18, max.time = 30,
+              min.enrolled = 250, min.followup = 6)
 ref_c <- vapply(seq_len(50), function(s) {
   d <- sim_c[sim_c$sim == s, ]
   x <- data.frame(enroll_time = d$accrual_time,
@@ -612,11 +640,11 @@ survival function over the accrual times.
 ``` r
 
 lam   <- log(2) / 12
-sim_s <- simdata_fast(nsim = 200, n = c(250, 250), a.time = c(0, 6),
+sw    <- simdata_fast(nsim = 200, n = c(250, 250), a.time = c(0, 6),
                       a.prop = 1, e.hazard = list(lam, lam / 1.5),
-                      seed = 2027)
-sw    <- switch_fast(sim_s, group = 1, when = "cutoff",
-                     cutoff = rep(12, 200), aft.factor = 2)
+                      seed = 2027) |>
+  switch_fast(group = 1, when = "cutoff", cutoff = rep(12, 200),
+              aft.factor = 2)
 ctl   <- sw$group == 1
 s_sw  <- 12 - sw$accrual_time[ctl]
 t_grid <- c(6, 12, 18, 24, 36)
@@ -649,12 +677,14 @@ values on the `gbsg` data. The point estimates and test statistics agree
 to numerical precision for the Kaplan-Meier, log-rank, weighted
 log-rank, RMST, milestone, median, and average-hazard quantities; the
 window mean survival time matches a Kaplan-Meier integral and the
-weighted Kaplan-Meier statistic matches the RMST identity; the average
-hazard ratio matches a survival-based reference; and the closed-form Cox
-hazard ratio, with or without strata, agrees with the partial-likelihood
-maximizer to the order expected for the Pike-Halley approximation. In
-the simulation layer, the analysis cutoffs agree with simtrial and the
-switched survival times follow their analytic distribution. This
+weighted Kaplan-Meier statistic matches the RMST identity and the
+two-sample z test without censoring; the average hazard ratio matches a
+survival-based reference; and the Cox hazard ratio and its standard
+error, with or without strata and with either handling of tied event
+times, agree with
+[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) to rounding
+error. In the simulation layer, the analysis cutoffs agree with simtrial
+and the switched survival times follow their analytic distribution. This
 agreement is verified continuously by the package test suite.
 
 ## References
@@ -671,10 +701,14 @@ Fleming, T. R., & Harrington, D. P. (1991). *Counting Processes and
 Survival Analysis*. New York: John Wiley & Sons.
 
 Cox, D. R. (1972). Regression models and life-tables. *Journal of the
-Royal Statistical Society. Series B (Methodological)*, 34(2), 187-220.
+Royal Statistical Society. Series B (Methodological)*, 34(2), 187-202.
 
-Homma, G. (2025). One step from Pike to Cox: a closed-form hazard ratio
-estimator. *Manuscript under review.*
+Breslow, N. (1974). Covariance analysis of censored survival data.
+*Biometrics*, 30(1), 89-99.
+
+Efron, B. (1977). The efficiency of Cox’s likelihood function for
+censored data. *Journal of the American Statistical Association*,
+72(359), 557-565.
 
 Royston, P., & Parmar, M. K. B. (2013). Restricted mean survival time:
 an alternative to the hazard ratio for the design and analysis of

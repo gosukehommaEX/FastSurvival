@@ -4,6 +4,8 @@
 
 - [Introduction to
   FastSurvival](https://gosukehommaEX.github.io/FastSurvival/articles/FastSurvival.md):
+- [Simulation studies with the native
+  pipe](https://gosukehommaEX.github.io/FastSurvival/articles/simulation-pipe.md):
 - [Validation of
   FastSurvival](https://gosukehommaEX.github.io/FastSurvival/articles/validation.md):
 - [Speed
@@ -24,3 +26,5 @@
   control](https://gosukehommaEX.github.io/FastSurvival/articles/multi-arm-pairwise.md):
 - [Treatment switching and crossover after an interim
   analysis](https://gosukehommaEX.github.io/FastSurvival/articles/treatment-switching.md):
+- [Using your own data
+  generator](https://gosukehommaEX.github.io/FastSurvival/articles/external-data.md):

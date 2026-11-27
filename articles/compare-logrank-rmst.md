@@ -13,18 +13,19 @@ The log-rank test is the most efficient test when hazards are
 proportional, but its power can fall under nonproportional hazards
 because it weights all event times equally. RMST contrasts the area
 under the survival curves up to a truncation time and summarizes a
-difference in survival rather than a hazard ratio, so it behaves
-differently when the treatment effect is concentrated late or reverses
-over time. The three scenarios below are chosen to make those
-differences visible at a common sample size.
+difference in survival rather than a hazard ratio (Royston and Parmar,
+2013; Uno et al., 2014), so it behaves differently when the treatment
+effect is concentrated late or reverses over time. The three scenarios
+below are chosen to make those differences visible at a common sample
+size.
 
 ## Design and sample size
 
 The control group has a median survival of 12 months. The sample size is
 set so that the proportional-hazards scenario, with a hazard ratio of
-0.75, has 90% power at a one-sided 0.025 level. The events are obtained
-from the Schoenfeld formula and inflated to a sample size with the
-Lachin-Foulkes method through
+0.75, has 90% power at a one-sided 0.025 level. The sample size and the
+expected number of events are computed with the method of Lachin and
+Foulkes (1986), the default of
 [`gsDesign::nSurv`](https://keaven.github.io/gsDesign//reference/nSurv.html),
 given 12 months of accrual, 36 months of minimum follow-up, and a 5%
 annual dropout. The same sample size is then applied unchanged to all
@@ -101,7 +102,7 @@ scn <- gen_scenario_fast(
   shared = list(n = n, a.time = c(0, accrual), a.rate = a_rate)
 )
 
-plot(scn, tmax = study_dur, mfrow = c(1, 3))
+scn |> plot(tmax = study_dur, mfrow = c(1, 3))
 ```
 
 ![](compare-logrank-rmst_files/figure-html/scenarios-1.png)
@@ -110,9 +111,11 @@ plot(scn, tmax = study_dur, mfrow = c(1, 3))
 
 Passing each scenario object to `simdata_fast` generates the data, here
 `nsim` replicates per scenario. The Kaplan-Meier plot below uses one
-replicate of the crossing scenario and adds the smoothed time-varying
-hazard ratio and the RMST shading up to the truncation time, which makes
-the early reversal of the effect visible in a single realized trial.
+replicate of the crossing scenario, administratively censored at the
+time of the analysis as in `analysis_fast`, and adds the smoothed
+time-varying hazard ratio and the RMST shading up to the truncation
+time, which makes the early reversal of the effect visible in a single
+realized trial.
 
 ``` r
 
@@ -132,29 +135,32 @@ for (i in seq_along(scenarios)) {
     simdata_fast,
     c(s$args, list(nsim = nsim, d.hazard = eta, seed = seeds[i]))
   )
-  res <- analysis_fast(
-    dat, control = 1,
-    time.looks = study_dur,
-    stat = c("logrank", "rmst"),
-    tau = tau, side = 1
-  )
-  s_lr   <- simsummary_fast(res, p.col = "logrank.p", alpha = alpha)
-  s_rmst <- simsummary_fast(res, p.col = "rmst.p",    alpha = alpha)
+  res <- dat |>
+    analysis_fast(control = 1, time.looks = study_dur,
+                  stat = c("logrank", "rmst"), tau = tau, side = 1)
+  s_lr   <- res |> simsummary_fast(p.col = "logrank.p", alpha = alpha)
+  s_rmst <- res |> simsummary_fast(p.col = "rmst.p",    alpha = alpha)
   power_tab <- rbind(power_tab, data.frame(
     Scenario = s$label,
     LogRank  = s_lr[s_lr$look   == "overall", "cum.reject"],
     RMST     = s_rmst[s_rmst$look == "overall", "cum.reject"],
     stringsAsFactors = FALSE
   ))
-  examples[[i]] <- dat[dat$sim == 1L, c("tte", "event", "group")]
+  # One replicate, administratively censored at the analysis (calendar time
+  # study_dur), as analysis_fast() does; every subject is enrolled by then.
+  ex1 <- dat[dat$sim == 1L, c("accrual_time", "tte", "event", "group")]
+  fu  <- study_dur - ex1$accrual_time
+  ex1$event <- as.integer(ex1$event == 1L & ex1$tte <= fu)
+  ex1$tte   <- pmin(ex1$tte, fu)
+  examples[[i]] <- ex1[, c("tte", "event", "group")]
 }
 ```
 
 ``` r
 
-ex  <- examples[["Crossing"]]
-fit <- kmcurve_fast(ex$tte, ex$event, ex$group, control = 1)
-plot(fit, hr = TRUE, rmst = TRUE, tau = tau, bw = 3)
+ex <- examples[["Crossing"]]
+kmcurve_fast(ex$tte, ex$event, ex$group, control = 1) |>
+  plot(hr = TRUE, rmst = TRUE, tau = tau, bw = 3)
 ```
 
 ![](compare-logrank-rmst_files/figure-html/km-plot-1.png)
@@ -220,9 +226,6 @@ Royston, P., & Parmar, M. K. B. (2013). Restricted mean survival time:
 an alternative to the hazard ratio for the design and analysis of
 randomized trials with a time-to-event outcome. *BMC Medical Research
 Methodology*, 13, 152.
-
-Schoenfeld, D. A. (1983). Sample-size formula for the
-proportional-hazards regression model. *Biometrics*, 39(2), 499-503.
 
 Uno, H., Claggett, B., Tian, L., et al. (2014). Moving beyond the hazard
 ratio in quantifying the between-group difference in survival analysis.

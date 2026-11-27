@@ -5,8 +5,9 @@
 Many confirmatory oncology trials test progression-free survival (PFS)
 as the primary endpoint and overall survival (OS) as a key secondary
 endpoint, with the two endpoints tested in a fixed sequence to control
-the family-wise error rate. Because every PFS event is a death or a
-progression and every death is also a PFS event, the two endpoints are
+the family-wise error rate. A PFS event is a progression or a death, so
+a death before progression is an event for both endpoints, and the OS
+time is never shorter than the PFS time. The two endpoints are therefore
 positively correlated, and that correlation is needed to characterize
 the operating characteristics of the sequential procedure.
 
@@ -16,11 +17,10 @@ correlated PFS and OS times from the Fleischer maximal-independence
 model, runs an event-driven group-sequential design with one futility
 analysis followed by two efficacy analyses, evaluates the power of each
 endpoint under the alternative, and estimates the correlation of the
-standardized log-rank statistics `Corr(Z_PFS, Z_OS)`. The empirical
-correlation reported here is the quantity for which a closed-form
-expression is derived in a companion methodological note; the simulation
-provides an independent check of that derivation and of the design’s
-operating characteristics.
+standardized log-rank statistics `Corr(Z_PFS, Z_OS)`. This correlation
+is the input that a closed-form evaluation of the sequential procedure
+would need, and the simulation gives the operating characteristics of
+the procedure directly.
 
 ### The Fleischer model
 
@@ -35,7 +35,7 @@ Since `TTP` and `OS` are independent exponentials, `PFS` is exponential
 with hazard `Lambda = lam1 + lam2`. Given the medians of PFS and OS, the
 OS hazard is `lam2 = log(2) / median_OS` and the PFS hazard is
 `Lambda = log(2) / median_PFS`, so the implied TTP hazard is
-`lam1 = Lambda - lam2`, which must be positive (median OS at least
+`lam1 = Lambda - lam2`, which must be positive (median OS longer than
 median PFS in each group). The dependence between the two endpoints is
 induced entirely through the shared `OS` component.
 
@@ -138,47 +138,35 @@ df <- simdata_fast(
   d.hazard   = eta,
   seed       = seed
 )
-
-# Observed PFS endpoint (e1).
-pfs_dat <- data.frame(
-  sim          = df$sim,
-  group        = df$group,
-  accrual_time = df$accrual_time,
-  tte          = df$e1_tte,
-  event        = df$e1_event
-)
-
-# Observed OS endpoint (e2).
-os_dat <- data.frame(
-  sim          = df$sim,
-  group        = df$group,
-  accrual_time = df$accrual_time,
-  os_tte       = df$e2_tte,
-  os_event     = df$e2_event
-)
 ```
 
 ## Primary endpoint analysis (PFS)
 
 PFS is analyzed at the three event-driven looks. `cutoff_fast` returns,
 for every simulated trial, the calendar time of the `d_PFS[l]`-th PFS
-event, which is the analysis time of look `l`. These cutoffs are exactly
-the analysis times of the design, and both endpoints are analyzed at
-them through the `cutoff.looks` argument of `analysis_fast`.
+event, which is the analysis time of look `l`. It counts the events in
+the PFS columns `e1_tte` and `e1_event` of the illness-death data. These
+cutoffs are exactly the analysis times of the design, and both endpoints
+are analyzed at them through the `cutoff.looks` argument of
+`analysis_fast`, whose `tte.col` and `event.col` name the columns of the
+endpoint analyzed.
 
 ``` r
 
 # Per-simulation calendar cutoffs A_l (rows = simulation, columns = look),
 # triggered by the PFS events.
-A_mat <- cutoff_fast(pfs_dat, event.looks = d_PFS)
+A_mat <- df |>
+  cutoff_fast(event.looks = d_PFS, tte.col = "e1_tte", event.col = "e1_event")
 
-pfs_res <- analysis_fast(
-  pfs_dat,
-  control      = 1,
-  cutoff.looks = A_mat,
-  stat         = "logrank",
-  side         = 1
-)
+pfs_res <- df |>
+  analysis_fast(
+    control      = 1,
+    cutoff.looks = A_mat,
+    stat         = "logrank",
+    side         = 1,
+    tte.col      = "e1_tte",
+    event.col    = "e1_event"
+  )
 
 # With this sample size and these event targets the looks are reached in
 # essentially every simulation; warn if any target is not reached.
@@ -203,19 +191,15 @@ analysis time.
 
 ``` r
 
-os_res <- analysis_fast(
-  data.frame(
-    sim          = os_dat$sim,
-    group        = os_dat$group,
-    accrual_time = os_dat$accrual_time,
-    tte          = os_dat$os_tte,
-    event        = os_dat$os_event
-  ),
-  control      = 1,
-  cutoff.looks = A_mat,
-  stat         = "logrank",
-  side         = 1
-)
+os_res <- df |>
+  analysis_fast(
+    control      = 1,
+    cutoff.looks = A_mat,
+    stat         = "logrank",
+    side         = 1,
+    tte.col      = "e2_tte",
+    event.col    = "e2_event"
+  )
 
 # Standardized OS log-rank statistics
 Z_OS <- matrix(os_res$logrank.z, nrow = nsim, ncol = L, byrow = TRUE)
@@ -257,6 +241,14 @@ they are negated to match the natural sign of `logrank.z`, where
 treatment benefit is a negative value. The first look carries a
 non-binding futility rule on PFS, expressed as a threshold on the
 standardized statistic.
+
+The OS information fractions are planning values: they come from the
+mean OS event counts simulated under the alternative hypothesis, whereas
+a trial would use the observed counts at each analysis. This vignette
+evaluates power under the alternative only; the family-wise error rate
+of the hierarchical procedure would be checked by a further simulation
+under the null hypothesis for both endpoints (equal transition hazards
+in the two groups).
 
 ``` r
 
@@ -311,22 +303,26 @@ endpoint considered on its own.
 
 ``` r
 
-oc_PFS <- simsummary_fast(
-  pfs_res,
-  eff.col  = "logrank.z", efficacy = eff_PFS,
-  fut.col  = "logrank.z", futility = fut_PFS,
-  direction = "lower"
-)
+oc_PFS <- pfs_res |>
+  simsummary_fast(
+    eff.col  = "logrank.z", efficacy = eff_PFS,
+    fut.col  = "logrank.z", futility = fut_PFS,
+    direction = "lower"
+  )
 oc_PFS
 #> Group-Sequential Operating Characteristics (simsummary_fast)
 #>   Simulations: 5000
 #>   Boundaries: efficacy on 'logrank.z' (direction = lower), futility on 'logrank.z'
 #> 
 #> Stopping Boundaries: Look by Look
-#>  Look Info. Frac. Events (s) Sample (n) Efficacy Z Futility Z Cum. Cross. Eff.
-#>     1        0.50      200.0      490.9         NA     0.0000           0.0000
-#>     2        0.75      300.0      599.9    -2.3397         NA           0.8668
-#>     3        1.00      400.0      600.0    -2.0118         NA           0.9766
+#>  Look Info. Frac. Events (s) Sample (n) Efficacy Bound Futility Bound
+#>     1        0.50      200.0      490.9             NA         0.0000
+#>     2        0.75      300.0      599.9        -2.3397             NA
+#>     3        1.00      400.0      600.0        -2.0118             NA
+#>  Cum. Cross. Eff.
+#>            0.0000
+#>            0.8668
+#>            0.9766
 #> 
 #> Events, Sample Size, Dropouts, Pipeline and Analysis Times: Look by Look
 #>  Look Info. Frac. Sample (n) Events (s) Dropouts (d) Pipeline Analysis Time
@@ -348,21 +344,21 @@ oc_PFS
 
 ``` r
 
-oc_OS <- simsummary_fast(
-  os_res,
-  eff.col = "logrank.z", efficacy = eff_OS,
-  direction = "lower"
-)
+oc_OS <- os_res |>
+  simsummary_fast(
+    eff.col = "logrank.z", efficacy = eff_OS,
+    direction = "lower"
+  )
 oc_OS
 #> Group-Sequential Operating Characteristics (simsummary_fast)
 #>   Simulations: 5000
 #>   Boundaries: efficacy on 'logrank.z' (direction = lower)
 #> 
 #> Stopping Boundaries: Look by Look
-#>  Look Info. Frac. Events (s) Sample (n) Efficacy Z Cum. Cross. Eff.
-#>     1        0.45      111.7      490.9         NA           0.0000
-#>     2        0.70      174.7      599.9    -2.0599           0.3376
-#>     3        1.00      250.4      600.0    -2.2516           0.4604
+#>  Look Info. Frac. Events (s) Sample (n) Efficacy Bound Cum. Cross. Eff.
+#>     1        0.45      111.7      490.9             NA           0.0000
+#>     2        0.70      174.7      599.9        -2.0599           0.3376
+#>     3        1.00      250.4      600.0        -2.2516           0.4604
 #> 
 #> Events, Sample Size, Dropouts, Pipeline and Analysis Times: Look by Look
 #>  Look Info. Frac. Sample (n) Events (s) Dropouts (d) Pipeline Analysis Time
@@ -390,9 +386,15 @@ genuinely effective one.
 
 The procedure tests OS only after PFS has been declared significant, and
 OS may be claimed only at the same look as, or a later look than, the
-PFS claim. The per-simulation rejection looks are recovered from the
-boundary-crossing logic, and the joint power is the probability of
-declaring both endpoints under this gatekeeping rule.
+PFS claim. After a PFS claim the trial continues to the later looks for
+OS, and OS is claimed at the first look, from the PFS claim onward, at
+which its statistic crosses the OS boundary of that look (Glimm, Maurer,
+and Bretz, 2010). An OS crossing before the PFS claim therefore does not
+prevent an OS claim at a later look. The per-simulation PFS rejection
+looks are recovered from the boundary-crossing logic, and the power of
+the hierarchical procedure for OS, which is also the probability of
+declaring both endpoints, follows from the OS crossings at the looks
+after the PFS claim.
 
 ``` r
 
@@ -424,34 +426,32 @@ os_look  <- reject_look(Z_OS,  eff_OS)
 pfs_reject <- !is.na(pfs_look)
 os_reject  <- !is.na(os_look)
 
-# Hierarchical gatekeeping: OS is claimed only if PFS is claimed at the same or
-# an earlier look.
-joint_reject <- pfs_reject & os_reject & (os_look >= pfs_look)
+# Hierarchical testing: OS is claimed at look l when PFS has been claimed at
+# look l or earlier and the OS statistic crosses its look-l boundary.
+os_cross <- Z_OS <= matrix(eff_OS, nrow = nsim, ncol = L, byrow = TRUE)
+os_cross[is.na(os_cross)] <- FALSE
+hier_reject <- Reduce(`|`, lapply(seq_len(L), function(l) {
+  pfs_reject & pfs_look <= l & os_cross[, l]
+}))
 
 power_table <- data.frame(
   quantity = c("PFS power (marginal)",
                "OS power (marginal)",
-               "OS power (after PFS, hierarchical)",
-               "Joint power (both endpoints)"),
-  value = c(mean(pfs_reject),
-            mean(os_reject),
-            mean(joint_reject),
-            mean(joint_reject))
+               "OS power within the hierarchical procedure"),
+  value = round(c(mean(pfs_reject), mean(os_reject), mean(hier_reject)), 3)
 )
-power_table$value <- round(power_table$value, 3)
 power_table
-#>                             quantity value
-#> 1               PFS power (marginal) 0.977
-#> 2                OS power (marginal) 0.460
-#> 3 OS power (after PFS, hierarchical) 0.452
-#> 4       Joint power (both endpoints) 0.452
+#>                                     quantity value
+#> 1                       PFS power (marginal) 0.977
+#> 2                        OS power (marginal) 0.460
+#> 3 OS power within the hierarchical procedure 0.458
 ```
 
 The marginal OS power is the probability of crossing the OS efficacy
 boundary ignoring the gatekeeping, and the hierarchical OS power is the
-probability of claiming OS within the procedure. The latter cannot
-exceed the PFS power, since OS is reachable only through a PFS
-rejection.
+probability of claiming OS within the procedure, which is also the
+probability of claiming both endpoints. The latter cannot exceed the PFS
+power, since OS is reachable only through a PFS rejection.
 
 ## Correlation of the log-rank statistics
 
@@ -560,11 +560,10 @@ The cross-endpoint correlation at matching looks is moderate, around
 0.6, and is largest at the first look, easing slightly as the trial
 matures. This cross-endpoint correlation is the input a sequential
 PFS-then-OS procedure needs to characterize its joint operating
-characteristics, and the value estimated here by simulation matches the
-closed-form expression derived for the Fleischer model in the companion
-methodological note. The within-endpoint correlations match the
-canonical group-sequential form to simulation error, which serves as a
-check on the event-driven timing and the shared-cutoff OS analysis.
+characteristics, and the simulation estimates it together with the power
+of the procedure. The within-endpoint correlations match the canonical
+group-sequential form to simulation error, which serves as a check on
+the event-driven timing and the shared-cutoff OS analysis.
 
 The simulation uses the validated Rcpp primitives behind `analysis_fast`
 for every log-rank computation, so the entire study of 5,000 trials with
@@ -573,14 +572,18 @@ the correlation and power estimates at a proportional cost.
 
 ### References
 
-Fleischer, F., Gaschler-Markefski, B., and Bluhmki, E. (2009). A
+Fleischer, F., Gaschler-Markefski, B., & Bluhmki, E. (2009). A
 statistical model for the dependence between progression-free survival
 and overall survival. *Statistics in Medicine*, 28(21), 2669-2686.
 
-Lan, K. K. G. and DeMets, D. L. (1983). Discrete sequential boundaries
+Glimm, E., Maurer, W., & Bretz, F. (2010). Hierarchical testing of
+multiple endpoints in group-sequential trials. *Statistics in Medicine*,
+29(2), 219-228.
+
+Lan, K. K. G., & DeMets, D. L. (1983). Discrete sequential boundaries
 for clinical trials. *Biometrika*, 70(3), 659-663.
 
-O’Brien, P. C. and Fleming, T. R. (1979). A multiple testing procedure
+O’Brien, P. C., & Fleming, T. R. (1979). A multiple testing procedure
 for clinical trials. *Biometrics*, 35(3), 549-556.
 
 Pocock, S. J. (1977). Group sequential methods in the design and

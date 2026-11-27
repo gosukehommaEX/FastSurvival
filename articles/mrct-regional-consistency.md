@@ -19,19 +19,21 @@ conditional on the overall test being significant.
 
 Closed-form formulas for these probabilities exist for continuous
 endpoints and have been extended to other endpoint types under a normal
-approximation of the treatment effect. Those formulas are convenient but
-they assume a fixed design, a single final analysis, and balanced,
-simultaneous accrual across regions. Real oncology MRCTs routinely break
-those assumptions: the design is group-sequential with interim looks,
-and one region (here, Japan) starts enrolling later than the others, so
-its information accrues on a different calendar. When the assumptions
-behind the closed-form formulas no longer hold, simulation is the
-natural way to obtain the consistency probabilities.
+approximation of the treatment effect (Teng et al., 2018), although for
+binary outcomes Homma (2024) showed by simulation that these formulas
+are inaccurate and gave alternative formulas. Closed-form formulas are
+convenient but they assume a fixed design, a single final analysis, and
+balanced, simultaneous accrual across regions. Real oncology MRCTs
+routinely break those assumptions: the design is group-sequential with
+interim looks, and one region (here, Japan) starts enrolling later than
+the others, so its information accrues on a different calendar. When the
+assumptions behind the closed-form formulas no longer hold, simulation
+is the natural way to obtain the consistency probabilities.
 
 FastSurvival does not provide a regional-consistency function, and it is
-not meant to: three-or-more-region designs and consistency criteria are
-outside its scope. What it does provide are fast, validated building
-blocks. This vignette shows that the existing simulation trio,
+not meant to: consistency criteria are outside its scope. What it does
+provide are fast, validated building blocks. This vignette shows that
+the existing simulation trio,
 [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md),
 [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
 and
@@ -47,10 +49,9 @@ trio returns.
 
 Write the estimated treatment effect on the hazard-reduction scale, that
 is `1 - HR` for the entire trial population and `1 - HR_s` for region
-`s`, where a positive value indicates benefit (this is the
-survival-endpoint formulation of Teng et al., 2018). The region of
-interest is region 1, and `pi` is the effect-retention fraction,
-conventionally `0.5`.
+`s`, where a positive value indicates benefit. The region of interest is
+region 1, and `pi` is the effect-retention fraction, conventionally
+`0.5`.
 
 Method 1 asks that region 1 retain at least a fraction `pi` of the
 overall effect, `(1 - HR_1) > pi * (1 - HR)`. Method 2 asks that the
@@ -108,10 +109,11 @@ The accrual specification in
 applies to the whole call, so a region-specific delay is expressed by
 generating each region with its own accrual window and stacking the
 results. Region 1 accrues uniformly over `[a_delay, a]`; the other
-regions over `[0, a]`. Each region is generated from an independent
-stream (`seed + k`), which is the right model for independent regional
-subpopulations. A `subgroup` column tags the region, and the shared
-`sim` index links the regional blocks into one trial per simulation.
+regions over `[0, a]`. Each region is generated from its own `dqrng`
+stream (`seed = SEED, stream = k`), which is the right model for
+independent regional subpopulations. A `subgroup` column tags the
+region, and the shared `sim` index links the regional blocks into one
+trial per simulation.
 
 ``` r
 
@@ -124,7 +126,8 @@ blocks <- lapply(seq_len(K), function(k) {
     a.time   = a.time_k,
     a.prop   = 1,
     e.median = list(mst.C, mst.T),
-    seed     = SEED + k
+    seed     = SEED,
+    stream   = k
   )
   dat$subgroup <- k
   dat
@@ -132,12 +135,12 @@ blocks <- lapply(seq_len(K), function(k) {
 data_all <- do.call(rbind, blocks)
 head(data_all)
 #>   sim group accrual_time surv_time dropout_time       tte event calendar_time
-#> 1   1     1     8.314255  1.589398          Inf  1.589398     1      9.903652
-#> 2   1     1    10.349985  1.604216          Inf  1.604216     1     11.954201
-#> 3   1     1     5.726526  3.582047          Inf  3.582047     1      9.308573
-#> 4   1     1     7.179403  3.952740          Inf  3.952740     1     11.132143
-#> 5   1     1     5.562820  1.644677          Inf  1.644677     1      7.207497
-#> 6   1     1     9.503599 15.446380          Inf 15.446380     1     24.949980
+#> 1   1     1     7.415786 1.4732658          Inf 1.4732658     1      8.889052
+#> 2   1     1     5.068686 2.5622552          Inf 2.5622552     1      7.630941
+#> 3   1     1     9.505610 1.9087414          Inf 1.9087414     1     11.414352
+#> 4   1     1     5.947479 3.4319259          Inf 3.4319259     1      9.379405
+#> 5   1     1     5.850993 0.5569163          Inf 0.5569163     1      6.407910
+#> 6   1     1     5.822094 0.9798946          Inf 0.9798946     1      6.801988
 #>   subgroup
 #> 1        1
 #> 2        1
@@ -160,22 +163,22 @@ Cox hazard ratio for the consistency criteria.
 
 ``` r
 
-res <- analysis_fast(
-  data        = data_all,
-  control     = 1,
-  event.looks = E,
-  stat        = c("logrank", "coxph"),
-  side        = 1,
-  by.subgroup = TRUE
-)
+res <- data_all |>
+  analysis_fast(
+    control     = 1,
+    event.looks = E,
+    stat        = c("logrank", "coxph"),
+    side        = 1,
+    by.subgroup = TRUE
+  )
 head(res[, c("sim", "look", "population", "n.event", "logrank.z", "cox.hr")])
-#>   sim look population n.event  logrank.z    cox.hr
-#> 1   1    1    overall     142 -3.0436565 0.5972385
-#> 2   1    1 subgroup_1       8 -0.4331669 0.7349631
-#> 3   1    1 subgroup_2      67 -3.1712365 0.4562756
-#> 4   1    1 subgroup_3      67 -1.1504671 0.7525491
-#> 5   1    2    overall     248 -3.2091304 0.6647287
-#> 6   1    2 subgroup_1      23 -1.0162204 0.6336266
+#>   sim look population n.event logrank.z    cox.hr
+#> 1   1    1    overall     142 -3.032779 0.5984187
+#> 2   1    1 subgroup_1       7 -2.071416 0.1455994
+#> 3   1    1 subgroup_2      77 -2.026667 0.6272952
+#> 4   1    1 subgroup_3      58 -1.549859 0.6640957
+#> 5   1    2    overall     248 -3.678632 0.6250665
+#> 6   1    2 subgroup_1      22 -2.766921 0.2995075
 ```
 
 The output is in long form: for each `(sim, look)` there is one
@@ -282,13 +285,13 @@ consistency <- data.frame(
 )
 consistency
 #>   look Info.Fraction Events Analysis_time Efficacy cum.power    CON_M1 JOI_M1
-#> 1    1     0.4011299    142      8.725212   0.0000    0.0000        NA 0.0000
-#> 2    2     0.7005650    248     12.163791   0.4708    0.4708 0.6973237 0.3283
-#> 3    3     1.0000000    354     16.139324   0.3278    0.7986 0.6751068 0.2213
+#> 1    1     0.4011299    142       8.72734   0.0000    0.0000        NA 0.0000
+#> 2    2     0.7005650    248      12.16650   0.4711    0.4711 0.7115262 0.3352
+#> 3    3     1.0000000    354      16.14337   0.3300    0.8011 0.6954545 0.2295
 #>      CON_M2 JOI_M2
 #> 1        NA 0.0000
-#> 2 0.8166950 0.3845
-#> 3 0.7757779 0.2543
+#> 2 0.8240289 0.3882
+#> 3 0.7948485 0.2623
 ```
 
 The first look is futility-only (`eff.bound[1] = NA`), so no trial can
@@ -299,16 +302,16 @@ therefore degenerate at look 1: the joint probabilities `JOI_M1` and
 is the mean calendar time of the look itself, taken over all trials, and
 so is reported at every look. At the later looks the table gives, per
 analysis, the conditional regional consistency probability for each
-method. Method 2 is the looser criterion and so its conditional
-probability runs higher than Method 1’s at both efficacy looks. For each
-method the conditional consistency is comparable at the two efficacy
-looks, if anything slightly higher at the interim, because the trials
-that cross the stringent interim efficacy boundary are enriched for a
-strong overall effect, which also makes the regional criteria more
-likely to be met. This calendar-driven behavior, together with the
-late-starting region 1 whose events accrue on a different schedule, is
-exactly what the closed-form formulas, which assume a single final
-analysis and simultaneous accrual, cannot capture.
+method. Neither criterion implies the other; in this design the
+conditional probability of Method 2 is higher than that of Method 1 at
+both efficacy looks. For each method the conditional consistency is
+comparable at the two efficacy looks, if anything slightly higher at the
+interim, because the trials that cross the stringent interim efficacy
+boundary are enriched for a strong overall effect, which also makes the
+regional criteria more likely to be met. This calendar-driven behavior,
+together with the late-starting region 1 whose events accrue on a
+different schedule, is exactly what the closed-form formulas, which
+assume a single final analysis and simultaneous accrual, cannot capture.
 
 ## Tying back to the trio: standard operating characteristics
 
@@ -320,39 +323,43 @@ check on the efficacy column above.
 
 ``` r
 
-gs <- simsummary_fast(
-  res[res$population == "overall", ],
-  eff.col   = "logrank.z", efficacy = eff.bound,
-  fut.col   = "logrank.z", futility = fut.bound,
-  direction = "lower"
-)
+gs <- res[res$population == "overall", ] |>
+  simsummary_fast(
+    eff.col   = "logrank.z", efficacy = eff.bound,
+    fut.col   = "logrank.z", futility = fut.bound,
+    direction = "lower"
+  )
 gs
 #> Group-Sequential Operating Characteristics (simsummary_fast)
 #>   Simulations: 10000
 #>   Boundaries: efficacy on 'logrank.z' (direction = lower), futility on 'logrank.z'
 #> 
 #> Stopping Boundaries: Look by Look
-#>  Look Info. Frac. Events (s) Sample (n) Efficacy Z Futility Z Cum. Cross. Eff.
-#>     1        0.40      142.0      344.8         NA     0.3810           0.0000
-#>     2        0.70      248.0      485.5    -2.4370         NA           0.4708
-#>     3        1.00      354.0      500.0    -2.0000    -2.0000           0.7986
+#>  Look Info. Frac. Events (s) Sample (n) Efficacy Bound Futility Bound
+#>     1        0.40      142.0      344.8             NA         0.3810
+#>     2        0.70      248.0      485.5        -2.4370             NA
+#>     3        1.00      354.0      500.0        -2.0000        -2.0000
+#>  Cum. Cross. Eff.
+#>            0.0000
+#>            0.4711
+#>            0.8011
 #> 
 #> Events, Sample Size, Dropouts, Pipeline and Analysis Times: Look by Look
 #>  Look Info. Frac. Sample (n) Events (s) Dropouts (d) Pipeline Analysis Time
 #>     1        0.40      344.8      142.0          0.0    202.8          8.73
-#>     2        0.70      485.5      248.0          0.0    237.5         12.16
+#>     2        0.70      485.5      248.0          0.0    237.5         12.17
 #>     3        1.00      500.0      354.0          0.0    146.0         16.14
 #>  Cross. Eff. Cross. Fut.
-#>       0.0000      0.0146
-#>       0.4708      0.0000
-#>       0.3278      0.1868
+#>       0.0000      0.0134
+#>       0.4711      0.0000
+#>       0.3300      0.1855
 #> 
 #> Overall
-#>   Rejection rate (efficacy):      0.7986
-#>   Futility-stop rate:             0.2014
-#>   Expected events at stop:        301.0
-#>   Expected sample size at stop:   491.1
-#>   Expected analysis time at stop: 14.15
+#>   Rejection rate (efficacy):      0.8011
+#>   Futility-stop rate:             0.1989
+#>   Expected events at stop:        301.2
+#>   Expected sample size at stop:   491.3
+#>   Expected analysis time at stop: 14.16
 ```
 
 The per-look `prob.stop.efficacy` from
@@ -366,7 +373,7 @@ time at stopping.
 The hazard ratio used for the consistency criteria is the Cox estimate
 from
 [`coxph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/coxph_fast.md).
-To use the log-scale criterion of Teng et al. (2018) instead, replace
+To use a criterion on the log hazard ratio scale instead, replace
 `cox.hr` with `cox.coef` and test `cox.coef_1 < PI * cox.coef_overall`
 for Method 1 and `cox.coef_s < 0` for all regions for Method 2. The
 conditional probability here is defined on the first efficacy-stopping

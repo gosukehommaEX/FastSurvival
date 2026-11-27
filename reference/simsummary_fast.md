@@ -100,7 +100,8 @@ rejection rate, `prob.stop.futility` the total futility rate,
 rate; its timing columns are the expected counts and calendar time at
 the stopping look. The number of simulations is stored in the attribute
 `nsim` (one value per block when the blocks differ) and the boundary
-settings in the attribute `boundary`.
+settings, with the look labels and a copy of the rows of the result, in
+the attribute `boundary`.
 
 ## Details
 
@@ -153,7 +154,10 @@ A simulation whose event target was not reached at a look
 output) carries the statistics of its final data and an `NA` cutoff at
 that look. Its statistics are compared with the boundary like any other,
 and it is left out of `cutoff.mean` (the mean over the simulations with
-a finite cutoff) but not out of the count means.
+a finite cutoff) but not out of the count means. In
+[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
+output the statistics and counts of an unreached look are `NA`, so that
+look never crosses a boundary and is left out of the count means.
 
 The rejection rate is the type I error under a null data-generating
 truth and the power under an alternative truth, but because the function
@@ -175,7 +179,8 @@ row per simulation and look.
 
 [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md),
-[`print.simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/print.simsummary_fast.md).
+[`print.simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/print.simsummary_fast.md),
+[`plot.simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.simsummary_fast.md).
 
 ## Examples
 
@@ -205,10 +210,14 @@ simsummary_fast(res,
 #>   Boundaries: efficacy on 'logrank.z' (direction = lower), futility on 'cox.coef'
 #> 
 #> Stopping Boundaries: Look by Look
-#>  Look Info. Frac. Events (s) Sample (n) Efficacy Z Futility Z Cum. Cross. Eff.
-#>     1        0.40       60.0      286.1         NA     0.1823           0.0000
-#>     2        0.70      105.0      300.0    -2.9600         NA           0.1300
-#>     3        1.00      150.0      300.0    -1.9700         NA           0.5700
+#>  Look Info. Frac. Events (s) Sample (n) Efficacy Bound Futility Bound
+#>     1        0.40       60.0      286.1             NA         0.1823
+#>     2        0.70      105.0      300.0        -2.9600             NA
+#>     3        1.00      150.0      300.0        -1.9700             NA
+#>  Cum. Cross. Eff.
+#>            0.0000
+#>            0.1300
+#>            0.5700
 #> 
 #> Events, Sample Size, Dropouts, Pipeline and Analysis Times: Look by Look
 #>  Look Info. Frac. Sample (n) Events (s) Dropouts (d) Pipeline Analysis Time
