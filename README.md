@@ -82,6 +82,12 @@ install.packages("FastSurvival")
 remotes::install_github("gosukehommaEX/FastSurvival")
 ```
 
+The version on GitHub is the development version, whose version number ends
+in `.9000` (for example 2.0.0.9000 while the next release is prepared), and
+the version on CRAN is the released version. The documentation site shows
+the released version at <https://gosukehommaEX.github.io/FastSurvival/> and
+the development version at <https://gosukehommaEX.github.io/FastSurvival/dev/>.
+
 ## Quick start
 
 ```r

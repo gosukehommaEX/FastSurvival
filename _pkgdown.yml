@@ -1,5 +1,8 @@
 url: https://gosukehommaEX.github.io/FastSurvival/
 
+development:
+  mode: auto
+
 template:
   bootstrap: 5
 
