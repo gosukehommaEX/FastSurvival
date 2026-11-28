@@ -16,17 +16,27 @@
 #     two are identical;
 #   gsDesign::gsDesign(), rpact::getDesignGroupSequential(),
 #     lrstat::getBound() and gsDesign2::gs_power_npe(): PASS when the
-#     absolute difference is at most 1e-5 (the accuracy of the numerical
-#     integration of these packages).
-# Otherwise the verdict is FAIL. A package that is not installed is reported
-# as INFO. The bounds of Haybittle-Peto type (sf_eff = "HP") are compared with
-# typeOfDesign = "HP" of rpact. The designs cover two to five looks, the
-# levels of a graphical procedure (0.00625 to 0.05) and all spending
-# functions, and futility bounds by beta spending (binding and non-binding)
-# for gsDesign and gsDesign2.
+#     absolute difference is at most 1e-5.
+# A difference from gsDesign or gsDesign2 above 1e-5 and at most 1e-4 is
+# EXPLAINED (E5 of inst/validation/explained.csv) when the same bound of
+# gsbound_fast() agrees with rpact within 1e-5; any other difference is FAIL.
+# A package that is not installed is reported as INFO. The bounds of
+# Haybittle-Peto type (sf_eff = "HP") are compared with typeOfDesign = "HP" of
+# rpact. The designs cover two to five looks, the levels of a graphical
+# procedure (0.00625 to 0.05) and all spending functions, and futility bounds
+# by beta spending (binding and non-binding) for gsDesign and gsDesign2. The
+# efficacy bounds with binding futility bounds are also compared with rpact,
+# given the futility bounds of gsbound_fast() (bindingFutility = TRUE).
 #
-# Self-check: the comparison is run again with the bounds of gsbound_fast()
-# increased by 1e-4; every comparison that was PASS must then be FAIL.
+# The column bound_id names the bound of gsbound_fast() that a row compares:
+# a non-binding efficacy bound is the bound of the efficacy-only design, and
+# the futility bound at the last look is the efficacy bound there. The script
+# stops when the rows of one bound_id do not hold the same value.
+#
+# Self-check: (1) at least one comparison is PASS; (2) with the bounds of
+# gsbound_fast() increased by 1e-4, every comparison that was PASS or
+# EXPLAINED is FAIL; (3) without the comparisons with rpact, every comparison
+# that was EXPLAINED is FAIL.
 
 if (!"FastSurvival" %in% loadedNamespaces()) library(FastSurvival)
 stopifnot(exists("gsbound_fast", envir = asNamespace("FastSurvival")))
@@ -34,7 +44,12 @@ stopifnot(exists("gsbound_fast", envir = asNamespace("FastSurvival")))
 res_dir <- file.path("inst", "validation", "results")
 dir.create(res_dir, showWarnings = FALSE, recursive = TRUE)
 tol <- 1e-5
+tol_explained <- 1e-4
 has <- function(pkg) requireNamespace(pkg, quietly = TRUE)
+explained <- utils::read.csv(file.path("inst", "validation", "explained.csv"),
+                             stringsAsFactors = FALSE)
+explained <- explained[explained$script == "validate_bounds.R", ]
+stopifnot(identical(explained$id, "E5"))
 
 info_sets <- list(c(0.5, 1), c(0.3, 0.65, 1), c(0.2, 0.4, 0.6, 0.8, 1))
 alphas <- c(0.00625, 0.0125, 0.025, 0.05)
@@ -75,9 +90,10 @@ ref_bounds <- function(pkg, tt, alpha, sf, par) {
 }
 
 rows <- list()
-add <- function(design, reference, look, fs, ref, criterion) {
+add <- function(design, reference, look, fs, ref, criterion, bound = design) {
   rows[[length(rows) + 1L]] <<- data.frame(
-    design = design, reference = reference, look = look, fastsurvival = fs,
+    design = design, reference = reference, look = as.integer(look),
+    bound_id = paste0(bound, "|", look), fastsurvival = fs,
     reference_value = if (is.null(ref)) NA_real_ else ref, criterion = criterion,
     stringsAsFactors = FALSE)
 }
@@ -132,11 +148,29 @@ for (tt in info_sets) {
     mu <- x$delta * sqrt(x$n.I)
     b <- gsbound_fast(x$timing, futility = "beta", sf_fut = "HSD", param_fut = -2,
                       beta = 0.1, mean = mu, binding = (tt_type == 3))
+    # The non-binding efficacy bounds are those of the efficacy-only design,
+    # and the futility bound at the last look is the efficacy bound there.
+    ub <- if (tt_type == 4) {
+      sprintf("K%d_alpha%s_OF", length(tt), format(0.025))
+    } else {
+      paste0(design, "_upper")
+    }
+    lb <- function(k) if (k == length(tt)) ub else paste0(design, "_lower")
     for (k in seq_along(tt)) {
       add(paste0(design, "_upper"), "gsDesign", k, b$upper[k], x$upper$bound[k],
-          "abs:1e-5")
+          "abs:1e-5", bound = ub)
       add(paste0(design, "_lower"), "gsDesign", k, b$lower[k], x$lower$bound[k],
-          "abs:1e-5")
+          "abs:1e-5", bound = lb(k))
+    }
+    if (tt_type == 3 && has("rpact")) {
+      rp <- rpact::getDesignGroupSequential(
+        kMax = length(tt), alpha = 0.025, sided = 1, typeOfDesign = "asOF",
+        informationRates = tt, futilityBounds = b$lower[-length(tt)],
+        bindingFutility = TRUE)$criticalValues
+      for (k in seq_along(tt)) {
+        add(paste0(design, "_upper"), "rpact", k, b$upper[k], rp[k], "abs:1e-5",
+            bound = ub)
+      }
     }
     if (tt_type == 4 && has("gsDesign2")) {
       info <- x$n.I
@@ -152,9 +186,11 @@ for (tt in info_sets) {
       up2 <- g2$z[g2$bound == "upper"][order(g2$analysis[g2$bound == "upper"])]
       lo2 <- g2$z[g2$bound == "lower"][order(g2$analysis[g2$bound == "lower"])]
       for (k in seq_along(tt)) {
-        add(paste0(design, "_upper"), "gsDesign2", k, b$upper[k], up2[k], "abs:1e-5")
+        add(paste0(design, "_upper"), "gsDesign2", k, b$upper[k], up2[k], "abs:1e-5",
+            bound = ub)
         if (k < length(tt)) {
-          add(paste0(design, "_lower"), "gsDesign2", k, b$lower[k], lo2[k], "abs:1e-5")
+          add(paste0(design, "_lower"), "gsDesign2", k, b$lower[k], lo2[k], "abs:1e-5",
+              bound = lb(k))
         }
       }
     }
@@ -163,18 +199,45 @@ for (tt in info_sets) {
 
 res <- do.call(rbind, rows)
 
-verdict <- function(fs, ref, criterion) {
-  ifelse(is.na(ref), "INFO",
-         ifelse(criterion == "identical",
-                ifelse(fs == ref, "PASS", "FAIL"),
-                ifelse(abs(fs - ref) <= tol, "PASS", "FAIL")))
+# The rows of one bound_id must hold the same bound of gsbound_fast()
+spread <- tapply(res$fastsurvival, res$bound_id, function(v) diff(range(v)))
+if (any(spread > 1e-12)) {
+  stop("Rows of one bound_id hold different bounds: ",
+       paste(names(spread)[spread > 1e-12], collapse = ", "), call. = FALSE)
+}
+
+# Verdicts of the rows of d, with the bounds of gsbound_fast() shifted by
+# shift (for the self-check). E5: a difference from gsDesign or gsDesign2
+# above tol and at most tol_explained, when the same bound agrees with rpact
+# within tol.
+verdict <- function(d, shift = 0) {
+  fs <- d$fastsurvival + shift
+  ad <- abs(fs - d$reference_value)
+  v <- ifelse(is.na(d$reference_value), "INFO",
+              ifelse(d$criterion == "identical",
+                     ifelse(fs == d$reference_value, "PASS", "FAIL"),
+                     ifelse(ad <= tol, "PASS", "FAIL")))
+  rpact_pass <- tapply(v == "PASS" & d$reference == "rpact", d$bound_id, any)
+  ex <- v == "FAIL" & d$reference %in% c("gsDesign", "gsDesign2") &
+    ad <= tol_explained & as.vector(rpact_pass[d$bound_id])
+  v[ex] <- "EXPLAINED"
+  v
 }
 res$abs_diff <- abs(res$fastsurvival - res$reference_value)
-res$verdict <- verdict(res$fastsurvival, res$reference_value, res$criterion)
+res$verdict <- verdict(res)
+res$explained_id <- ifelse(res$verdict == "EXPLAINED", "E5", "")
+rp_rows <- res[res$reference == "rpact", ]
+res$abs_diff_rpact <- rp_rows$abs_diff[match(res$bound_id, rp_rows$bound_id)]
 
-# Self-check: changed bounds must fail every comparison that passed
-changed <- verdict(res$fastsurvival + 1e-4, res$reference_value, res$criterion)
-self_check_ok <- all(changed[res$verdict == "PASS"] == "FAIL")
+# Self-check
+changed <- verdict(res, shift = 1e-4)
+keep <- res$reference != "rpact"
+without_rpact <- verdict(res[keep, ])
+self_check <- c(
+  some_pass = any(res$verdict == "PASS"),
+  shifted_fail = all(changed[res$verdict %in% c("PASS", "EXPLAINED")] == "FAIL"),
+  explained_needs_rpact = all(without_rpact[res$verdict[keep] == "EXPLAINED"] == "FAIL"))
+self_check_ok <- all(self_check)
 
 utils::write.csv(res, file.path(res_dir, "validate_bounds_results.csv"),
                  row.names = FALSE)
@@ -192,18 +255,35 @@ md <- c(
           ver("FastSurvival"), ver("DesignComplexSurvival"), ver("gsDesign"),
           ver("rpact"), ver("lrstat"), ver("gsDesign2")),
   "",
-  "| Reference | PASS | FAIL | INFO |",
-  "|---|---|---|---|",
+  "| Reference | PASS | EXPLAINED | FAIL | INFO |",
+  "|---|---|---|---|---|",
   vapply(rownames(tab), function(r) {
     g <- function(v) if (v %in% colnames(tab)) tab[r, v] else 0L
-    sprintf("| %s | %d | %d | %d |", r, g("PASS"), g("FAIL"), g("INFO"))
+    sprintf("| %s | %d | %d | %d | %d |", r, g("PASS"), g("EXPLAINED"), g("FAIL"),
+            g("INFO"))
   }, character(1)),
   "",
-  sprintf("Largest absolute difference against gsDesign, rpact, lrstat and gsDesign2: %.2e.",
-          suppressWarnings(max(res$abs_diff[res$criterion != "identical"], na.rm = TRUE))),
+  unname(vapply(c("rpact", "lrstat", "gsDesign", "gsDesign2"), function(p) {
+    sprintf("Largest absolute difference against %s: %.2e.", p,
+            suppressWarnings(max(res$abs_diff[res$reference == p], na.rm = TRUE)))
+  }, character(1))),
   "",
-  sprintf("Self-check (bounds of gsbound_fast() increased by 1e-4 fail every comparison that passed): %s.",
-          if (self_check_ok) "OK" else "FAILED")
+  if (any(res$verdict == "EXPLAINED")) {
+    ex <- res[res$verdict == "EXPLAINED", ]
+    c(sprintf("Comparisons EXPLAINED (%s of inst/validation/explained.csv): %s",
+              explained$id, explained$reason),
+      "",
+      "| Design | Reference | Look | Difference | Difference from rpact |",
+      "|---|---|---|---|---|",
+      sprintf("| %s | %s | %d | %.2e | %.2e |", ex$design, ex$reference, ex$look,
+              ex$abs_diff, ex$abs_diff_rpact),
+      "")
+  },
+  sprintf(paste("Self-check: at least one comparison PASS: %s; with the bounds",
+                "increased by 1e-4, every comparison PASS or EXPLAINED is FAIL: %s;",
+                "without rpact, every comparison EXPLAINED is FAIL: %s. Overall: %s."),
+          self_check[["some_pass"]], self_check[["shifted_fail"]],
+          self_check[["explained_needs_rpact"]], if (self_check_ok) "OK" else "FAILED")
 )
 writeLines(md, file.path(res_dir, "validate_bounds_summary.md"))
 message(paste(md, collapse = "\n"))

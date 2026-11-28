@@ -57,7 +57,7 @@ tested with its statistics at its earlier looks.}
 
 \item{futility}{\code{NULL}, or a list with the elements \code{hypothesis}
 (a name of \code{graph}) and \code{bound} (futility bounds at its interim
-looks on the scale on which a large value favours the treatment;
+looks on the scale on which a large value favors the treatment;
 \code{NA} for none at a look).}
 }
 \value{
@@ -89,7 +89,7 @@ al. 2009) with group sequential tests of the hypotheses (Maurer and Bretz
 rejecting each hypothesis, at least one and all of them. The hypotheses
 can be the comparisons of several endpoints, of several experimental arms
 with a common control (\code{\link{pairwise_fast}}), or of several
-populations, each analysed with its own statistic and its own analyses.
+populations, each analyzed with its own statistic and its own analyses.
 With the statistics of one observed trial, the same function gives the
 decisions of the procedure for that trial.
 }
@@ -142,7 +142,7 @@ rejections made before stay. The futility bounds are non-binding for the
 efficacy bounds, as in DesignComplexSurvival.
 }
 \examples{
-# PFS and OS of an illness-death model, both analysed at the calendar
+# PFS and OS of an illness-death model, both analyzed at the calendar
 # times of the 150th and the 250th PFS event
 d <- simdata_fast(nsim = 200, n = c(200, 200), a.time = c(0, 12),
                   a.rate = 400 / 12, h01.median = list(6, 9),

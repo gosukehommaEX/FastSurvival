@@ -26,6 +26,7 @@ DAH
 DeCani
 DeMets
 DesignComplexSurvival
+DL
 Donner
 Dormuth
 Dunnett
@@ -55,11 +56,13 @@ Holm
 Horiguchi
 Hwang
 JAMA
+JL
 Kalbfleisch
 Kaplan
 Karrison
 Kim
 Kitchin
+KKG
 Korn
 Kruskal
 Kuriki
@@ -138,9 +141,13 @@ du
 eq
 et
 exponentials
+familywise
 fh
 gatekeeping
+graphtest
+gsbound
 gsDesign
+gsprob
 gw
 immuno
 innovaTV
@@ -149,6 +156,7 @@ kk
 kmcurve
 logrank
 lr
+lrstat
 maxcombo
 maximizer
 maxtest
@@ -170,11 +178,13 @@ pauknemj
 pkgdown
 pre
 prepass
+rejective
 rMW
 rmst
 rmw
 rpact
 rpsftm
+simbound
 simdata
 simsummary
 simtrial
@@ -188,6 +198,7 @@ survdiff
 survfit
 th
 tisotumab
+tridiagonal
 trivariate
 undemonstrated
 unpooled

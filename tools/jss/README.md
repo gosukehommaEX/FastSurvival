@@ -34,7 +34,7 @@ these output files.
 | Script | Content | Packages used |
 |--------|---------|---------------|
 | `data/bench_gsd.R` | Two-arm group-sequential design with two event-driven looks: power, mean Z statistic and calendar time at each look, and elapsed time per simulated trial | gsDesign, lrstat, rpact, simtrial, TrialSimulator |
-| `data/bench_versions.R` (with `data/bench_versions_worker.R`) | The FastSurvival part of `bench_gsd.R` with FastSurvival 1.2.0 and 2.0.0, each installed from CRAN into a temporary library and timed in its own R process; time of `simdata_fast()` and `analysis_fast()` per simulated trial (for the plan of 2.1.0; it does not use `machine_info.R`) | FastSurvival 1.2.0 and 2.0.0 (compiled from source) |
+| `data/bench_versions.R` (with `data/bench_versions_worker.R`) | The FastSurvival part of `bench_gsd.R` with FastSurvival 1.2.0 and 2.0.0, each downloaded from CRAN, installed into a temporary library by `R CMD INSTALL` in a separate R process and timed in its own R process; time of `simdata_fast()` and `analysis_fast()` per simulated trial (for the plan of 2.1.0; it does not use `machine_info.R`) | FastSurvival 1.2.0 and 2.0.0 (compiled from source) |
 
 The operating characteristics of the packages should agree within Monte Carlo
 error. The output gives each estimate with its Monte Carlo standard error and

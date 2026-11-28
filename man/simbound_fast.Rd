@@ -99,9 +99,12 @@ simbound_fast(r0, col = "logrank.z")
 gsbound_fast(c(0.5, 1))
 
 \donttest{
-# Bounds for the one-sided max-combo p-value
+# Bounds for the one-sided p-value of a max-combo test of two weights
+# (proportional and late difference), which is computed by the
+# deterministic TVPACK algorithm
 r0mc <- analysis_fast(d0, control = 1, event.looks = c(100, 200),
-                      stat = "maxcombo", side = 1)
+                      stat = "maxcombo", mc.rho = c(0, 0), mc.gamma = c(0, 1),
+                      side = 1)
 simbound_fast(r0mc, col = "maxcombo.p", scale = "p")
 }
 

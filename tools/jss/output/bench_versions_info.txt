@@ -1,0 +1,4 @@
+run_at 2026-11-28 17:50:25 JST
+r_version R version 4.6.1 (2026-06-24 ucrt)
+os Windows 11 x64 (build 26200)
+smoke FALSE
