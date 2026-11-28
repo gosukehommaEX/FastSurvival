@@ -140,14 +140,17 @@ gsbound_fast(c(0.5, 1))
 #>     2       1.0    0.025000         NA 1.969 1.969  0.024500
 
 # \donttest{
-# Bounds for the one-sided max-combo p-value
+# Bounds for the one-sided p-value of a max-combo test of two weights
+# (proportional and late difference), which is computed by the
+# deterministic TVPACK algorithm
 r0mc <- analysis_fast(d0, control = 1, event.looks = c(100, 200),
-                      stat = "maxcombo", side = 1)
+                      stat = "maxcombo", mc.rho = c(0, 0), mc.gamma = c(0, 1),
+                      side = 1)
 simbound_fast(r0mc, col = "maxcombo.p", scale = "p")
 #> Group sequential bounds with 2 looks, from 1000 trials simulated under the null hypothesis
 #>  look info_frac alpha_spent beta_spent upper lower nominal_p alpha_empirical
-#>     1       0.5    0.001525         NA 3.273  -Inf 0.0005315           0.001
-#>     2       1.0    0.025000         NA 1.933 1.933 0.0266067           0.025
+#>     1       0.5    0.001525         NA 3.307  -Inf 0.0004719           0.001
+#>     2       1.0    0.025000         NA 1.953 1.953 0.0254226           0.025
 #>  alpha_empirical_se
 #>           0.0009995
 #>           0.0049371

@@ -199,14 +199,17 @@ the log-rank test.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2       1.0    0.025000         NA 1.969 1.969  0.024500</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="co"># Bounds for the one-sided max-combo p-value</span></span></span>
+<span class="r-in"><span><span class="co"># Bounds for the one-sided p-value of a max-combo test of two weights</span></span></span>
+<span class="r-in"><span><span class="co"># (proportional and late difference), which is computed by the</span></span></span>
+<span class="r-in"><span><span class="co"># deterministic TVPACK algorithm</span></span></span>
 <span class="r-in"><span><span class="va">r0mc</span> <span class="op">&lt;-</span> <span class="fu"><a href="analysis_fast.html">analysis_fast</a></span><span class="op">(</span><span class="va">d0</span>, control <span class="op">=</span> <span class="fl">1</span>, event.looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>                      stat <span class="op">=</span> <span class="st">"maxcombo"</span>, side <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                      stat <span class="op">=</span> <span class="st">"maxcombo"</span>, mc.rho <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, mc.gamma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                      side <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">simbound_fast</span><span class="op">(</span><span class="va">r0mc</span>, col <span class="op">=</span> <span class="st">"maxcombo.p"</span>, scale <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Group sequential bounds with 2 looks, from 1000 trials simulated under the null hypothesis</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  look info_frac alpha_spent beta_spent upper lower nominal_p alpha_empirical</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     1       0.5    0.001525         NA 3.273  -Inf 0.0005315           0.001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     2       1.0    0.025000         NA 1.933 1.933 0.0266067           0.025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1       0.5    0.001525         NA 3.307  -Inf 0.0004719           0.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2       1.0    0.025000         NA 1.953 1.953 0.0254226           0.025</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  alpha_empirical_se</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           0.0009995</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           0.0049371</span>

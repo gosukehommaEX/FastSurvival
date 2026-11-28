@@ -7,7 +7,7 @@ rejecting each hypothesis, at least one and all of them. The hypotheses
 can be the comparisons of several endpoints, of several experimental
 arms with a common control
 ([`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)),
-or of several populations, each analysed with its own statistic and its
+or of several populations, each analyzed with its own statistic and its
 own analyses. With the statistics of one observed trial, the same
 function gives the decisions of the procedure for that trial.
 
@@ -92,7 +92,7 @@ graphtest_fast(
 
   `NULL`, or a list with the elements `hypothesis` (a name of `graph`)
   and `bound` (futility bounds at its interim looks on the scale on
-  which a large value favours the treatment; `NA` for none at a look).
+  which a large value favors the treatment; `NA` for none at a look).
 
 ## Value
 
@@ -203,7 +203,7 @@ multiple testing and interim monitoring. arXiv:2611.27052.
 ## Examples
 
 ``` r
-# PFS and OS of an illness-death model, both analysed at the calendar
+# PFS and OS of an illness-death model, both analyzed at the calendar
 # times of the 150th and the 250th PFS event
 d <- simdata_fast(nsim = 200, n = c(200, 200), a.time = c(0, 12),
                   a.rate = 400 / 12, h01.median = list(6, 9),

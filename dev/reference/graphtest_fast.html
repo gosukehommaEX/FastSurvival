@@ -5,7 +5,7 @@ al. 2009) with group sequential tests of the hypotheses (Maurer and Bretz
 rejecting each hypothesis, at least one and all of them. The hypotheses
 can be the comparisons of several endpoints, of several experimental arms
 with a common control (pairwise_fast), or of several
-populations, each analysed with its own statistic and its own analyses.
+populations, each analyzed with its own statistic and its own analyses.
 With the statistics of one observed trial, the same function gives the
 decisions of the procedure for that trial."><meta property="og:description" content="Applies a Bonferroni-based graphical multiple testing procedure (Bretz et
 al. 2009) with group sequential tests of the hypotheses (Maurer and Bretz
@@ -13,7 +13,7 @@ al. 2009) with group sequential tests of the hypotheses (Maurer and Bretz
 rejecting each hypothesis, at least one and all of them. The hypotheses
 can be the comparisons of several endpoints, of several experimental arms
 with a common control (pairwise_fast), or of several
-populations, each analysed with its own statistic and its own analyses.
+populations, each analyzed with its own statistic and its own analyses.
 With the statistics of one observed trial, the same function gives the
 decisions of the procedure for that trial."><meta property="og:image" content="https://gosukehommaEX.github.io/FastSurvival/logo.png"><meta name="robots" content="noindex"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -70,7 +70,7 @@ al. 2009) with group sequential tests of the hypotheses (Maurer and Bretz
 rejecting each hypothesis, at least one and all of them. The hypotheses
 can be the comparisons of several endpoints, of several experimental arms
 with a common control (<code><a href="pairwise_fast.html">pairwise_fast</a></code>), or of several
-populations, each analysed with its own statistic and its own analyses.
+populations, each analyzed with its own statistic and its own analyses.
 With the statistics of one observed trial, the same function gives the
 decisions of the procedure for that trial.</p>
     </div>
@@ -153,7 +153,7 @@ tested with its statistics at its earlier looks.</p></dd>
 <dt id="arg-futility">futility<a class="anchor" aria-label="anchor" href="#arg-futility"></a></dt>
 <dd><p><code>NULL</code>, or a list with the elements <code>hypothesis</code>
 (a name of <code>graph</code>) and <code>bound</code> (futility bounds at its interim
-looks on the scale on which a large value favours the treatment;
+looks on the scale on which a large value favors the treatment;
 <code>NA</code> for none at a look).</p></dd>
 
 </dl></div>
@@ -253,7 +253,7 @@ multiple testing and interim monitoring. arXiv:2611.27052.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># PFS and OS of an illness-death model, both analysed at the calendar</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># PFS and OS of an illness-death model, both analyzed at the calendar</span></span></span>
 <span class="r-in"><span><span class="co"># times of the 150th and the 250th PFS event</span></span></span>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="simdata_fast.html">simdata_fast</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">200</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">200</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  a.rate <span class="op">=</span> <span class="fl">400</span> <span class="op">/</span> <span class="fl">12</span>, h01.median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">9</span><span class="op">)</span>,</span></span>
