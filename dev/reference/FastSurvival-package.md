@@ -165,6 +165,16 @@ Group sequential bounds:
 
   Efficacy bounds from trials simulated under the null hypothesis.
 
+Conditional power:
+
+- [`condpower_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md):
+
+  Conditional power of every simulated trial at an interim look.
+
+- [`zmoments_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md):
+
+  Moments of the Z statistics of simulated trials.
+
 Multiple testing:
 
 - [`graph_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md):

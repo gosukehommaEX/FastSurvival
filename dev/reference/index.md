@@ -76,6 +76,16 @@ probabilities, by numerical integration or from simulated trials.
 - [`plot(`*`<gsbound_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.gsbound_fast.md)
   : Plot Group Sequential Bounds
 
+## Conditional power
+
+Conditional power of simulated trials at an interim look, and the
+moments of the statistics estimated from simulated trials.
+
+- [`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md)
+  : Conditional Power of Simulated Trials at an Interim Look
+- [`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md)
+  : Moments of the Z Statistics of Simulated Trials
+
 ## Multiple testing
 
 Graphical multiple testing procedures with group sequential tests,

@@ -30,6 +30,24 @@
   such as the max-combo test.
 - `inst/validation/validate_bounds.R` compares the bounds with
   DesignComplexSurvival, gsDesign, rpact, lrstat and gsDesign2.
+- Conditional power.
+  [`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md)
+  computes, for every simulated trial, the conditional power at an
+  interim look, with and without the futility bounds of the later looks,
+  under the current trend, a given hazard ratio, the null hypothesis, or
+  a given mean and covariance of the statistics. With independent
+  increments the probabilities are computed in C++ by numerical
+  integration on the grid of Jennison and Turnbull, as in `gsCP()` of
+  gsDesign; for a given mean and covariance the code is that of
+  `ms_cond_power()` of DesignComplexSurvival.
+  [`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md)
+  estimates the mean, the standard deviation and the correlations of the
+  Z statistics of simulated trials, with their Monte Carlo standard
+  errors, for
+  [`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md).
+- `inst/validation/validate_condpower.R` compares the conditional power
+  with `gsCP()` of gsDesign and `ms_cond_power()` of
+  DesignComplexSurvival.
 - Graphical multiple testing in simulated group sequential trials.
   [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
   defines the initial weights and the transition matrix of a
