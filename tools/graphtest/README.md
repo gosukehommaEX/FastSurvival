@@ -21,7 +21,9 @@ and Bretz (2013) (Section 2 of Le, Yi and He 2026, arXiv:2611.27052).
 | `harness.cpp` | Compares `run_trial()` of `graphtest_algo.h` with the reference decisions, with the full table of sets and with the table filled as the trials need it (as in R); also compares the levels at the rejections |
 | `mutation_check.sh` | Self-check: three changed copies of `graphtest_algo.h` must give mismatches |
 | `test_expected.py` | Expected decisions of `tests/testthat/test-graphtest_fast.R` |
-| `*_output.txt` | Outputs of the runs (2026-11-27, Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ with -std=c++11) |
+| `make_validation_reference.py` | Designs, statistics of the shared set of simulated trials, and the decisions and bounds of the reference for `inst/validation/validate_graph.R`, written to `inst/validation/reference/graph_*` |
+| `lrstat_d1_emulation.py`, `lrstat_d1_mismatches_20261129.csv` | Check of the explanation of the differences between `graphtest_fast()` and `lrstat::fseqbon()` 0.3.4 for D1 of `validate_graph.R` (the rows of lrstat of `validate_graph_mismatches.csv` of the run of 2026-11-29) |
+| `*_output.txt` | Outputs of the runs (2026-11-27, and 2026-11-29 for `make_validation_reference_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ with -std=c++11) |
 
 Run from this folder:
 
@@ -33,8 +35,35 @@ for s in 1 2 3; do
 done
 sh mutation_check.sh
 python3 test_expected.py
+python3 -B make_validation_reference.py > make_validation_reference_output.txt
 ```
 
 Result (2026-11-27): 36,000 trials, no mismatch in the decisions, in the
 table filled as needed, or in the levels at the rejections; each of the three
 changed copies gave mismatches (`mutation_output.txt`).
+
+`make_validation_reference.py` (2026-11-29, about one minute) writes the
+reference data of `inst/validation/validate_graph.R` to
+`inst/validation/reference/`. The statistics are drawn with fixed seeds, so
+that a run writes the same CSV files (their MD5 are in
+`inst/validation/reference/graph_reference_info.txt`, whose date line changes).
+
+In the first complete run of `validate_graph.R` (2026-11-29), `lrstat::fseqbon()`
+0.3.4 differed from `graphtest_fast()` only for D1, where PFS has no look at
+analysis 3 (80 of the 300 shared trials with `lookback = FALSE`), while
+`graphtest_fast()` agreed with the Python reference, graphicalMCP and
+`gs_prob_mtp()` of DesignComplexSurvival. In the source of lrstat 0.3.4,
+`fseqboncpp()` (`src/multiplicity.cpp`) passes the information and spending
+times of PFS to `getBoundcpp()` with a missing value, and `getBoundcpp()`
+(`src/generic_design.cpp`) then uses equally spaced values with the current
+look as the last one. `lrstat_d1_emulation.py` emulates `fseqbon()` as read
+and agrees with lrstat in all 300 trials; with the correct bounds of PFS it
+agrees with the reference instead (`lrstat_d1_emulation_output.txt`):
+
+```
+python3 -B lrstat_d1_emulation.py ../../inst/validation/reference lrstat_d1_mismatches_20261129.csv
+python3 -B lrstat_d1_emulation.py ../../inst/validation/reference lrstat_d1_mismatches_20261129.csv --correct
+```
+
+`validate_graph.R` therefore compares lrstat only up to the last analysis up
+to which every hypothesis has a look at every analysis.

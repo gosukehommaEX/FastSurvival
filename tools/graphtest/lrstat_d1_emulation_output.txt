@@ -1,0 +1,16 @@
+$ python3 -B lrstat_d1_emulation.py ../../inst/validation/reference lrstat_d1_mismatches_20261129.csv 
+D1, lookback = FALSE, shared set: 300 trials, lrstat differs from the reference in 80
+emulation of lrstat 0.3.4 agrees with lrstat in 300 and with the reference in 220 of 300 trials
+$ python3 -B lrstat_d1_emulation.py ../../inst/validation/reference lrstat_d1_mismatches_20261129.csv --correct
+D1, lookback = FALSE, shared set: 300 trials, lrstat differs from the reference in 80
+emulation with the correct bounds of PFS agrees with lrstat in 220 and with the reference in 300 of 300 trials
+  sim 1: emulation (2, 3, 0), lrstat (0, 3, 0), reference (2, 3, 0), z [1.7256, 2.8198, 0.6485, 1.2995, 2.8861]
+  sim 3: emulation (2, 3, 0), lrstat (0, 0, 0), reference (2, 3, 0), z [1.9293, 3.3093, 1.3569, 1.6362, 2.5864]
+  sim 8: emulation (0, 0, 0), lrstat (1, 0, 0), reference (0, 0, 0), z [2.1743, 2.2036, 1.0901, 0.4204, 0.0751]
+  sim 9: emulation (2, 3, 0), lrstat (0, 3, 0), reference (2, 3, 0), z [1.9974, 3.3097, 1.9379, 1.7316, 2.7128]
+  sim 16: emulation (2, 3, 0), lrstat (0, 0, 0), reference (2, 3, 0), z [1.2922, 2.709, 1.5774, 1.4905, 2.3984]
+  sim 17: emulation (0, 0, 0), lrstat (1, 0, 0), reference (0, 0, 0), z [2.0612, 1.0661, 0.7844, 1.2234, 0.3071]
+  sim 18: emulation (2, 3, 0), lrstat (1, 3, 0), reference (2, 3, 0), z [2.1366, 3.2282, 1.5989, 2.0366, 3.4188]
+  sim 21: emulation (2, 0, 0), lrstat (0, 0, 0), reference (2, 0, 0), z [1.3895, 2.4386, 1.7414, 0.8562, 1.4035]
+  sim 26: emulation (2, 3, 0), lrstat (0, 3, 0), reference (2, 3, 0), z [1.7217, 2.7537, 0.7621, 1.8989, 2.8523]
+  sim 27: emulation (2, 3, 0), lrstat (0, 0, 0), reference (2, 3, 0), z [1.8952, 2.937, 0.3834, 1.8686, 2.3362]

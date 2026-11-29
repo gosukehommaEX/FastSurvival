@@ -1,0 +1,857 @@
+source,design,look_back,set,quantity,sim,near,python_agrees,graphtest_fast,reference,z
+lrstat,D1,FALSE,shared,analysis and futility stop,1,FALSE,TRUE,2 3 0,0 3 0,1.7256 2.8198 0.6485 1.2995 2.8861
+lrstat,D1,FALSE,shared,analysis and futility stop,3,FALSE,TRUE,2 3 0,0 0 0,1.9293 3.3093 1.3569 1.6362 2.5864
+lrstat,D1,FALSE,shared,analysis and futility stop,8,FALSE,TRUE,0 0 0,1 0 0,2.1743 2.2036 1.0901 0.4204 0.0751
+lrstat,D1,FALSE,shared,analysis and futility stop,9,FALSE,TRUE,2 3 0,0 3 0,1.9974 3.3097 1.9379 1.7316 2.7128
+lrstat,D1,FALSE,shared,analysis and futility stop,16,FALSE,TRUE,2 3 0,0 0 0,1.2922 2.7090 1.5774 1.4905 2.3984
+lrstat,D1,FALSE,shared,analysis and futility stop,17,FALSE,TRUE,0 0 0,1 0 0,2.0612 1.0661 0.7844 1.2234 0.3071
+lrstat,D1,FALSE,shared,analysis and futility stop,18,FALSE,TRUE,2 3 0,1 3 0,2.1366 3.2282 1.5989 2.0366 3.4188
+lrstat,D1,FALSE,shared,analysis and futility stop,21,FALSE,TRUE,2 0 0,0 0 0,1.3895 2.4386 1.7414 0.8562 1.4035
+lrstat,D1,FALSE,shared,analysis and futility stop,26,FALSE,TRUE,2 3 0,0 3 0,1.7217 2.7537 0.7621 1.8989 2.8523
+lrstat,D1,FALSE,shared,analysis and futility stop,27,FALSE,TRUE,2 3 0,0 0 0,1.8952 2.9370 0.3834 1.8686 2.3362
+lrstat,D1,FALSE,shared,analysis and futility stop,28,FALSE,TRUE,0 0 0,1 0 0,2.1472 2.1479 0.8021 1.5967 1.4985
+lrstat,D1,FALSE,shared,analysis and futility stop,38,FALSE,TRUE,2 3 0,0 0 0,1.3692 2.8200 1.1181 1.4012 2.1827
+lrstat,D1,FALSE,shared,analysis and futility stop,50,FALSE,TRUE,2 0 0,0 0 0,1.5231 3.1243 1.1774 0.6757 1.8559
+lrstat,D1,FALSE,shared,analysis and futility stop,52,FALSE,TRUE,2 3 0,0 0 0,1.7350 2.3843 1.5307 2.3128 2.4229
+lrstat,D1,FALSE,shared,analysis and futility stop,56,FALSE,TRUE,2 0 0,0 0 0,1.9618 2.3556 2.2232 2.2018 1.7050
+lrstat,D1,FALSE,shared,analysis and futility stop,66,FALSE,TRUE,2 3 0,0 0 0,1.6379 2.3722 0.9477 1.6820 2.1121
+lrstat,D1,FALSE,shared,analysis and futility stop,71,FALSE,TRUE,2 3 0,0 0 0,2.0263 2.8792 0.5189 2.2170 2.2527
+lrstat,D1,FALSE,shared,analysis and futility stop,75,FALSE,TRUE,2 0 0,1 0 0, 2.0645  2.8884 -0.8526  0.1430  0.8166
+lrstat,D1,FALSE,shared,analysis and futility stop,76,FALSE,TRUE,2 3 0,0 3 0,1.7931 2.9551 2.1554 2.2323 2.6495
+lrstat,D1,FALSE,shared,analysis and futility stop,81,FALSE,TRUE,2 0 0,0 0 0,1.2816 2.5580 1.0086 0.0117 1.5571
+lrstat,D1,FALSE,shared,analysis and futility stop,86,FALSE,TRUE,2 2 0,1 2 0,2.1423 2.8148 2.6607 3.2458 2.5860
+lrstat,D1,FALSE,shared,analysis and futility stop,92,FALSE,TRUE,2 0 0,0 0 0,0.8511 2.5357 1.6145 1.3307 1.8455
+lrstat,D1,FALSE,shared,analysis and futility stop,93,FALSE,TRUE,0 0 0,1 0 0,2.1370 2.1396 0.9616 1.3159 1.8443
+lrstat,D1,FALSE,shared,analysis and futility stop,100,FALSE,TRUE,2 3 0,0 3 0,1.9056 2.9983 1.9358 2.2219 2.6450
+lrstat,D1,FALSE,shared,analysis and futility stop,104,FALSE,TRUE,2 2 0,0 3 0,2.0169 3.7692 2.3911 2.8414 4.0719
+lrstat,D1,FALSE,shared,analysis and futility stop,113,FALSE,TRUE,2 3 0,0 0 0,1.3685 2.4473 1.1556 1.9074 2.2670
+lrstat,D1,FALSE,shared,analysis and futility stop,120,FALSE,TRUE,2 2 0,0 3 0,1.0964 2.6927 1.4700 2.5611 3.3610
+lrstat,D1,FALSE,shared,analysis and futility stop,124,FALSE,TRUE,0 0 0,1 2 0,2.1664 2.1941 2.4205 2.6890 1.8435
+lrstat,D1,FALSE,shared,analysis and futility stop,125,FALSE,TRUE,2 3 0,0 3 0,1.9818 2.4779 1.1995 1.5395 2.6186
+lrstat,D1,FALSE,shared,analysis and futility stop,129,FALSE,TRUE,2 0 0,0 0 0,1.5152 2.6155 0.4452 1.2325 1.6050
+lrstat,D1,FALSE,shared,analysis and futility stop,130,FALSE,TRUE,2 3 0,0 0 0,0.9378 2.8114 1.0721 1.8020 2.0275
+lrstat,D1,FALSE,shared,analysis and futility stop,134,FALSE,TRUE,2 3 0,0 0 0,2.0511 2.9926 1.5065 1.5497 2.0417
+lrstat,D1,FALSE,shared,analysis and futility stop,137,FALSE,TRUE,2 3 0,0 3 0,1.1970 2.9303 0.0355 1.6471 2.7892
+lrstat,D1,FALSE,shared,analysis and futility stop,140,FALSE,TRUE,2 3 0,0 0 0,0.9934 2.6313 1.2209 1.1466 2.0573
+lrstat,D1,FALSE,shared,analysis and futility stop,141,FALSE,TRUE,2 0 0,1 0 0,2.1204 2.5078 1.0109 1.8139 1.9939
+lrstat,D1,FALSE,shared,analysis and futility stop,143,FALSE,TRUE,2 3 0,0 3 0,1.3063 2.5716 1.3254 1.9044 2.7213
+lrstat,D1,FALSE,shared,analysis and futility stop,145,FALSE,TRUE,2 3 0,0 0 0,1.8904 2.8347 2.2566 2.4004 2.4062
+lrstat,D1,FALSE,shared,analysis and futility stop,148,FALSE,TRUE,2 3 0,0 0 0,1.6143 2.9608 1.2414 1.2501 2.1429
+lrstat,D1,FALSE,shared,analysis and futility stop,149,FALSE,TRUE,2 3 0,0 3 0, 1.9971  3.5238 -0.1633  1.5087  2.6483
+lrstat,D1,FALSE,shared,analysis and futility stop,153,FALSE,TRUE,2 0 0,1 0 0,2.1469 2.7399 0.4116 0.2114 1.3926
+lrstat,D1,FALSE,shared,analysis and futility stop,164,FALSE,TRUE,2 3 0,0 3 0,1.6829 2.6293 1.7630 2.2482 2.7437
+lrstat,D1,FALSE,shared,analysis and futility stop,167,FALSE,TRUE,0 0 0,1 0 0,2.1535 1.7282 1.3479 2.3605 1.5084
+lrstat,D1,FALSE,shared,analysis and futility stop,168,FALSE,TRUE,2 0 0,0 0 0,1.7056 2.8967 0.7412 1.3270 1.3698
+lrstat,D1,FALSE,shared,analysis and futility stop,169,FALSE,TRUE,2 2 0,0 3 0,1.8677 2.6091 0.7745 3.0748 3.4385
+lrstat,D1,FALSE,shared,analysis and futility stop,171,FALSE,TRUE,2 3 0,0 0 0,1.3853 2.5791 0.9135 2.2801 2.5766
+lrstat,D1,FALSE,shared,analysis and futility stop,176,FALSE,TRUE,2 3 0,0 0 0,1.8280 2.6208 0.6091 1.9882 2.0768
+lrstat,D1,FALSE,shared,analysis and futility stop,180,FALSE,TRUE,2 3 0,0 0 0,2.0296 2.5886 3.0946 1.9458 2.4038
+lrstat,D1,FALSE,shared,analysis and futility stop,185,FALSE,TRUE,0 0 0,1 3 0,2.1298 2.1348 1.2153 2.1705 2.2927
+lrstat,D1,FALSE,shared,analysis and futility stop,191,FALSE,TRUE,2 3 0,0 0 0,1.7027 2.4374 0.9593 2.0237 2.2881
+lrstat,D1,FALSE,shared,analysis and futility stop,192,FALSE,TRUE,2 3 0,1 3 0,2.1157 3.0309 1.3302 1.7155 2.4874
+lrstat,D1,FALSE,shared,analysis and futility stop,195,FALSE,TRUE,2 0 0,0 0 0,1.9823 2.9541 0.0075 1.3318 1.7892
+lrstat,D1,FALSE,shared,analysis and futility stop,196,FALSE,TRUE,2 3 0,1 3 0,2.0632 2.8666 1.5479 1.6973 2.6802
+lrstat,D1,FALSE,shared,analysis and futility stop,203,FALSE,TRUE,2 3 0,0 0 0,1.9680 3.2431 1.2691 1.4036 2.2254
+lrstat,D1,FALSE,shared,analysis and futility stop,211,FALSE,TRUE,2 2 0,1 2 0,2.1310 3.4830 1.7536 3.1825 3.8246
+lrstat,D1,FALSE,shared,analysis and futility stop,213,FALSE,TRUE,2 3 0,0 0 0,1.8529 2.5649 2.3274 2.0513 2.2256
+lrstat,D1,FALSE,shared,analysis and futility stop,214,FALSE,TRUE,0 0 0,1 0 0,2.1838 1.7597 1.5912 2.2579 1.3668
+lrstat,D1,FALSE,shared,analysis and futility stop,219,FALSE,TRUE,2 0 0,0 0 0,1.4528 2.6006 0.8825 1.1235 1.7354
+lrstat,D1,FALSE,shared,analysis and futility stop,220,FALSE,TRUE,2 2 0,1 2 0,2.1175 2.6917 1.9404 2.6139 2.9674
+lrstat,D1,FALSE,shared,analysis and futility stop,224,FALSE,TRUE,0 0 0,1 0 0,2.1634 1.8246 0.9823 1.2695 1.1247
+lrstat,D1,FALSE,shared,analysis and futility stop,228,FALSE,TRUE,2 3 0,0 0 0,1.6053 2.7104 1.6008 2.0579 2.5446
+lrstat,D1,FALSE,shared,analysis and futility stop,232,FALSE,TRUE,0 0 0,1 0 0,2.0585 2.1943 0.7950 1.3793 1.7925
+lrstat,D1,FALSE,shared,analysis and futility stop,233,FALSE,TRUE,2 0 0,0 0 0,1.1760 2.3476 1.1711 0.9587 1.2947
+lrstat,D1,FALSE,shared,analysis and futility stop,234,FALSE,TRUE,2 3 0,1 3 0,2.1621 2.3317 1.9930 1.8677 2.3107
+lrstat,D1,FALSE,shared,analysis and futility stop,237,FALSE,TRUE,2 0 0,1 0 0,2.0951 2.3453 1.8661 1.4825 1.9121
+lrstat,D1,FALSE,shared,analysis and futility stop,238,FALSE,TRUE,0 0 0,1 0 0,2.0908 2.1281 1.3885 1.2086 1.6488
+lrstat,D1,FALSE,shared,analysis and futility stop,240,FALSE,TRUE,2 3 0,0 3 0,2.0053 3.8821 1.5868 1.5086 3.0491
+lrstat,D1,FALSE,shared,analysis and futility stop,246,FALSE,TRUE,2 2 0,0 3 0,1.9165 2.6369 1.6867 2.5797 3.2525
+lrstat,D1,FALSE,shared,analysis and futility stop,249,FALSE,TRUE,2 3 0,0 0 0,1.4915 2.9054 1.2950 1.7389 2.4022
+lrstat,D1,FALSE,shared,analysis and futility stop,256,FALSE,TRUE,2 0 0,0 0 0,1.9435 2.6773 1.5786 1.4486 1.4946
+lrstat,D1,FALSE,shared,analysis and futility stop,259,FALSE,TRUE,2 2 0,1 2 0,2.1229 2.6702 2.2180 2.8233 2.6745
+lrstat,D1,FALSE,shared,analysis and futility stop,261,FALSE,TRUE,2 3 0,0 0 0,1.6324 2.5705 0.2950 1.8485 2.3143
+lrstat,D1,FALSE,shared,analysis and futility stop,262,FALSE,TRUE,2 3 0,1 3 0,2.1868 3.4875 0.2469 1.9181 2.7501
+lrstat,D1,FALSE,shared,analysis and futility stop,263,FALSE,TRUE,0 0 0,1 0 0,2.0848 1.6959 1.9300 1.7783 1.7362
+lrstat,D1,FALSE,shared,analysis and futility stop,267,FALSE,TRUE,2 0 0,0 0 0,1.8661 2.4218 0.6072 1.0789 1.8805
+lrstat,D1,FALSE,shared,analysis and futility stop,270,FALSE,TRUE,2 0 0,0 0 0, 0.4806  2.4421 -0.3289  0.2555  1.8342
+lrstat,D1,FALSE,shared,analysis and futility stop,271,FALSE,TRUE,2 3 0,0 3 0,1.5960 3.1142 1.6409 2.0423 2.7501
+lrstat,D1,FALSE,shared,analysis and futility stop,291,FALSE,TRUE,2 2 0,0 3 0,1.9049 2.7365 2.8165 2.4780 3.1068
+lrstat,D1,FALSE,shared,analysis and futility stop,296,FALSE,TRUE,2 0 0,0 0 0,1.6732 2.7549 1.2778 0.8964 1.7620
+lrstat,D1,FALSE,shared,analysis and futility stop,297,FALSE,TRUE,0 0 0,1 0 0,2.1441 1.6023 0.2490 0.8564 0.8659
+lrstat,D1,FALSE,shared,analysis and futility stop,300,FALSE,TRUE,0 0 0,1 0 0,2.1205 2.0097 1.6478 1.9042 1.9953
+lrstat,D1,TRUE,shared,rejected (without the futility rule),3,FALSE,TRUE,1 1,0 0,1.9293 3.3093 1.3569 1.6362 2.5864
+lrstat,D1,TRUE,shared,rejected (without the futility rule),8,FALSE,TRUE,0 0,1 0,2.1743 2.2036 1.0901 0.4204 0.0751
+lrstat,D1,TRUE,shared,rejected (without the futility rule),16,FALSE,TRUE,1 1,0 0,1.2922 2.7090 1.5774 1.4905 2.3984
+lrstat,D1,TRUE,shared,rejected (without the futility rule),17,FALSE,TRUE,0 0,1 0,2.0612 1.0661 0.7844 1.2234 0.3071
+lrstat,D1,TRUE,shared,rejected (without the futility rule),21,FALSE,TRUE,1 0,0 0,1.3895 2.4386 1.7414 0.8562 1.4035
+lrstat,D1,TRUE,shared,rejected (without the futility rule),27,FALSE,TRUE,1 1,0 0,1.8952 2.9370 0.3834 1.8686 2.3362
+lrstat,D1,TRUE,shared,rejected (without the futility rule),28,FALSE,TRUE,0 0,1 0,2.1472 2.1479 0.8021 1.5967 1.4985
+lrstat,D1,TRUE,shared,rejected (without the futility rule),38,FALSE,TRUE,1 1,0 0,1.3692 2.8200 1.1181 1.4012 2.1827
+lrstat,D1,TRUE,shared,rejected (without the futility rule),50,FALSE,TRUE,1 0,0 0,1.5231 3.1243 1.1774 0.6757 1.8559
+lrstat,D1,TRUE,shared,rejected (without the futility rule),52,FALSE,TRUE,1 1,0 0,1.7350 2.3843 1.5307 2.3128 2.4229
+lrstat,D1,TRUE,shared,rejected (without the futility rule),56,FALSE,TRUE,1 0,0 0,1.9618 2.3556 2.2232 2.2018 1.7050
+lrstat,D1,TRUE,shared,rejected (without the futility rule),66,FALSE,TRUE,1 1,0 0,1.6379 2.3722 0.9477 1.6820 2.1121
+lrstat,D1,TRUE,shared,rejected (without the futility rule),71,FALSE,TRUE,1 1,0 0,2.0263 2.8792 0.5189 2.2170 2.2527
+lrstat,D1,TRUE,shared,rejected (without the futility rule),81,FALSE,TRUE,1 0,0 0,1.2816 2.5580 1.0086 0.0117 1.5571
+lrstat,D1,TRUE,shared,rejected (without the futility rule),92,FALSE,TRUE,1 0,0 0,0.8511 2.5357 1.6145 1.3307 1.8455
+lrstat,D1,TRUE,shared,rejected (without the futility rule),93,FALSE,TRUE,0 0,1 0,2.1370 2.1396 0.9616 1.3159 1.8443
+lrstat,D1,TRUE,shared,rejected (without the futility rule),113,FALSE,TRUE,1 1,0 0,1.3685 2.4473 1.1556 1.9074 2.2670
+lrstat,D1,TRUE,shared,rejected (without the futility rule),124,FALSE,TRUE,0 0,1 1,2.1664 2.1941 2.4205 2.6890 1.8435
+lrstat,D1,TRUE,shared,rejected (without the futility rule),128,FALSE,TRUE,0 1,1 1,1.5957 2.2145 1.1282 1.7093 2.7061
+lrstat,D1,TRUE,shared,rejected (without the futility rule),129,FALSE,TRUE,1 0,0 0,1.5152 2.6155 0.4452 1.2325 1.6050
+lrstat,D1,TRUE,shared,rejected (without the futility rule),130,FALSE,TRUE,1 1,0 0,0.9378 2.8114 1.0721 1.8020 2.0275
+lrstat,D1,TRUE,shared,rejected (without the futility rule),134,FALSE,TRUE,1 1,0 0,2.0511 2.9926 1.5065 1.5497 2.0417
+lrstat,D1,TRUE,shared,rejected (without the futility rule),140,FALSE,TRUE,1 1,0 0,0.9934 2.6313 1.2209 1.1466 2.0573
+lrstat,D1,TRUE,shared,rejected (without the futility rule),145,FALSE,TRUE,1 1,0 0,1.8904 2.8347 2.2566 2.4004 2.4062
+lrstat,D1,TRUE,shared,rejected (without the futility rule),148,FALSE,TRUE,1 1,0 0,1.6143 2.9608 1.2414 1.2501 2.1429
+lrstat,D1,TRUE,shared,rejected (without the futility rule),167,FALSE,TRUE,0 0,1 0,2.1535 1.7282 1.3479 2.3605 1.5084
+lrstat,D1,TRUE,shared,rejected (without the futility rule),168,FALSE,TRUE,1 0,0 0,1.7056 2.8967 0.7412 1.3270 1.3698
+lrstat,D1,TRUE,shared,rejected (without the futility rule),171,FALSE,TRUE,1 1,0 0,1.3853 2.5791 0.9135 2.2801 2.5766
+lrstat,D1,TRUE,shared,rejected (without the futility rule),176,FALSE,TRUE,1 1,0 0,1.8280 2.6208 0.6091 1.9882 2.0768
+lrstat,D1,TRUE,shared,rejected (without the futility rule),180,FALSE,TRUE,1 1,0 0,2.0296 2.5886 3.0946 1.9458 2.4038
+lrstat,D1,TRUE,shared,rejected (without the futility rule),185,FALSE,TRUE,0 0,1 1,2.1298 2.1348 1.2153 2.1705 2.2927
+lrstat,D1,TRUE,shared,rejected (without the futility rule),191,FALSE,TRUE,1 1,0 0,1.7027 2.4374 0.9593 2.0237 2.2881
+lrstat,D1,TRUE,shared,rejected (without the futility rule),195,FALSE,TRUE,1 0,0 0,1.9823 2.9541 0.0075 1.3318 1.7892
+lrstat,D1,TRUE,shared,rejected (without the futility rule),203,FALSE,TRUE,1 1,0 0,1.9680 3.2431 1.2691 1.4036 2.2254
+lrstat,D1,TRUE,shared,rejected (without the futility rule),213,FALSE,TRUE,1 1,0 0,1.8529 2.5649 2.3274 2.0513 2.2256
+lrstat,D1,TRUE,shared,rejected (without the futility rule),214,FALSE,TRUE,0 0,1 0,2.1838 1.7597 1.5912 2.2579 1.3668
+lrstat,D1,TRUE,shared,rejected (without the futility rule),219,FALSE,TRUE,1 0,0 0,1.4528 2.6006 0.8825 1.1235 1.7354
+lrstat,D1,TRUE,shared,rejected (without the futility rule),224,FALSE,TRUE,0 0,1 0,2.1634 1.8246 0.9823 1.2695 1.1247
+lrstat,D1,TRUE,shared,rejected (without the futility rule),228,FALSE,TRUE,1 1,0 0,1.6053 2.7104 1.6008 2.0579 2.5446
+lrstat,D1,TRUE,shared,rejected (without the futility rule),232,FALSE,TRUE,0 0,1 0,2.0585 2.1943 0.7950 1.3793 1.7925
+lrstat,D1,TRUE,shared,rejected (without the futility rule),233,FALSE,TRUE,1 0,0 0,1.1760 2.3476 1.1711 0.9587 1.2947
+lrstat,D1,TRUE,shared,rejected (without the futility rule),238,FALSE,TRUE,0 0,1 0,2.0908 2.1281 1.3885 1.2086 1.6488
+lrstat,D1,TRUE,shared,rejected (without the futility rule),245,FALSE,TRUE,0 1,1 1,1.6231 2.2204 2.4434 2.3846 2.7386
+lrstat,D1,TRUE,shared,rejected (without the futility rule),249,FALSE,TRUE,1 1,0 0,1.4915 2.9054 1.2950 1.7389 2.4022
+lrstat,D1,TRUE,shared,rejected (without the futility rule),256,FALSE,TRUE,1 0,0 0,1.9435 2.6773 1.5786 1.4486 1.4946
+lrstat,D1,TRUE,shared,rejected (without the futility rule),261,FALSE,TRUE,1 1,0 0,1.6324 2.5705 0.2950 1.8485 2.3143
+lrstat,D1,TRUE,shared,rejected (without the futility rule),263,FALSE,TRUE,0 0,1 0,2.0848 1.6959 1.9300 1.7783 1.7362
+lrstat,D1,TRUE,shared,rejected (without the futility rule),266,FALSE,TRUE,1 0,0 0,0.2189 2.4640 0.6934 0.4323 1.5174
+lrstat,D1,TRUE,shared,rejected (without the futility rule),267,FALSE,TRUE,1 0,0 0,1.8661 2.4218 0.6072 1.0789 1.8805
+lrstat,D1,TRUE,shared,rejected (without the futility rule),270,FALSE,TRUE,1 0,0 0, 0.4806  2.4421 -0.3289  0.2555  1.8342
+lrstat,D1,TRUE,shared,rejected (without the futility rule),296,FALSE,TRUE,1 0,0 0,1.6732 2.7549 1.2778 0.8964 1.7620
+lrstat,D1,TRUE,shared,rejected (without the futility rule),297,FALSE,TRUE,0 0,1 0,2.1441 1.6023 0.2490 0.8564 0.8659
+lrstat,D1,TRUE,shared,rejected (without the futility rule),300,FALSE,TRUE,0 0,1 0,2.1205 2.0097 1.6478 1.9042 1.9953
+lrstat,D1,FALSE,generated,analysis and futility stop,7,FALSE,TRUE,2 3 0,0 0 0,0.920386346 2.881708151 0.021412611 0.921959774 2.164759449
+lrstat,D1,FALSE,generated,analysis and futility stop,12,FALSE,TRUE,2 0 0,0 0 0,1.7091749 2.9287969 1.9816690 1.1001929 1.6702044
+lrstat,D1,FALSE,generated,analysis and futility stop,13,FALSE,TRUE,2 3 0,0 0 0,2.0316272 2.9221333 1.3992704 2.2286617 2.5288653
+lrstat,D1,FALSE,generated,analysis and futility stop,15,FALSE,TRUE,2 2 0,0 3 0,1.7867107 3.2267897 2.2936149 3.1121543 3.8218994
+lrstat,D1,FALSE,generated,analysis and futility stop,23,FALSE,TRUE,2 0 0,1 0 0,2.0936662 2.6296003 1.2520123 1.3926480 1.4353912
+lrstat,D1,FALSE,generated,analysis and futility stop,27,FALSE,TRUE,2 0 0,0 0 0,1.755302914 2.933496858 0.095165815 0.741510955 1.883757940
+lrstat,D1,FALSE,generated,analysis and futility stop,32,FALSE,TRUE,2 3 0,1 3 0,2.1600609 3.0822107 1.0780300 1.0254340 2.3811092
+lrstat,D1,FALSE,generated,analysis and futility stop,33,FALSE,TRUE,2 3 0,0 0 0,1.6210993 2.7260184 1.4721271 1.8889751 2.4324919
+lrstat,D1,FALSE,generated,analysis and futility stop,34,FALSE,TRUE,2 3 0,0 0 0,1.9492670 2.6999461 1.6226281 2.3791555 2.5500408
+lrstat,D1,FALSE,generated,analysis and futility stop,42,FALSE,TRUE,2 0 0,0 0 0, 1.641674080  2.339929463 -0.047746309  1.203831652  1.521961450
+lrstat,D1,FALSE,generated,analysis and futility stop,54,FALSE,TRUE,2 3 0,0 0 0, 1.701738282  2.776073968 -0.029432031  1.489526015  2.302656818
+lrstat,D1,FALSE,generated,analysis and futility stop,67,FALSE,TRUE,2 3 0,0 0 0,0.98689935 2.86949033 0.21659670 0.80846936 2.36954931
+lrstat,D1,FALSE,generated,analysis and futility stop,74,FALSE,TRUE,2 0 0,0 0 0,1.91050090 2.66516590 1.70548358 0.98752188 1.18447571
+lrstat,D1,FALSE,generated,analysis and futility stop,75,FALSE,TRUE,2 3 0,0 0 0,1.3767741 2.7203175 1.0141622 1.8357228 2.3679837
+lrstat,D1,FALSE,generated,analysis and futility stop,84,FALSE,TRUE,2 3 0,0 0 0,1.46199791 2.42418432 0.46936884 1.39528760 2.26609263
+lrstat,D1,FALSE,generated,analysis and futility stop,89,FALSE,TRUE,2 3 0,0 3 0,0.5491287 2.7210701 0.6508043 2.0469077 3.3394309
+lrstat,D1,FALSE,generated,analysis and futility stop,92,FALSE,TRUE,0 0 0,1 0 0,2.12852691 2.27417923 0.16862007 0.50845769 0.26284899
+lrstat,D1,FALSE,generated,analysis and futility stop,94,FALSE,TRUE,2 2 0,0 3 0,1.3299537 2.8620022 1.6898182 2.7866829 2.6759287
+lrstat,D1,FALSE,generated,analysis and futility stop,95,FALSE,TRUE,2 0 0,0 0 0,2.0117942 2.3541959 1.7072764 2.0153973 1.9708930
+lrstat,D1,FALSE,generated,analysis and futility stop,96,FALSE,TRUE,2 0 0,1 0 0,2.1827448 2.6085557 2.2829098 1.0345567 1.8894716
+lrstat,D1,FALSE,generated,analysis and futility stop,98,FALSE,TRUE,2 2 0,0 3 0,1.9444193 3.1270361 1.4489523 3.0374795 3.6672940
+lrstat,D1,FALSE,generated,analysis and futility stop,102,FALSE,TRUE,2 3 0,0 0 0,2.0527785 2.5254074 1.0426134 2.2697419 2.2591831
+lrstat,D1,FALSE,generated,analysis and futility stop,112,FALSE,TRUE,2 3 0,0 0 0,1.5096642 2.7812586 0.6149442 1.7471159 2.0280153
+lrstat,D1,FALSE,generated,analysis and futility stop,117,FALSE,TRUE,2 0 0,0 0 0,1.90774636 2.44010078 0.92032477 1.54978217 1.81371496
+lrstat,D1,FALSE,generated,analysis and futility stop,123,FALSE,TRUE,2 3 0,0 0 0,1.2415740 2.4839981 2.2391149 1.5885870 2.0073768
+lrstat,D1,FALSE,generated,analysis and futility stop,132,FALSE,TRUE,2 3 0,0 0 0,1.9488478 2.3893072 1.1251648 2.3939219 2.0295816
+lrstat,D1,FALSE,generated,analysis and futility stop,135,FALSE,TRUE,2 3 0,0 3 0, 0.49978456  2.63662378 -0.31841045  0.85920469  3.00737853
+lrstat,D1,FALSE,generated,analysis and futility stop,144,FALSE,TRUE,2 3 0,0 3 0,1.7619439 3.5342195 1.1701878 2.4439270 2.9303547
+lrstat,D1,FALSE,generated,analysis and futility stop,145,FALSE,TRUE,2 0 0,1 0 0,2.0597642 3.0432193 1.5100102 1.1382538 1.7042692
+lrstat,D1,FALSE,generated,analysis and futility stop,149,FALSE,TRUE,2 0 0,0 0 0, 1.651286671  2.740652984 -0.052108461  0.583993721  1.526533092
+lrstat,D1,FALSE,generated,analysis and futility stop,156,FALSE,TRUE,2 2 0,0 3 0,1.9615307 3.1977737 1.9127862 2.8942058 3.0884652
+lrstat,D1,FALSE,generated,analysis and futility stop,157,FALSE,TRUE,2 3 0,0 3 0,0.81612934 2.98696621 0.56930487 1.70198283 2.75480777
+lrstat,D1,FALSE,generated,analysis and futility stop,158,FALSE,TRUE,2 0 0,0 0 0,1.9754842 2.4909112 1.1235520 2.1348507 1.7220249
+lrstat,D1,FALSE,generated,analysis and futility stop,161,FALSE,TRUE,2 0 0,0 0 0,1.3438235 2.3267814 1.1079950 0.8637965 1.3610443
+lrstat,D1,FALSE,generated,analysis and futility stop,162,FALSE,TRUE,2 0 0,0 0 0, 1.57179378368  2.60644495923 -0.00068859657  1.13721236871  1.85658850478
+lrstat,D1,FALSE,generated,analysis and futility stop,163,FALSE,TRUE,2 0 0,0 0 0,1.9302331 2.7899722 1.6083160 1.4793931 1.8819719
+lrstat,D1,FALSE,generated,analysis and futility stop,168,FALSE,TRUE,2 3 0,1 3 0,2.11764277 2.77810020 0.75549906 1.38006004 2.11930373
+lrstat,D1,FALSE,generated,analysis and futility stop,169,FALSE,TRUE,0 0 0,1 0 0,2.13944635 1.98990235 0.91952478 1.75328989 1.61748869
+lrstat,D1,FALSE,generated,analysis and futility stop,172,FALSE,TRUE,2 2 0,0 3 0,1.8225624 3.4510774 1.4310415 3.0842363 4.4131815
+lrstat,D1,FALSE,generated,analysis and futility stop,174,FALSE,TRUE,2 3 0,0 3 0,1.07585586 3.14090344 0.13326266 0.46144001 2.65117759
+lrstat,D1,FALSE,generated,analysis and futility stop,187,FALSE,TRUE,2 0 0,0 0 0,1.34476479 2.48181786 0.94375976 1.36284925 1.43449892
+lrstat,D1,FALSE,generated,analysis and futility stop,189,FALSE,TRUE,2 0 0,0 0 0, 0.84557939  2.43289020 -0.49275640  0.95689385  1.92495698
+lrstat,D1,FALSE,generated,analysis and futility stop,195,FALSE,TRUE,2 2 0,0 3 0,1.41643209 2.59589456 0.75411826 2.77364748 2.72608920
+lrstat,D1,FALSE,generated,analysis and futility stop,196,FALSE,TRUE,2 3 0,0 3 0,2.0294977 3.1628285 1.7361653 2.2754487 2.8194939
+lrstat,D1,FALSE,generated,analysis and futility stop,197,FALSE,TRUE,2 3 0,0 0 0,1.95310610 2.38164714 0.92852226 2.06748784 2.37149593
+lrstat,D1,FALSE,generated,analysis and futility stop,204,FALSE,TRUE,2 0 0,0 0 0, 1.48215547  2.53796113 -0.14770844  1.12507321  1.75776542
+lrstat,D1,FALSE,generated,analysis and futility stop,205,FALSE,TRUE,2 3 0,0 3 0,1.1943300 2.6733599 1.4783882 1.2078138 2.9715247
+lrstat,D1,FALSE,generated,analysis and futility stop,206,FALSE,TRUE,2 3 0,0 3 0,0.82853714 3.08736896 0.69054177 1.81091466 3.15842771
+lrstat,D1,FALSE,generated,analysis and futility stop,209,FALSE,TRUE,2 0 0,1 0 0,2.1642266 2.3294152 0.3279569 1.4281304 1.7327938
+lrstat,D1,FALSE,generated,analysis and futility stop,216,FALSE,TRUE,2 3 0,0 0 0,1.7576095 2.8575491 1.8001136 1.4577467 2.1722015
+lrstat,D1,FALSE,generated,analysis and futility stop,221,FALSE,TRUE,2 3 0,0 3 0,0.89120269 3.10771752 1.29142276 1.92082946 2.99689879
+lrstat,D1,FALSE,generated,analysis and futility stop,224,FALSE,TRUE,2 3 0,1 3 0,2.0788804 2.7123809 1.4510751 2.4006090 2.8740941
+lrstat,D1,FALSE,generated,analysis and futility stop,232,FALSE,TRUE,2 2 0,0 3 0,1.4665923 2.7041911 2.2302421 2.7853450 3.8833193
+lrstat,D1,FALSE,generated,analysis and futility stop,236,FALSE,TRUE,2 2 0,0 3 0,2.0040842 4.1987416 2.0371431 2.7013797 3.4255957
+lrstat,D1,FALSE,generated,analysis and futility stop,241,FALSE,TRUE,2 3 0,0 0 0,1.6887058 2.7815608 3.2513308 1.7130829 2.0641008
+lrstat,D1,FALSE,generated,analysis and futility stop,242,FALSE,TRUE,2 3 0,0 3 0,1.8427358 3.7893356 1.9272956 1.9208248 3.4567102
+lrstat,D1,FALSE,generated,analysis and futility stop,248,FALSE,TRUE,2 3 0,0 0 0, 1.1768502  2.6615058 -0.6530722  1.0870597  2.3090199
+lrstat,D1,FALSE,generated,analysis and futility stop,254,FALSE,TRUE,2 0 0,0 0 0,1.08862238 3.03851123 0.67083815 1.01093006 1.89484125
+lrstat,D1,FALSE,generated,analysis and futility stop,258,FALSE,TRUE,2 2 0,0 0 0,2.0360073 2.6692727 1.1809165 2.6465835 2.1064385
+lrstat,D1,FALSE,generated,analysis and futility stop,260,FALSE,TRUE,2 0 0,0 0 0,1.93110570 2.66847282 0.93139445 1.43526866 1.83180331
+lrstat,D1,FALSE,generated,analysis and futility stop,261,FALSE,TRUE,2 0 0,0 0 0,1.8497420 2.6067815 1.6547036 1.2701009 1.9235190
+lrstat,D1,FALSE,generated,analysis and futility stop,262,FALSE,TRUE,2 0 0,1 0 0,2.06499499 2.64666969 0.97397562 1.21028073 1.68653430
+lrstat,D1,FALSE,generated,analysis and futility stop,270,FALSE,TRUE,2 0 0,0 0 0,1.54238207 2.82682897 0.51542434 0.77719553 1.83338886
+lrstat,D1,FALSE,generated,analysis and futility stop,271,FALSE,TRUE,2 0 0,0 0 0, 1.65590894  2.46325516 -0.87490979  0.15581456  0.53775480
+lrstat,D1,FALSE,generated,analysis and futility stop,278,FALSE,TRUE,0 0 0,1 0 0,2.1209262 2.0932907 2.2067148 2.1489747 1.9637241
+lrstat,D1,FALSE,generated,analysis and futility stop,280,FALSE,TRUE,2 3 0,0 0 0,2.0297024 2.7404992 1.0283419 2.0042743 2.1564920
+lrstat,D1,FALSE,generated,analysis and futility stop,283,FALSE,TRUE,2 0 0,0 0 0,1.86063239 2.53481880 0.52025022 1.44247353 1.82905319
+lrstat,D1,FALSE,generated,analysis and futility stop,288,FALSE,TRUE,2 3 0,0 3 0,1.2220296 2.4650382 1.1779769 2.1217326 2.9187577
+lrstat,D1,FALSE,generated,analysis and futility stop,289,FALSE,TRUE,0 0 0,1 0 0,2.0867813 2.1238805 1.2347784 1.2364505 1.9899831
+lrstat,D1,FALSE,generated,analysis and futility stop,291,FALSE,TRUE,2 0 0,0 0 0,1.8908375 2.8503715 1.0554201 1.9990475 1.6487791
+lrstat,D1,FALSE,generated,analysis and futility stop,293,FALSE,TRUE,2 3 0,1 3 0,2.12150683 3.12775465 0.77940869 1.57000694 3.06301085
+lrstat,D1,FALSE,generated,analysis and futility stop,298,FALSE,TRUE,2 2 0,0 3 0,1.7899354 2.5950396 1.9320881 2.9142025 2.9748415
+lrstat,D1,FALSE,generated,analysis and futility stop,304,FALSE,TRUE,2 3 0,0 0 0, 0.96694163  2.37497060 -0.26358601  1.23170929  2.46761633
+lrstat,D1,FALSE,generated,analysis and futility stop,314,FALSE,TRUE,2 2 0,0 3 0,1.6103188 3.1577307 1.1387375 2.5623257 3.3599598
+lrstat,D1,FALSE,generated,analysis and futility stop,320,FALSE,TRUE,2 3 0,1 3 0,2.1836164 3.3304234 1.9586591 2.0239767 2.6550787
+lrstat,D1,FALSE,generated,analysis and futility stop,322,FALSE,TRUE,2 2 0,0 3 0,1.3652476 3.2014405 1.7045373 2.5354615 3.6898133
+lrstat,D1,FALSE,generated,analysis and futility stop,327,FALSE,TRUE,2 3 0,0 0 0,1.6933770 2.3538021 1.5807603 1.7578141 2.2594538
+lrstat,D1,FALSE,generated,analysis and futility stop,330,FALSE,TRUE,2 3 0,0 3 0,0.72099053 2.42740211 1.52056725 1.58527962 2.79918336
+lrstat,D1,FALSE,generated,analysis and futility stop,334,FALSE,TRUE,0 0 0,1 0 0,2.05498574 1.67686813 1.05569326 1.07136845 0.12427882
+lrstat,D1,FALSE,generated,analysis and futility stop,335,FALSE,TRUE,2 3 0,0 0 0,1.6261288 2.8555303 1.3886048 1.0569739 2.2638219
+lrstat,D1,FALSE,generated,analysis and futility stop,340,FALSE,TRUE,2 3 0,0 0 0,1.8550070 2.5311804 1.5032671 1.2261274 2.4052319
+lrstat,D1,FALSE,generated,analysis and futility stop,345,FALSE,TRUE,2 0 0,0 0 0, 1.30789362  2.32488711 -0.32040096  0.80274902  1.29422825
+lrstat,D1,FALSE,generated,analysis and futility stop,349,FALSE,TRUE,2 3 0,0 0 0,1.30416408 2.48538193 0.20580676 1.05376391 2.20563823
+lrstat,D1,FALSE,generated,analysis and futility stop,351,FALSE,TRUE,2 3 0,0 3 0,1.8123851 2.7606681 1.5595129 2.0384875 2.8195724
+lrstat,D1,FALSE,generated,analysis and futility stop,353,FALSE,TRUE,2 2 0,1 2 0,2.1854916 2.8808005 1.7351979 2.6875121 3.4004873
+lrstat,D1,FALSE,generated,analysis and futility stop,358,FALSE,TRUE,2 0 0,0 0 0,1.85659162 2.45169625 0.97153313 1.31693823 1.98064663
+lrstat,D1,FALSE,generated,analysis and futility stop,359,FALSE,TRUE,0 0 0,1 0 0,2.1817863 1.7651729 1.4347069 2.2425045 1.8414826
+lrstat,D1,FALSE,generated,analysis and futility stop,360,FALSE,TRUE,2 2 0,0 3 0,1.8323630 3.0565700 1.8760441 2.5330066 3.1892068
+lrstat,D1,FALSE,generated,analysis and futility stop,361,FALSE,TRUE,2 3 0,1 3 0,2.19183407 2.33798766 0.86449534 1.79093489 2.55972734
+lrstat,D1,FALSE,generated,analysis and futility stop,364,FALSE,TRUE,2 3 0,0 0 0,1.7233662 2.8473628 1.3682995 1.6340098 2.5554655
+lrstat,D1,FALSE,generated,analysis and futility stop,371,FALSE,TRUE,0 0 0,1 0 0,2.1091633 1.8783431 0.5840321 1.3290484 1.1056972
+lrstat,D1,FALSE,generated,analysis and futility stop,372,FALSE,TRUE,2 0 0,0 0 0,1.8441215 2.5757325 1.1074898 1.0190887 1.8763013
+lrstat,D1,FALSE,generated,analysis and futility stop,373,FALSE,TRUE,2 3 0,0 3 0,1.25404218 2.61317545 0.15738993 1.58222312 2.83633759
+lrstat,D1,FALSE,generated,analysis and futility stop,375,FALSE,TRUE,2 0 0,1 0 0, 2.098583002  2.973822973 -0.050539002  0.900758966  1.810255510
+lrstat,D1,FALSE,generated,analysis and futility stop,391,FALSE,TRUE,2 3 0,0 3 0,1.49548820 2.86817524 0.39937057 1.85136449 2.59823019
+lrstat,D1,FALSE,generated,analysis and futility stop,397,FALSE,TRUE,2 3 0,0 0 0,1.72385718 2.72390358 0.94832347 1.22040333 2.05695473
+lrstat,D1,FALSE,generated,analysis and futility stop,402,FALSE,TRUE,2 0 0,1 0 0,2.06790329 2.62834485 0.85144218 1.26382769 1.22921441
+lrstat,D1,FALSE,generated,analysis and futility stop,404,FALSE,TRUE,2 3 0,0 0 0, 1.54560838  2.69877606 -0.15157418  1.66474482  2.16421808
+lrstat,D1,FALSE,generated,analysis and futility stop,405,FALSE,TRUE,2 2 0,1 2 0,2.1410002 3.1611082 1.5732378 2.7170793 2.5296476
+lrstat,D1,FALSE,generated,analysis and futility stop,407,FALSE,TRUE,2 0 0,0 0 0,1.9355069 2.6501521 1.1460267 1.7754420 1.7331111
+lrstat,D1,FALSE,generated,analysis and futility stop,413,FALSE,TRUE,2 0 0,0 0 0,1.17025597 2.45486747 0.77507595 1.28158802 1.94209974
+lrstat,D1,FALSE,generated,analysis and futility stop,416,FALSE,TRUE,2 3 0,0 3 0,1.7257295 2.8695534 1.6804436 1.8881702 3.0814397
+lrstat,D1,FALSE,generated,analysis and futility stop,419,FALSE,TRUE,2 3 0,0 0 0,1.6461261 2.7226439 1.4596379 1.3326216 2.2594476
+lrstat,D1,FALSE,generated,analysis and futility stop,422,FALSE,TRUE,2 3 0,0 0 0, 1.593489810  2.586538610 -0.016972548  0.966709143  2.046280074
+lrstat,D1,FALSE,generated,analysis and futility stop,425,FALSE,TRUE,2 0 0,0 0 0,1.95715327 2.35020980 0.73992866 0.93919851 1.47122765
+lrstat,D1,FALSE,generated,analysis and futility stop,449,FALSE,TRUE,2 0 0,0 0 0,1.79237072 2.86567182 0.27669211 1.54638788 1.43516934
+lrstat,D1,FALSE,generated,analysis and futility stop,452,FALSE,TRUE,2 3 0,1 3 0,2.0711725 3.8896999 1.4119740 2.1974498 2.7568147
+lrstat,D1,FALSE,generated,analysis and futility stop,453,FALSE,TRUE,2 3 0,1 3 0,2.1461505 2.9427516 1.6576357 2.2416612 2.1291257
+lrstat,D1,FALSE,generated,analysis and futility stop,455,FALSE,TRUE,2 3 0,1 3 0,2.0685368 2.5353001 1.1758231 1.5341874 2.1110467
+lrstat,D1,FALSE,generated,analysis and futility stop,464,FALSE,TRUE,2 0 0,0 0 0,1.649241455 3.178921613 0.113408508 0.048597173 1.482373331
+lrstat,D1,FALSE,generated,analysis and futility stop,466,FALSE,TRUE,2 3 0,1 3 0,2.1525568 2.6753036 1.3220655 2.2861677 3.1390595
+lrstat,D1,FALSE,generated,analysis and futility stop,482,FALSE,TRUE,2 0 0,1 0 0,2.058161173 2.889022003 0.095032669 0.048180953 1.464841752
+lrstat,D1,FALSE,generated,analysis and futility stop,488,FALSE,TRUE,2 3 0,0 0 0,1.6514912 2.4825663 1.1270681 2.4041861 2.1131211
+lrstat,D1,FALSE,generated,analysis and futility stop,499,FALSE,TRUE,2 0 0,0 0 0, 1.70009950  3.33892329 -0.62128976 -0.26524548  1.32621852
+lrstat,D1,FALSE,generated,analysis and futility stop,503,FALSE,TRUE,2 3 0,0 3 0,1.8796139 2.5248250 2.0918874 1.9434395 2.7920915
+lrstat,D1,FALSE,generated,analysis and futility stop,504,FALSE,TRUE,2 3 0,0 3 0,1.68547065 2.36355672 0.91460987 2.42461545 2.86695914
+lrstat,D1,FALSE,generated,analysis and futility stop,506,FALSE,TRUE,2 3 0,0 3 0,1.68170126 3.93645110 0.33295517 2.33260305 2.75908803
+lrstat,D1,FALSE,generated,analysis and futility stop,513,FALSE,TRUE,2 3 0,0 3 0,0.95406938 2.63039401 0.70997000 1.74072817 2.72650893
+lrstat,D1,FALSE,generated,analysis and futility stop,514,FALSE,TRUE,2 3 0,0 0 0,1.8447158 3.2471353 1.5967018 1.7580607 2.5248557
+lrstat,D1,FALSE,generated,analysis and futility stop,516,FALSE,TRUE,2 2 0,1 2 0,2.0719798 3.2433943 1.1492696 2.8913872 2.9853011
+lrstat,D1,FALSE,generated,analysis and futility stop,517,FALSE,TRUE,2 3 0,0 3 0,1.58941041 3.16474299 0.48289134 2.21227068 2.81737658
+lrstat,D1,FALSE,generated,analysis and futility stop,523,FALSE,TRUE,2 3 0,0 3 0,1.5490548 2.4469271 2.7444400 2.2275839 2.6892060
+lrstat,D1,FALSE,generated,analysis and futility stop,524,FALSE,TRUE,2 0 0,0 0 0,1.8703627 3.5016795 1.0356065 1.9722169 1.9709474
+lrstat,D1,FALSE,generated,analysis and futility stop,526,FALSE,TRUE,2 0 0,0 0 0,1.94783553 2.41593387 0.58066929 1.57554704 1.16874358
+lrstat,D1,FALSE,generated,analysis and futility stop,531,FALSE,TRUE,2 2 0,1 2 0,2.0547946 2.9544607 1.0839527 3.5514308 4.4304398
+lrstat,D1,FALSE,generated,analysis and futility stop,541,FALSE,TRUE,2 2 0,1 2 0,2.1736459 3.2319216 2.0980460 2.8028128 3.1865005
+lrstat,D1,FALSE,generated,analysis and futility stop,548,FALSE,TRUE,2 3 0,0 3 0,1.77314945 3.79416465 0.53601792 1.78590082 2.75541662
+lrstat,D1,FALSE,generated,analysis and futility stop,549,FALSE,TRUE,2 3 0,0 0 0,1.91985892 2.41765624 0.91686873 1.85283070 2.04445250
+lrstat,D1,FALSE,generated,analysis and futility stop,559,FALSE,TRUE,2 0 0,0 0 0,1.92470759 2.69087958 0.94785737 1.32826727 1.78404351
+lrstat,D1,FALSE,generated,analysis and futility stop,564,FALSE,TRUE,2 3 0,0 0 0,0.96400611 2.86506419 0.59035008 1.96997364 2.51151540
+lrstat,D1,FALSE,generated,analysis and futility stop,565,FALSE,TRUE,2 2 0,0 3 0,1.9898322 3.1963432 1.9064197 2.5035110 2.8851880
+lrstat,D1,FALSE,generated,analysis and futility stop,575,FALSE,TRUE,2 3 0,0 3 0,1.4065897 3.0170825 1.4633991 2.0165782 3.2742842
+lrstat,D1,FALSE,generated,analysis and futility stop,576,FALSE,TRUE,2 0 0,1 0 0,2.1400662 3.0894772 1.3001141 1.1205739 1.4714704
+lrstat,D1,FALSE,generated,analysis and futility stop,577,FALSE,TRUE,2 0 0,0 0 0,0.74748737 2.79376173 0.47035447 0.41662136 1.52831681
+lrstat,D1,FALSE,generated,analysis and futility stop,585,FALSE,TRUE,2 0 0,0 0 0,1.60115099 2.92436456 0.35612855 0.36748123 1.48544384
+lrstat,D1,FALSE,generated,analysis and futility stop,588,FALSE,TRUE,0 0 0,1 3 0,2.1005444 2.1316235 1.3440812 2.3771284 2.1782167
+lrstat,D1,FALSE,generated,analysis and futility stop,596,FALSE,TRUE,2 0 0,0 0 0, 1.864974893  3.800344464 -0.538336047  0.068074539  1.788842736
+lrstat,D1,FALSE,generated,analysis and futility stop,598,FALSE,TRUE,2 0 0,0 0 0, 0.46154952  2.62860141 -0.57778174  0.49502069  1.87749991
+lrstat,D1,FALSE,generated,analysis and futility stop,601,FALSE,TRUE,2 2 0,0 3 0,1.88356455 2.66054653 0.37817759 2.74236010 3.04432609
+lrstat,D1,FALSE,generated,analysis and futility stop,604,FALSE,TRUE,2 0 0,0 0 0,1.0296420 2.3468751 1.0034066 1.7901351 1.9342863
+lrstat,D1,FALSE,generated,analysis and futility stop,613,FALSE,TRUE,2 3 0,0 3 0,1.43750453 3.41362174 0.62411541 2.10787869 3.36808150
+lrstat,D1,FALSE,generated,analysis and futility stop,617,FALSE,TRUE,0 0 0,1 0 0,2.10568471 1.55857088 0.13783401 1.44419013 1.10006842
+lrstat,D1,FALSE,generated,analysis and futility stop,618,FALSE,TRUE,2 3 0,0 3 0,1.47706106 3.55550707 0.52780377 1.72520931 3.64154707
+lrstat,D1,FALSE,generated,analysis and futility stop,619,FALSE,TRUE,2 2 0,0 3 0,1.6669616 3.6223663 2.0113148 2.4883478 3.1355537
+lrstat,D1,FALSE,generated,analysis and futility stop,621,FALSE,TRUE,2 3 0,0 0 0,1.8462227 2.3247423 1.1334460 1.7612532 2.0609597
+lrstat,D1,FALSE,generated,analysis and futility stop,624,FALSE,TRUE,2 3 0,0 3 0,1.8411752 2.7213228 1.3884934 2.0406261 2.8392912
+lrstat,D1,FALSE,generated,analysis and futility stop,627,FALSE,TRUE,2 0 0,0 0 0, 1.000543930  2.369578323 -0.156674593  0.076955056  0.908370186
+lrstat,D1,FALSE,generated,analysis and futility stop,628,FALSE,TRUE,2 3 0,0 0 0,1.74755724 2.36549423 0.49643679 2.01930455 2.15746569
+lrstat,D1,FALSE,generated,analysis and futility stop,631,FALSE,TRUE,2 3 0,0 3 0,1.75842738 2.54001082 0.88027181 1.84003849 3.14692437
+lrstat,D1,FALSE,generated,analysis and futility stop,633,FALSE,TRUE,2 3 0,1 3 0,2.1736373 2.7024678 2.0287068 2.0831366 2.5995749
+lrstat,D1,FALSE,generated,analysis and futility stop,653,FALSE,TRUE,2 2 0,0 3 0,1.77006598 2.96803469 0.98097019 2.93319041 3.33334288
+lrstat,D1,FALSE,generated,analysis and futility stop,655,FALSE,TRUE,2 3 0,0 3 0,2.0366913 3.0061779 1.7793131 2.1644299 3.0929084
+lrstat,D1,FALSE,generated,analysis and futility stop,659,FALSE,TRUE,2 0 0,0 0 0,1.6027112 2.7050784 2.0321054 1.9226914 1.8514256
+lrstat,D1,FALSE,generated,analysis and futility stop,666,FALSE,TRUE,2 2 0,1 2 0,2.0804079 2.5441633 2.3857030 2.4804425 2.6933413
+lrstat,D1,FALSE,generated,analysis and futility stop,669,FALSE,TRUE,2 0 0,0 0 0,1.42143056 2.48576395 0.27251816 0.60282912 1.46250978
+lrstat,D1,FALSE,generated,analysis and futility stop,672,FALSE,TRUE,2 3 0,0 3 0,0.97779027 2.80518775 0.14538552 1.50473637 2.79814938
+lrstat,D1,FALSE,generated,analysis and futility stop,673,FALSE,TRUE,2 2 0,1 2 0,2.1515963 3.0642526 1.8330167 2.9668853 2.8485329
+lrstat,D1,FALSE,generated,analysis and futility stop,676,FALSE,TRUE,2 3 0,0 0 0,1.7295977431 2.9520446279 0.0007115759 1.4129910460 2.4514672852
+lrstat,D1,FALSE,generated,analysis and futility stop,679,FALSE,TRUE,2 3 0,0 3 0,2.00762886 2.80421740 0.62997172 2.16988373 2.73058229
+lrstat,D1,FALSE,generated,analysis and futility stop,687,FALSE,TRUE,2 3 0,0 0 0,0.81042523 2.52971013 2.13037660 0.91068361 2.19586530
+lrstat,D1,FALSE,generated,analysis and futility stop,690,FALSE,TRUE,2 3 0,0 0 0,1.05847222 2.54017385 0.15001347 1.27903732 2.28616108
+lrstat,D1,FALSE,generated,analysis and futility stop,696,FALSE,TRUE,2 2 0,1 2 0,2.1349323 2.7602011 1.4113148 2.6489691 2.8952918
+lrstat,D1,FALSE,generated,analysis and futility stop,698,FALSE,TRUE,2 3 0,0 3 0,1.33062163 2.76039861 0.74919656 1.42400055 2.68665707
+lrstat,D1,FALSE,generated,analysis and futility stop,709,FALSE,TRUE,2 3 0,0 3 0,1.93151249 3.40951335 0.72679214 1.65366025 3.58472364
+lrstat,D1,FALSE,generated,analysis and futility stop,713,FALSE,TRUE,2 3 0,0 0 0,1.37098578 3.69214808 0.97503278 1.68342739 2.39305435
+lrstat,D1,FALSE,generated,analysis and futility stop,718,FALSE,TRUE,2 3 0,0 0 0,1.8149367 2.5041106 1.4571905 1.6874760 2.2323692
+lrstat,D1,FALSE,generated,analysis and futility stop,727,FALSE,TRUE,2 3 0,0 0 0,1.6568224 2.7197270 1.1643606 1.2461799 2.1332604
+lrstat,D1,FALSE,generated,analysis and futility stop,735,FALSE,TRUE,2 3 0,0 3 0,1.8782687 2.7530631 1.6879478 2.3862434 2.7086039
+lrstat,D1,FALSE,generated,analysis and futility stop,738,FALSE,TRUE,2 2 0,0 3 0,1.97883570 2.64044439 0.22381675 2.76518502 2.87076723
+lrstat,D1,FALSE,generated,analysis and futility stop,741,FALSE,TRUE,2 3 0,0 0 0,1.49168373 2.66360299 0.85029087 1.53235345 2.48537474
+lrstat,D1,FALSE,generated,analysis and futility stop,747,FALSE,TRUE,2 3 0,0 0 0,1.16131871 2.35556529 0.72851512 2.06895078 2.56019502
+lrstat,D1,FALSE,generated,analysis and futility stop,750,FALSE,TRUE,2 3 0,0 0 0, 1.37264167  3.05410597 -1.06363902  0.98550795  2.12400274
+lrstat,D1,FALSE,generated,analysis and futility stop,754,FALSE,TRUE,2 3 0,0 0 0,0.80296407 2.71694143 0.26749540 0.62404696 2.12498705
+lrstat,D1,FALSE,generated,analysis and futility stop,755,FALSE,TRUE,2 3 0,0 0 0,1.7759862 3.2951610 1.2371148 1.2748088 2.2211022
+lrstat,D1,FALSE,generated,analysis and futility stop,761,FALSE,TRUE,2 0 0,0 0 0,1.86754675 2.62854764 0.52012062 1.23342434 1.65851277
+lrstat,D1,FALSE,generated,analysis and futility stop,767,FALSE,TRUE,2 3 0,0 0 0,1.74540632 3.07960231 0.53465662 1.81902319 2.52410451
+lrstat,D1,FALSE,generated,analysis and futility stop,768,FALSE,TRUE,2 0 0,0 0 0,1.7811972 2.5224653 1.7929871 1.9063256 1.9200093
+lrstat,D1,FALSE,generated,analysis and futility stop,776,FALSE,TRUE,2 3 0,0 0 0,1.24709796 2.80221596 0.31262648 1.83459339 2.52065052
+lrstat,D1,FALSE,generated,analysis and futility stop,791,FALSE,TRUE,2 0 0,0 0 0,1.4276419 2.5311998 1.6346774 1.7072411 1.6237819
+lrstat,D1,FALSE,generated,analysis and futility stop,801,FALSE,TRUE,2 3 0,0 3 0,1.11838239 2.89252442 0.88759822 1.55437993 2.78241319
+lrstat,D1,FALSE,generated,analysis and futility stop,805,FALSE,TRUE,2 0 0,0 0 0,1.595175492 2.761266398 0.049205311 1.844021627 1.137058897
+lrstat,D1,FALSE,generated,analysis and futility stop,809,FALSE,TRUE,0 0 0,1 3 0,2.14109519 2.24137053 0.36973618 2.12725559 2.10657759
+lrstat,D1,FALSE,generated,analysis and futility stop,815,FALSE,TRUE,2 3 0,0 3 0, 1.32816329  2.85706473 -0.18185183  1.24435523  2.90636469
+lrstat,D1,FALSE,generated,analysis and futility stop,816,FALSE,TRUE,2 3 0,0 0 0,1.6249968 2.8413224 1.3067816 1.7229892 2.4665243
+lrstat,D1,FALSE,generated,analysis and futility stop,817,FALSE,TRUE,2 0 0,1 0 0,2.18862264 2.33137177 0.81013986 0.95531164 1.37616127
+lrstat,D1,FALSE,generated,analysis and futility stop,829,FALSE,TRUE,2 0 0,1 0 0,2.15484949 2.39760119 1.45174865 0.30099003 0.54958575
+lrstat,D1,FALSE,generated,analysis and futility stop,835,FALSE,TRUE,2 3 0,0 0 0,1.81725242 3.26574402 0.81169769 1.70999140 2.51457538
+lrstat,D1,FALSE,generated,analysis and futility stop,838,FALSE,TRUE,0 0 0,1 0 0,2.1620503 2.1891693 2.6126803 1.6388261 1.5941620
+lrstat,D1,FALSE,generated,analysis and futility stop,844,FALSE,TRUE,2 3 0,0 0 0,2.04487278 3.18785686 2.54327929 0.76755546 2.21427008
+lrstat,D1,FALSE,generated,analysis and futility stop,854,FALSE,TRUE,2 0 0,0 0 0,1.86439772 2.58139350 0.68899906 0.83904003 1.23404232
+lrstat,D1,FALSE,generated,analysis and futility stop,860,FALSE,TRUE,2 0 0,0 0 0,1.90889979 2.64641233 0.25065411 1.01032843 1.92937725
+lrstat,D1,FALSE,generated,analysis and futility stop,867,FALSE,TRUE,2 3 0,0 0 0,1.3797922 3.2219245 1.4982236 1.0970625 2.2928900
+lrstat,D1,FALSE,generated,analysis and futility stop,868,FALSE,TRUE,2 3 0,0 0 0,1.67129515 3.27267296 0.60133423 1.66826074 2.01501505
+lrstat,D1,FALSE,generated,analysis and futility stop,871,FALSE,TRUE,2 3 0,0 0 0,0.98648662 2.60022703 1.72582483 1.45861231 2.38111871
+lrstat,D1,FALSE,generated,analysis and futility stop,872,FALSE,TRUE,2 3 0,0 0 0,1.78969181 2.65785105 0.55961709 1.58565954 2.30014825
+lrstat,D1,FALSE,generated,analysis and futility stop,874,FALSE,TRUE,2 3 0,0 3 0,0.77019944 2.39457337 0.40306190 2.08216658 2.68246368
+lrstat,D1,FALSE,generated,analysis and futility stop,885,FALSE,TRUE,2 0 0,0 0 0,1.3327590 2.4157841 1.3349082 1.2653616 1.6068895
+lrstat,D1,FALSE,generated,analysis and futility stop,890,FALSE,TRUE,2 0 0,0 0 0,1.48639394 2.53116500 0.11281808 0.60359692 1.24069649
+lrstat,D1,FALSE,generated,analysis and futility stop,891,FALSE,TRUE,2 2 0,0 3 0,1.82126655 3.20653439 0.94877381 2.80166134 3.32089975
+lrstat,D1,FALSE,generated,analysis and futility stop,892,FALSE,TRUE,0 0 0,1 3 0,2.0897019 2.2521994 1.0181180 2.0846022 2.4953369
+lrstat,D1,FALSE,generated,analysis and futility stop,899,FALSE,TRUE,2 3 0,0 0 0,1.8879445 2.8723498 1.4323333 1.7771610 2.5149573
+lrstat,D1,FALSE,generated,analysis and futility stop,901,FALSE,TRUE,2 3 0,0 0 0,1.7994566 3.0606411 1.3029288 1.4774947 2.2937280
+lrstat,D1,FALSE,generated,analysis and futility stop,903,FALSE,TRUE,2 3 0,0 0 0,1.531752102 2.661469192 0.051116557 1.069838477 2.496600265
+lrstat,D1,FALSE,generated,analysis and futility stop,909,FALSE,TRUE,2 3 0,0 3 0,1.2715473 3.1301015 1.5613136 2.0683157 3.3884126
+lrstat,D1,FALSE,generated,analysis and futility stop,912,FALSE,TRUE,2 0 0,0 0 0,1.8132357 2.7372946 1.0299981 1.0253153 1.9822403
+lrstat,D1,FALSE,generated,analysis and futility stop,916,FALSE,TRUE,2 3 0,0 0 0, 1.15471385  2.76440158 -0.62209796  0.82057096  2.04077475
+lrstat,D1,FALSE,generated,analysis and futility stop,917,FALSE,TRUE,2 0 0,0 0 0,1.26863963 2.35301945 1.27803827 0.97076326 1.97351916
+lrstat,D1,FALSE,generated,analysis and futility stop,918,FALSE,TRUE,2 3 0,1 3 0,2.17549082 3.14591837 0.42255436 1.19098015 2.30028341
+lrstat,D1,FALSE,generated,analysis and futility stop,919,FALSE,TRUE,2 3 0,0 0 0,1.8148233 2.7634359 2.9766446 2.0266866 2.3779207
+lrstat,D1,FALSE,generated,analysis and futility stop,924,FALSE,TRUE,2 0 0,0 0 0, 0.30311744  2.40210933  0.53143282 -0.13769884  1.39919440
+lrstat,D1,FALSE,generated,analysis and futility stop,925,FALSE,TRUE,2 3 0,0 0 0,1.41358198 2.72972668 0.95860116 1.73052178 2.55313910
+lrstat,D1,FALSE,generated,analysis and futility stop,928,FALSE,TRUE,2 0 0,0 0 0,1.8407531 2.7780313 1.1014024 1.2700780 1.9844588
+lrstat,D1,FALSE,generated,analysis and futility stop,933,FALSE,TRUE,2 3 0,0 0 0,1.6953400 2.5250877 1.6021147 2.2015855 2.5855698
+lrstat,D1,FALSE,generated,analysis and futility stop,935,FALSE,TRUE,2 0 0,0 0 0,1.1349326 2.3551901 2.3108129 1.0820991 1.9957964
+lrstat,D1,FALSE,generated,analysis and futility stop,943,FALSE,TRUE,0 3 0,1 2 0,2.0893838 2.2056937 2.1880831 2.6531428 2.7859538
+lrstat,D1,FALSE,generated,analysis and futility stop,946,FALSE,TRUE,2 3 0,1 3 0,2.1897350 3.0550522 1.0317297 2.2458348 2.6864024
+lrstat,D1,FALSE,generated,analysis and futility stop,954,FALSE,TRUE,2 0 0,0 0 0,1.25339758 2.67791344 0.23296052 1.65602118 1.86017683
+lrstat,D1,FALSE,generated,analysis and futility stop,973,FALSE,TRUE,2 3 0,0 3 0,1.5183625 3.0971167 2.3200898 2.4220593 2.9944217
+lrstat,D1,FALSE,generated,analysis and futility stop,987,FALSE,TRUE,2 3 0,0 3 0,1.5138637 2.9456247 1.7214082 2.0599846 3.1021733
+lrstat,D1,FALSE,generated,analysis and futility stop,988,FALSE,TRUE,2 3 0,0 3 0,2.0526620 3.1457373 1.6509652 1.7443146 2.7864747
+lrstat,D1,FALSE,generated,analysis and futility stop,993,FALSE,TRUE,2 3 0,0 3 0,1.28418725 3.60038064 1.16113072 0.76265439 2.94202439
+lrstat,D1,FALSE,generated,analysis and futility stop,996,FALSE,TRUE,2 0 0,0 0 0,1.89905452 2.46683622 0.97638875 1.36828698 1.21364938
+lrstat,D1,FALSE,generated,analysis and futility stop,1009,FALSE,TRUE,0 0 0,1 0 0,2.11894430 2.01844523 0.98347728 1.23232142 1.79135105
+lrstat,D1,FALSE,generated,analysis and futility stop,1012,FALSE,TRUE,2 3 0,1 3 0,2.1416100 2.8294976 2.6496885 2.2978465 2.2466147
+lrstat,D1,FALSE,generated,analysis and futility stop,1017,FALSE,TRUE,2 2 0,0 3 0,1.2344189 2.6046446 2.5345833 2.8106120 3.2708999
+lrstat,D1,FALSE,generated,analysis and futility stop,1021,FALSE,TRUE,2 3 0,1 3 0,2.0666066 2.5777646 1.9607679 1.8852269 2.1137494
+lrstat,D1,FALSE,generated,analysis and futility stop,1024,FALSE,TRUE,2 3 0,0 0 0,2.0061296 2.8831415 1.1647198 1.8190417 2.1608039
+lrstat,D1,FALSE,generated,analysis and futility stop,1027,FALSE,TRUE,2 3 0,0 0 0,0.91361610 3.30151821 0.16804566 1.18039565 2.22387551
+lrstat,D1,FALSE,generated,analysis and futility stop,1028,FALSE,TRUE,2 3 0,0 3 0,1.2757790 2.8365129 0.9103659 1.8110076 3.3107223
+lrstat,D1,FALSE,generated,analysis and futility stop,1030,FALSE,TRUE,2 3 0,0 0 0, 1.31311498  2.34264041 -0.24234750  0.89567987  2.55801895
+lrstat,D1,FALSE,generated,analysis and futility stop,1034,FALSE,TRUE,2 3 0,0 3 0,1.9492270 3.2271353 2.1030162 1.8315475 2.6313605
+lrstat,D1,FALSE,generated,analysis and futility stop,1036,FALSE,TRUE,2 2 0,0 0 0,1.9418364 2.4509665 2.0749804 2.5194624 2.5856922
+lrstat,D1,FALSE,generated,analysis and futility stop,1049,FALSE,TRUE,2 3 0,0 0 0,1.5851002 2.4449791 1.2287129 1.4112658 2.4357588
+lrstat,D1,FALSE,generated,analysis and futility stop,1053,FALSE,TRUE,2 3 0,0 0 0,1.3895821 2.6573245 1.5247219 1.6234786 2.2808106
+lrstat,D1,FALSE,generated,analysis and futility stop,1055,FALSE,TRUE,0 0 0,1 0 0,2.0947976 2.0647732 1.7329138 2.1289454 1.6925156
+lrstat,D1,FALSE,generated,analysis and futility stop,1057,FALSE,TRUE,2 0 0,0 0 0,1.39823823 2.75721153 0.66881672 0.74774487 1.49334089
+lrstat,D1,FALSE,generated,analysis and futility stop,1060,FALSE,TRUE,2 3 0,1 3 0,2.0992175 2.8528335 1.2856418 2.0863020 2.3324725
+lrstat,D1,FALSE,generated,analysis and futility stop,1062,FALSE,TRUE,2 3 0,0 0 0,1.5261783 2.5058015 2.4917722 2.1698733 2.2000039
+lrstat,D1,FALSE,generated,analysis and futility stop,1066,FALSE,TRUE,2 3 0,0 3 0,1.5052629 3.3223255 1.6326075 1.5371870 2.8599971
+lrstat,D1,FALSE,generated,analysis and futility stop,1074,FALSE,TRUE,2 3 0,0 0 0,2.01588155 3.25027836 0.97304370 0.98371352 2.46514417
+lrstat,D1,FALSE,generated,analysis and futility stop,1078,FALSE,TRUE,2 0 0,0 0 0,1.54575072 2.84464383 0.42369761 0.50560495 1.13687985
+lrstat,D1,FALSE,generated,analysis and futility stop,1080,FALSE,TRUE,2 3 0,0 3 0,1.71611293 2.90731862 0.61527017 2.06215779 2.97343077
+lrstat,D1,FALSE,generated,analysis and futility stop,1086,FALSE,TRUE,2 2 0,0 3 0,2.0479879 2.7322256 2.3649843 2.8831928 2.6107935
+lrstat,D1,FALSE,generated,analysis and futility stop,1090,FALSE,TRUE,2 2 0,0 0 0,1.99061444 2.78203444 0.16420198 2.52790178 2.47254459
+lrstat,D1,FALSE,generated,analysis and futility stop,1092,FALSE,TRUE,2 2 0,1 2 0,2.1105058 2.4128746 3.1136267 3.7224545 2.8967554
+lrstat,D1,FALSE,generated,analysis and futility stop,1099,FALSE,TRUE,0 0 0,1 0 0,2.185186653 0.827260633 1.545304617 1.412889356 0.044166009
+lrstat,D1,FALSE,generated,analysis and futility stop,1102,FALSE,TRUE,2 0 0,0 0 0,1.81312694 2.35785002 0.17154138 0.82847084 1.30046909
+lrstat,D1,FALSE,generated,analysis and futility stop,1104,FALSE,TRUE,2 0 0,0 0 0,2.0217767 2.7669053 2.4534003 2.0541873 1.8160153
+lrstat,D1,FALSE,generated,analysis and futility stop,1106,FALSE,TRUE,2 3 0,0 0 0,2.0534837 3.2767588 1.8191809 1.9629071 2.0092996
+lrstat,D1,FALSE,generated,analysis and futility stop,1109,FALSE,TRUE,2 3 0,0 3 0,1.2774637 2.5096551 2.3396760 2.2349469 2.6662018
+lrstat,D1,FALSE,generated,analysis and futility stop,1110,FALSE,TRUE,2 3 0,0 0 0,2.02526965 2.69659899 0.32942245 1.95005434 2.32452599
+lrstat,D1,FALSE,generated,analysis and futility stop,1126,FALSE,TRUE,2 3 0,0 0 0,1.926496964 3.048085351 0.058849431 1.529809585 2.474183580
+lrstat,D1,FALSE,generated,analysis and futility stop,1133,FALSE,TRUE,2 3 0,0 3 0,2.0166704 3.8260519 3.2846176 1.7871121 3.3279097
+lrstat,D1,FALSE,generated,analysis and futility stop,1134,FALSE,TRUE,2 3 0,0 3 0,1.8791379 3.7169243 1.3274762 2.1626513 3.0945207
+lrstat,D1,FALSE,generated,analysis and futility stop,1135,FALSE,TRUE,2 0 0,0 0 0,1.47485920 2.67649103 0.14137773 0.92480555 1.68293207
+lrstat,D1,FALSE,generated,analysis and futility stop,1137,FALSE,TRUE,2 3 0,1 3 0,2.06367674 3.15272877 0.95567248 1.33910201 2.26947380
+lrstat,D1,FALSE,generated,analysis and futility stop,1138,FALSE,TRUE,2 3 0,0 3 0,1.22082109 2.96957198 0.26787758 1.15091210 2.81719964
+lrstat,D1,FALSE,generated,analysis and futility stop,1139,FALSE,TRUE,2 3 0,1 3 0,2.08405245 2.86738204 0.98337603 1.63810593 2.17364842
+lrstat,D1,FALSE,generated,analysis and futility stop,1147,FALSE,TRUE,2 3 0,0 0 0,1.67770392 2.84920202 0.30870194 2.03039001 2.27408883
+lrstat,D1,FALSE,generated,analysis and futility stop,1148,FALSE,TRUE,2 3 0,0 0 0,1.13245681 3.22728251 0.34738231 1.05397193 2.24435130
+lrstat,D1,FALSE,generated,analysis and futility stop,1150,FALSE,TRUE,2 3 0,0 0 0,0.99060912 2.40413719 0.47801740 1.28646144 2.37726440
+lrstat,D1,FALSE,generated,analysis and futility stop,1157,FALSE,TRUE,2 3 0,0 3 0,1.6663155 2.4347708 1.1990408 1.8640471 3.0859357
+lrstat,D1,FALSE,generated,analysis and futility stop,1160,FALSE,TRUE,2 3 0,1 3 0,2.1881777 3.1452605 1.5421583 1.8836269 2.4470982
+lrstat,D1,FALSE,generated,analysis and futility stop,1162,FALSE,TRUE,2 3 0,0 0 0,1.8069755 2.4380709 1.0137976 1.4194603 2.0853702
+lrstat,D1,FALSE,generated,analysis and futility stop,1163,FALSE,TRUE,2 0 0,0 0 0,1.56956457 2.50362936 0.26345964 0.47117709 0.32719761
+lrstat,D1,FALSE,generated,analysis and futility stop,1168,FALSE,TRUE,2 3 0,0 3 0,1.9657403 2.9269949 1.1653927 1.8082541 2.6087817
+lrstat,D1,FALSE,generated,analysis and futility stop,1169,FALSE,TRUE,2 0 0,0 0 0,1.409186862 2.444797010 0.074487854 0.866000859 1.264596259
+lrstat,D1,FALSE,generated,analysis and futility stop,1174,FALSE,TRUE,2 2 0,0 3 0,1.3037690 2.4241242 3.4539873 2.6166081 3.1978125
+lrstat,D1,FALSE,generated,analysis and futility stop,1177,FALSE,TRUE,2 3 0,0 0 0,1.7708416 2.4096248 1.1541591 1.4724749 2.1912408
+lrstat,D1,FALSE,generated,analysis and futility stop,1179,FALSE,TRUE,2 3 0,1 3 0,2.1170299 3.0385778 2.0365409 1.8255472 2.3563238
+lrstat,D1,FALSE,generated,analysis and futility stop,1192,FALSE,TRUE,2 0 0,0 0 0, 1.16214640  2.35962497 -0.28533022  0.82144615  0.85436224
+lrstat,D1,FALSE,generated,analysis and futility stop,1195,FALSE,TRUE,2 3 0,0 0 0,1.4059275 2.3363850 1.8370279 1.9818216 2.3659462
+lrstat,D1,FALSE,generated,analysis and futility stop,1204,FALSE,TRUE,2 0 0,0 0 0,1.7605625 2.7116595 1.8287330 2.0300200 1.6998912
+lrstat,D1,FALSE,generated,analysis and futility stop,1208,FALSE,TRUE,2 0 0,0 0 0,0.68042918 2.54106438 0.10706654 1.07614033 1.79754805
+lrstat,D1,FALSE,generated,analysis and futility stop,1210,FALSE,TRUE,2 3 0,1 3 0,2.1380705 2.7716946 1.6354900 1.7988640 2.7274644
+lrstat,D1,FALSE,generated,analysis and futility stop,1212,FALSE,TRUE,2 3 0,1 3 0,2.126730321 3.178415447 0.040049181 1.651382534 2.000824238
+lrstat,D1,FALSE,generated,analysis and futility stop,1215,FALSE,TRUE,2 0 0,0 0 0, 0.82007410  2.39241476 -0.73848771  1.04838255  1.81827253
+lrstat,D1,FALSE,generated,analysis and futility stop,1222,FALSE,TRUE,2 0 0,0 0 0, 1.91203313  2.65162528 -0.16451009  0.90106954  1.86925424
+lrstat,D1,FALSE,generated,analysis and futility stop,1226,FALSE,TRUE,2 3 0,0 3 0,1.94984371 2.35779153 0.77288231 1.95316626 2.69635157
+lrstat,D1,FALSE,generated,analysis and futility stop,1233,FALSE,TRUE,2 0 0,0 0 0, 1.4171929  2.4905691 -1.5126141  0.5816325  1.2730376
+lrstat,D1,FALSE,generated,analysis and futility stop,1234,FALSE,TRUE,2 2 0,1 2 0,2.1105255 3.2503339 2.6947158 2.9513915 3.4186980
+lrstat,D1,FALSE,generated,analysis and futility stop,1235,FALSE,TRUE,2 0 0,0 0 0,1.47394965 2.41471834 0.21345976 1.08587938 1.68603921
+lrstat,D1,FALSE,generated,analysis and futility stop,1237,FALSE,TRUE,2 0 0,0 0 0,1.37604752 2.55961054 1.31760409 0.84486338 1.92712895
+lrstat,D1,FALSE,generated,analysis and futility stop,1243,FALSE,TRUE,2 3 0,0 0 0,2.03647484 3.31806882 0.76724869 1.14751238 2.26616974
+lrstat,D1,FALSE,generated,analysis and futility stop,1245,FALSE,TRUE,0 0 0,1 0 0,2.09131046 2.16291773 0.92743849 0.48488736 0.55378526
+lrstat,D1,FALSE,generated,analysis and futility stop,1256,FALSE,TRUE,2 3 0,0 3 0,2.03712137 3.77244624 0.64414709 1.63687444 2.61941211
+lrstat,D1,FALSE,generated,analysis and futility stop,1259,FALSE,TRUE,2 3 0,0 0 0, 0.66404438  2.81639300 -0.54523553  0.74668798  2.47846958
+lrstat,D1,FALSE,generated,analysis and futility stop,1282,FALSE,TRUE,2 0 0,0 0 0,0.70560001 2.67784984 1.14441077 0.81596956 1.57350004
+lrstat,D1,FALSE,generated,analysis and futility stop,1285,FALSE,TRUE,2 3 0,0 3 0, 1.634858888  2.666182804 -0.037445675  1.857148465  2.655075275
+lrstat,D1,FALSE,generated,analysis and futility stop,1287,FALSE,TRUE,2 0 0,0 0 0, 1.47446640  2.38618809 -0.35387211  0.12784894  0.99787586
+lrstat,D1,FALSE,generated,analysis and futility stop,1288,FALSE,TRUE,2 2 0,0 3 0,1.9678107 3.2985528 2.6306358 2.8962049 3.7991424
+lrstat,D1,FALSE,generated,analysis and futility stop,1290,FALSE,TRUE,2 3 0,0 3 0,0.75620059 2.74270704 1.57290445 2.26044297 3.88222721
+lrstat,D1,FALSE,generated,analysis and futility stop,1295,FALSE,TRUE,2 0 0,1 0 0,2.14766925 2.65072470 0.42201817 1.10790224 1.64940453
+lrstat,D1,FALSE,generated,analysis and futility stop,1296,FALSE,TRUE,2 3 0,0 3 0,1.4506812 2.5256773 2.0348167 2.3859802 2.8920440
+lrstat,D1,FALSE,generated,analysis and futility stop,1297,FALSE,TRUE,2 3 0,0 3 0,1.73007012 3.20466602 0.90468508 2.00350525 3.05816720
+lrstat,D1,FALSE,generated,analysis and futility stop,1302,FALSE,TRUE,2 3 0,0 0 0,1.79972015 3.53684748 0.46332409 1.50364493 2.05077480
+lrstat,D1,FALSE,generated,analysis and futility stop,1307,FALSE,TRUE,2 3 0,0 3 0,2.0368923 2.8307657 1.8582411 1.9493759 3.1742192
+lrstat,D1,FALSE,generated,analysis and futility stop,1308,FALSE,TRUE,2 3 0,0 3 0,1.76624220 4.21407919 0.56587715 2.01318176 3.27811894
+lrstat,D1,FALSE,generated,analysis and futility stop,1309,FALSE,TRUE,2 3 0,0 3 0,1.5498517 2.9084424 1.7185448 1.9271098 3.3383118
+lrstat,D1,FALSE,generated,analysis and futility stop,1311,FALSE,TRUE,2 3 0,0 0 0,1.93724526 3.53954802 0.96515452 1.88794140 2.57694841
+lrstat,D1,FALSE,generated,analysis and futility stop,1312,FALSE,TRUE,2 2 0,0 3 0,1.5098644 2.8443985 1.4246975 2.8059788 3.3760126
+lrstat,D1,FALSE,generated,analysis and futility stop,1314,FALSE,TRUE,2 0 0,0 0 0, 1.42441588  3.18274980 -0.34812776  0.20780296  1.35744150
+lrstat,D1,FALSE,generated,analysis and futility stop,1315,FALSE,TRUE,2 3 0,1 3 0,2.1481414 2.9836001 1.6376450 1.9681865 2.9071967
+lrstat,D1,FALSE,generated,analysis and futility stop,1320,FALSE,TRUE,2 2 0,0 3 0,1.5633251 2.5066557 1.4843396 2.7372891 3.6058231
+lrstat,D1,FALSE,generated,analysis and futility stop,1325,FALSE,TRUE,2 0 0,0 0 0,2.0497104 2.7621851 1.4690819 1.2562458 1.9363564
+lrstat,D1,FALSE,generated,analysis and futility stop,1332,FALSE,TRUE,2 2 0,0 3 0,1.99655235 3.75105824 0.47498504 2.50224718 3.69687220
+lrstat,D1,FALSE,generated,analysis and futility stop,1335,FALSE,TRUE,0 0 0,1 0 0,2.10380686 1.07923132 1.08352353 0.51478529 0.17213855
+lrstat,D1,FALSE,generated,analysis and futility stop,1338,FALSE,TRUE,2 3 0,0 3 0,1.76821349 3.17495626 0.66221563 2.34046269 2.99960200
+lrstat,D1,FALSE,generated,analysis and futility stop,1341,FALSE,TRUE,2 0 0,0 0 0, 1.014324721  3.071072562 -1.116875176 -0.066898429  1.721583874
+lrstat,D1,FALSE,generated,analysis and futility stop,1347,FALSE,TRUE,2 3 0,1 3 0,2.0961016 3.4976060 1.1791699 1.2388947 2.0637381
+lrstat,D1,FALSE,generated,analysis and futility stop,1348,FALSE,TRUE,2 2 0,0 3 0,1.6919420 2.5015419 1.0753490 2.8313666 2.9795118
+lrstat,D1,FALSE,generated,analysis and futility stop,1354,FALSE,TRUE,2 3 0,0 3 0,1.4170155 3.0779711 1.5104203 2.1961050 3.4516153
+lrstat,D1,FALSE,generated,analysis and futility stop,1356,FALSE,TRUE,2 3 0,0 0 0,1.14852968 2.71662051 0.45082326 1.64146177 2.50592732
+lrstat,D1,FALSE,generated,analysis and futility stop,1357,FALSE,TRUE,2 2 0,0 3 0,1.8655736 3.4019240 2.4537560 2.5962016 2.8210728
+lrstat,D1,FALSE,generated,analysis and futility stop,1362,FALSE,TRUE,0 0 0,1 2 0,2.0657150 2.0743039 2.3427255 2.5619988 2.1876513
+lrstat,D1,FALSE,generated,analysis and futility stop,1364,FALSE,TRUE,2 2 0,0 3 0,0.89689721 2.34782810 1.91412375 2.68652179 3.45174579
+lrstat,D1,FALSE,generated,analysis and futility stop,1365,FALSE,TRUE,2 3 0,0 3 0,1.8154406022 3.6675773892 0.0017054148 1.6574171296 3.3916609977
+lrstat,D1,FALSE,generated,analysis and futility stop,1366,FALSE,TRUE,2 0 0,1 0 0,2.1079145 2.4861333 1.0379016 1.7195701 1.7214469
+lrstat,D1,FALSE,generated,analysis and futility stop,1368,FALSE,TRUE,2 3 0,0 0 0,1.53604703 3.11132858 0.81293022 1.14343316 2.46519129
+lrstat,D1,FALSE,generated,analysis and futility stop,1385,FALSE,TRUE,0 0 0,1 0 0,2.0949291 1.8206560 2.4086233 1.8924841 1.4374047
+lrstat,D1,FALSE,generated,analysis and futility stop,1391,FALSE,TRUE,2 3 0,1 3 0,2.0586825 2.6018987 1.2540623 1.7318764 3.0654743
+lrstat,D1,FALSE,generated,analysis and futility stop,1397,FALSE,TRUE,2 0 0,0 0 0,1.52668842 2.86173687 0.28300864 0.95106492 1.85090423
+lrstat,D1,FALSE,generated,analysis and futility stop,1417,FALSE,TRUE,2 2 0,0 3 0,1.32423527 3.54111862 0.81182492 2.50885287 3.31861314
+lrstat,D1,FALSE,generated,analysis and futility stop,1418,FALSE,TRUE,2 3 0,0 3 0,1.7302133 2.6446355 1.9175879 2.3994080 2.8738238
+lrstat,D1,FALSE,generated,analysis and futility stop,1421,FALSE,TRUE,2 3 0,0 3 0,1.9539752 2.6025964 1.2802512 2.4283685 3.2441175
+lrstat,D1,FALSE,generated,analysis and futility stop,1423,FALSE,TRUE,0 0 0,1 3 0,2.0654534 1.5778702 2.1098539 2.1882460 2.0090631
+lrstat,D1,FALSE,generated,analysis and futility stop,1433,FALSE,TRUE,2 3 0,0 0 0,1.1479838 2.8101673 1.2706091 1.5884777 2.2632071
+lrstat,D1,FALSE,generated,analysis and futility stop,1436,FALSE,TRUE,2 3 0,0 3 0,1.4033269 2.8038113 2.8226319 1.8042575 3.0979761
+lrstat,D1,FALSE,generated,analysis and futility stop,1448,FALSE,TRUE,2 3 0,0 0 0,1.9654843 2.9920885 1.9983928 1.8642970 2.0966074
+lrstat,D1,FALSE,generated,analysis and futility stop,1449,FALSE,TRUE,2 0 0,0 0 0,1.62851517 2.40254801 0.37336713 1.30445601 1.63417719
+lrstat,D1,FALSE,generated,analysis and futility stop,1450,FALSE,TRUE,2 3 0,0 0 0,1.89176991 3.19363199 0.13011783 2.42599069 2.26596097
+lrstat,D1,FALSE,generated,analysis and futility stop,1455,FALSE,TRUE,2 3 0,0 0 0,1.9661531 3.1687937 1.1868803 1.7315919 2.3755786
+lrstat,D1,FALSE,generated,analysis and futility stop,1456,FALSE,TRUE,0 0 0,1 3 0,2.1551041 2.2350964 2.2070696 1.9050274 2.2889493
+lrstat,D1,FALSE,generated,analysis and futility stop,1468,FALSE,TRUE,2 0 0,0 0 0, 1.54905030  2.88095546 -0.30785503  0.59885954  1.23084293
+lrstat,D1,FALSE,generated,analysis and futility stop,1472,FALSE,TRUE,2 3 0,0 3 0,1.8435063 2.5116820 1.7743122 2.3393491 2.9575517
+lrstat,D1,FALSE,generated,analysis and futility stop,1483,FALSE,TRUE,2 3 0,0 0 0,1.75457683 3.01737947 1.08793136 0.89147831 2.05358099
+lrstat,D1,FALSE,generated,analysis and futility stop,1489,FALSE,TRUE,2 3 0,0 0 0,1.2883214 2.5660140 2.0609288 1.4528653 2.3354783
+lrstat,D1,FALSE,generated,analysis and futility stop,1495,FALSE,TRUE,2 3 0,0 3 0,1.5017229 3.4952133 1.7883965 2.0707831 3.5975994
+lrstat,D1,FALSE,generated,analysis and futility stop,1501,FALSE,TRUE,2 0 0,0 0 0,1.84564358 2.61954517 0.77924617 1.93280242 1.95372026
+lrstat,D1,FALSE,generated,analysis and futility stop,1502,FALSE,TRUE,2 3 0,0 0 0,1.493290030 2.594927691 0.013153035 1.977304686 2.037208675
+lrstat,D1,FALSE,generated,analysis and futility stop,1504,FALSE,TRUE,2 0 0,0 0 0, 0.574737340  2.416270607 -0.073588178  0.178265597  1.694654604
+lrstat,D1,FALSE,generated,analysis and futility stop,1507,FALSE,TRUE,2 3 0,0 3 0,1.8015698 2.6162605 1.3942614 2.2484803 2.7233207
+lrstat,D1,FALSE,generated,analysis and futility stop,1510,FALSE,TRUE,2 3 0,0 0 0,2.0401310 2.4647602 1.7868608 1.9325538 2.0814698
+lrstat,D1,FALSE,generated,analysis and futility stop,1511,FALSE,TRUE,2 3 0,0 3 0,2.01090606 2.95231883 0.62398028 1.68756195 2.79382364
+lrstat,D1,FALSE,generated,analysis and futility stop,1513,FALSE,TRUE,2 0 0,0 0 0,1.74495368 2.46416119 0.77690589 1.68806629 1.61136539
+lrstat,D1,FALSE,generated,analysis and futility stop,1516,FALSE,TRUE,2 0 0,0 0 0,1.1146377 2.3688273 1.0582882 1.2738535 1.9443699
+lrstat,D1,FALSE,generated,analysis and futility stop,1517,FALSE,TRUE,2 3 0,1 3 0,2.151766007 2.710197940 0.058396964 1.856421692 2.179218042
+lrstat,D1,FALSE,generated,analysis and futility stop,1521,FALSE,TRUE,2 0 0,1 0 0,2.1273569 2.4730758 1.7011448 2.0187035 1.6834509
+lrstat,D1,FALSE,generated,analysis and futility stop,1532,FALSE,TRUE,2 3 0,0 0 0,2.0312641 2.7541964 2.3243797 1.6666446 2.1120159
+lrstat,D1,FALSE,generated,analysis and futility stop,1533,FALSE,TRUE,2 3 0,0 0 0,1.7045769 2.6605786 1.2780296 1.5202500 2.3399698
+lrstat,D1,FALSE,generated,analysis and futility stop,1545,FALSE,TRUE,2 3 0,0 3 0,1.7191369 3.0007689 1.2132155 1.9271890 2.7523292
+lrstat,D1,FALSE,generated,analysis and futility stop,1556,FALSE,TRUE,2 0 0,0 0 0,1.8407407 2.4605834 2.0895421 1.4769695 1.5290589
+lrstat,D1,FALSE,generated,analysis and futility stop,1557,FALSE,TRUE,2 3 0,0 3 0,1.8519740 2.6470924 1.8322610 2.0762001 3.1501627
+lrstat,D1,FALSE,generated,analysis and futility stop,1559,FALSE,TRUE,2 3 0,0 3 0,2.0184129 3.1392623 1.1748162 1.8284334 3.0426394
+lrstat,D1,FALSE,generated,analysis and futility stop,1565,FALSE,TRUE,2 2 0,1 2 0,2.1016577 2.9035013 2.2886797 2.8986419 3.2190765
+lrstat,D1,FALSE,generated,analysis and futility stop,1576,FALSE,TRUE,2 3 0,0 3 0,1.2354668 2.5625572 1.2510845 2.4021675 3.5777304
+lrstat,D1,FALSE,generated,analysis and futility stop,1578,FALSE,TRUE,0 0 0,1 0 0,2.1360366 2.1609951 1.9113388 1.8171178 1.9556013
+lrstat,D1,FALSE,generated,analysis and futility stop,1581,FALSE,TRUE,2 3 0,0 0 0,0.96466547 3.24901275 0.12540871 1.35601028 2.39740941
+lrstat,D1,FALSE,generated,analysis and futility stop,1582,FALSE,TRUE,2 0 0,0 0 0, 1.505108767  2.325475032 -0.025617647 -0.204789167  0.476469302
+lrstat,D1,FALSE,generated,analysis and futility stop,1592,FALSE,TRUE,2 3 0,0 0 0,1.03326658 2.74330699 0.87344781 1.32599451 2.26373997
+lrstat,D1,FALSE,generated,analysis and futility stop,1595,FALSE,TRUE,2 2 0,0 3 0,2.01998192 3.20803236 0.34518709 2.57905790 2.82757239
+lrstat,D1,FALSE,generated,analysis and futility stop,1602,FALSE,TRUE,2 3 0,1 3 0,2.0648569 3.3283670 1.4426836 2.0035883 2.7537598
+lrstat,D1,FALSE,generated,analysis and futility stop,1605,FALSE,TRUE,2 0 0,0 0 0,1.9379616 2.8082346 1.4133303 1.2031946 1.6583079
+lrstat,D1,FALSE,generated,analysis and futility stop,1606,FALSE,TRUE,2 3 0,0 0 0,1.7024986 3.6381062 1.6513897 2.0731969 2.5702480
+lrstat,D1,FALSE,generated,analysis and futility stop,1607,FALSE,TRUE,2 3 0,0 3 0,1.24341122 3.89596018 0.55349123 0.99094628 2.91305422
+lrstat,D1,FALSE,generated,analysis and futility stop,1611,FALSE,TRUE,2 2 0,0 0 0,1.8976436 2.8729016 1.8531175 3.1312704 2.5925212
+lrstat,D1,FALSE,generated,analysis and futility stop,1613,FALSE,TRUE,0 0 0,1 0 0,2.16922838 1.96447607 0.72038685 1.86343852 1.82050950
+lrstat,D1,FALSE,generated,analysis and futility stop,1616,FALSE,TRUE,2 0 0,0 0 0,1.19401231 2.44579522 0.15949547 0.46006552 1.61434206
+lrstat,D1,FALSE,generated,analysis and futility stop,1625,FALSE,TRUE,2 3 0,0 0 0,1.99278841 3.22441412 0.53073464 2.00570351 2.44927117
+lrstat,D1,FALSE,generated,analysis and futility stop,1628,FALSE,TRUE,2 3 0,0 3 0,1.37254071 2.45149827 0.95079399 2.24123477 2.89676664
+lrstat,D1,FALSE,generated,analysis and futility stop,1634,FALSE,TRUE,2 0 0,0 0 0, 0.84126538  2.39135500 -0.31974082  0.46175724  1.22481795
+lrstat,D1,FALSE,generated,analysis and futility stop,1636,FALSE,TRUE,2 3 0,1 3 0,2.1632880 3.0968097 1.5563854 2.1881880 2.9902558
+lrstat,D1,FALSE,generated,analysis and futility stop,1639,FALSE,TRUE,2 0 0,0 0 0,1.4747842 2.5711064 1.4660772 2.0601895 1.9376156
+lrstat,D1,FALSE,generated,analysis and futility stop,1641,FALSE,TRUE,2 0 0,0 0 0,1.16434788 2.72413755 0.17073397 0.51705353 1.73508117
+lrstat,D1,FALSE,generated,analysis and futility stop,1646,FALSE,TRUE,2 3 0,0 0 0,1.5668910 2.6238831 1.0361122 1.4512194 2.1640090
+lrstat,D1,FALSE,generated,analysis and futility stop,1649,FALSE,TRUE,2 3 0,0 0 0,1.7894359 2.8657833 2.1768739 2.2522560 2.5453775
+lrstat,D1,FALSE,generated,analysis and futility stop,1651,FALSE,TRUE,2 3 0,0 0 0,2.01240453 2.75672965 0.99194236 1.34638463 2.26401536
+lrstat,D1,FALSE,generated,analysis and futility stop,1653,FALSE,TRUE,2 3 0,1 3 0,2.18449692 3.02068094 0.82522803 1.26785858 2.11248868
+lrstat,D1,FALSE,generated,analysis and futility stop,1657,FALSE,TRUE,2 3 0,0 0 0,0.37819902 2.34711853 0.74322792 1.17349622 2.57158909
+lrstat,D1,FALSE,generated,analysis and futility stop,1660,FALSE,TRUE,2 2 0,0 3 0,1.8097667 2.6136643 2.8749621 2.8780793 3.4097198
+lrstat,D1,FALSE,generated,analysis and futility stop,1661,FALSE,TRUE,0 0 0,1 0 0,2.0898606 1.7914587 1.8978042 2.3134522 1.4471685
+lrstat,D1,FALSE,generated,analysis and futility stop,1672,FALSE,TRUE,2 3 0,0 0 0,1.5524476 2.5097295 1.8421202 1.7615438 2.0974151
+lrstat,D1,FALSE,generated,analysis and futility stop,1676,FALSE,TRUE,2 3 0,0 0 0,1.6047183 2.9206264 1.4127137 2.2490776 2.0753227
+lrstat,D1,FALSE,generated,analysis and futility stop,1677,FALSE,TRUE,2 3 0,0 3 0,1.4608828 3.3211275 1.9476486 1.6109136 3.2942947
+lrstat,D1,FALSE,generated,analysis and futility stop,1678,FALSE,TRUE,0 0 0,1 0 0,2.08706629 1.90478765 0.65774759 1.55372739 1.11636623
+lrstat,D1,FALSE,generated,analysis and futility stop,1685,FALSE,TRUE,2 2 0,1 2 0,2.1251908 2.4390732 1.5945340 3.2755602 3.2576848
+lrstat,D1,FALSE,generated,analysis and futility stop,1689,FALSE,TRUE,2 3 0,0 3 0,1.1591242 3.1580968 2.1431515 2.1121862 3.3295653
+lrstat,D1,FALSE,generated,analysis and futility stop,1691,FALSE,TRUE,2 3 0,0 3 0,1.24809725 2.35179966 0.99405085 2.23532573 2.69281356
+lrstat,D1,FALSE,generated,analysis and futility stop,1692,FALSE,TRUE,0 0 0,1 3 0,2.1369615 1.9686498 1.6098986 2.2416628 2.0027606
+lrstat,D1,FALSE,generated,analysis and futility stop,1695,FALSE,TRUE,2 0 0,0 0 0,1.4750949 3.0305917 1.6837462 1.1648335 1.8160653
+lrstat,D1,FALSE,generated,analysis and futility stop,1713,FALSE,TRUE,2 3 0,0 0 0,1.9191009 2.4499354 1.9297271 1.7095844 2.2522877
+lrstat,D1,FALSE,generated,analysis and futility stop,1718,FALSE,TRUE,2 0 0,0 0 0,1.9282885 2.5782761 1.2450965 1.1765257 1.8282390
+lrstat,D1,FALSE,generated,analysis and futility stop,1721,FALSE,TRUE,2 3 0,1 3 0,2.1618180 2.5003191 1.3195751 1.3432824 2.2244376
+lrstat,D1,FALSE,generated,analysis and futility stop,1724,FALSE,TRUE,2 3 0,0 3 0,1.8607790 3.6983650 1.1437520 1.6559188 2.9990557
+lrstat,D1,FALSE,generated,analysis and futility stop,1728,FALSE,TRUE,2 0 0,0 0 0,1.00393467 2.39660159 0.37795748 0.82394773 1.13525721
+lrstat,D1,FALSE,generated,analysis and futility stop,1730,FALSE,TRUE,2 0 0,0 0 0,1.6241953 3.2532037 1.5382120 1.1916943 1.9860549
+lrstat,D1,FALSE,generated,analysis and futility stop,1736,FALSE,TRUE,2 0 0,1 0 0,2.178933030 2.660957932 0.024539476 0.886353113 1.537750833
+lrstat,D1,FALSE,generated,analysis and futility stop,1744,FALSE,TRUE,2 3 0,1 3 0,2.1521821 4.1614918 1.0219858 1.5543269 2.2381945
+lrstat,D1,FALSE,generated,analysis and futility stop,1747,FALSE,TRUE,2 2 0,0 3 0,1.3197761 2.7475176 2.3553116 3.0808820 3.9495913
+lrstat,D1,FALSE,generated,analysis and futility stop,1752,FALSE,TRUE,2 0 0,0 0 0,1.51807602 2.81053237 1.89967478 0.64499469 1.66499072
+lrstat,D1,FALSE,generated,analysis and futility stop,1758,FALSE,TRUE,2 0 0,0 0 0, 1.68173571  3.08755401 -0.49724514  0.90484395  1.54861209
+lrstat,D1,FALSE,generated,analysis and futility stop,1760,FALSE,TRUE,2 0 0,0 0 0, 0.87385942  2.51953123 -0.25544461  0.90955123  1.80841839
+lrstat,D1,FALSE,generated,analysis and futility stop,1764,FALSE,TRUE,0 3 0,1 3 0,2.1451199 2.2783636 1.7455521 2.0409608 3.0608159
+lrstat,D1,FALSE,generated,analysis and futility stop,1765,FALSE,TRUE,2 2 0,0 3 0,1.9801634 2.9938629 2.2444718 2.7190594 3.4996513
+lrstat,D1,FALSE,generated,analysis and futility stop,1769,FALSE,TRUE,2 3 0,0 0 0,1.2832755 2.4484534 1.1249702 0.6793391 2.5361715
+lrstat,D1,FALSE,generated,analysis and futility stop,1770,FALSE,TRUE,2 3 0,0 3 0,1.5904285 3.0787348 2.1363082 1.6533123 2.7295476
+lrstat,D1,FALSE,generated,analysis and futility stop,1771,FALSE,TRUE,2 0 0,0 0 0,1.88775140 3.02026787 2.39478422 0.95167528 1.84820544
+lrstat,D1,FALSE,generated,analysis and futility stop,1773,FALSE,TRUE,2 2 0,0 3 0,1.3090007 3.0895074 1.7231806 2.6088589 3.3255170
+lrstat,D1,FALSE,generated,analysis and futility stop,1783,FALSE,TRUE,2 3 0,0 3 0,1.78457086 2.69282110 0.35223629 2.43339326 2.60196870
+lrstat,D1,FALSE,generated,analysis and futility stop,1787,FALSE,TRUE,2 0 0,0 0 0,1.03579216 2.77041327 0.52018301 0.88971966 1.73550012
+lrstat,D1,FALSE,generated,analysis and futility stop,1788,FALSE,TRUE,2 0 0,0 0 0,1.8705063 2.3724184 1.1223625 1.9427372 1.6921911
+lrstat,D1,FALSE,generated,analysis and futility stop,1794,FALSE,TRUE,2 0 0,0 0 0,1.02171340 2.74053787 1.45482651 0.96229133 1.96879407
+lrstat,D1,FALSE,generated,analysis and futility stop,1796,FALSE,TRUE,2 3 0,0 0 0,1.9584506 2.4661670 1.7943952 2.3215905 2.2667849
+lrstat,D1,FALSE,generated,analysis and futility stop,1800,FALSE,TRUE,2 0 0,1 0 0,2.0552990 2.3689506 2.2872925 1.1461125 1.7862544
+lrstat,D1,FALSE,generated,analysis and futility stop,1811,FALSE,TRUE,2 3 0,0 0 0,1.5852243 2.4365493 0.5026959 1.3348199 2.2813725
+lrstat,D1,FALSE,generated,analysis and futility stop,1813,FALSE,TRUE,2 2 0,0 3 0,2.0116167 2.9195374 1.3162210 2.8831607 2.9022552
+lrstat,D1,FALSE,generated,analysis and futility stop,1818,FALSE,TRUE,2 0 0,0 0 0,1.6133186 2.5034216 1.8223507 1.5374919 1.3757699
+lrstat,D1,FALSE,generated,analysis and futility stop,1822,FALSE,TRUE,2 3 0,0 3 0,1.5687280 3.2393604 1.5076745 2.1647195 2.8972346
+lrstat,D1,FALSE,generated,analysis and futility stop,1823,FALSE,TRUE,2 3 0,0 0 0,1.7593060 2.5357168 2.7644554 1.9185340 2.2948199
+lrstat,D1,FALSE,generated,analysis and futility stop,1824,FALSE,TRUE,2 2 0,0 0 0,1.6503933 2.3302926 1.6533415 2.6399361 2.5493074
+lrstat,D1,FALSE,generated,analysis and futility stop,1826,FALSE,TRUE,2 3 0,0 3 0,1.6408800 2.3968468 1.7388047 2.2096425 2.8633432
+lrstat,D1,FALSE,generated,analysis and futility stop,1827,FALSE,TRUE,2 2 0,0 3 0,1.2871128 2.8663054 1.8570204 2.5070396 3.1921124
+lrstat,D1,FALSE,generated,analysis and futility stop,1830,FALSE,TRUE,2 0 0,0 0 0,1.57190076 2.90127569 0.76385608 0.36161221 0.49024659
+lrstat,D1,FALSE,generated,analysis and futility stop,1831,FALSE,TRUE,2 3 0,1 3 0,2.0856634 2.6511004 1.7137395 1.5788529 2.0069992
+lrstat,D1,FALSE,generated,analysis and futility stop,1834,FALSE,TRUE,2 3 0,0 0 0,1.07757091 2.33621499 0.60823134 1.41012901 2.25861476
+lrstat,D1,FALSE,generated,analysis and futility stop,1840,FALSE,TRUE,2 0 0,0 0 0, 1.28960123  3.58437861 -0.34385559  0.47033953  1.70574502
+lrstat,D1,FALSE,generated,analysis and futility stop,1844,FALSE,TRUE,2 3 0,0 0 0,1.7284759 2.7132527 2.2443735 1.2918410 2.2540962
+lrstat,D1,FALSE,generated,analysis and futility stop,1850,FALSE,TRUE,2 3 0,0 0 0,1.6852554 2.4582010 1.1000615 2.3378910 2.0639460
+lrstat,D1,FALSE,generated,analysis and futility stop,1851,FALSE,TRUE,2 0 0,1 0 0,2.1047266 3.1146580 1.0790480 1.7852666 1.7620407
+lrstat,D1,FALSE,generated,analysis and futility stop,1852,FALSE,TRUE,2 2 0,1 2 0,2.0672097 2.6050614 1.4125709 2.5989613 2.6673597
+lrstat,D1,FALSE,generated,analysis and futility stop,1854,FALSE,TRUE,0 0 0,1 3 0,2.12017931 2.08403440 0.60416305 1.57574364 2.09667701
+lrstat,D1,FALSE,generated,analysis and futility stop,1856,FALSE,TRUE,2 3 0,0 0 0,1.4927673 2.9507062 1.4617662 1.8994639 2.2977513
+lrstat,D1,FALSE,generated,analysis and futility stop,1861,FALSE,TRUE,0 0 0,1 0 0,2.11905260 2.31673851 0.41169156 0.92978566 1.39514638
+lrstat,D1,FALSE,generated,analysis and futility stop,1866,FALSE,TRUE,2 3 0,0 0 0,1.0424233 2.8974716 2.0657221 2.1655788 2.4666257
+lrstat,D1,FALSE,generated,analysis and futility stop,1875,FALSE,TRUE,2 3 0,1 3 0,2.1569467 3.4277908 1.5648825 1.8612960 2.9444497
+lrstat,D1,FALSE,generated,analysis and futility stop,1890,FALSE,TRUE,2 2 0,0 3 0,1.7571251 2.6715137 2.0845325 2.8979848 3.4067160
+lrstat,D1,FALSE,generated,analysis and futility stop,1894,FALSE,TRUE,0 0 0,1 0 0,2.1066350 2.0061612 1.7376178 1.3655485 1.7757564
+lrstat,D1,FALSE,generated,analysis and futility stop,1899,FALSE,TRUE,2 3 0,0 0 0,1.6603323 2.6710968 1.5076532 1.4920682 2.3383961
+lrstat,D1,FALSE,generated,analysis and futility stop,1901,FALSE,TRUE,2 3 0,0 0 0,1.61120337 3.37887420 0.77278127 1.95730629 2.47005043
+lrstat,D1,FALSE,generated,analysis and futility stop,1912,FALSE,TRUE,2 3 0,0 0 0,1.9502887 2.9823373 2.8519103 2.4366061 2.3823439
+lrstat,D1,FALSE,generated,analysis and futility stop,1919,FALSE,TRUE,2 3 0,0 3 0,1.63531621 3.82503666 0.78516965 1.93061566 2.88531621
+lrstat,D1,FALSE,generated,analysis and futility stop,1921,FALSE,TRUE,0 0 0,1 3 0,2.0835607 2.0787912 1.1396389 1.4190218 2.2476094
+lrstat,D1,FALSE,generated,analysis and futility stop,1923,FALSE,TRUE,2 3 0,0 3 0,1.9268056 2.7497507 0.4936051 2.3834416 2.8631271
+lrstat,D1,FALSE,generated,analysis and futility stop,1927,FALSE,TRUE,2 0 0,0 0 0,1.89113023 3.13709165 0.85704162 1.35396853 1.96397785
+lrstat,D1,FALSE,generated,analysis and futility stop,1933,FALSE,TRUE,2 2 0,0 3 0,1.8027365 3.8959447 1.4044512 2.5736601 3.9802143
+lrstat,D1,FALSE,generated,analysis and futility stop,1934,FALSE,TRUE,2 0 0,0 0 0,1.763559900 2.631978072 0.026679908 0.509850778 1.796944630
+lrstat,D1,FALSE,generated,analysis and futility stop,1952,FALSE,TRUE,2 2 0,0 3 0,1.8139348 3.2125716 2.1943634 3.0711741 3.7874026
+lrstat,D1,FALSE,generated,analysis and futility stop,1960,FALSE,TRUE,2 0 0,0 0 0,1.92971168 3.08170716 0.27061773 1.79977988 1.83313494
+lrstat,D1,FALSE,generated,analysis and futility stop,1968,FALSE,TRUE,2 3 0,0 0 0,1.57294386 3.43407441 0.82932213 0.84302559 2.23918050
+lrstat,D1,FALSE,generated,analysis and futility stop,1969,FALSE,TRUE,2 3 0,0 3 0,1.31029647 3.67754251 0.67470958 1.05025225 2.96902169
+lrstat,D1,FALSE,generated,analysis and futility stop,1975,FALSE,TRUE,2 0 0,0 0 0,1.5849236 2.6790212 1.0520601 2.0738365 1.9338963
+lrstat,D1,FALSE,generated,analysis and futility stop,1979,FALSE,TRUE,2 0 0,0 0 0,1.52128677 2.39443886 1.06734579 0.89041471 0.73709277
+lrstat,D1,FALSE,generated,analysis and futility stop,1982,FALSE,TRUE,2 0 0,1 0 0,2.1441326 2.5149084 1.6513650 1.0806818 1.6948433
+lrstat,D1,FALSE,generated,analysis and futility stop,1986,FALSE,TRUE,2 3 0,0 0 0,1.7188312 3.4970964 1.8053938 1.2836563 2.4801061
+lrstat,D1,FALSE,generated,analysis and futility stop,1990,FALSE,TRUE,2 2 0,1 2 0,2.0976635 3.3250083 2.1532136 3.1114988 3.3456021
+lrstat,D1,FALSE,generated,analysis and futility stop,1992,FALSE,TRUE,2 2 0,1 2 0,2.1176092 3.2900798 3.1035748 2.9443275 3.5222971
+lrstat,D1,FALSE,generated,analysis and futility stop,1993,FALSE,TRUE,2 3 0,0 0 0,1.45833707 2.41405298 0.76291076 1.70636499 2.10223013
+lrstat,D1,TRUE,generated,rejected (without the futility rule),7,FALSE,TRUE,1 1,0 0,0.920386346 2.881708151 0.021412611 0.921959774 2.164759449
+lrstat,D1,TRUE,generated,rejected (without the futility rule),12,FALSE,TRUE,1 0,0 0,1.7091749 2.9287969 1.9816690 1.1001929 1.6702044
+lrstat,D1,TRUE,generated,rejected (without the futility rule),13,FALSE,TRUE,1 1,0 0,2.0316272 2.9221333 1.3992704 2.2286617 2.5288653
+lrstat,D1,TRUE,generated,rejected (without the futility rule),27,FALSE,TRUE,1 0,0 0,1.755302914 2.933496858 0.095165815 0.741510955 1.883757940
+lrstat,D1,TRUE,generated,rejected (without the futility rule),33,FALSE,TRUE,1 1,0 0,1.6210993 2.7260184 1.4721271 1.8889751 2.4324919
+lrstat,D1,TRUE,generated,rejected (without the futility rule),34,FALSE,TRUE,1 1,0 0,1.9492670 2.6999461 1.6226281 2.3791555 2.5500408
+lrstat,D1,TRUE,generated,rejected (without the futility rule),42,FALSE,TRUE,1 0,0 0, 1.641674080  2.339929463 -0.047746309  1.203831652  1.521961450
+lrstat,D1,TRUE,generated,rejected (without the futility rule),54,FALSE,TRUE,1 1,0 0, 1.701738282  2.776073968 -0.029432031  1.489526015  2.302656818
+lrstat,D1,TRUE,generated,rejected (without the futility rule),67,FALSE,TRUE,1 1,0 0,0.98689935 2.86949033 0.21659670 0.80846936 2.36954931
+lrstat,D1,TRUE,generated,rejected (without the futility rule),74,FALSE,TRUE,1 0,0 0,1.91050090 2.66516590 1.70548358 0.98752188 1.18447571
+lrstat,D1,TRUE,generated,rejected (without the futility rule),75,FALSE,TRUE,1 1,0 0,1.3767741 2.7203175 1.0141622 1.8357228 2.3679837
+lrstat,D1,TRUE,generated,rejected (without the futility rule),84,FALSE,TRUE,1 1,0 0,1.46199791 2.42418432 0.46936884 1.39528760 2.26609263
+lrstat,D1,TRUE,generated,rejected (without the futility rule),92,FALSE,TRUE,0 0,1 0,2.12852691 2.27417923 0.16862007 0.50845769 0.26284899
+lrstat,D1,TRUE,generated,rejected (without the futility rule),95,FALSE,TRUE,1 0,0 0,2.0117942 2.3541959 1.7072764 2.0153973 1.9708930
+lrstat,D1,TRUE,generated,rejected (without the futility rule),102,FALSE,TRUE,1 1,0 0,2.0527785 2.5254074 1.0426134 2.2697419 2.2591831
+lrstat,D1,TRUE,generated,rejected (without the futility rule),112,FALSE,TRUE,1 1,0 0,1.5096642 2.7812586 0.6149442 1.7471159 2.0280153
+lrstat,D1,TRUE,generated,rejected (without the futility rule),117,FALSE,TRUE,1 0,0 0,1.90774636 2.44010078 0.92032477 1.54978217 1.81371496
+lrstat,D1,TRUE,generated,rejected (without the futility rule),123,FALSE,TRUE,1 1,0 0,1.2415740 2.4839981 2.2391149 1.5885870 2.0073768
+lrstat,D1,TRUE,generated,rejected (without the futility rule),132,FALSE,TRUE,1 1,0 0,1.9488478 2.3893072 1.1251648 2.3939219 2.0295816
+lrstat,D1,TRUE,generated,rejected (without the futility rule),149,FALSE,TRUE,1 0,0 0, 1.651286671  2.740652984 -0.052108461  0.583993721  1.526533092
+lrstat,D1,TRUE,generated,rejected (without the futility rule),158,FALSE,TRUE,1 0,0 0,1.9754842 2.4909112 1.1235520 2.1348507 1.7220249
+lrstat,D1,TRUE,generated,rejected (without the futility rule),161,FALSE,TRUE,1 0,0 0,1.3438235 2.3267814 1.1079950 0.8637965 1.3610443
+lrstat,D1,TRUE,generated,rejected (without the futility rule),162,FALSE,TRUE,1 0,0 0, 1.57179378368  2.60644495923 -0.00068859657  1.13721236871  1.85658850478
+lrstat,D1,TRUE,generated,rejected (without the futility rule),163,FALSE,TRUE,1 0,0 0,1.9302331 2.7899722 1.6083160 1.4793931 1.8819719
+lrstat,D1,TRUE,generated,rejected (without the futility rule),169,FALSE,TRUE,0 0,1 0,2.13944635 1.98990235 0.91952478 1.75328989 1.61748869
+lrstat,D1,TRUE,generated,rejected (without the futility rule),187,FALSE,TRUE,1 0,0 0,1.34476479 2.48181786 0.94375976 1.36284925 1.43449892
+lrstat,D1,TRUE,generated,rejected (without the futility rule),189,FALSE,TRUE,1 0,0 0, 0.84557939  2.43289020 -0.49275640  0.95689385  1.92495698
+lrstat,D1,TRUE,generated,rejected (without the futility rule),197,FALSE,TRUE,1 1,0 0,1.95310610 2.38164714 0.92852226 2.06748784 2.37149593
+lrstat,D1,TRUE,generated,rejected (without the futility rule),204,FALSE,TRUE,1 0,0 0, 1.48215547  2.53796113 -0.14770844  1.12507321  1.75776542
+lrstat,D1,TRUE,generated,rejected (without the futility rule),216,FALSE,TRUE,1 1,0 0,1.7576095 2.8575491 1.8001136 1.4577467 2.1722015
+lrstat,D1,TRUE,generated,rejected (without the futility rule),241,FALSE,TRUE,1 1,0 0,1.6887058 2.7815608 3.2513308 1.7130829 2.0641008
+lrstat,D1,TRUE,generated,rejected (without the futility rule),248,FALSE,TRUE,1 1,0 0, 1.1768502  2.6615058 -0.6530722  1.0870597  2.3090199
+lrstat,D1,TRUE,generated,rejected (without the futility rule),254,FALSE,TRUE,1 0,0 0,1.08862238 3.03851123 0.67083815 1.01093006 1.89484125
+lrstat,D1,TRUE,generated,rejected (without the futility rule),258,FALSE,TRUE,1 1,0 0,2.0360073 2.6692727 1.1809165 2.6465835 2.1064385
+lrstat,D1,TRUE,generated,rejected (without the futility rule),260,FALSE,TRUE,1 0,0 0,1.93110570 2.66847282 0.93139445 1.43526866 1.83180331
+lrstat,D1,TRUE,generated,rejected (without the futility rule),261,FALSE,TRUE,1 0,0 0,1.8497420 2.6067815 1.6547036 1.2701009 1.9235190
+lrstat,D1,TRUE,generated,rejected (without the futility rule),270,FALSE,TRUE,1 0,0 0,1.54238207 2.82682897 0.51542434 0.77719553 1.83338886
+lrstat,D1,TRUE,generated,rejected (without the futility rule),271,FALSE,TRUE,1 0,0 0, 1.65590894  2.46325516 -0.87490979  0.15581456  0.53775480
+lrstat,D1,TRUE,generated,rejected (without the futility rule),278,FALSE,TRUE,0 0,1 0,2.1209262 2.0932907 2.2067148 2.1489747 1.9637241
+lrstat,D1,TRUE,generated,rejected (without the futility rule),280,FALSE,TRUE,1 1,0 0,2.0297024 2.7404992 1.0283419 2.0042743 2.1564920
+lrstat,D1,TRUE,generated,rejected (without the futility rule),283,FALSE,TRUE,1 0,0 0,1.86063239 2.53481880 0.52025022 1.44247353 1.82905319
+lrstat,D1,TRUE,generated,rejected (without the futility rule),289,FALSE,TRUE,0 0,1 0,2.0867813 2.1238805 1.2347784 1.2364505 1.9899831
+lrstat,D1,TRUE,generated,rejected (without the futility rule),291,FALSE,TRUE,1 0,0 0,1.8908375 2.8503715 1.0554201 1.9990475 1.6487791
+lrstat,D1,TRUE,generated,rejected (without the futility rule),304,FALSE,TRUE,1 1,0 0, 0.96694163  2.37497060 -0.26358601  1.23170929  2.46761633
+lrstat,D1,TRUE,generated,rejected (without the futility rule),327,FALSE,TRUE,1 1,0 0,1.6933770 2.3538021 1.5807603 1.7578141 2.2594538
+lrstat,D1,TRUE,generated,rejected (without the futility rule),334,FALSE,TRUE,0 0,1 0,2.05498574 1.67686813 1.05569326 1.07136845 0.12427882
+lrstat,D1,TRUE,generated,rejected (without the futility rule),335,FALSE,TRUE,1 1,0 0,1.6261288 2.8555303 1.3886048 1.0569739 2.2638219
+lrstat,D1,TRUE,generated,rejected (without the futility rule),340,FALSE,TRUE,1 1,0 0,1.8550070 2.5311804 1.5032671 1.2261274 2.4052319
+lrstat,D1,TRUE,generated,rejected (without the futility rule),345,FALSE,TRUE,1 0,0 0, 1.30789362  2.32488711 -0.32040096  0.80274902  1.29422825
+lrstat,D1,TRUE,generated,rejected (without the futility rule),349,FALSE,TRUE,1 1,0 0,1.30416408 2.48538193 0.20580676 1.05376391 2.20563823
+lrstat,D1,TRUE,generated,rejected (without the futility rule),358,FALSE,TRUE,1 0,0 0,1.85659162 2.45169625 0.97153313 1.31693823 1.98064663
+lrstat,D1,TRUE,generated,rejected (without the futility rule),359,FALSE,TRUE,0 0,1 0,2.1817863 1.7651729 1.4347069 2.2425045 1.8414826
+lrstat,D1,TRUE,generated,rejected (without the futility rule),364,FALSE,TRUE,1 1,0 0,1.7233662 2.8473628 1.3682995 1.6340098 2.5554655
+lrstat,D1,TRUE,generated,rejected (without the futility rule),371,FALSE,TRUE,0 0,1 0,2.1091633 1.8783431 0.5840321 1.3290484 1.1056972
+lrstat,D1,TRUE,generated,rejected (without the futility rule),372,FALSE,TRUE,1 0,0 0,1.8441215 2.5757325 1.1074898 1.0190887 1.8763013
+lrstat,D1,TRUE,generated,rejected (without the futility rule),397,FALSE,TRUE,1 1,0 0,1.72385718 2.72390358 0.94832347 1.22040333 2.05695473
+lrstat,D1,TRUE,generated,rejected (without the futility rule),404,FALSE,TRUE,1 1,0 0, 1.54560838  2.69877606 -0.15157418  1.66474482  2.16421808
+lrstat,D1,TRUE,generated,rejected (without the futility rule),407,FALSE,TRUE,1 0,0 0,1.9355069 2.6501521 1.1460267 1.7754420 1.7331111
+lrstat,D1,TRUE,generated,rejected (without the futility rule),413,FALSE,TRUE,1 0,0 0,1.17025597 2.45486747 0.77507595 1.28158802 1.94209974
+lrstat,D1,TRUE,generated,rejected (without the futility rule),419,FALSE,TRUE,1 1,0 0,1.6461261 2.7226439 1.4596379 1.3326216 2.2594476
+lrstat,D1,TRUE,generated,rejected (without the futility rule),422,FALSE,TRUE,1 1,0 0, 1.593489810  2.586538610 -0.016972548  0.966709143  2.046280074
+lrstat,D1,TRUE,generated,rejected (without the futility rule),425,FALSE,TRUE,1 0,0 0,1.95715327 2.35020980 0.73992866 0.93919851 1.47122765
+lrstat,D1,TRUE,generated,rejected (without the futility rule),449,FALSE,TRUE,1 0,0 0,1.79237072 2.86567182 0.27669211 1.54638788 1.43516934
+lrstat,D1,TRUE,generated,rejected (without the futility rule),464,FALSE,TRUE,1 0,0 0,1.649241455 3.178921613 0.113408508 0.048597173 1.482373331
+lrstat,D1,TRUE,generated,rejected (without the futility rule),488,FALSE,TRUE,1 1,0 0,1.6514912 2.4825663 1.1270681 2.4041861 2.1131211
+lrstat,D1,TRUE,generated,rejected (without the futility rule),499,FALSE,TRUE,1 0,0 0, 1.70009950  3.33892329 -0.62128976 -0.26524548  1.32621852
+lrstat,D1,TRUE,generated,rejected (without the futility rule),514,FALSE,TRUE,1 1,0 0,1.8447158 3.2471353 1.5967018 1.7580607 2.5248557
+lrstat,D1,TRUE,generated,rejected (without the futility rule),524,FALSE,TRUE,1 0,0 0,1.8703627 3.5016795 1.0356065 1.9722169 1.9709474
+lrstat,D1,TRUE,generated,rejected (without the futility rule),526,FALSE,TRUE,1 0,0 0,1.94783553 2.41593387 0.58066929 1.57554704 1.16874358
+lrstat,D1,TRUE,generated,rejected (without the futility rule),549,FALSE,TRUE,1 1,0 0,1.91985892 2.41765624 0.91686873 1.85283070 2.04445250
+lrstat,D1,TRUE,generated,rejected (without the futility rule),559,FALSE,TRUE,1 0,0 0,1.92470759 2.69087958 0.94785737 1.32826727 1.78404351
+lrstat,D1,TRUE,generated,rejected (without the futility rule),564,FALSE,TRUE,1 1,0 0,0.96400611 2.86506419 0.59035008 1.96997364 2.51151540
+lrstat,D1,TRUE,generated,rejected (without the futility rule),577,FALSE,TRUE,1 0,0 0,0.74748737 2.79376173 0.47035447 0.41662136 1.52831681
+lrstat,D1,TRUE,generated,rejected (without the futility rule),585,FALSE,TRUE,1 0,0 0,1.60115099 2.92436456 0.35612855 0.36748123 1.48544384
+lrstat,D1,TRUE,generated,rejected (without the futility rule),588,FALSE,TRUE,0 0,1 1,2.1005444 2.1316235 1.3440812 2.3771284 2.1782167
+lrstat,D1,TRUE,generated,rejected (without the futility rule),596,FALSE,TRUE,1 0,0 0, 1.864974893  3.800344464 -0.538336047  0.068074539  1.788842736
+lrstat,D1,TRUE,generated,rejected (without the futility rule),598,FALSE,TRUE,1 0,0 0, 0.46154952  2.62860141 -0.57778174  0.49502069  1.87749991
+lrstat,D1,TRUE,generated,rejected (without the futility rule),604,FALSE,TRUE,1 0,0 0,1.0296420 2.3468751 1.0034066 1.7901351 1.9342863
+lrstat,D1,TRUE,generated,rejected (without the futility rule),617,FALSE,TRUE,0 0,1 0,2.10568471 1.55857088 0.13783401 1.44419013 1.10006842
+lrstat,D1,TRUE,generated,rejected (without the futility rule),621,FALSE,TRUE,1 1,0 0,1.8462227 2.3247423 1.1334460 1.7612532 2.0609597
+lrstat,D1,TRUE,generated,rejected (without the futility rule),627,FALSE,TRUE,1 0,0 0, 1.000543930  2.369578323 -0.156674593  0.076955056  0.908370186
+lrstat,D1,TRUE,generated,rejected (without the futility rule),628,FALSE,TRUE,1 1,0 0,1.74755724 2.36549423 0.49643679 2.01930455 2.15746569
+lrstat,D1,TRUE,generated,rejected (without the futility rule),659,FALSE,TRUE,1 0,0 0,1.6027112 2.7050784 2.0321054 1.9226914 1.8514256
+lrstat,D1,TRUE,generated,rejected (without the futility rule),669,FALSE,TRUE,1 0,0 0,1.42143056 2.48576395 0.27251816 0.60282912 1.46250978
+lrstat,D1,TRUE,generated,rejected (without the futility rule),676,FALSE,TRUE,1 1,0 0,1.7295977431 2.9520446279 0.0007115759 1.4129910460 2.4514672852
+lrstat,D1,TRUE,generated,rejected (without the futility rule),687,FALSE,TRUE,1 1,0 0,0.81042523 2.52971013 2.13037660 0.91068361 2.19586530
+lrstat,D1,TRUE,generated,rejected (without the futility rule),690,FALSE,TRUE,1 1,0 0,1.05847222 2.54017385 0.15001347 1.27903732 2.28616108
+lrstat,D1,TRUE,generated,rejected (without the futility rule),713,FALSE,TRUE,1 1,0 0,1.37098578 3.69214808 0.97503278 1.68342739 2.39305435
+lrstat,D1,TRUE,generated,rejected (without the futility rule),718,FALSE,TRUE,1 1,0 0,1.8149367 2.5041106 1.4571905 1.6874760 2.2323692
+lrstat,D1,TRUE,generated,rejected (without the futility rule),724,FALSE,TRUE,0 1,1 1,0.71272685 2.20382582 1.71111127 2.31205902 2.60048026
+lrstat,D1,TRUE,generated,rejected (without the futility rule),727,FALSE,TRUE,1 1,0 0,1.6568224 2.7197270 1.1643606 1.2461799 2.1332604
+lrstat,D1,TRUE,generated,rejected (without the futility rule),741,FALSE,TRUE,1 1,0 0,1.49168373 2.66360299 0.85029087 1.53235345 2.48537474
+lrstat,D1,TRUE,generated,rejected (without the futility rule),747,FALSE,TRUE,1 1,0 0,1.16131871 2.35556529 0.72851512 2.06895078 2.56019502
+lrstat,D1,TRUE,generated,rejected (without the futility rule),750,FALSE,TRUE,1 1,0 0, 1.37264167  3.05410597 -1.06363902  0.98550795  2.12400274
+lrstat,D1,TRUE,generated,rejected (without the futility rule),754,FALSE,TRUE,1 1,0 0,0.80296407 2.71694143 0.26749540 0.62404696 2.12498705
+lrstat,D1,TRUE,generated,rejected (without the futility rule),755,FALSE,TRUE,1 1,0 0,1.7759862 3.2951610 1.2371148 1.2748088 2.2211022
+lrstat,D1,TRUE,generated,rejected (without the futility rule),761,FALSE,TRUE,1 0,0 0,1.86754675 2.62854764 0.52012062 1.23342434 1.65851277
+lrstat,D1,TRUE,generated,rejected (without the futility rule),767,FALSE,TRUE,1 1,0 0,1.74540632 3.07960231 0.53465662 1.81902319 2.52410451
+lrstat,D1,TRUE,generated,rejected (without the futility rule),768,FALSE,TRUE,1 0,0 0,1.7811972 2.5224653 1.7929871 1.9063256 1.9200093
+lrstat,D1,TRUE,generated,rejected (without the futility rule),776,FALSE,TRUE,1 1,0 0,1.24709796 2.80221596 0.31262648 1.83459339 2.52065052
+lrstat,D1,TRUE,generated,rejected (without the futility rule),791,FALSE,TRUE,1 0,0 0,1.4276419 2.5311998 1.6346774 1.7072411 1.6237819
+lrstat,D1,TRUE,generated,rejected (without the futility rule),805,FALSE,TRUE,1 0,0 0,1.595175492 2.761266398 0.049205311 1.844021627 1.137058897
+lrstat,D1,TRUE,generated,rejected (without the futility rule),809,FALSE,TRUE,0 0,1 1,2.14109519 2.24137053 0.36973618 2.12725559 2.10657759
+lrstat,D1,TRUE,generated,rejected (without the futility rule),816,FALSE,TRUE,1 1,0 0,1.6249968 2.8413224 1.3067816 1.7229892 2.4665243
+lrstat,D1,TRUE,generated,rejected (without the futility rule),835,FALSE,TRUE,1 1,0 0,1.81725242 3.26574402 0.81169769 1.70999140 2.51457538
+lrstat,D1,TRUE,generated,rejected (without the futility rule),838,FALSE,TRUE,0 0,1 0,2.1620503 2.1891693 2.6126803 1.6388261 1.5941620
+lrstat,D1,TRUE,generated,rejected (without the futility rule),844,FALSE,TRUE,1 1,0 0,2.04487278 3.18785686 2.54327929 0.76755546 2.21427008
+lrstat,D1,TRUE,generated,rejected (without the futility rule),854,FALSE,TRUE,1 0,0 0,1.86439772 2.58139350 0.68899906 0.83904003 1.23404232
+lrstat,D1,TRUE,generated,rejected (without the futility rule),860,FALSE,TRUE,1 0,0 0,1.90889979 2.64641233 0.25065411 1.01032843 1.92937725
+lrstat,D1,TRUE,generated,rejected (without the futility rule),867,FALSE,TRUE,1 1,0 0,1.3797922 3.2219245 1.4982236 1.0970625 2.2928900
+lrstat,D1,TRUE,generated,rejected (without the futility rule),868,FALSE,TRUE,1 1,0 0,1.67129515 3.27267296 0.60133423 1.66826074 2.01501505
+lrstat,D1,TRUE,generated,rejected (without the futility rule),871,FALSE,TRUE,1 1,0 0,0.98648662 2.60022703 1.72582483 1.45861231 2.38111871
+lrstat,D1,TRUE,generated,rejected (without the futility rule),872,FALSE,TRUE,1 1,0 0,1.78969181 2.65785105 0.55961709 1.58565954 2.30014825
+lrstat,D1,TRUE,generated,rejected (without the futility rule),885,FALSE,TRUE,1 0,0 0,1.3327590 2.4157841 1.3349082 1.2653616 1.6068895
+lrstat,D1,TRUE,generated,rejected (without the futility rule),890,FALSE,TRUE,1 0,0 0,1.48639394 2.53116500 0.11281808 0.60359692 1.24069649
+lrstat,D1,TRUE,generated,rejected (without the futility rule),892,FALSE,TRUE,0 0,1 1,2.0897019 2.2521994 1.0181180 2.0846022 2.4953369
+lrstat,D1,TRUE,generated,rejected (without the futility rule),899,FALSE,TRUE,1 1,0 0,1.8879445 2.8723498 1.4323333 1.7771610 2.5149573
+lrstat,D1,TRUE,generated,rejected (without the futility rule),901,FALSE,TRUE,1 1,0 0,1.7994566 3.0606411 1.3029288 1.4774947 2.2937280
+lrstat,D1,TRUE,generated,rejected (without the futility rule),903,FALSE,TRUE,1 1,0 0,1.531752102 2.661469192 0.051116557 1.069838477 2.496600265
+lrstat,D1,TRUE,generated,rejected (without the futility rule),912,FALSE,TRUE,1 0,0 0,1.8132357 2.7372946 1.0299981 1.0253153 1.9822403
+lrstat,D1,TRUE,generated,rejected (without the futility rule),916,FALSE,TRUE,1 1,0 0, 1.15471385  2.76440158 -0.62209796  0.82057096  2.04077475
+lrstat,D1,TRUE,generated,rejected (without the futility rule),917,FALSE,TRUE,1 0,0 0,1.26863963 2.35301945 1.27803827 0.97076326 1.97351916
+lrstat,D1,TRUE,generated,rejected (without the futility rule),919,FALSE,TRUE,1 1,0 0,1.8148233 2.7634359 2.9766446 2.0266866 2.3779207
+lrstat,D1,TRUE,generated,rejected (without the futility rule),924,FALSE,TRUE,1 0,0 0, 0.30311744  2.40210933  0.53143282 -0.13769884  1.39919440
+lrstat,D1,TRUE,generated,rejected (without the futility rule),925,FALSE,TRUE,1 1,0 0,1.41358198 2.72972668 0.95860116 1.73052178 2.55313910
+lrstat,D1,TRUE,generated,rejected (without the futility rule),928,FALSE,TRUE,1 0,0 0,1.8407531 2.7780313 1.1014024 1.2700780 1.9844588
+lrstat,D1,TRUE,generated,rejected (without the futility rule),933,FALSE,TRUE,1 1,0 0,1.6953400 2.5250877 1.6021147 2.2015855 2.5855698
+lrstat,D1,TRUE,generated,rejected (without the futility rule),935,FALSE,TRUE,1 0,0 0,1.1349326 2.3551901 2.3108129 1.0820991 1.9957964
+lrstat,D1,TRUE,generated,rejected (without the futility rule),943,FALSE,TRUE,0 1,1 1,2.0893838 2.2056937 2.1880831 2.6531428 2.7859538
+lrstat,D1,TRUE,generated,rejected (without the futility rule),954,FALSE,TRUE,1 0,0 0,1.25339758 2.67791344 0.23296052 1.65602118 1.86017683
+lrstat,D1,TRUE,generated,rejected (without the futility rule),996,FALSE,TRUE,1 0,0 0,1.89905452 2.46683622 0.97638875 1.36828698 1.21364938
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1009,FALSE,TRUE,0 0,1 0,2.11894430 2.01844523 0.98347728 1.23232142 1.79135105
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1024,FALSE,TRUE,1 1,0 0,2.0061296 2.8831415 1.1647198 1.8190417 2.1608039
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1027,FALSE,TRUE,1 1,0 0,0.91361610 3.30151821 0.16804566 1.18039565 2.22387551
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1030,FALSE,TRUE,1 1,0 0, 1.31311498  2.34264041 -0.24234750  0.89567987  2.55801895
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1036,FALSE,TRUE,1 1,0 0,1.9418364 2.4509665 2.0749804 2.5194624 2.5856922
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1049,FALSE,TRUE,1 1,0 0,1.5851002 2.4449791 1.2287129 1.4112658 2.4357588
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1053,FALSE,TRUE,1 1,0 0,1.3895821 2.6573245 1.5247219 1.6234786 2.2808106
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1055,FALSE,TRUE,0 0,1 0,2.0947976 2.0647732 1.7329138 2.1289454 1.6925156
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1057,FALSE,TRUE,1 0,0 0,1.39823823 2.75721153 0.66881672 0.74774487 1.49334089
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1062,FALSE,TRUE,1 1,0 0,1.5261783 2.5058015 2.4917722 2.1698733 2.2000039
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1074,FALSE,TRUE,1 1,0 0,2.01588155 3.25027836 0.97304370 0.98371352 2.46514417
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1078,FALSE,TRUE,1 0,0 0,1.54575072 2.84464383 0.42369761 0.50560495 1.13687985
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1090,FALSE,TRUE,1 1,0 0,1.99061444 2.78203444 0.16420198 2.52790178 2.47254459
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1099,FALSE,TRUE,0 0,1 0,2.185186653 0.827260633 1.545304617 1.412889356 0.044166009
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1102,FALSE,TRUE,1 0,0 0,1.81312694 2.35785002 0.17154138 0.82847084 1.30046909
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1104,FALSE,TRUE,1 0,0 0,2.0217767 2.7669053 2.4534003 2.0541873 1.8160153
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1106,FALSE,TRUE,1 1,0 0,2.0534837 3.2767588 1.8191809 1.9629071 2.0092996
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1110,FALSE,TRUE,1 1,0 0,2.02526965 2.69659899 0.32942245 1.95005434 2.32452599
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1123,FALSE,TRUE,1 0,0 0, 0.22201684  2.58400196 -0.55500369  0.45764140  1.68782275
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1126,FALSE,TRUE,1 1,0 0,1.926496964 3.048085351 0.058849431 1.529809585 2.474183580
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1135,FALSE,TRUE,1 0,0 0,1.47485920 2.67649103 0.14137773 0.92480555 1.68293207
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1147,FALSE,TRUE,1 1,0 0,1.67770392 2.84920202 0.30870194 2.03039001 2.27408883
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1148,FALSE,TRUE,1 1,0 0,1.13245681 3.22728251 0.34738231 1.05397193 2.24435130
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1150,FALSE,TRUE,1 1,0 0,0.99060912 2.40413719 0.47801740 1.28646144 2.37726440
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1162,FALSE,TRUE,1 1,0 0,1.8069755 2.4380709 1.0137976 1.4194603 2.0853702
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1163,FALSE,TRUE,1 0,0 0,1.56956457 2.50362936 0.26345964 0.47117709 0.32719761
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1169,FALSE,TRUE,1 0,0 0,1.409186862 2.444797010 0.074487854 0.866000859 1.264596259
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1177,FALSE,TRUE,1 1,0 0,1.7708416 2.4096248 1.1541591 1.4724749 2.1912408
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1192,FALSE,TRUE,1 0,0 0, 1.16214640  2.35962497 -0.28533022  0.82144615  0.85436224
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1195,FALSE,TRUE,1 1,0 0,1.4059275 2.3363850 1.8370279 1.9818216 2.3659462
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1204,FALSE,TRUE,1 0,0 0,1.7605625 2.7116595 1.8287330 2.0300200 1.6998912
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1208,FALSE,TRUE,1 0,0 0,0.68042918 2.54106438 0.10706654 1.07614033 1.79754805
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1215,FALSE,TRUE,1 0,0 0, 0.82007410  2.39241476 -0.73848771  1.04838255  1.81827253
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1222,FALSE,TRUE,1 0,0 0, 1.91203313  2.65162528 -0.16451009  0.90106954  1.86925424
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1233,FALSE,TRUE,1 0,0 0, 1.4171929  2.4905691 -1.5126141  0.5816325  1.2730376
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1235,FALSE,TRUE,1 0,0 0,1.47394965 2.41471834 0.21345976 1.08587938 1.68603921
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1237,FALSE,TRUE,1 0,0 0,1.37604752 2.55961054 1.31760409 0.84486338 1.92712895
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1243,FALSE,TRUE,1 1,0 0,2.03647484 3.31806882 0.76724869 1.14751238 2.26616974
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1245,FALSE,TRUE,0 0,1 0,2.09131046 2.16291773 0.92743849 0.48488736 0.55378526
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1250,FALSE,TRUE,0 1,1 1,1.1591897 2.2096435 2.0875135 2.7242479 3.2779500
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1259,FALSE,TRUE,1 1,0 0, 0.66404438  2.81639300 -0.54523553  0.74668798  2.47846958
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1282,FALSE,TRUE,1 0,0 0,0.70560001 2.67784984 1.14441077 0.81596956 1.57350004
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1287,FALSE,TRUE,1 0,0 0, 1.47446640  2.38618809 -0.35387211  0.12784894  0.99787586
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1302,FALSE,TRUE,1 1,0 0,1.79972015 3.53684748 0.46332409 1.50364493 2.05077480
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1311,FALSE,TRUE,1 1,0 0,1.93724526 3.53954802 0.96515452 1.88794140 2.57694841
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1314,FALSE,TRUE,1 0,0 0, 1.42441588  3.18274980 -0.34812776  0.20780296  1.35744150
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1325,FALSE,TRUE,1 0,0 0,2.0497104 2.7621851 1.4690819 1.2562458 1.9363564
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1335,FALSE,TRUE,0 0,1 0,2.10380686 1.07923132 1.08352353 0.51478529 0.17213855
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1341,FALSE,TRUE,1 0,0 0, 1.014324721  3.071072562 -1.116875176 -0.066898429  1.721583874
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1356,FALSE,TRUE,1 1,0 0,1.14852968 2.71662051 0.45082326 1.64146177 2.50592732
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1362,FALSE,TRUE,0 0,1 1,2.0657150 2.0743039 2.3427255 2.5619988 2.1876513
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1368,FALSE,TRUE,1 1,0 0,1.53604703 3.11132858 0.81293022 1.14343316 2.46519129
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1385,FALSE,TRUE,0 0,1 0,2.0949291 1.8206560 2.4086233 1.8924841 1.4374047
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1397,FALSE,TRUE,1 0,0 0,1.52668842 2.86173687 0.28300864 0.95106492 1.85090423
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1423,FALSE,TRUE,0 0,1 1,2.0654534 1.5778702 2.1098539 2.1882460 2.0090631
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1433,FALSE,TRUE,1 1,0 0,1.1479838 2.8101673 1.2706091 1.5884777 2.2632071
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1448,FALSE,TRUE,1 1,0 0,1.9654843 2.9920885 1.9983928 1.8642970 2.0966074
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1449,FALSE,TRUE,1 0,0 0,1.62851517 2.40254801 0.37336713 1.30445601 1.63417719
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1450,FALSE,TRUE,1 1,0 0,1.89176991 3.19363199 0.13011783 2.42599069 2.26596097
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1455,FALSE,TRUE,1 1,0 0,1.9661531 3.1687937 1.1868803 1.7315919 2.3755786
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1456,FALSE,TRUE,0 0,1 1,2.1551041 2.2350964 2.2070696 1.9050274 2.2889493
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1468,FALSE,TRUE,1 0,0 0, 1.54905030  2.88095546 -0.30785503  0.59885954  1.23084293
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1483,FALSE,TRUE,1 1,0 0,1.75457683 3.01737947 1.08793136 0.89147831 2.05358099
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1489,FALSE,TRUE,1 1,0 0,1.2883214 2.5660140 2.0609288 1.4528653 2.3354783
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1501,FALSE,TRUE,1 0,0 0,1.84564358 2.61954517 0.77924617 1.93280242 1.95372026
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1502,FALSE,TRUE,1 1,0 0,1.493290030 2.594927691 0.013153035 1.977304686 2.037208675
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1504,FALSE,TRUE,1 0,0 0, 0.574737340  2.416270607 -0.073588178  0.178265597  1.694654604
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1510,FALSE,TRUE,1 1,0 0,2.0401310 2.4647602 1.7868608 1.9325538 2.0814698
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1513,FALSE,TRUE,1 0,0 0,1.74495368 2.46416119 0.77690589 1.68806629 1.61136539
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1516,FALSE,TRUE,1 0,0 0,1.1146377 2.3688273 1.0582882 1.2738535 1.9443699
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1532,FALSE,TRUE,1 1,0 0,2.0312641 2.7541964 2.3243797 1.6666446 2.1120159
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1533,FALSE,TRUE,1 1,0 0,1.7045769 2.6605786 1.2780296 1.5202500 2.3399698
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1556,FALSE,TRUE,1 0,0 0,1.8407407 2.4605834 2.0895421 1.4769695 1.5290589
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1578,FALSE,TRUE,0 0,1 0,2.1360366 2.1609951 1.9113388 1.8171178 1.9556013
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1581,FALSE,TRUE,1 1,0 0,0.96466547 3.24901275 0.12540871 1.35601028 2.39740941
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1582,FALSE,TRUE,1 0,0 0, 1.505108767  2.325475032 -0.025617647 -0.204789167  0.476469302
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1592,FALSE,TRUE,1 1,0 0,1.03326658 2.74330699 0.87344781 1.32599451 2.26373997
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1605,FALSE,TRUE,1 0,0 0,1.9379616 2.8082346 1.4133303 1.2031946 1.6583079
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1606,FALSE,TRUE,1 1,0 0,1.7024986 3.6381062 1.6513897 2.0731969 2.5702480
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1611,FALSE,TRUE,1 1,0 0,1.8976436 2.8729016 1.8531175 3.1312704 2.5925212
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1613,FALSE,TRUE,0 0,1 0,2.16922838 1.96447607 0.72038685 1.86343852 1.82050950
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1616,FALSE,TRUE,1 0,0 0,1.19401231 2.44579522 0.15949547 0.46006552 1.61434206
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1625,FALSE,TRUE,1 1,0 0,1.99278841 3.22441412 0.53073464 2.00570351 2.44927117
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1634,FALSE,TRUE,1 0,0 0, 0.84126538  2.39135500 -0.31974082  0.46175724  1.22481795
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1639,FALSE,TRUE,1 0,0 0,1.4747842 2.5711064 1.4660772 2.0601895 1.9376156
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1641,FALSE,TRUE,1 0,0 0,1.16434788 2.72413755 0.17073397 0.51705353 1.73508117
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1646,FALSE,TRUE,1 1,0 0,1.5668910 2.6238831 1.0361122 1.4512194 2.1640090
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1649,FALSE,TRUE,1 1,0 0,1.7894359 2.8657833 2.1768739 2.2522560 2.5453775
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1651,FALSE,TRUE,1 1,0 0,2.01240453 2.75672965 0.99194236 1.34638463 2.26401536
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1657,FALSE,TRUE,1 1,0 0,0.37819902 2.34711853 0.74322792 1.17349622 2.57158909
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1661,FALSE,TRUE,0 0,1 0,2.0898606 1.7914587 1.8978042 2.3134522 1.4471685
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1672,FALSE,TRUE,1 1,0 0,1.5524476 2.5097295 1.8421202 1.7615438 2.0974151
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1676,FALSE,TRUE,1 1,0 0,1.6047183 2.9206264 1.4127137 2.2490776 2.0753227
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1678,FALSE,TRUE,0 0,1 0,2.08706629 1.90478765 0.65774759 1.55372739 1.11636623
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1692,FALSE,TRUE,0 0,1 1,2.1369615 1.9686498 1.6098986 2.2416628 2.0027606
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1695,FALSE,TRUE,1 0,0 0,1.4750949 3.0305917 1.6837462 1.1648335 1.8160653
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1713,FALSE,TRUE,1 1,0 0,1.9191009 2.4499354 1.9297271 1.7095844 2.2522877
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1718,FALSE,TRUE,1 0,0 0,1.9282885 2.5782761 1.2450965 1.1765257 1.8282390
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1728,FALSE,TRUE,1 0,0 0,1.00393467 2.39660159 0.37795748 0.82394773 1.13525721
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1730,FALSE,TRUE,1 0,0 0,1.6241953 3.2532037 1.5382120 1.1916943 1.9860549
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1752,FALSE,TRUE,1 0,0 0,1.51807602 2.81053237 1.89967478 0.64499469 1.66499072
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1758,FALSE,TRUE,1 0,0 0, 1.68173571  3.08755401 -0.49724514  0.90484395  1.54861209
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1760,FALSE,TRUE,1 0,0 0, 0.87385942  2.51953123 -0.25544461  0.90955123  1.80841839
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1769,FALSE,TRUE,1 1,0 0,1.2832755 2.4484534 1.1249702 0.6793391 2.5361715
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1771,FALSE,TRUE,1 0,0 0,1.88775140 3.02026787 2.39478422 0.95167528 1.84820544
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1787,FALSE,TRUE,1 0,0 0,1.03579216 2.77041327 0.52018301 0.88971966 1.73550012
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1788,FALSE,TRUE,1 0,0 0,1.8705063 2.3724184 1.1223625 1.9427372 1.6921911
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1794,FALSE,TRUE,1 0,0 0,1.02171340 2.74053787 1.45482651 0.96229133 1.96879407
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1796,FALSE,TRUE,1 1,0 0,1.9584506 2.4661670 1.7943952 2.3215905 2.2667849
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1811,FALSE,TRUE,1 1,0 0,1.5852243 2.4365493 0.5026959 1.3348199 2.2813725
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1818,FALSE,TRUE,1 0,0 0,1.6133186 2.5034216 1.8223507 1.5374919 1.3757699
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1823,FALSE,TRUE,1 1,0 0,1.7593060 2.5357168 2.7644554 1.9185340 2.2948199
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1824,FALSE,TRUE,1 1,0 0,1.6503933 2.3302926 1.6533415 2.6399361 2.5493074
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1830,FALSE,TRUE,1 0,0 0,1.57190076 2.90127569 0.76385608 0.36161221 0.49024659
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1834,FALSE,TRUE,1 1,0 0,1.07757091 2.33621499 0.60823134 1.41012901 2.25861476
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1840,FALSE,TRUE,1 0,0 0, 1.28960123  3.58437861 -0.34385559  0.47033953  1.70574502
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1844,FALSE,TRUE,1 1,0 0,1.7284759 2.7132527 2.2443735 1.2918410 2.2540962
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1850,FALSE,TRUE,1 1,0 0,1.6852554 2.4582010 1.1000615 2.3378910 2.0639460
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1854,FALSE,TRUE,0 0,1 1,2.12017931 2.08403440 0.60416305 1.57574364 2.09667701
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1856,FALSE,TRUE,1 1,0 0,1.4927673 2.9507062 1.4617662 1.8994639 2.2977513
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1861,FALSE,TRUE,0 0,1 0,2.11905260 2.31673851 0.41169156 0.92978566 1.39514638
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1866,FALSE,TRUE,1 1,0 0,1.0424233 2.8974716 2.0657221 2.1655788 2.4666257
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1894,FALSE,TRUE,0 0,1 0,2.1066350 2.0061612 1.7376178 1.3655485 1.7757564
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1899,FALSE,TRUE,1 1,0 0,1.6603323 2.6710968 1.5076532 1.4920682 2.3383961
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1901,FALSE,TRUE,1 1,0 0,1.61120337 3.37887420 0.77278127 1.95730629 2.47005043
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1912,FALSE,TRUE,1 1,0 0,1.9502887 2.9823373 2.8519103 2.4366061 2.3823439
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1921,FALSE,TRUE,0 0,1 1,2.0835607 2.0787912 1.1396389 1.4190218 2.2476094
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1927,FALSE,TRUE,1 0,0 0,1.89113023 3.13709165 0.85704162 1.35396853 1.96397785
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1934,FALSE,TRUE,1 0,0 0,1.763559900 2.631978072 0.026679908 0.509850778 1.796944630
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1960,FALSE,TRUE,1 0,0 0,1.92971168 3.08170716 0.27061773 1.79977988 1.83313494
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1968,FALSE,TRUE,1 1,0 0,1.57294386 3.43407441 0.82932213 0.84302559 2.23918050
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1975,FALSE,TRUE,1 0,0 0,1.5849236 2.6790212 1.0520601 2.0738365 1.9338963
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1979,FALSE,TRUE,1 0,0 0,1.52128677 2.39443886 1.06734579 0.89041471 0.73709277
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1986,FALSE,TRUE,1 1,0 0,1.7188312 3.4970964 1.8053938 1.2836563 2.4801061
+lrstat,D1,TRUE,generated,rejected (without the futility rule),1993,FALSE,TRUE,1 1,0 0,1.45833707 2.41405298 0.76291076 1.70636499 2.10223013
