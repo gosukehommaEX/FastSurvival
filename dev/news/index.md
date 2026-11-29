@@ -66,6 +66,13 @@
   procedure with recycling between two endpoints of
   DesignComplexSurvival is a special case, and the tests compare the
   rejection probabilities with its `gs_prob_mtp()`.
+- `inst/validation/validate_graph.R` compares the decisions of
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  in every simulated trial with graphicalMCP, lrstat, gMCPLite and an
+  independent implementation in Python, compares the rejection
+  probabilities with `gs_prob_mtp()` of DesignComplexSurvival, and
+  checks the familywise error rate for every set of true null
+  hypotheses.
 
 ### Other changes
 
