@@ -351,8 +351,8 @@ if (requireNamespace("microbenchmark", quietly = TRUE)) {
   )
 }
 #> Unit: microseconds
-#>        expr      min        lq       mean   median       uq      max neval cld
-#>  coxph_fast   45.007   53.9905   67.39704   73.169   78.571  234.347  1000  a 
-#>       coxph 1069.817 1101.3690 1155.87748 1113.197 1130.528 6331.185  1000   b
+#>        expr      min       lq       mean   median        uq      max neval cld
+#>  coxph_fast   45.318   54.526   78.08103   73.875   79.1875 5081.858  1000  a 
+#>       coxph 1061.857 1101.175 1141.66859 1112.693 1128.4915 6475.859  1000   b
 # }
 ```
