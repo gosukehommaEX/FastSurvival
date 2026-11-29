@@ -55,6 +55,31 @@
   rejection probabilities with `gs_prob_mtp()` of DesignComplexSurvival,
   and checks the familywise error rate for every set of true null
   hypotheses.
+* New arguments of `simdata_fast()` for the data generation. In the
+  illness-death model, `d1.hazard`, `d1.median` and `d1.time` add a censoring
+  of the first endpoint only (for example the end of tumor assessments,
+  `dropout_pfs` of DesignComplexSurvival), given in the new column
+  `e1_dropout_time`, and `switch.start` makes switching after the
+  intermediate event possible only from a calendar time on (`switch_start`
+  of DesignComplexSurvival). For a single endpoint, `e.dist`, `e.shape` and
+  `e.scale` give Weibull, lognormal and log-logistic survival times, made
+  from the same random numbers as the exponential times, and `e.fun` takes
+  the survival times of all subjects from a function of the user. Calls
+  without these arguments give the same data as before.
+* Generation in one enrollment stream per simulated trial. With
+  `adaptable = TRUE`, and for more than two groups with subgroups or the
+  illness-death model (an error before), the patients of a trial are
+  enrolled in one stream and then allocated to the groups, by fixed group
+  sizes in a random order or by simple randomization (`alloc.method`). The
+  random numbers come from generators of each simulated trial made from
+  `seed` and `stream`, and every patient receives the same random numbers
+  whatever the sample size and the rules, for the modification of trials
+  after an interim analysis and for designs solved with common random
+  numbers. The generation is checked against an independent implementation
+  in Python in `tools/generation/` of the development repository.
+* `pairwise_fast()` has the argument `cutoff.by`: with `"each"` and
+  `event.looks`, every contrast is analyzed at the events of its own two
+  arms instead of at the cutoffs of the primary contrast.
 
 ## Other changes
 

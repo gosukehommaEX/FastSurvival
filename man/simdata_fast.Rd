@@ -49,7 +49,17 @@ simdata_fast(
   h02.switch.hazard = NULL,
   h02.switch.median = NULL,
   h02.switch.time = NULL,
-  e1.censor.switch = FALSE
+  e1.censor.switch = FALSE,
+  d1.hazard = NULL,
+  d1.median = NULL,
+  d1.time = NULL,
+  switch.start = 0,
+  e.dist = "exponential",
+  e.shape = NULL,
+  e.scale = NULL,
+  e.fun = NULL,
+  adaptable = FALSE,
+  alloc.method = "permuted"
 )
 }
 \arguments{
@@ -58,8 +68,10 @@ simdata_fast(
 \item{n}{Either a single total sample size (split by \code{alloc}), a
 length-two vector of per-group sample sizes, or, for a multi-arm trial, a
 vector of length greater than two giving the per-arm sample sizes (which
-requires a per-arm \code{e.hazard} or \code{e.median} list). When \code{n}
-is a per-arm vector, \code{alloc} is ignored.}
+requires a per-arm \code{e.hazard} or \code{e.median} list, or, with
+subgroups or the illness-death model, uses the generation in one
+enrollment stream). When \code{n} is a per-arm vector, \code{alloc} is
+ignored.}
 
 \item{alloc}{A length-two allocation ratio (control, treatment), used when
 \code{n} is scalar. Supplying it explicitly requests a two-group
@@ -261,6 +273,74 @@ censored at a switch before the intermediate event (for example
 progression-free survival censored at the start of a new therapy).
 Defaults to \code{FALSE}, under which the first endpoint is followed up
 to the intermediate or terminal event after such a switch.}
+
+\item{d1.hazard}{Hazard(s) of a censoring of the first endpoint only in the
+illness-death model (for example the end of tumor assessments, which
+censors progression-free survival but not overall survival), measured
+from randomization and independent of everything else, as
+\code{dropout_pfs} of \code{DesignComplexSurvival::ms_model()}. Same
+group, subgroup, and piecewise conventions as \code{d.hazard}. It does
+not change the switching rules (a switch at the intermediate event
+requires the event to be on or before \code{dropout_time} only). When it
+is given the output has the column \code{e1_dropout_time}, and
+\code{e1_tte} is the minimum of the time of the first endpoint,
+\code{dropout_time}, and \code{e1_dropout_time}.}
+
+\item{d1.median}{Median(s) of the censoring of the first endpoint only; an
+alternative to \code{d1.hazard}.}
+
+\item{d1.time}{Breakpoints for a piecewise \code{d1.hazard} (last element
+\code{Inf}).}
+
+\item{switch.start}{Calendar time (time since the start of accrual) before
+which nobody switches treatment after the intermediate event, for
+example when switching is allowed only after an interim analysis, as
+\code{switch_start} of \code{DesignComplexSurvival::ms_scenario()}. A
+subject enrolled at time \eqn{e} can switch from the follow-up time
+\eqn{o = \max(s - e, 0)} on, where \eqn{s} is \code{switch.start}: an
+intermediate event before \eqn{o} does not lead to a switch at it
+(\code{switch.prop}), and the switching hazard \code{h1s.*} after it
+starts at \eqn{o}. A single
+non-negative value shared by all groups; the default 0 means that
+switching is possible from randomization. It cannot be combined with
+switching before the intermediate event (\code{h0s.*}).}
+
+\item{e.dist}{Distribution of the survival time of the single endpoint:
+\code{"exponential"} (default; piecewise exponential with
+\code{e.hazard} or \code{e.median}), \code{"weibull"},
+\code{"lognormal"}, or \code{"loglogistic"} (with \code{e.shape} and
+\code{e.scale}; see Details). A single value shared by all groups.}
+
+\item{e.shape, e.scale}{Shape and scale of the distribution given by
+\code{e.dist} (see Details), with the structure of \code{e.hazard}:
+shared, a list with one element per group, or per subgroup cell.}
+
+\item{e.fun}{A function that returns the survival times of all subjects of
+all simulated trials at once, for a single endpoint. It is called once as
+\code{e.fun(group = , subgroup = , n = )}, where \code{group} is the group
+of every row of the output (1 to the number of groups), \code{subgroup}
+is the subgroup cell of every row (cells numbered as the per-cell lists
+of \code{e.hazard}; \code{NULL} without subgroups), and \code{n} is the
+number of rows, and it must return \code{n} non-negative times
+(\code{Inf} is allowed). The other columns are those of the same call
+with \code{e.hazard = 1}. A function that draws random numbers uses R's
+generator, so \code{set.seed()} is needed for reproducible times.
+Cannot be combined with \code{e.hazard}, \code{e.median},
+\code{e.time}, \code{e.dist}, \code{e.shape}, and \code{e.scale}.}
+
+\item{adaptable}{Logical; when \code{TRUE} the data are generated in one
+enrollment stream per simulated trial, from random numbers of each
+simulated trial and patient (see the section on that generation), for
+data that are to be modified after an interim analysis. The output then
+has the attribute \code{"generator"} with the seed and the arguments of
+the call. Defaults to \code{FALSE}, which keeps the generation of the
+other paths.}
+
+\item{alloc.method}{Allocation to the groups in the generation in one
+enrollment stream: \code{"permuted"} (default; the group sizes are fixed
+and put in a random order in every simulated trial) or \code{"simple"}
+(simple randomization with probabilities proportional to the group
+sizes, so that the group sizes vary between the simulated trials).}
 }
 \value{
 A \code{data.frame} with \code{nsim * sum(n)} rows. The columns are
@@ -284,7 +364,12 @@ A \code{data.frame} with \code{nsim * sum(n)} rows. The columns are
   (\code{switched == 1}, at \code{switch_time}, the intermediate-event
   time) occurs only at an observed intermediate event; with \code{h1s.*}
   or \code{h0s.*}, \code{switch_time} can also be after or before it (see
-  the section on switching rules).
+  the section on switching rules). With \code{d1.*} the column
+  \code{e1_dropout_time} follows \code{dropout_time}. With
+  \code{adaptable = TRUE} the data frame has the attribute
+  \code{"generator"}, a list with the \code{seed} and \code{stream} that
+  were used, the group sizes \code{n}, and the arguments \code{args} of the
+  call.
 }
 \description{
 Simulates time-to-event trial data for one or two groups across many
@@ -325,6 +410,23 @@ element must be \code{Inf}. Group-specific parameters are supplied as a
 two-element list (control first, treatment second). The times are generated
 by applying the inverse of the cumulative hazard to a unit exponential
 variable (Bender, Augustin, and Blettner, 2005).
+
+With \code{e.dist} the survival time of the single endpoint can instead
+follow a Weibull distribution, with survival function
+\eqn{S(t) = \exp(-(t/b)^a)} (as \code{pweibull(t, shape = a, scale = b)}),
+a lognormal distribution, with \eqn{\log T} normal with mean \eqn{\log b}
+and standard deviation \eqn{a} (as \code{plnorm(t, log(b), a)}), or a
+log-logistic distribution, with \eqn{S(t) = 1/(1 + (t/b)^a)}, where
+\eqn{a} is \code{e.shape} and \eqn{b} is \code{e.scale} (the median for
+the lognormal and log-logistic distributions). The time is obtained from
+the same unit exponential variable \eqn{E} as the exponential time, by
+solving \eqn{S(T) = \exp(-E)}, so the random numbers are used in the same
+way. \code{e.shape} and \code{e.scale} follow the structure of
+\code{e.hazard} (shared, per group, or per subgroup cell), and
+\code{e.dist} applies to all groups. With \code{e.fun} the survival times
+are instead returned by a function of the user (see the argument), and the
+accrual, the groups, the subgroups, and the dropout are generated as with
+an exponential survival time with hazard 1.
 
 When \code{prevalence} is supplied the trial has subgroups. A numeric vector
 defines a single factor; a list of numeric vectors defines several
@@ -368,8 +470,12 @@ or \code{d.median}. The arms share the master \code{seed}, so the result is
 reproducible. A multi-arm design is analyzed as a set of pairwise contrasts by
 subsetting the output to the control arm and one other arm and calling
 \code{\link{analysis_fast}} once per contrast, which
-\code{\link{pairwise_fast}} does for every experimental arm. Multi-arm mode does not support
-subgroups or the illness-death model, which remain two-group.
+\code{\link{pairwise_fast}} does for every experimental arm. A multi-arm
+trial with subgroups or with the illness-death model is generated in one
+enrollment stream (see the section on that generation); the per-arm
+specifications are then shared or lists with one element per arm, and the
+element of an arm can be a per-cell list. The prevalence is shared by the
+arms.
 
 The illness-death model (activated by \code{h01.*} or \code{h02.*}) also
 accepts \code{prevalence} and \code{fixed.alloc}. The transition hazards
@@ -423,6 +529,17 @@ and the script
 \code{validation/validate_switching.R} of the installed package compares
 the simulated data with its analytic values.
 
+With \code{switch.start}, switching after the intermediate event is
+possible only from that calendar time on (the rule of
+\code{switch_start} of DesignComplexSurvival): a subject enrolled at time
+\eqn{e} whose intermediate event comes before the follow-up time
+\eqn{o = \max(s - e, 0)}, where \eqn{s} is \code{switch.start}, does not
+switch at it, and can switch with hazard \code{h1s.*} from \eqn{o} on,
+given no switch before (on the clock of \code{switch.clock}, whose value at \eqn{o} is
+\eqn{o - t_1} for an intermediate event at \eqn{t_1} with the reset
+clock and \eqn{o} with the forward clock). The censoring of the first
+endpoint only (\code{d1.*}) does not change these rules.
+
 The columns \code{switched} and \code{switch_time} record all three kinds
 of switch: \code{switch_time} is before \code{e1_surv_time} for a switch
 before the intermediate event, equal to it for a switch at the
@@ -434,6 +551,37 @@ the first endpoint (\code{e1_tte}, \code{e1_event}, and
 event. The random numbers of these rules are drawn after the others and
 only in the groups (and subgroup cells) that use them, so the data of a
 call without them are unchanged.
+}
+
+\section{Generation in one enrollment stream}{
+
+With \code{adaptable = TRUE}, and for more than two groups with subgroups or
+the illness-death model, every simulated trial is generated as one stream
+of \code{sum(n)} patients in the order of enrollment, who are then
+allocated to the groups. The \eqn{k}-th patient (\eqn{k = 1, 2, \ldots})
+is enrolled at \eqn{A^{-1}(k - 1 + u_k)}, where \eqn{A} is the expected
+cumulative number enrolled given by \code{a.time} and \code{a.rate} (or
+\code{a.prop}) and \eqn{u_k} is uniform, so that the accrual follows the
+same expected curve as in the other paths. The groups are allocated by
+\code{alloc.method}, and the subgroup cells are drawn from the prevalence
+or, with \code{fixed.alloc}, given in fixed numbers in a random order
+within each group. The rows of a simulated trial are in the order of the
+groups and, within a group, of enrollment.
+
+The random numbers do not come from the \code{dqrng} stream of the
+session: every simulated trial has generators of its own (Xoroshiro128++,
+the default generator of \code{dqrng}), whose states are made from
+\code{seed}, \code{stream}, and the number of the simulated trial by
+splitmix64, so that a simulated trial gets the same data whatever the
+value of \code{nsim}. Every patient receives the same number of random
+numbers, used in a fixed order whatever the rules that use them, so that
+the patient in a given place of the enrollment order gets the same random
+numbers when the sample size, the allocation, or the rules change (common
+random numbers); with accrual rates (\code{a.rate}) the entry times of the
+first patients do not depend on the total either. Without \code{seed} the
+seed is taken from the current state of the \code{dqrng} generator. The
+data are therefore not the same as those of the other paths for the same
+\code{seed}, but they follow the same model.
 }
 
 \section{Batches and parallel execution}{
@@ -645,6 +793,56 @@ dfk <- simdata_fast(
 sub12 <- dfk[dfk$group \%in\% c(1, 2), ]
 res12 <- analysis_fast(sub12, control = 1, time.looks = 24, side = 1)
 head(res12)
+
+# Censoring of PFS only (the end of tumor assessments) and switching in the
+# control group that is possible only from month 15
+dfd1 <- simdata_fast(
+  nsim              = 20,
+  n                 = c(150, 150),
+  a.time            = c(0, 12),
+  a.rate            = 300 / 12,
+  h01.median        = list(8, 12),
+  h02.median        = list(24, 30),
+  switch.prop       = list(0.4, 0),
+  h1s.hazard        = list(0.03, 0),
+  h12.switch.median = list(36, 36),
+  d1.hazard         = 0.01,
+  switch.start      = 15,
+  seed              = 10
+)
+summary(dfd1$switch_time[dfd1$switched == 1])
+
+# Weibull survival times with a decreasing hazard (shape below 1)
+dfw <- simdata_fast(nsim = 20, n = c(100, 100), a.time = c(0, 12),
+                    a.rate = 200 / 12, e.dist = "weibull", e.shape = 0.8,
+                    e.scale = list(15, 20), seed = 11)
+tapply(dfw$surv_time, dfw$group, median)
+
+# Survival times from a function of the user (a cure fraction of 20 percent
+# in group 2)
+set.seed(12)
+cure <- function(group, subgroup, n) {
+  t <- stats::rexp(n, log(2) / 12)
+  t[group == 2 & stats::runif(n) < 0.2] <- Inf
+  t
+}
+dff <- simdata_fast(nsim = 20, n = c(100, 100), a.time = c(0, 12),
+                    a.rate = 200 / 12, e.fun = cure, seed = 12)
+tapply(is.infinite(dff$surv_time), dff$group, mean)
+
+# Three arms with the illness-death model and two subgroups, generated in
+# one enrollment stream per trial
+dfk3 <- simdata_fast(
+  nsim       = 20,
+  n          = c(100, 100, 100),
+  a.time     = c(0, 12),
+  a.rate     = 300 / 12,
+  h01.median = list(8, 10, list(10, 14)),
+  h02.median = 30,
+  prevalence = c(0.4, 0.6),
+  seed       = 13
+)
+table(dfk3$group, dfk3$subgroup) / 20
 
 }
 \references{

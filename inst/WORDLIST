@@ -175,6 +175,7 @@ innovaTV
 keaven
 kk
 kmcurve
+lognormal
 logrank
 lr
 lrstat
@@ -209,6 +210,7 @@ simbound
 simdata
 simsummary
 simtrial
+splitmix
 struct
 subsetting
 surv
