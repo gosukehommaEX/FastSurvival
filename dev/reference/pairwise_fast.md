@@ -26,6 +26,7 @@ pairwise_fast(
   cutoff.looks = NULL,
   tte.col = "tte",
   event.col = "event",
+  cutoff.by = c("primary", "each"),
   ...
 )
 ```
@@ -107,6 +108,14 @@ pairwise_fast(
   A single character string naming the column of `data` with the event
   indicator. Defaults to `"event"`.
 
+- cutoff.by:
+
+  With `event.looks`, how the cutoffs of the contrasts are determined:
+  `"primary"` (default) analyzes every contrast at the cutoffs of the
+  primary contrast, and `"each"` analyzes each contrast at the cutoffs
+  given by the events of its own two arms. `"each"` cannot be used with
+  `time.looks` or `cutoff.looks`.
+
 - ...:
 
   Further arguments passed to
@@ -146,6 +155,13 @@ target is not reached at a look, that look is marked with
 contrast. The shared cutoffs are computed by
 [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md)
 on the events of the control and primary arms.
+
+With `event.looks` and `cutoff.by = "each"`, each contrast is instead
+analyzed at its own cutoffs, the calendar times of the requested event
+counts of the control arm and that experimental arm, so that the
+contrasts are analyzed at different calendar times (`primary` is not
+needed and is ignored). A look whose target is not reached in a
+simulation is marked with `reached = FALSE` for that contrast only.
 
 With `cutoff.looks`, every contrast is analyzed at the supplied
 per-simulation calendar cutoffs, for example those returned by
@@ -234,6 +250,13 @@ head(pw2)
 #> 4         30 -1.7611765     3.1017428 0.03910426 0.07820853
 #> 5         31 -0.3822314     0.1461008 0.35114487 0.70228974
 #> 6         20 -1.3978726     1.9540478 0.08107566 0.16215132
+
+# Each contrast at the 200th event of its own two arms.
+pw3 <- pairwise_fast(dfk, control = 1, event.looks = 200, cutoff.by = "each",
+                     stat = "logrank", side = 1)
+tapply(pw3$cutoff, pw3$arm, mean)
+#>        2        3 
+#> 42.47692 47.61413 
 
 # A cutoff rule given as a function of the data, in a chain with the
 # native pipe

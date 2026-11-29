@@ -81,6 +81,7 @@ a Bonferroni-adjusted p-value across the contrasts.</p>
 <span>  cutoff.looks <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  tte.col <span class="op">=</span> <span class="st">"tte"</span>,</span>
 <span>  event.col <span class="op">=</span> <span class="st">"event"</span>,</span>
+<span>  cutoff.by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"primary"</span>, <span class="st">"each"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -159,6 +160,14 @@ with the observed time to event. Defaults to <code>"tte"</code>, as in
 <code>data</code> with the event indicator. Defaults to <code>"event"</code>.</p></dd>
 
 
+<dt id="arg-cutoff-by">cutoff.by<a class="anchor" aria-label="anchor" href="#arg-cutoff-by"></a></dt>
+<dd><p>With <code>event.looks</code>, how the cutoffs of the contrasts
+are determined: <code>"primary"</code> (default) analyzes every contrast at the
+cutoffs of the primary contrast, and <code>"each"</code> analyzes each contrast
+at the cutoffs given by the events of its own two arms. <code>"each"</code>
+cannot be used with <code>time.looks</code> or <code>cutoff.looks</code>.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Further arguments passed to <code><a href="analysis_fast.html">analysis_fast</a></code>, such as
 <code>side</code>, <code>conf.level</code>, <code>tau</code>, <code>rho</code>, and <code>gamma</code>.
@@ -191,6 +200,12 @@ simulation in which the primary event target is not reached at a look, that
 look is marked with <code>reached = FALSE</code>, and its counts and statistics are
 <code>NA</code> for every contrast. The shared cutoffs are computed by <code><a href="cutoff_fast.html">cutoff_fast</a></code> on the
 events of the control and primary arms.</p>
+<p>With <code>event.looks</code> and <code>cutoff.by = "each"</code>, each contrast is
+instead analyzed at its own cutoffs, the calendar times of the requested
+event counts of the control arm and that experimental arm, so that the
+contrasts are analyzed at different calendar times (<code>primary</code> is not
+needed and is ignored). A look whose target is not reached in a simulation
+is marked with <code>reached = FALSE</code> for that contrast only.</p>
 <p>With <code>cutoff.looks</code>, every contrast is analyzed at the supplied
 per-simulation calendar cutoffs, for example those returned by
 <code><a href="cutoff_fast.html">cutoff_fast</a></code> for a combination of event and calendar-time rules.
@@ -271,6 +286,13 @@ contrast are counted on the same columns.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4         30 -1.7611765     3.1017428 0.03910426 0.07820853</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5         31 -0.3822314     0.1461008 0.35114487 0.70228974</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6         20 -1.3978726     1.9540478 0.08107566 0.16215132</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Each contrast at the 200th event of its own two arms.</span></span></span>
+<span class="r-in"><span><span class="va">pw3</span> <span class="op">&lt;-</span> <span class="fu">pairwise_fast</span><span class="op">(</span><span class="va">dfk</span>, control <span class="op">=</span> <span class="fl">1</span>, event.looks <span class="op">=</span> <span class="fl">200</span>, cutoff.by <span class="op">=</span> <span class="st">"each"</span>,</span></span>
+<span class="r-in"><span>                     stat <span class="op">=</span> <span class="st">"logrank"</span>, side <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">pw3</span><span class="op">$</span><span class="va">cutoff</span>, <span class="va">pw3</span><span class="op">$</span><span class="va">arm</span>, <span class="va">mean</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        2        3 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 42.47692 47.61413 </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A cutoff rule given as a function of the data, in a chain with the</span></span></span>
 <span class="r-in"><span><span class="co"># native pipe</span></span></span>

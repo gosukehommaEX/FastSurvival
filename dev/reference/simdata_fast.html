@@ -119,7 +119,17 @@ reference implementation, so results are reproducible from <code>seed</code>.</p
 <span>  h02.switch.hazard <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  h02.switch.median <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  h02.switch.time <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  e1.censor.switch <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  e1.censor.switch <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  d1.hazard <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  d1.median <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  d1.time <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  switch.start <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  e.dist <span class="op">=</span> <span class="st">"exponential"</span>,</span>
+<span>  e.shape <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  e.scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  e.fun <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  adaptable <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  alloc.method <span class="op">=</span> <span class="st">"permuted"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -135,8 +145,10 @@ reference implementation, so results are reproducible from <code>seed</code>.</p
 <dd><p>Either a single total sample size (split by <code>alloc</code>), a
 length-two vector of per-group sample sizes, or, for a multi-arm trial, a
 vector of length greater than two giving the per-arm sample sizes (which
-requires a per-arm <code>e.hazard</code> or <code>e.median</code> list). When <code>n</code>
-is a per-arm vector, <code>alloc</code> is ignored.</p></dd>
+requires a per-arm <code>e.hazard</code> or <code>e.median</code> list, or, with
+subgroups or the illness-death model, uses the generation in one
+enrollment stream). When <code>n</code> is a per-arm vector, <code>alloc</code> is
+ignored.</p></dd>
 
 
 <dt id="arg-alloc">alloc<a class="anchor" aria-label="anchor" href="#arg-alloc"></a></dt>
@@ -425,6 +437,92 @@ progression-free survival censored at the start of a new therapy).
 Defaults to <code>FALSE</code>, under which the first endpoint is followed up
 to the intermediate or terminal event after such a switch.</p></dd>
 
+
+<dt id="arg-d-hazard">d1.hazard<a class="anchor" aria-label="anchor" href="#arg-d-hazard"></a></dt>
+<dd><p>Hazard(s) of a censoring of the first endpoint only in the
+illness-death model (for example the end of tumor assessments, which
+censors progression-free survival but not overall survival), measured
+from randomization and independent of everything else, as
+<code>dropout_pfs</code> of <code><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_model.html" class="external-link">DesignComplexSurvival::ms_model()</a></code>. Same
+group, subgroup, and piecewise conventions as <code>d.hazard</code>. It does
+not change the switching rules (a switch at the intermediate event
+requires the event to be on or before <code>dropout_time</code> only). When it
+is given the output has the column <code>e1_dropout_time</code>, and
+<code>e1_tte</code> is the minimum of the time of the first endpoint,
+<code>dropout_time</code>, and <code>e1_dropout_time</code>.</p></dd>
+
+
+<dt id="arg-d-median">d1.median<a class="anchor" aria-label="anchor" href="#arg-d-median"></a></dt>
+<dd><p>Median(s) of the censoring of the first endpoint only; an
+alternative to <code>d1.hazard</code>.</p></dd>
+
+
+<dt id="arg-d-time">d1.time<a class="anchor" aria-label="anchor" href="#arg-d-time"></a></dt>
+<dd><p>Breakpoints for a piecewise <code>d1.hazard</code> (last element
+<code>Inf</code>).</p></dd>
+
+
+<dt id="arg-switch-start">switch.start<a class="anchor" aria-label="anchor" href="#arg-switch-start"></a></dt>
+<dd><p>Calendar time (time since the start of accrual) before
+which nobody switches treatment after the intermediate event, for
+example when switching is allowed only after an interim analysis, as
+<code>switch_start</code> of <code><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_scenario.html" class="external-link">DesignComplexSurvival::ms_scenario()</a></code>. A
+subject enrolled at time \(e\) can switch from the follow-up time
+\(o = \max(s - e, 0)\) on, where \(s\) is <code>switch.start</code>: an
+intermediate event before \(o\) does not lead to a switch at it
+(<code>switch.prop</code>), and the switching hazard <code>h1s.*</code> after it
+starts at \(o\). A single
+non-negative value shared by all groups; the default 0 means that
+switching is possible from randomization. It cannot be combined with
+switching before the intermediate event (<code>h0s.*</code>).</p></dd>
+
+
+<dt id="arg-e-dist">e.dist<a class="anchor" aria-label="anchor" href="#arg-e-dist"></a></dt>
+<dd><p>Distribution of the survival time of the single endpoint:
+<code>"exponential"</code> (default; piecewise exponential with
+<code>e.hazard</code> or <code>e.median</code>), <code>"weibull"</code>,
+<code>"lognormal"</code>, or <code>"loglogistic"</code> (with <code>e.shape</code> and
+<code>e.scale</code>; see Details). A single value shared by all groups.</p></dd>
+
+
+<dt id="arg-e-shape-e-scale">e.shape, e.scale<a class="anchor" aria-label="anchor" href="#arg-e-shape-e-scale"></a></dt>
+<dd><p>Shape and scale of the distribution given by
+<code>e.dist</code> (see Details), with the structure of <code>e.hazard</code>:
+shared, a list with one element per group, or per subgroup cell.</p></dd>
+
+
+<dt id="arg-e-fun">e.fun<a class="anchor" aria-label="anchor" href="#arg-e-fun"></a></dt>
+<dd><p>A function that returns the survival times of all subjects of
+all simulated trials at once, for a single endpoint. It is called once as
+<code>e.fun(group = , subgroup = , n = )</code>, where <code>group</code> is the group
+of every row of the output (1 to the number of groups), <code>subgroup</code>
+is the subgroup cell of every row (cells numbered as the per-cell lists
+of <code>e.hazard</code>; <code>NULL</code> without subgroups), and <code>n</code> is the
+number of rows, and it must return <code>n</code> non-negative times
+(<code>Inf</code> is allowed). The other columns are those of the same call
+with <code>e.hazard = 1</code>. A function that draws random numbers uses R's
+generator, so <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> is needed for reproducible times.
+Cannot be combined with <code>e.hazard</code>, <code>e.median</code>,
+<code>e.time</code>, <code>e.dist</code>, <code>e.shape</code>, and <code>e.scale</code>.</p></dd>
+
+
+<dt id="arg-adaptable">adaptable<a class="anchor" aria-label="anchor" href="#arg-adaptable"></a></dt>
+<dd><p>Logical; when <code>TRUE</code> the data are generated in one
+enrollment stream per simulated trial, from random numbers of each
+simulated trial and patient (see the section on that generation), for
+data that are to be modified after an interim analysis. The output then
+has the attribute <code>"generator"</code> with the seed and the arguments of
+the call. Defaults to <code>FALSE</code>, which keeps the generation of the
+other paths.</p></dd>
+
+
+<dt id="arg-alloc-method">alloc.method<a class="anchor" aria-label="anchor" href="#arg-alloc-method"></a></dt>
+<dd><p>Allocation to the groups in the generation in one
+enrollment stream: <code>"permuted"</code> (default; the group sizes are fixed
+and put in a random order in every simulated trial) or <code>"simple"</code>
+(simple randomization with probabilities proportional to the group
+sizes, so that the group sizes vary between the simulated trials).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -449,7 +547,12 @@ to the intermediate or terminal event after such a switch.</p></dd>
   (<code>switched == 1</code>, at <code>switch_time</code>, the intermediate-event
   time) occurs only at an observed intermediate event; with <code>h1s.*</code>
   or <code>h0s.*</code>, <code>switch_time</code> can also be after or before it (see
-  the section on switching rules).</p>
+  the section on switching rules). With <code>d1.*</code> the column
+  <code>e1_dropout_time</code> follows <code>dropout_time</code>. With
+  <code>adaptable = TRUE</code> the data frame has the attribute
+  <code>"generator"</code>, a list with the <code>seed</code> and <code>stream</code> that
+  were used, the group sizes <code>n</code>, and the arguments <code>args</code> of the
+  call.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -478,6 +581,22 @@ element must be <code>Inf</code>. Group-specific parameters are supplied as a
 two-element list (control first, treatment second). The times are generated
 by applying the inverse of the cumulative hazard to a unit exponential
 variable (Bender, Augustin, and Blettner, 2005).</p>
+<p>With <code>e.dist</code> the survival time of the single endpoint can instead
+follow a Weibull distribution, with survival function
+\(S(t) = \exp(-(t/b)^a)\) (as <code>pweibull(t, shape = a, scale = b)</code>),
+a lognormal distribution, with \(\log T\) normal with mean \(\log b\)
+and standard deviation \(a\) (as <code>plnorm(t, log(b), a)</code>), or a
+log-logistic distribution, with \(S(t) = 1/(1 + (t/b)^a)\), where
+\(a\) is <code>e.shape</code> and \(b\) is <code>e.scale</code> (the median for
+the lognormal and log-logistic distributions). The time is obtained from
+the same unit exponential variable \(E\) as the exponential time, by
+solving \(S(T) = \exp(-E)\), so the random numbers are used in the same
+way. <code>e.shape</code> and <code>e.scale</code> follow the structure of
+<code>e.hazard</code> (shared, per group, or per subgroup cell), and
+<code>e.dist</code> applies to all groups. With <code>e.fun</code> the survival times
+are instead returned by a function of the user (see the argument), and the
+accrual, the groups, the subgroups, and the dropout are generated as with
+an exponential survival time with hazard 1.</p>
 <p>When <code>prevalence</code> is supplied the trial has subgroups. A numeric vector
 defines a single factor; a list of numeric vectors defines several
 independent factors; a multi-dimensional array defines the joint
@@ -518,8 +637,12 @@ or <code>d.median</code>. The arms share the master <code>seed</code>, so the re
 reproducible. A multi-arm design is analyzed as a set of pairwise contrasts by
 subsetting the output to the control arm and one other arm and calling
 <code><a href="analysis_fast.html">analysis_fast</a></code> once per contrast, which
-<code><a href="pairwise_fast.html">pairwise_fast</a></code> does for every experimental arm. Multi-arm mode does not support
-subgroups or the illness-death model, which remain two-group.</p>
+<code><a href="pairwise_fast.html">pairwise_fast</a></code> does for every experimental arm. A multi-arm
+trial with subgroups or with the illness-death model is generated in one
+enrollment stream (see the section on that generation); the per-arm
+specifications are then shared or lists with one element per arm, and the
+element of an arm can be a per-cell list. The prevalence is shared by the
+arms.</p>
 <p>The illness-death model (activated by <code>h01.*</code> or <code>h02.*</code>) also
 accepts <code>prevalence</code> and <code>fixed.alloc</code>. The transition hazards
 (<code>h01.*</code>, <code>h02.*</code>, <code>h12.*</code>, <code>h12.switch.*</code>),
@@ -572,6 +695,16 @@ the DesignComplexSurvival package
 and the script
 <code>validation/validate_switching.R</code> of the installed package compares
 the simulated data with its analytic values.</p>
+<p>With <code>switch.start</code>, switching after the intermediate event is
+possible only from that calendar time on (the rule of
+<code>switch_start</code> of DesignComplexSurvival): a subject enrolled at time
+\(e\) whose intermediate event comes before the follow-up time
+\(o = \max(s - e, 0)\), where \(s\) is <code>switch.start</code>, does not
+switch at it, and can switch with hazard <code>h1s.*</code> from \(o\) on,
+given no switch before (on the clock of <code>switch.clock</code>, whose value at \(o\) is
+\(o - t_1\) for an intermediate event at \(t_1\) with the reset
+clock and \(o\) with the forward clock). The censoring of the first
+endpoint only (<code>d1.*</code>) does not change these rules.</p>
 <p>The columns <code>switched</code> and <code>switch_time</code> record all three kinds
 of switch: <code>switch_time</code> is before <code>e1_surv_time</code> for a switch
 before the intermediate event, equal to it for a switch at the
@@ -583,6 +716,37 @@ the first endpoint (<code>e1_tte</code>, <code>e1_event</code>, and
 event. The random numbers of these rules are drawn after the others and
 only in the groups (and subgroup cells) that use them, so the data of a
 call without them are unchanged.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="generation-in-one-enrollment-stream">Generation in one enrollment stream<a class="anchor" aria-label="anchor" href="#generation-in-one-enrollment-stream"></a></h2>
+
+
+<p>With <code>adaptable = TRUE</code>, and for more than two groups with subgroups or
+the illness-death model, every simulated trial is generated as one stream
+of <code>sum(n)</code> patients in the order of enrollment, who are then
+allocated to the groups. The \(k\)-th patient (\(k = 1, 2, \ldots\))
+is enrolled at \(A^{-1}(k - 1 + u_k)\), where \(A\) is the expected
+cumulative number enrolled given by <code>a.time</code> and <code>a.rate</code> (or
+<code>a.prop</code>) and \(u_k\) is uniform, so that the accrual follows the
+same expected curve as in the other paths. The groups are allocated by
+<code>alloc.method</code>, and the subgroup cells are drawn from the prevalence
+or, with <code>fixed.alloc</code>, given in fixed numbers in a random order
+within each group. The rows of a simulated trial are in the order of the
+groups and, within a group, of enrollment.</p>
+<p>The random numbers do not come from the <code>dqrng</code> stream of the
+session: every simulated trial has generators of its own (Xoroshiro128++,
+the default generator of <code>dqrng</code>), whose states are made from
+<code>seed</code>, <code>stream</code>, and the number of the simulated trial by
+splitmix64, so that a simulated trial gets the same data whatever the
+value of <code>nsim</code>. Every patient receives the same number of random
+numbers, used in a fixed order whatever the rules that use them, so that
+the patient in a given place of the enrollment order gets the same random
+numbers when the sample size, the allocation, or the rules change (common
+random numbers); with accrual rates (<code>a.rate</code>) the entry times of the
+first patients do not depend on the total either. Without <code>seed</code> the
+seed is taken from the current state of the <code>dqrng</code> generator. The
+data are therefore not the same as those of the other paths for the same
+<code>seed</code>, but they follow the same model.</p>
     </div>
     <div class="section level2">
     <h2 id="batches-and-parallel-execution">Batches and parallel execution<a class="anchor" aria-label="anchor" href="#batches-and-parallel-execution"></a></h2>
@@ -946,6 +1110,67 @@ survival. <em>Statistics in Medicine</em>, <em>28</em>(21), 2669-2686.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4 -2.1927002    4.80793424 0.01416449</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.2683545    0.07201412 0.60578676</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6 -1.9520367    3.81044737 0.02546692</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Censoring of PFS only (the end of tumor assessments) and switching in the</span></span></span>
+<span class="r-in"><span><span class="co"># control group that is possible only from month 15</span></span></span>
+<span class="r-in"><span><span class="va">dfd1</span> <span class="op">&lt;-</span> <span class="fu">simdata_fast</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  nsim              <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>  n                 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">150</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  a.time            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  a.rate            <span class="op">=</span> <span class="fl">300</span> <span class="op">/</span> <span class="fl">12</span>,</span></span>
+<span class="r-in"><span>  h01.median        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  h02.median        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">24</span>, <span class="fl">30</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  switch.prop       <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  h1s.hazard        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">0.03</span>, <span class="fl">0</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  h12.switch.median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">36</span>, <span class="fl">36</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  d1.hazard         <span class="op">=</span> <span class="fl">0.01</span>,</span></span>
+<span class="r-in"><span>  switch.start      <span class="op">=</span> <span class="fl">15</span>,</span></span>
+<span class="r-in"><span>  seed              <span class="op">=</span> <span class="fl">10</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">dfd1</span><span class="op">$</span><span class="va">switch_time</span><span class="op">[</span><span class="va">dfd1</span><span class="op">$</span><span class="va">switched</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    3.03   12.81   19.59   24.82   31.72  145.59 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Weibull survival times with a decreasing hazard (shape below 1)</span></span></span>
+<span class="r-in"><span><span class="va">dfw</span> <span class="op">&lt;-</span> <span class="fu">simdata_fast</span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">20</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">100</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                    a.rate <span class="op">=</span> <span class="fl">200</span> <span class="op">/</span> <span class="fl">12</span>, e.dist <span class="op">=</span> <span class="st">"weibull"</span>, e.shape <span class="op">=</span> <span class="fl">0.8</span>,</span></span>
+<span class="r-in"><span>                    e.scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">15</span>, <span class="fl">20</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">11</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">dfw</span><span class="op">$</span><span class="va">surv_time</span>, <span class="va">dfw</span><span class="op">$</span><span class="va">group</span>, <span class="va">median</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        1        2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  8.95785 13.43055 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Survival times from a function of the user (a cure fraction of 20 percent</span></span></span>
+<span class="r-in"><span><span class="co"># in group 2)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">cure</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">group</span>, <span class="va">subgroup</span>, <span class="va">n</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">t</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html" class="external-link">rexp</a></span><span class="op">(</span><span class="va">n</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">t</span><span class="op">[</span><span class="va">group</span> <span class="op">==</span> <span class="fl">2</span> <span class="op">&amp;</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.2</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">Inf</span></span></span>
+<span class="r-in"><span>  <span class="va">t</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span><span class="va">dff</span> <span class="op">&lt;-</span> <span class="fu">simdata_fast</span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">20</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">100</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                    a.rate <span class="op">=</span> <span class="fl">200</span> <span class="op">/</span> <span class="fl">12</span>, e.fun <span class="op">=</span> <span class="va">cure</span>, seed <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html" class="external-link">is.infinite</a></span><span class="op">(</span><span class="va">dff</span><span class="op">$</span><span class="va">surv_time</span><span class="op">)</span>, <span class="va">dff</span><span class="op">$</span><span class="va">group</span>, <span class="va">mean</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1     2 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.000 0.202 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Three arms with the illness-death model and two subgroups, generated in</span></span></span>
+<span class="r-in"><span><span class="co"># one enrollment stream per trial</span></span></span>
+<span class="r-in"><span><span class="va">dfk3</span> <span class="op">&lt;-</span> <span class="fu">simdata_fast</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  nsim       <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>  n          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">100</span>, <span class="fl">100</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  a.time     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  a.rate     <span class="op">=</span> <span class="fl">300</span> <span class="op">/</span> <span class="fl">12</span>,</span></span>
+<span class="r-in"><span>  h01.median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">10</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">14</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  h02.median <span class="op">=</span> <span class="fl">30</span>,</span></span>
+<span class="r-in"><span>  prevalence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.6</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  seed       <span class="op">=</span> <span class="fl">13</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">dfk3</span><span class="op">$</span><span class="va">group</span>, <span class="va">dfk3</span><span class="op">$</span><span class="va">subgroup</span><span class="op">)</span> <span class="op">/</span> <span class="fl">20</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         1     2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1 39.50 60.50</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2 39.75 60.25</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3 42.60 57.40</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
