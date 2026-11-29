@@ -24,3 +24,5 @@ mutant 1: specifications 300, rows 36726, mismatches 17750
 mutant 2: specifications 300, rows 36726, mismatches 36726
 mutant 3: specifications 300, rows 36726, mismatches 36725
 mutant 4: specifications 300, rows 36726, mismatches 1248
+mutant 5: specifications 300, rows 36726, mismatches 1230
+mutant 6: specifications 300, rows 36726, mismatches 689

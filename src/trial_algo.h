@@ -255,12 +255,24 @@ static void trial_generate(const TrialSpec& sp, std::uint64_t seed,
         x.dr    = sp.has_dropout ?
           inv_cum_hazard(fs_exp_of(U(k, 7)), cs.d_haz, cs.d_fin, cs.d_cum) :
           FS_POS_INF;
-        x.e_a = fs_exp_of(U(k, 8));
-        x.e_b = fs_exp_of(U(k, 9));
-        x.e_c = fs_exp_of(U(k, 10));
-        x.e_d = fs_exp_of(U(k, 11));
-        x.e_e = fs_exp_of(U(k, 12));
-        x.e_f = fs_exp_of(U(k, 13));
+        // The draws of the switching rules are read by id_subject() only in
+        // the cells that use the rules (cs.pre, cs.post), so that their
+        // logarithms are computed only there; the uniform numbers of the
+        // patient are the same either way.
+        if (cs.pre) {
+          x.e_a = fs_exp_of(U(k, 8));
+          x.e_b = fs_exp_of(U(k, 9));
+          x.e_c = fs_exp_of(U(k, 10));
+          x.e_d = fs_exp_of(U(k, 11));
+        } else {
+          x.e_a = x.e_b = x.e_c = x.e_d = FS_NA_REAL;
+        }
+        if (cs.post) {
+          x.e_e = fs_exp_of(U(k, 12));
+          x.e_f = fs_exp_of(U(k, 13));
+        } else {
+          x.e_e = x.e_f = FS_NA_REAL;
+        }
         x.o   = (sp.switch_start > 0.0) ?
           std::max(sp.switch_start - acc[k], 0.0) : 0.0;
         const double dr1 = cs.has_d1 ?

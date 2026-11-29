@@ -26,7 +26,7 @@ expected numbers of events of DesignComplexSurvival is in
 | `trial_cases.py` | Random specifications (one to four groups, subgroups, the single endpoint with the four distributions or the illness-death model with the switching rules, negative seeds, streams) and their reference rows |
 | `harness_trial.cpp` | Runs `trial_generate()` of `src/trial_algo.h` on the specifications |
 | `trial_compare.py` | Compares the rows of the harness with the reference (relative error 1e-12) |
-| `mutation_check_trial.sh` | Self-check: four changed copies of `src/trial_algo.h` and `src/trial_rng.h` must give mismatches |
+| `mutation_check_trial.sh` | Self-check: six changed copies of `src/trial_algo.h` and `src/trial_rng.h` must give mismatches (the last two compute the draws of the switching rules before and after the intermediate event only in the cells that do not use them) |
 | `test_expected.py` | Expected values of the tests of the generation in one enrollment stream in `tests/testthat/test-simdata_fast.R` |
 | `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-29; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13.3 with -std=c++11) |
 
