@@ -13,5 +13,7 @@ PASS  .check_info_frac (R/check_info_frac.R, MD5 351b0701e01f3ea4eeacf01bce7df07
 PASS  .check_sigma (R/check_sigma.R, MD5 77fb6d1eab3f52aafb413c850dfbba90) -> .check_sigma (R/dot-check_sigma.R)
 PASS  .plot_args (R/plot_args.R, MD5 26106c774a14014a298dd9e311e201ff) -> .plot_args (R/dot-plot_args.R)
 PASS  .plot_colors (R/plot_colors.R, MD5 e413d8566587b06975d95f6a4ae516e5) -> .plot_colors (R/dot-plot_colors.R)
-14 ported functions: 14 PASS, 0 FAIL
-Self-check: a one-character change was reported as FAIL for 14 of 14 functions (in each package): OK
+PASS  .cond_probs (R/cond_probs.R, MD5 84d3bf74259cb8cb4c6cc289dedcfde5) -> .cond_probs (R/dot-cond_probs.R)
+PASS  .cond_moments (R/cond_moments.R, MD5 3d65539a3821d14929dd948722e72fb2) -> .cond_moments (R/dot-cond_moments.R)
+16 ported functions: 16 PASS, 0 FAIL
+Self-check: a one-character change was reported as FAIL for 16 of 16 functions (in each package): OK

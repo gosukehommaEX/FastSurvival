@@ -34,7 +34,11 @@ Description: Provides fast alternatives to standard survival analysis functions
     futility bounds are computed by alpha and beta spending
     (gsbound_fast()), also from trials simulated under the null hypothesis
     (simbound_fast()), together with their stopping probabilities
-    (gsprob_fast()). A graphical multiple testing procedure with group
+    (gsprob_fast()). The conditional power of every simulated trial at an
+    interim look (condpower_fast()) is computed under the current trend, a
+    hazard ratio, the null hypothesis, or the moments of the statistics
+    estimated from simulated trials (zmoments_fast()). A graphical multiple
+    testing procedure with group
     sequential tests (graph_fast(), graphtest_fast()) is applied to every
     simulated trial, for several endpoints, arms, or populations. A
     visualization layer assembles

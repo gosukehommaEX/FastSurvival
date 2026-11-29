@@ -101,6 +101,14 @@
 #'     simulated under the null hypothesis.}
 #' }
 #'
+#' Conditional power:
+#' \describe{
+#'   \item{\code{\link{condpower_fast}}}{Conditional power of every simulated
+#'     trial at an interim look.}
+#'   \item{\code{\link{zmoments_fast}}}{Moments of the Z statistics of
+#'     simulated trials.}
+#' }
+#'
 #' Multiple testing:
 #' \describe{
 #'   \item{\code{\link{graph_fast}}}{Graph of a Bonferroni-based graphical

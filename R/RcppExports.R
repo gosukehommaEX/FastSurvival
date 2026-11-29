@@ -120,6 +120,10 @@ combo_logrank_core <- function(time_sorted, event_sorted, j_sorted, rho_vec, gam
     .Call(`_FastSurvival_combo_logrank_core`, time_sorted, event_sorted, j_sorted, rho_vec, gamma_vec)
 }
 
+condpower_core <- function(z, info_j, info, theta, lower, upper, r) {
+    .Call(`_FastSurvival_condpower_core`, z, info_j, info, theta, lower, upper, r)
+}
+
 #' Core two-group Cox model fit (C++ backend)
 #'
 #' @description

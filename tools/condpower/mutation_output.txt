@@ -1,0 +1,7 @@
+400 values; largest |C++ - Python emulation| = 4.40e-06; largest |C++ - reference|: r = 18 4.43e-06, r = 48 9.83e-07; failures 242
+mutation 1: detected
+400 values; largest |C++ - Python emulation| = 3.14e-02; largest |C++ - reference|: r = 18 3.14e-02, r = 48 3.14e-02; failures 284
+mutation 2: detected
+400 values; largest |C++ - Python emulation| = 9.05e-01; largest |C++ - reference|: r = 18 9.05e-01, r = 48 9.05e-01; failures 380
+mutation 3: detected
+Self-check: 3 of 3 changed copies detected

@@ -65,6 +65,13 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | `gsprob_fast()` | Probabilities of stopping for efficacy and for futility at each look for statistics with a multivariate normal distribution. |
 | `simbound_fast()` | Efficacy bounds by alpha spending determined from trials simulated under the null hypothesis, for statistics that are not jointly normal, such as the max-combo test. |
 
+### Conditional power
+
+| Function | Description |
+|----------|-------------|
+| `condpower_fast()` | Conditional power of every simulated trial at an interim look under the current trend, a hazard ratio, the null hypothesis, or a given mean and covariance, with and without the later futility bounds; the same definition as `gsCP()` of gsDesign and `ms_cond_power()` of DesignComplexSurvival. |
+| `zmoments_fast()` | Mean, standard deviation and correlations of the Z statistics of simulated trials across looks and hypotheses, with Monte Carlo standard errors. |
+
 ### Multiple testing
 
 | Function | Description |

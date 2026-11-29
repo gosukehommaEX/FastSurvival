@@ -102,6 +102,23 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// condpower_core
+NumericVector condpower_core(const NumericVector& z, const NumericVector& info_j, const NumericMatrix& info, const NumericVector& theta, const NumericVector& lower, const NumericVector& upper, const int r);
+RcppExport SEXP _FastSurvival_condpower_core(SEXP zSEXP, SEXP info_jSEXP, SEXP infoSEXP, SEXP thetaSEXP, SEXP lowerSEXP, SEXP upperSEXP, SEXP rSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const NumericVector& >::type z(zSEXP);
+    Rcpp::traits::input_parameter< const NumericVector& >::type info_j(info_jSEXP);
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type info(infoSEXP);
+    Rcpp::traits::input_parameter< const NumericVector& >::type theta(thetaSEXP);
+    Rcpp::traits::input_parameter< const NumericVector& >::type lower(lowerSEXP);
+    Rcpp::traits::input_parameter< const NumericVector& >::type upper(upperSEXP);
+    Rcpp::traits::input_parameter< const int >::type r(rSEXP);
+    rcpp_result_gen = Rcpp::wrap(condpower_core(z, info_j, info, theta, lower, upper, r));
+    return rcpp_result_gen;
+END_RCPP
+}
 // cox_core
 NumericVector cox_core(const NumericVector& time_sorted, const IntegerVector& event_sorted, const IntegerVector& j_sorted, const IntegerVector& strata_sorted, bool efron, int iter_max);
 RcppExport SEXP _FastSurvival_cox_core(SEXP time_sortedSEXP, SEXP event_sortedSEXP, SEXP j_sortedSEXP, SEXP strata_sortedSEXP, SEXP efronSEXP, SEXP iter_maxSEXP) {
@@ -439,6 +456,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_FastSurvival_ahsw_core", (DL_FUNC) &_FastSurvival_ahsw_core, 3},
     {"_FastSurvival_analysis_loop_core", (DL_FUNC) &_FastSurvival_analysis_loop_core, 39},
     {"_FastSurvival_combo_logrank_core", (DL_FUNC) &_FastSurvival_combo_logrank_core, 5},
+    {"_FastSurvival_condpower_core", (DL_FUNC) &_FastSurvival_condpower_core, 7},
     {"_FastSurvival_cox_core", (DL_FUNC) &_FastSurvival_cox_core, 6},
     {"_FastSurvival_cutoff_core", (DL_FUNC) &_FastSurvival_cutoff_core, 11},
     {"_FastSurvival_graphtest_core", (DL_FUNC) &_FastSurvival_graphtest_core, 11},

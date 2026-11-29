@@ -1,0 +1,6 @@
+seed 1 (200 cases, r = 18 and 48):
+400 values; largest |C++ - Python emulation| = 8.88e-16; largest |C++ - reference|: r = 18 3.36e-07, r = 48 6.66e-09; failures 0
+seed 2 (200 cases, r = 18 and 48):
+400 values; largest |C++ - Python emulation| = 7.77e-16; largest |C++ - reference|: r = 18 5.36e-07, r = 48 1.05e-08; failures 0
+seed 3 (200 cases, r = 18 and 48):
+400 values; largest |C++ - Python emulation| = 7.77e-16; largest |C++ - reference|: r = 18 3.06e-07, r = 48 6.10e-09; failures 0

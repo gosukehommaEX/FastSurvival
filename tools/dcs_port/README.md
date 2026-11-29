@@ -1,8 +1,10 @@
 # Code taken from DesignComplexSurvival
 
-FastSurvival 2.1.0 takes the computation of the group sequential bounds from
-the DesignComplexSurvival package (DCS), which has the same author, so that
-the two packages give the same bounds. The function bodies, the variable
+FastSurvival 2.1.0 takes the computation of the group sequential bounds and
+of the conditional power under a given mean and covariance (`.cond_probs()`
+and `.cond_moments()`, used by `condpower_fast(under = "mean")`) from the
+DesignComplexSurvival package (DCS), which has the same author, so that the
+two packages give the same results. The function bodies, the variable
 names and the algorithms are not changed; only the names of the exported
 functions that the code calls (`gs_spend()` to `gsspend_fast()`,
 `gs_bounds()` to the internal `.gs_bounds()`, `gs_prob()` to `gsprob_fast()`)

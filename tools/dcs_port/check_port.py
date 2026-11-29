@@ -47,6 +47,8 @@ PORTED = [
     ("R/check_sigma.R", ".check_sigma", "R/dot-check_sigma.R", ".check_sigma"),
     ("R/plot_args.R", ".plot_args", "R/dot-plot_args.R", ".plot_args"),
     ("R/plot_colors.R", ".plot_colors", "R/dot-plot_colors.R", ".plot_colors"),
+    ("R/cond_probs.R", ".cond_probs", "R/dot-cond_probs.R", ".cond_probs"),
+    ("R/cond_moments.R", ".cond_moments", "R/dot-cond_moments.R", ".cond_moments"),
 ]
 
 # Renames applied to the DCS code: calls of the exported functions of DCS and

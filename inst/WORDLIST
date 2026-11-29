@@ -2,8 +2,11 @@ AHR
 AHSW
 Aalen
 Allison
+AM
+Armitage
 arXiv
 Augustin
+BC
 BMC
 Biometrical
 Biometrics
@@ -11,11 +14,14 @@ Biometrika
 Biopharmaceutical
 Blettner
 Bluhmki
+Boca
 Bonferroni
 Brannath
 Breslow
 Bretz
 Burman
+BW
+CK
 CMD
 CRC
 Chappell
@@ -47,6 +53,7 @@ Grambsch
 graphicalMCP
 graphMTP
 Gravestock
+Grieco
 Halabi
 Hansen
 Haybittle
@@ -56,6 +63,7 @@ Holm
 Horiguchi
 Hwang
 JAMA
+Jennison
 JL
 Kalbfleisch
 Kaplan
@@ -70,6 +78,9 @@ Labour
 Lachin
 Lan
 Le
+MA
+MC
+McPherson
 MRCT
 MRCTs
 Magirr
@@ -82,6 +93,7 @@ Modelling
 Mukhopadhyay
 ORCID
 Ohrn
+Ortega
 PFS
 Parmar
 Paukner
@@ -90,8 +102,11 @@ Pepe
 Peto
 Pocock
 Posch
+Proschan
 Raphson
+Raton
 RMST
+Rowe
 RPSFT
 README
 Ramlau
@@ -100,6 +115,7 @@ Rcpp
 Robins
 Roychoudhury
 Royston
+Rubenstein
 Schoenfeld
 Shih
 Silverman
@@ -107,6 +123,7 @@ Springer
 Stata
 Therneau
 TTP
+Turnbull
 TVPACK
 Tarone
 Teng
@@ -116,6 +133,8 @@ TrialSimulator
 Tsiatis
 Uno
 Vergote
+Villa
+Wang
 WKM
 WMST
 Weibull
@@ -131,6 +150,7 @@ anticonservative
 benchmarked
 censorings
 centred
+condpower
 coxph
 cubically
 cx
@@ -209,4 +229,5 @@ vedotin
 wkm
 wlrt
 wmst
+zmoments
 Öhrn

@@ -56,6 +56,14 @@ reference:
   - simbound_fast
   - plot.gsbound_fast
 
+- title: Conditional power
+  desc: >
+    Conditional power of simulated trials at an interim look, and the
+    moments of the statistics estimated from simulated trials.
+  contents:
+  - condpower_fast
+  - zmoments_fast
+
 - title: Multiple testing
   desc: >
     Graphical multiple testing procedures with group sequential tests,
