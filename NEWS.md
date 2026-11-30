@@ -87,6 +87,17 @@
   generated again from their own random numbers. The changes can be repeated
   at later cutoffs, and the column `stage` gives the stage of enrollment of
   each patient.
+* `combtest_fast()` applies the inverse normal combination test with weights
+  fixed in advance (Lehmacher and Wassmer 1999; Wassmer 2006) to the
+  increments of the log-rank statistics of every simulated trial, so that
+  the number of events, the groups, or the population can be changed at the
+  interim looks. With bounds, the hypotheses are tested by the closed
+  testing principle with intersection tests of Bonferroni, Simes, Sidak, or
+  Dunnett type, and hypotheses can be dropped at the interim looks, as in
+  `getClosedCombinationTestResults()` of rpact; without bounds, the combined
+  statistics of each hypothesis can be passed to `graphtest_fast()`. The
+  decisions are checked against an independent implementation in Python in
+  `tools/combtest/` of the development repository.
 * `pairwise_fast()` has the argument `cutoff.by`: with `"each"` and
   `event.looks`, every contrast is analyzed at the events of its own two
   arms instead of at the cutoffs of the primary contrast.

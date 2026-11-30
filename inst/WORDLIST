@@ -68,6 +68,7 @@ JL
 Kalbfleisch
 Kaplan
 Karrison
+Kieser
 Kim
 Kitchin
 KKG
@@ -78,6 +79,7 @@ Labour
 Lachin
 Lan
 Le
+Lehmacher
 MA
 MC
 McPherson
@@ -105,6 +107,7 @@ Posch
 Proschan
 Raphson
 Raton
+RJ
 RMST
 Rowe
 RPSFT
@@ -118,6 +121,7 @@ Royston
 Rubenstein
 Schoenfeld
 Shih
+Sidak
 Silverman
 Springer
 Stata
@@ -135,6 +139,7 @@ Uno
 Vergote
 Villa
 Wang
+Wassmer
 WKM
 WMST
 Weibull
@@ -150,6 +155,7 @@ anticonservative
 benchmarked
 censorings
 centred
+combtest
 condpower
 coxph
 cubically

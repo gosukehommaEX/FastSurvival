@@ -1,0 +1,69 @@
+# Check of the closed combination test of combtest_fast()
+
+`combtest_fast()` (FastSurvival 2.1.0) applies the inverse normal combination
+test with weights fixed in advance to the increments of the log-rank
+statistics of every simulated trial, and, with bounds, tests the hypotheses
+by the closed testing principle with intersection tests of Bonferroni, Simes,
+Sidak, or Dunnett type and hypotheses dropped at the interim looks. The R
+code (`R/combtest_fast.R`, `R/dot-intersection_p.R`, `R/dot-dunnett_p.R`,
+`R/dot-gauss_hermite.R`, `R/dot-combtest_selected.R`) is vectorized over the
+simulated trials.
+
+The files in this folder give the expected values of
+`tests/testthat/test-combtest_fast.R` from an independent implementation in
+Python, written from the papers (Lehmacher and Wassmer 1999; Wassmer 2006,
+equations 3.1 to 3.4; Bauer and Kieser 1999, Section 3; Simes 1986; Dunnett
+1955) and from the source of rpact 5.0.0 (tag v5.0.0 on GitHub,
+`R/f_analysis_multiarm.R`: `.performClosedCombinationTest()`), not from the
+R code of the package.
+
+| File | Content |
+|------|---------|
+| `combtest_reference.py` | Independent reference: one trial at a time, the intersections enumerated with itertools, the Sidak p-value in exact rational arithmetic, the Dunnett probability by adaptive quadrature of the one-dimensional integral, and the rejection of a hypothesis checked look by look over all its intersections |
+| `test_expected.py` | Inputs and expected values of the tests (cases 1 to 5: three hypotheses with hypotheses dropped at looks 2 and 3 and the four intersection tests; missing statistics and no new events; stage-wise statistics given; Dunnett probabilities; an intersection rejected at look 1 but not at look 2, and the truncation of a large statistic) |
+| `test_template.R`, `make_r_test.py` | Write `tests/testthat/test-combtest_fast.R` from the template and the output of `test_expected.py`, and read the values back from the written file (no value is copied by hand) |
+| `mutation_check.py` | Self-check: eleven changed copies of the reference, each with an error that an implementation could make, must change some of the expected values |
+| `rcode_copy.py`, `rcode_copy_check.py` | A line-by-line copy of the R code in Python (vectorized over the trials as in R), compared with the expected values, to check the logic of the R code before it could be run in R |
+| `dunnett_check.py` | Compares the one-dimensional integral of the Dunnett probabilities with the multivariate normal distribution function of scipy (a different method) and with the Gauss-Hermite rule of 128 points of the package |
+| `*_output.txt` | Outputs of the runs (2026-11-30; Python 3.13, numpy 2.5.3, scipy 1.18.1) |
+
+Run from this folder:
+
+```
+python3 -B test_expected.py > test_expected_output.txt
+python3 -B make_r_test.py ../../tests/testthat/test-combtest_fast.R
+python3 -B mutation_check.py > mutation_output.txt
+python3 -B dunnett_check.py > dunnett_check_output.txt
+python3 -B rcode_copy_check.py > rcode_copy_check_output.txt
+```
+
+Results (2026-11-30): every one of the eleven changed copies changes some
+expected values (`mutation_output.txt`; about one minute). The
+one-dimensional integral agrees with the multivariate normal distribution
+function of scipy within 4.7e-9 (the error of its quasi-Monte Carlo
+integration) and with the Gauss-Hermite rule of 128 points within 6.7e-16
+(`dunnett_check_output.txt`). Before R could be run, the line-by-line copy
+of the R code gave the expected values of all the cases within 3e-15
+(`rcode_copy_check_output.txt`).
+
+Findings in the source of rpact 5.0.0 that the package follows:
+
+- The intersection p-values use the hypotheses that are selected at the
+  stage (the Bonferroni factor is their number); an intersection without a
+  selected hypothesis is not tested at that stage.
+- An intersection rejected at a stage stays rejected, and a hypothesis is
+  rejected at stage k when every intersection that contains it has been
+  rejected at stage k or before.
+- `qnorm(1 - p)` is truncated at plus or minus `qnorm(1e-100)`
+  (`C_QNORM_EPSILON`).
+- The Dunnett correlation of the simulations
+  (`.performClosedCombinationTestForSimulationMultiArm()`) is
+  `sqrt(r_i / (1 + r_i)) sqrt(r_j / (1 + r_j))` with the planned allocation
+  ratio `r`; the analysis functions use the allocation ratios of the data
+  set. The argument `correlationComputation` of
+  `getSimulationMultiArmSurvival()` applies only to
+  `simulationType = "testStatisticBased"`.
+- In the simulations, the closed test at the last stage stops evaluating the
+  intersections when the global intersection is not rejected at that stage,
+  so that it can differ from `getClosedCombinationTestResults()` when the
+  global intersection was rejected at an earlier stage only.

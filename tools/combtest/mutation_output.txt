@@ -1,0 +1,13 @@
+unchanged copy: differing values 0
+M1 a hypothesis is rejected only when all its intersections are rejected at the same look: differing values 1
+M2 Bonferroni counts the hypotheses of the intersection that are not selected: differing values 44
+M3 increment divided by the root of all events instead of the new events: differing values 488
+M4 combination divided by the root of the sum of all squared weights: differing values 342
+M5 Simes without sorting the p-values: differing values 53
+M6 Dunnett correlation from the share of the control: differing values 57
+M7 selection ignored: all hypotheses tested at every look: differing values 406
+M8 no truncation of the normal quantile (large statistics): differing values 4
+M9 p-value 1 gives the statistic -QMAX only through the truncation of isf: differing values 2
+M10 an intersection without a selected hypothesis is tested with p = 1: differing values 1326, error ValueError('min() iterable argument is empty')
+M11 a statistic that cannot be computed is missing (NaN) instead of 0: differing values 10
+all changed copies detected: True

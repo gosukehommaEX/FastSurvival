@@ -83,7 +83,8 @@
 #' \code{\link{analysis_fast}} at the cutoffs of \code{\link{cutoff_fast}}.
 #' Changes that depend on the interim data can inflate the type I error of
 #' the conventional tests of the final analysis; such designs need tests that
-#' take the changes into account.
+#' take the changes into account, such as the closed combination tests of
+#' \code{\link{combtest_fast}}.
 #'
 #' @param data A data frame from \code{\link{simdata_fast}} with
 #'   \code{adaptable = TRUE} or from \code{adapt_fast()}; only its attribute
@@ -148,7 +149,7 @@
 #'   and the specifications \code{args} of the stage.
 #'
 #' @seealso \code{\link{simdata_fast}}, \code{\link{cutoff_fast}},
-#'   \code{\link{analysis_fast}}
+#'   \code{\link{analysis_fast}}, \code{\link{combtest_fast}}
 #'
 #' @examples
 #' # Three groups (control first); the interim analysis is at 60 events.

@@ -119,6 +119,8 @@
 #'     multiple testing procedure.}
 #'   \item{\code{\link{graphtest_fast}}}{The graphical procedure with group
 #'     sequential tests applied to every simulated trial.}
+#'   \item{\code{\link{combtest_fast}}}{Closed combination test of simulated
+#'     trials with changes at the interim looks.}
 #' }
 #'
 #' Visualization:

@@ -67,11 +67,13 @@ reference:
 
 - title: Multiple testing
   desc: >
-    Graphical multiple testing procedures with group sequential tests,
-    applied to simulated trials.
+    Graphical multiple testing procedures with group sequential tests, and
+    closed combination tests of trials changed at interim looks, applied to
+    simulated trials.
   contents:
   - graph_fast
   - graphtest_fast
+  - combtest_fast
 
 - title: Design and visualization
   desc: >
