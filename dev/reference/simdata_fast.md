@@ -432,9 +432,11 @@ simdata_fast(
   Logical; when `TRUE` the data are generated in one enrollment stream
   per simulated trial, from random numbers of each simulated trial and
   patient (see the section on that generation), for data that are to be
-  modified after an interim analysis. The output then has the attribute
-  `"generator"` with the seed and the arguments of the call. Defaults to
-  `FALSE`, which keeps the generation of the other paths.
+  modified after an interim analysis by
+  [`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md).
+  The output then has the attribute `"generator"` with the seed and the
+  arguments of the call. Defaults to `FALSE`, which keeps the generation
+  of the other paths.
 
 - alloc.method:
 
@@ -467,7 +469,11 @@ occurs only at an observed intermediate event; with `h1s.*` or `h0s.*`,
 switching rules). With `d1.*` the column `e1_dropout_time` follows
 `dropout_time`. With `adaptable = TRUE` the data frame has the attribute
 `"generator"`, a list with the `seed` and `stream` that were used, the
-group sizes `n`, and the arguments `args` of the call.
+group sizes `n`, and the arguments `args` of the call, from which
+[`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md)
+generates the data again; with `e.fun` the list also has `e.fun = TRUE`,
+and the data cannot be changed by
+[`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md).
 
 ## Details
 

@@ -47,6 +47,8 @@ operating characteristics.
   : Fast Simulation of Two-Group Time-to-Event Trial Data
 - [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md)
   : Fast Per-Simulation Analysis Cutoffs from Combined Trigger Rules
+- [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md)
+  : Fast Modification of Simulated Trials After an Interim Analysis
 - [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md)
   : Fast Sequential Analysis of Simulated Trial Data
 - [`pairwise_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)

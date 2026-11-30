@@ -410,8 +410,8 @@ if (requireNamespace("microbenchmark", quietly = TRUE)) {
   )
 }
 #> Unit: microseconds
-#>           expr     min       lq      mean   median      uq      max neval cld
-#>  survdiff_fast  37.025  43.2640  56.72819  54.3400  58.011 4918.565  1000  a 
-#>       survdiff 630.965 664.2135 700.31181 677.3085 692.551 6072.474  1000   b
+#>           expr     min       lq      mean   median       uq      max neval cld
+#>  survdiff_fast  30.469  42.9385  55.79374  58.5370  67.1245  186.321  1000  a 
+#>       survdiff 615.247 686.7420 741.75281 711.0785 738.7470 6978.468  1000   b
 # }
 ```

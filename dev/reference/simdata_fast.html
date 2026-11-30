@@ -510,10 +510,10 @@ Cannot be combined with <code>e.hazard</code>, <code>e.median</code>,
 <dd><p>Logical; when <code>TRUE</code> the data are generated in one
 enrollment stream per simulated trial, from random numbers of each
 simulated trial and patient (see the section on that generation), for
-data that are to be modified after an interim analysis. The output then
-has the attribute <code>"generator"</code> with the seed and the arguments of
-the call. Defaults to <code>FALSE</code>, which keeps the generation of the
-other paths.</p></dd>
+data that are to be modified after an interim analysis by
+<code><a href="adapt_fast.html">adapt_fast</a></code>. The output then has the attribute
+<code>"generator"</code> with the seed and the arguments of the call. Defaults
+to <code>FALSE</code>, which keeps the generation of the other paths.</p></dd>
 
 
 <dt id="arg-alloc-method">alloc.method<a class="anchor" aria-label="anchor" href="#arg-alloc-method"></a></dt>
@@ -553,7 +553,9 @@ sizes, so that the group sizes vary between the simulated trials).</p></dd>
   <code>adaptable = TRUE</code> the data frame has the attribute
   <code>"generator"</code>, a list with the <code>seed</code> and <code>stream</code> that
   were used, the group sizes <code>n</code>, and the arguments <code>args</code> of the
-  call.</p>
+  call, from which <code><a href="adapt_fast.html">adapt_fast</a></code> generates the data again; with
+  <code>e.fun</code> the list also has <code>e.fun = TRUE</code>, and the data cannot be
+  changed by <code><a href="adapt_fast.html">adapt_fast()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

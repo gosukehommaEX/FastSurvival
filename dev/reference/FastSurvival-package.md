@@ -120,6 +120,13 @@ Simulation and sequential analysis:
   Per-simulation calendar cutoffs of the analysis looks from combined
   event, calendar-time, and enrollment trigger rules.
 
+- [`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md):
+
+  Modification of simulated trials after an interim analysis at
+  per-simulation cutoffs (dropping or adding groups, sample size,
+  allocation, accrual, enrichment, new hazards), with the same random
+  numbers for every patient.
+
 - [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md):
 
   Interim and final analyses of simulated trials at a set of information
