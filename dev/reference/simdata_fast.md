@@ -439,10 +439,11 @@ simdata_fast(
 - alloc.method:
 
   Allocation to the groups in the generation in one enrollment stream:
-  `"permuted"` (default; the group sizes are fixed and put in a random
-  order in every simulated trial) or `"simple"` (simple randomization
-  with probabilities proportional to the group sizes, so that the group
-  sizes vary between the simulated trials).
+  `"permuted"` (default; the group sizes are fixed and given to the
+  patients in the order of a random key of each patient, a random order
+  in every simulated trial) or `"simple"` (simple randomization with
+  probabilities proportional to the group sizes, so that the group sizes
+  vary between the simulated trials).
 
 ## Value
 
@@ -647,13 +648,18 @@ cumulative number enrolled given by `a.time` and `a.rate` (or `a.prop`)
 and \\u_k\\ is uniform, so that the accrual follows the same expected
 curve as in the other paths. The groups are allocated by `alloc.method`,
 and the subgroup cells are drawn from the prevalence or, with
-`fixed.alloc`, given in fixed numbers in a random order within each
-group. The rows of a simulated trial are in the order of the groups and,
-within a group, of enrollment.
+`fixed.alloc`, given in fixed numbers within each group. Fixed numbers
+(the group sizes with `alloc.method = "permuted"`, and the subgroup
+counts with `fixed.alloc`) are given in the order of a random key of
+each patient: the `n[1]` patients with the smallest keys form the first
+group, the next `n[2]` the second, and so on, so that a group size
+larger by one changes the group of at most one of the other patients.
+The rows of a simulated trial are in the order of the groups and, within
+a group, of enrollment.
 
 The random numbers do not come from the `dqrng` stream of the session:
-every simulated trial has generators of its own (Xoroshiro128++, the
-default generator of `dqrng`), whose states are made from `seed`,
+every simulated trial has a generator of its own (Xoroshiro128++, the
+default generator of `dqrng`), whose state is made from `seed`,
 `stream`, and the number of the simulated trial by splitmix64, so that a
 simulated trial gets the same data whatever the value of `nsim`. Every
 patient receives the same number of random numbers, used in a fixed
@@ -1092,7 +1098,7 @@ dfk3 <- simdata_fast(
 table(dfk3$group, dfk3$subgroup) / 20
 #>    
 #>         1     2
-#>   1 39.50 60.50
-#>   2 39.75 60.25
-#>   3 42.60 57.40
+#>   1 40.35 59.65
+#>   2 40.10 59.90
+#>   3 41.40 58.60
 ```

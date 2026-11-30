@@ -519,7 +519,8 @@ other paths.</p></dd>
 <dt id="arg-alloc-method">alloc.method<a class="anchor" aria-label="anchor" href="#arg-alloc-method"></a></dt>
 <dd><p>Allocation to the groups in the generation in one
 enrollment stream: <code>"permuted"</code> (default; the group sizes are fixed
-and put in a random order in every simulated trial) or <code>"simple"</code>
+and given to the patients in the order of a random key of each patient,
+a random order in every simulated trial) or <code>"simple"</code>
 (simple randomization with probabilities proportional to the group
 sizes, so that the group sizes vary between the simulated trials).</p></dd>
 
@@ -730,12 +731,17 @@ cumulative number enrolled given by <code>a.time</code> and <code>a.rate</code> 
 <code>a.prop</code>) and \(u_k\) is uniform, so that the accrual follows the
 same expected curve as in the other paths. The groups are allocated by
 <code>alloc.method</code>, and the subgroup cells are drawn from the prevalence
-or, with <code>fixed.alloc</code>, given in fixed numbers in a random order
-within each group. The rows of a simulated trial are in the order of the
-groups and, within a group, of enrollment.</p>
+or, with <code>fixed.alloc</code>, given in fixed numbers within each group.
+Fixed numbers (the group sizes with <code>alloc.method = "permuted"</code>, and
+the subgroup counts with <code>fixed.alloc</code>) are given in the order of a
+random key of each patient: the <code>n[1]</code> patients with the smallest keys
+form the first group, the next <code>n[2]</code> the second, and so on, so that a
+group size larger by one changes the group of at most one of the other
+patients. The rows of a simulated trial are in the order of the groups and,
+within a group, of enrollment.</p>
 <p>The random numbers do not come from the <code>dqrng</code> stream of the
-session: every simulated trial has generators of its own (Xoroshiro128++,
-the default generator of <code>dqrng</code>), whose states are made from
+session: every simulated trial has a generator of its own (Xoroshiro128++,
+the default generator of <code>dqrng</code>), whose state is made from
 <code>seed</code>, <code>stream</code>, and the number of the simulated trial by
 splitmix64, so that a simulated trial gets the same data whatever the
 value of <code>nsim</code>. Every patient receives the same number of random
@@ -1168,9 +1174,9 @@ survival. <em>Statistics in Medicine</em>, <em>28</em>(21), 2669-2686.</p>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">dfk3</span><span class="op">$</span><span class="va">group</span>, <span class="va">dfk3</span><span class="op">$</span><span class="va">subgroup</span><span class="op">)</span> <span class="op">/</span> <span class="fl">20</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         1     2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   1 39.50 60.50</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   2 39.75 60.25</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   3 42.60 57.40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1 40.35 59.65</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2 40.10 59.90</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3 41.40 58.60</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
