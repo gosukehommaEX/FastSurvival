@@ -39,6 +39,7 @@ reference:
   contents:
   - simdata_fast
   - cutoff_fast
+  - adapt_fast
   - analysis_fast
   - pairwise_fast
   - switch_fast

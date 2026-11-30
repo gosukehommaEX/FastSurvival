@@ -339,10 +339,10 @@
 #' @param adaptable Logical; when \code{TRUE} the data are generated in one
 #'   enrollment stream per simulated trial, from random numbers of each
 #'   simulated trial and patient (see the section on that generation), for
-#'   data that are to be modified after an interim analysis. The output then
-#'   has the attribute \code{"generator"} with the seed and the arguments of
-#'   the call. Defaults to \code{FALSE}, which keeps the generation of the
-#'   other paths.
+#'   data that are to be modified after an interim analysis by
+#'   \code{\link{adapt_fast}}. The output then has the attribute
+#'   \code{"generator"} with the seed and the arguments of the call. Defaults
+#'   to \code{FALSE}, which keeps the generation of the other paths.
 #' @param alloc.method Allocation to the groups in the generation in one
 #'   enrollment stream: \code{"permuted"} (default; the group sizes are fixed
 #'   and given to the patients in the order of a random key of each patient,
@@ -485,7 +485,9 @@
 #'   \code{adaptable = TRUE} the data frame has the attribute
 #'   \code{"generator"}, a list with the \code{seed} and \code{stream} that
 #'   were used, the group sizes \code{n}, and the arguments \code{args} of the
-#'   call.
+#'   call, from which \code{\link{adapt_fast}} generates the data again; with
+#'   \code{e.fun} the list also has \code{e.fun = TRUE}, and the data cannot be
+#'   changed by \code{adapt_fast()}.
 #'
 #' @examples
 #' # Batches from independent random-number streams: the simulations of each
@@ -858,7 +860,12 @@ simdata_fast <- function(nsim       = 1000,
                  fixed.alloc = fixed.alloc, adaptable = adaptable,
                  alloc.method = alloc.method)
     if (!missing(alloc)) args$alloc <- alloc
-    return(simdata_fast_efun(do.call(simdata_fast, args), e.fun, prevalence))
+    out <- simdata_fast_efun(do.call(simdata_fast, args), e.fun, prevalence)
+    # adapt_fast() cannot generate the survival times of e.fun again.
+    if (!is.null(attr(out, "generator"))) {
+      attr(out, "generator")$e.fun <- TRUE
+    }
+    return(out)
   }
 
   # The generation in one enrollment stream per simulated trial

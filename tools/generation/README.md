@@ -29,7 +29,7 @@ expected numbers of events of DesignComplexSurvival is in
 | `trial_compare.py` | Compares the rows of the harness with the reference (relative error 1e-12, and the error lines exactly) |
 | `trial_noop_check.py` | Checks that a stage that changes nothing gives the rows of the specification without it, character for character (all columns but the stage) |
 | `mutation_check_trial.sh` | Self-check: twelve changed copies of `src/trial_algo.h` and `src/trial_rng.h` must give mismatches (see the head of the script) |
-| `test_expected.py` | Expected values of the tests of the generation in one enrollment stream in `tests/testthat/test-simdata_fast.R` |
+| `test_expected.py` | Expected values of the tests of the generation in one enrollment stream in `tests/testthat/test-simdata_fast.R` and of the stages of `adapt_fast()` in `tests/testthat/test-adapt_fast.R` |
 | `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-30; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13.3 with -std=c++11) |
 
 Run from this folder (`trial_reference.py` needs scipy for the lognormal
@@ -72,4 +72,12 @@ of patients enrolled after the cutoff); each changed copy gave mismatches.
 The Rcpp interfaces (`src/simdata_core_id.cpp`, `src/simdata_core_trial.cpp`,
 `src/idcell_rcpp.h`) cannot be compiled without R; they are checked by the
 tests of `simdata_fast()` in R, which compare the data of
-`simdata_fast(adaptable = TRUE)` with the values of `test_expected.py`.
+`simdata_fast(adaptable = TRUE)` with the values of `test_expected.py`, and
+by the tests of `adapt_fast()`, which compare two staged cases (a single
+endpoint with a dropped and an added group and a total, and the illness-death
+model with subgroups, enrichment, stopped follow-up, and a second stage with
+group sizes and switching) with the values of `test_expected.py`; there the
+stages that `adapt_fast()` passes to `simdata_core_trial()` are written out by
+hand from the rules of `?adapt_fast`. `test_expected_output.txt` was made
+again on 2026-11-30 with these two cases, and its first part (the cases of
+`simdata_fast()`) is unchanged.

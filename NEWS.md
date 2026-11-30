@@ -77,6 +77,16 @@
   after an interim analysis and for designs solved with common random
   numbers. The generation is checked against an independent implementation
   in Python in `tools/generation/` of the development repository.
+* `adapt_fast()` changes the simulated trials of `simdata_fast()` with
+  `adaptable = TRUE` after an interim analysis at a calendar time of each
+  trial (for example the cutoffs of `cutoff_fast()`): groups dropped or
+  added, the sample size, the allocation ratios, the accrual rate, the
+  subgroup cells enrolled (enrichment), the follow-up of some groups stopped
+  at the cutoff, and the specifications of the patients enrolled after it.
+  The patients enrolled by the cutoff keep their data, and the others are
+  generated again from their own random numbers. The changes can be repeated
+  at later cutoffs, and the column `stage` gives the stage of enrollment of
+  each patient.
 * `pairwise_fast()` has the argument `cutoff.by`: with `"each"` and
   `event.looks`, every contrast is analyzed at the events of its own two
   arms instead of at the cutoffs of the primary contrast.

@@ -83,6 +83,10 @@ Simulation and sequential analysis:
   \item{\code{\link{cutoff_fast}}}{Per-simulation calendar cutoffs of
     the analysis looks from combined event, calendar-time, and enrollment
     trigger rules.}
+  \item{\code{\link{adapt_fast}}}{Modification of simulated trials after
+    an interim analysis at per-simulation cutoffs (dropping or adding
+    groups, sample size, allocation, accrual, enrichment, new hazards),
+    with the same random numbers for every patient.}
   \item{\code{\link{analysis_fast}}}{Interim and final analyses of
     simulated trials at a set of information times, calendar cutoffs, or
     per-simulation cutoffs, returning one row of test statistics per
