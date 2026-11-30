@@ -2,12 +2,12 @@
 // trial (simdata_core_trial.cpp). Pure C++ (no R headers), so that the
 // numbers can be reproduced outside R (tools/generation/trial_reference.py).
 //
-// Every simulated trial has two generators of its own: one for the patients
-// (purpose 0) and one for the trial (purpose 1, used by the random orders of
-// the permuted allocation and of the fixed subgroup counts). A generator is
-// xoroshiro128++ (Blackman and Vigna), the default generator of dqrng, and
-// its state is made from (seed, stream, simulated trial, purpose) by
-// splitmix64, so that a trial gets the same numbers whatever the number of
+// Every simulated trial has a generator of its own for its patients (purpose
+// 0; the permuted allocation and the fixed subgroup counts use the keys of the
+// patients, so that no other purpose is used). A
+// generator is xoroshiro128++ (Blackman and Vigna), the default generator of
+// dqrng, and its state is made from (seed, stream, simulated trial, purpose)
+// by splitmix64, so that a trial gets the same numbers whatever the number of
 // simulated trials of the call. The jumps of dqrng (stream k starts k jumps
 // of 2^64 draws ahead) are not used, because the k-th trial would need k
 // jumps.

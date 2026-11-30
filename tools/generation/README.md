@@ -5,7 +5,8 @@ endpoint only (`d1.*`), switching from a calendar time (`switch.start`), the
 distributions of `e.dist`, the survival times of a function of the user
 (`e.fun`), and the generation in one enrollment stream per simulated trial
 (`adaptable = TRUE`, and more than two groups with the illness-death model or
-subgroups). The subject-level rules of the illness-death model are in
+subgroups), with the stages that change the trials after interim analyses
+(`adapt_fast()`). The subject-level rules of the illness-death model are in
 `src/idsubject_algo.h` (moved from `src/simdata_core_id.cpp`), and the
 generation in one enrollment stream in `src/trial_rng.h` and
 `src/trial_algo.h`; the three headers have no R, so that they can be compiled
@@ -22,13 +23,14 @@ expected numbers of events of DesignComplexSurvival is in
 | `idsubject_2.0.0.inc` | The code removed from `src/simdata_core_id.cpp` (commit `b3f65d3`): `inv_cum_hazard()`, `event_first()`, `IdCellSpec`, and the switching rules with `id_subject()` |
 | `idsubject_compare.py` | Compares the harness with the reference (times within a relative error of 1e-12, indicators exactly) |
 | `mutation_check_idsubject.sh` | Self-check: three changed copies of `src/idsubject_algo.h` must give mismatches |
-| `trial_reference.py` | Independent reference of the generation in one enrollment stream: splitmix64 and xoroshiro128++, the entry times, the permuted and the simple allocation, the subgroup cells, and the event times |
-| `trial_cases.py` | Random specifications (one to four groups, subgroups, the single endpoint with the four distributions or the illness-death model with the switching rules, negative seeds, streams) and their reference rows |
-| `harness_trial.cpp` | Runs `trial_generate()` of `src/trial_algo.h` on the specifications |
-| `trial_compare.py` | Compares the rows of the harness with the reference (relative error 1e-12) |
-| `mutation_check_trial.sh` | Self-check: six changed copies of `src/trial_algo.h` and `src/trial_rng.h` must give mismatches (the last two compute the draws of the switching rules before and after the intermediate event only in the cells that do not use them) |
+| `trial_reference.py` | Independent reference of the generation in one enrollment stream: splitmix64 and xoroshiro128++, the entry times, the permuted allocation by the ranks of the keys of the patients and the simple allocation, the subgroup cells, the event times, and the stages (the accrual after a cutoff written as a chain of functions, where the header has one piecewise linear function) |
+| `trial_cases.py` | Random specifications (one to four groups, subgroups, the single endpoint with the four distributions or the illness-death model with the switching rules, negative seeds, streams, and in about half of them one or two stages with cutoffs per trial, dropped and added groups, the three kinds of targets, allocation ratios, accrual rates, allowed cells, stopped follow-up, and new specifications) and their reference rows; for the specifications without stages also a copy with a stage that changes nothing |
+| `harness_trial.cpp` | Runs `trial_generate()` of `src/trial_algo.h` on the specifications (an error of a stage gives the line `error <trial> <stage> <code>`) |
+| `trial_compare.py` | Compares the rows of the harness with the reference (relative error 1e-12, and the error lines exactly) |
+| `trial_noop_check.py` | Checks that a stage that changes nothing gives the rows of the specification without it, character for character (all columns but the stage) |
+| `mutation_check_trial.sh` | Self-check: twelve changed copies of `src/trial_algo.h` and `src/trial_rng.h` must give mismatches (see the head of the script) |
 | `test_expected.py` | Expected values of the tests of the generation in one enrollment stream in `tests/testthat/test-simdata_fast.R` |
-| `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-29; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13.3 with -std=c++11) |
+| `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-30; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13.3 with -std=c++11) |
 
 Run from this folder (`trial_reference.py` needs scipy for the lognormal
 quantile):
@@ -49,18 +51,23 @@ for s in 1 2 3; do
     i=$(basename $f .txt | sed 's/spec//'); ./harness_trial $f > to$s/out$i.txt
   done
   python3 -B trial_compare.py tc$s to$s
+  for f in tc$s/noop*.txt; do
+    i=$(basename $f .txt | sed 's/noop//'); ./harness_trial $f > to$s/onoop$i.txt
+  done
+  python3 -B trial_noop_check.py tc$s to$s
 done
 cp -r tc1 tc && sh mutation_check_trial.sh   # needs tc
 python3 -B test_expected.py > test_expected_output.txt
 ```
 
-Result (2026-11-29, `harness_output.txt`): 60,000 subjects, no mismatch with
+Result (2026-11-30, `harness_output.txt`): 60,000 subjects, no mismatch with
 the reference, and no difference from `id_subject()` of 2.0.0 in the 39,121
-subjects without switching from a calendar time; 108,060 rows of 900
-specifications, no mismatch (the lognormal times agree within 2e-15, with the
-normal quantile computed by bisection in the harness and by
-`scipy.special.ndtri_exp` in the reference); each changed copy gave
-mismatches.
+subjects without switching from a calendar time; 100,474 rows and 286 error
+lines of 900 specifications (434 with stages), no mismatch (the lognormal
+times agree within 2e-15, with the normal quantile computed by bisection in
+the harness and by `scipy.special.ndtri_exp` in the reference); a stage that
+changes nothing gave the same rows in 466 specifications (59,445 rows, 19,127
+of patients enrolled after the cutoff); each changed copy gave mismatches.
 
 The Rcpp interfaces (`src/simdata_core_id.cpp`, `src/simdata_core_trial.cpp`,
 `src/idcell_rcpp.h`) cannot be compiled without R; they are checked by the

@@ -306,7 +306,7 @@ simdata_fast_trial <- function(nsim, n, alloc, alloc_given,
     as.integer(n_cell), cum_prev, cell_prob, isTRUE(fixed.alloc),
     level_table, as.character(sub_names), if (idm) 1L else 0L, cells,
     has_dropout, idm && !is.null(d1.hazard), as.numeric(switch.start),
-    as.numeric(seed), as.numeric(stream))
+    as.numeric(seed), as.numeric(stream), list())
   if (isTRUE(adaptable)) {
     attr(out, "generator") <- list(seed = seed, stream = stream, n = n_grp,
                                    args = gen_args)

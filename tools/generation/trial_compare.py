@@ -7,7 +7,8 @@ the same number of rows, the same integers (simulated trial, group, cell,
 event indicators, intermediate event, switch), and the same times within a
 relative error of 1e-12 (also the lognormal times, whose normal quantile is
 computed by bisection in the harness and by scipy.special.ndtri_exp here).
-Prints the numbers of specifications, rows, and mismatches.
+A line "error <trial> <stage> <code>" must be the same in both. Prints the
+numbers of specifications, rows, error lines, and mismatches.
 """
 import glob
 import math
@@ -25,7 +26,7 @@ def close(a, b, tol):
 
 def main():
     spec_dir, out_dir = sys.argv[1], sys.argv[2]
-    n_spec = n_rows = n_bad = 0
+    n_spec = n_rows = n_bad = n_err = 0
     tol = 1e-12
     for ref in sorted(glob.glob(os.path.join(spec_dir, "ref*.txt"))):
         i = os.path.basename(ref)[3:6]
@@ -37,15 +38,20 @@ def main():
             n_bad += 1
             continue
         for x, y in zip(a, b):
-            n_rows += 1
-            ok = len(x) == len(y)
-            for p, q in zip(x, y):
-                ok = ok and close(float(p), float(q), tol)
+            if x[0] == "error" or y[0] == "error":
+                n_err += 1
+                ok = x == y
+            else:
+                n_rows += 1
+                ok = len(x) == len(y)
+                for p, q in zip(x, y):
+                    ok = ok and close(float(p), float(q), tol)
             if not ok:
                 n_bad += 1
                 if n_bad <= 5:
                     print("spec %s mismatch:\n  ref %s\n  out %s" % (i, " ".join(x), " ".join(y)))
-    print("specifications %d, rows %d, mismatches %d" % (n_spec, n_rows, n_bad))
+    print("specifications %d, rows %d, error lines %d, mismatches %d" %
+          (n_spec, n_rows, n_err, n_bad))
 
 
 if __name__ == "__main__":

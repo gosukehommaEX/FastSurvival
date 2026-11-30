@@ -377,8 +377,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // simdata_core_trial
-DataFrame simdata_core_trial(int nsim, const IntegerVector& n_grp, const NumericVector& a_time, const NumericVector& acc_cum, int alloc_method, const NumericVector& cum_alloc, int n_cell, const List& cum_prev, const List& cell_prob, bool fixed_alloc, const IntegerMatrix& level_table, const CharacterVector& sub_names, int model, const List& cells, bool has_dropout, bool has_d1, double switch_start, double seed, double stream);
-RcppExport SEXP _FastSurvival_simdata_core_trial(SEXP nsimSEXP, SEXP n_grpSEXP, SEXP a_timeSEXP, SEXP acc_cumSEXP, SEXP alloc_methodSEXP, SEXP cum_allocSEXP, SEXP n_cellSEXP, SEXP cum_prevSEXP, SEXP cell_probSEXP, SEXP fixed_allocSEXP, SEXP level_tableSEXP, SEXP sub_namesSEXP, SEXP modelSEXP, SEXP cellsSEXP, SEXP has_dropoutSEXP, SEXP has_d1SEXP, SEXP switch_startSEXP, SEXP seedSEXP, SEXP streamSEXP) {
+DataFrame simdata_core_trial(int nsim, const IntegerVector& n_grp, const NumericVector& a_time, const NumericVector& acc_cum, int alloc_method, const NumericVector& cum_alloc, int n_cell, const List& cum_prev, const List& cell_prob, bool fixed_alloc, const IntegerMatrix& level_table, const CharacterVector& sub_names, int model, const List& cells, bool has_dropout, bool has_d1, double switch_start, double seed, double stream, const List& stages);
+RcppExport SEXP _FastSurvival_simdata_core_trial(SEXP nsimSEXP, SEXP n_grpSEXP, SEXP a_timeSEXP, SEXP acc_cumSEXP, SEXP alloc_methodSEXP, SEXP cum_allocSEXP, SEXP n_cellSEXP, SEXP cum_prevSEXP, SEXP cell_probSEXP, SEXP fixed_allocSEXP, SEXP level_tableSEXP, SEXP sub_namesSEXP, SEXP modelSEXP, SEXP cellsSEXP, SEXP has_dropoutSEXP, SEXP has_d1SEXP, SEXP switch_startSEXP, SEXP seedSEXP, SEXP streamSEXP, SEXP stagesSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -401,7 +401,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type switch_start(switch_startSEXP);
     Rcpp::traits::input_parameter< double >::type seed(seedSEXP);
     Rcpp::traits::input_parameter< double >::type stream(streamSEXP);
-    rcpp_result_gen = Rcpp::wrap(simdata_core_trial(nsim, n_grp, a_time, acc_cum, alloc_method, cum_alloc, n_cell, cum_prev, cell_prob, fixed_alloc, level_table, sub_names, model, cells, has_dropout, has_d1, switch_start, seed, stream));
+    Rcpp::traits::input_parameter< const List& >::type stages(stagesSEXP);
+    rcpp_result_gen = Rcpp::wrap(simdata_core_trial(nsim, n_grp, a_time, acc_cum, alloc_method, cum_alloc, n_cell, cum_prev, cell_prob, fixed_alloc, level_table, sub_names, model, cells, has_dropout, has_d1, switch_start, seed, stream, stages));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -503,7 +504,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_FastSurvival_simdata_core_full", (DL_FUNC) &_FastSurvival_simdata_core_full, 30},
     {"_FastSurvival_simdata_core_id", (DL_FUNC) &_FastSurvival_simdata_core_id, 38},
     {"_FastSurvival_simdata_core_id_sub", (DL_FUNC) &_FastSurvival_simdata_core_id_sub, 18},
-    {"_FastSurvival_simdata_core_trial", (DL_FUNC) &_FastSurvival_simdata_core_trial, 19},
+    {"_FastSurvival_simdata_core_trial", (DL_FUNC) &_FastSurvival_simdata_core_trial, 20},
     {"_FastSurvival_stratified_logrank_core", (DL_FUNC) &_FastSurvival_stratified_logrank_core, 4},
     {"_FastSurvival_stratified_weighted_logrank_core", (DL_FUNC) &_FastSurvival_stratified_weighted_logrank_core, 8},
     {"_FastSurvival_weighted_logrank_core", (DL_FUNC) &_FastSurvival_weighted_logrank_core, 7},

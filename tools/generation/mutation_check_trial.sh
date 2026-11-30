@@ -1,23 +1,36 @@
 #!/bin/sh
-# Self-check of harness_trial.cpp: six changed copies of src/trial_algo.h and
-# src/trial_rng.h (the shuffle of the allocation left out, the uniform of the
-# accrual taken from the next draw, another rotation of xoroshiro128++, the
-# subgroup cell drawn with < instead of <=, and the draws of the switching
-# rules before and after the intermediate event computed only in the cells
-# that do not use them) must each give mismatches with the reference rows of
-# the specifications made by
+# Self-check of harness_trial.cpp: twelve changed copies of src/trial_algo.h
+# and src/trial_rng.h must each give mismatches with the reference rows of the
+# specifications made by
 #   python3 -B trial_cases.py 1 300 tc
+# The changes: (1) the keys of the permuted allocation taken from u_k2,
+# (2) the uniform of the accrual taken from the next draw, (3) another
+# rotation of xoroshiro128++, (4) the subgroup cell drawn with < instead of
+# <=, (5, 6) the draws of the switching rules before and after the
+# intermediate event computed only in the cells that do not use them, and in
+# the stages (7) the accrual rate after the cutoff left out, (8) the largest
+# remainders taken in the wrong order, (9) the follow-up stopped in every
+# group, (10) the keys of the allocation after the cutoff taken from u_k2,
+# (11) the fixed counts over the allowed cells not normalized, and (12) the
+# accrual never started again at the cutoff.
 set -u
 mkdir -p mut
-for k in 1 2 3 4 5 6; do
+for k in 1 2 3 4 5 6 7 8 9 10 11 12; do
   cp ../../src/trial_algo.h ../../src/trial_rng.h ../../src/idsubject_algo.h mut/
+  A=../../src/trial_algo.h
   case $k in
-    1) sed 's/    fs_shuffle(grp, gt);/    \/\/ no shuffle/' ../../src/trial_algo.h > mut/trial_algo.h ;;
-    2) sed 's/acc\[k\] = fs_entry_time(k, U(k, 0),/acc[k] = fs_entry_time(k, U(k, 1),/' ../../src/trial_algo.h > mut/trial_algo.h ;;
+    1) sed 's/for (int k = 0; k < N; ++k) key\[k\] = U(k, 1);/for (int k = 0; k < N; ++k) key[k] = U(k, 2);/' $A > mut/trial_algo.h ;;
+    2) sed 's/acc\[k\] = fs_entry_time(k, U(k, 0),/acc[k] = fs_entry_time(k, U(k, 1),/' $A > mut/trial_algo.h ;;
     3) sed 's/s1 = rotl(b, 28);/s1 = rotl(b, 27);/' ../../src/trial_rng.h > mut/trial_rng.h ;;
-    4) sed 's/while (c < sp.n_cell - 1 \&\& cp\[c\] < U(k, 2)) ++c;/while (c < sp.n_cell - 1 \&\& cp[c] < U(k, 2) - 0.05) ++c;/' ../../src/trial_algo.h > mut/trial_algo.h ;;
-    5) sed 's/        if (cs.pre) {/        if (!cs.pre) {/' ../../src/trial_algo.h > mut/trial_algo.h ;;
-    6) sed 's/        if (cs.post) {/        if (!cs.post) {/' ../../src/trial_algo.h > mut/trial_algo.h ;;
+    4) sed 's/while (c < nc - 1 \&\& cp\[c\] < U(k, 2)) ++c;/while (c < nc - 1 \&\& cp[c] < U(k, 2) - 0.05) ++c;/' $A > mut/trial_algo.h ;;
+    5) sed 's/        if (cs.pre) {/        if (!cs.pre) {/' $A > mut/trial_algo.h ;;
+    6) sed 's/        if (cs.post) {/        if (!cs.post) {/' $A > mut/trial_algo.h ;;
+    7) sed 's/a.slope = rate ? a_rate : p.slope;/a.slope = p.slope;/' $A > mut/trial_algo.h ;;
+    8) sed 's/return frac\[a\] > frac\[b\] ||/return frac[a] < frac[b] ||/' $A > mut/trial_algo.h ;;
+    9) sed 's/if (stp\[grp\[k\]\] \&\& c < stop_at\[k\]) stop_at\[k\] = c;/if (c < stop_at[k]) stop_at[k] = c;/' $A > mut/trial_algo.h ;;
+    10) sed 's/key\[k - kc\] = U(k, 1);/key[k - kc] = U(k, 2);/' $A > mut/trial_algo.h ;;
+    11) sed 's/if (!all_ok) for (std::size_t j = 0; j < q.size(); ++j) q\[j\] \/= qt;/(void) qt;/' $A > mut/trial_algo.h ;;
+    12) sed 's/const bool restart = c >= t_n;/const bool restart = false;/' $A > mut/trial_algo.h ;;
   esac
   if cmp -s mut/trial_algo.h ../../src/trial_algo.h && cmp -s mut/trial_rng.h ../../src/trial_rng.h; then
     echo "mutant $k: not applied"; continue

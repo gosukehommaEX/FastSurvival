@@ -10,13 +10,15 @@ using namespace Rcpp;
 //  Generation in one enrollment stream per simulated trial (2.1.0)
 // ------------------------------------------------------------------ //
 // Used by simdata_fast() with adaptable = TRUE and for more than two groups
-// with the illness-death model or subgroups. The generation of one simulated
-// trial is trial_generate() of trial_algo.h, a header without R (see its
-// comments for the order of the random numbers, the accrual, the allocation,
-// and the subgroup cells), with the generators of trial_rng.h; the random
-// numbers do not come from the dqrng stream of the R session. This file reads
-// the specification built by simdata_fast_trial() in R and writes the data
-// frame.
+// with the illness-death model or subgroups, and by adapt_fast() with the
+// stages of the changes after interim analyses. The generation of one
+// simulated trial is trial_generate() of trial_algo.h, a header without R
+// (see its comments for the order of the random numbers, the accrual, the
+// allocation, the subgroup cells, and the stages), with the generator of
+// trial_rng.h; the random numbers do not come from the dqrng stream of the R
+// session. This file reads the specification built in R and writes the data
+// frame, with the column stage (the stage of enrollment of each patient) when
+// there are stages.
 #define FS_POS_INF R_PosInf
 #define FS_NA_REAL NA_REAL
 // Standard normal quantile z with log P(Z > z) = lp, for the lognormal
@@ -29,6 +31,93 @@ static inline double fs_qnorm_upper_log(double lp) {
 
 static std::vector<double> num_vec(const NumericVector& x) {
   return std::vector<double>(x.begin(), x.end());
+}
+
+// The cell specifications of the groups (a list per group, as built by
+// simdata_fast_trial() in R).
+static void read_cells(const List& cells, int model, int n_cell,
+                       std::vector<std::vector<TrialSingleCell>>& single,
+                       std::vector<std::vector<IdCellSpec>>& id) {
+  const int G = cells.size();
+  single.assign(G, std::vector<TrialSingleCell>());
+  id.assign(G, std::vector<IdCellSpec>());
+  for (int g = 0; g < G; ++g) {
+    List cg = cells[g];
+    if (model == 0) {
+      for (int c = 0; c < n_cell; ++c) {
+        List x = cg[c];
+        TrialSingleCell cs;
+        cs.e_haz = list_vec(x, "e_haz");
+        cs.e_fin = list_vec(x, "e_fin");
+        cs.e_cum = list_vec(x, "e_cum");
+        cs.dist  = as<int>(x["dist"]);
+        cs.shape = as<double>(x["shape"]);
+        cs.scale = as<double>(x["scale"]);
+        cs.d_haz = list_vec(x, "d_haz");
+        cs.d_fin = list_vec(x, "d_fin");
+        cs.d_cum = list_vec(x, "d_cum");
+        single[g].push_back(cs);
+      }
+    } else {
+      id[g] = unpack_cells(cg);
+    }
+  }
+}
+
+// A matrix (trials x columns) of R, column by column, as a vector row by row.
+template <typename V, typename T>
+static std::vector<T> by_row(const V& m, int nrow, int ncol) {
+  std::vector<T> out((std::size_t) nrow * ncol);
+  for (int i = 0; i < nrow; ++i)
+    for (int j = 0; j < ncol; ++j)
+      out[(std::size_t) i * ncol + j] = (T) m[(std::size_t) j * nrow + i];
+  return out;
+}
+
+// The stages built by adapt_fast() in R: a list with one element per stage,
+// each a list with n_groups, target_mode, cutoff, arms, total, n_arm, alloc,
+// a_rate, cells_ok, stop (vectors per trial and matrices trials x groups or
+// cells), cum_prev, cell_prob, and cells (lists per group).
+static void read_stages(const List& stages, int nsim, int model, int n_cell,
+                        std::vector<TrialStage>& out) {
+  for (int si = 0; si < stages.size(); ++si) {
+    List x = stages[si];
+    TrialStage st;
+    st.n_groups = as<int>(x["n_groups"]);
+    st.target_mode = as<int>(x["target_mode"]);
+    const int Gs = st.n_groups;
+    st.cutoff = num_vec(as<NumericVector>(x["cutoff"]));
+    st.arms = by_row<IntegerVector, int>(as<IntegerVector>(x["arms"]), nsim, Gs);
+    IntegerVector tot = x["total"];
+    st.total.assign(tot.begin(), tot.end());
+    st.n_arm = by_row<IntegerVector, int>(as<IntegerVector>(x["n_arm"]), nsim, Gs);
+    st.alloc = by_row<NumericVector, double>(as<NumericVector>(x["alloc"]), nsim,
+                                             Gs);
+    st.a_rate = num_vec(as<NumericVector>(x["a_rate"]));
+    st.cells_ok = by_row<IntegerVector, int>(as<IntegerVector>(x["cells_ok"]),
+                                             nsim, n_cell);
+    st.stop = by_row<IntegerVector, int>(as<IntegerVector>(x["stop"]), nsim, Gs);
+    List cp = x["cum_prev"], pr = x["cell_prob"];
+    st.cum_prev.resize(Gs);
+    st.cell_prob.resize(Gs);
+    for (int g = 0; g < Gs; ++g) {
+      st.cum_prev[g] = num_vec(as<NumericVector>(cp[g]));
+      st.cell_prob[g] = num_vec(as<NumericVector>(pr[g]));
+    }
+    read_cells(as<List>(x["cells"]), model, n_cell, st.single, st.id);
+    out.push_back(st);
+  }
+}
+
+static const char* stage_error(int code) {
+  if (code == 1) return "gives a group a target below its patients enrolled "
+                        "by the cutoff";
+  if (code == 2) return "gives a total below the patients enrolled by the "
+                        "cutoff";
+  if (code == 3) return "has a cutoff that is not after the cutoff of the "
+                        "stage before";
+  return "gives a subgroup cell a fixed count below its patients enrolled by "
+         "the cutoff";
 }
 
 // [[Rcpp::export]]
@@ -51,7 +140,8 @@ DataFrame simdata_core_trial(
     bool has_d1,
     double switch_start,
     double seed,
-    double stream
+    double stream,
+    const List& stages
 ) {
   TrialSpec sp;
   sp.n_groups = n_grp.size();
@@ -71,45 +161,49 @@ DataFrame simdata_core_trial(
   sp.switch_start = switch_start;
   sp.cum_prev.resize(sp.n_groups);
   sp.cell_prob.resize(sp.n_groups);
-  sp.single.resize(sp.n_groups);
-  sp.id.resize(sp.n_groups);
   for (int g = 0; g < sp.n_groups; ++g) {
     NumericVector cp = cum_prev[g];
     NumericVector pr = cell_prob[g];
     sp.cum_prev[g]  = num_vec(cp);
     sp.cell_prob[g] = num_vec(pr);
-    List cg = cells[g];
-    if (model == 0) {
-      for (int c = 0; c < n_cell; ++c) {
-        List x = cg[c];
-        TrialSingleCell cs;
-        cs.e_haz = list_vec(x, "e_haz");
-        cs.e_fin = list_vec(x, "e_fin");
-        cs.e_cum = list_vec(x, "e_cum");
-        cs.dist  = as<int>(x["dist"]);
-        cs.shape = as<double>(x["shape"]);
-        cs.scale = as<double>(x["scale"]);
-        cs.d_haz = list_vec(x, "d_haz");
-        cs.d_fin = list_vec(x, "d_fin");
-        cs.d_cum = list_vec(x, "d_cum");
-        sp.single[g].push_back(cs);
-      }
-    } else {
-      sp.id[g] = unpack_cells(cg);
-    }
   }
+  read_cells(cells, model, n_cell, sp.single, sp.id);
+  read_stages(stages, nsim, model, n_cell, sp.stages);
+  const bool staged = !sp.stages.empty();
 
   // The seed is a whole number within 2^53 (checked in R); a negative seed
   // is taken in two's complement.
   const std::uint64_t seed64 = (std::uint64_t) (std::int64_t) seed;
   const std::uint64_t stream64 = (std::uint64_t) stream;
 
+  // Without stages every trial has N rows, and nsim * N fits in an int
+  // (check_output_size() in R); with stages the trials are generated first
+  // and the rows counted.
   const int N = sp.n_total;
-  // nsim * N fits in an int (check_output_size() in R).
-  const int total = nsim * N;
   const int n_fac = level_table.ncol();
+  std::vector<TrialOut> kept;
+  long long rows = (long long) nsim * N;
+  if (staged) {
+    kept.resize(nsim);
+    rows = 0;
+    for (int s = 0; s < nsim; ++s) {
+      if ((s & 255) == 0) Rcpp::checkUserInterrupt();
+      const int code = trial_generate(sp, seed64, stream64, s, kept[s]);
+      if (code != 0) {
+        Rcpp::stop("In simulated trial " + std::to_string(s + 1) +
+                   ", stage " + std::to_string(kept[s].err_stage) + " " +
+                   stage_error(code));
+      }
+      rows += (long long) kept[s].group.size();
+    }
+    if (rows > 2147483647LL) {
+      Rcpp::stop("The data would have more than 2147483647 rows; reduce "
+                 "'nsim' and simulate in batches");
+    }
+  }
+  const int total = (int) rows;
 
-  IntegerVector sim_col(total), grp_col(total);
+  IntegerVector sim_col(total), grp_col(total), stg_col(staged ? total : 0);
   NumericVector acc_col(total);
   std::vector<IntegerVector> sub_store(n_fac);
   for (int f = 0; f < n_fac; ++f) sub_store[f] = IntegerVector(total);
@@ -125,15 +219,20 @@ DataFrame simdata_core_trial(
                 e1t(tid), e2t(tid), e1c(tid), e2c(tid), st(tid);
   IntegerVector e1e(tid), e2e(tid), inter(tid), sw(tid);
 
-  TrialOut o;
+  TrialOut work;
+  int base = 0;
   for (int s = 0; s < nsim; ++s) {
-    if ((s & 255) == 0) Rcpp::checkUserInterrupt();
-    trial_generate(sp, seed64, stream64, s, o);
-    const int base = s * N;
-    for (int r = 0; r < N; ++r) {
+    if (!staged) {
+      if ((s & 255) == 0) Rcpp::checkUserInterrupt();
+      trial_generate(sp, seed64, stream64, s, work);
+    }
+    const TrialOut& o = staged ? kept[s] : work;
+    const int n_rows = (int) o.group.size();
+    for (int r = 0; r < n_rows; ++r) {
       const int i = base + r;
       sim_col[i] = s + 1;
       grp_col[i] = o.group[r] + 1;
+      if (staged) stg_col[i] = o.stage[r];
       acc_col[i] = o.acc[r];
       for (int f = 0; f < n_fac; ++f)
         sub_store[f][i] = level_table(o.cell[r], f);
@@ -158,6 +257,8 @@ DataFrame simdata_core_trial(
         st[i]    = o.st[r];
       }
     }
+    base += n_rows;
+    if (staged) kept[s] = TrialOut();   // the copy is in the columns
   }
 
   List cols;
@@ -187,5 +288,6 @@ DataFrame simdata_core_trial(
     cols["switched"]         = sw;
     cols["switch_time"]      = st;
   }
+  if (staged) cols["stage"] = stg_col;
   return DataFrame(cols);
 }

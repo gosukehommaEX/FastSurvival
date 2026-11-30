@@ -333,8 +333,8 @@ simdata_core_id_sub <- function(nsim, n_grp, a_time, acc_counts_c, acc_counts_t,
     .Call(`_FastSurvival_simdata_core_id_sub`, nsim, n_grp, a_time, acc_counts_c, acc_counts_t, spec_c, spec_t, has_dropout, cum_prev_c, cum_prev_t, level_table_c, level_table_t, sub_names, fixed_alloc, fixed_counts_c, fixed_counts_t, has_d1, switch_start)
 }
 
-simdata_core_trial <- function(nsim, n_grp, a_time, acc_cum, alloc_method, cum_alloc, n_cell, cum_prev, cell_prob, fixed_alloc, level_table, sub_names, model, cells, has_dropout, has_d1, switch_start, seed, stream) {
-    .Call(`_FastSurvival_simdata_core_trial`, nsim, n_grp, a_time, acc_cum, alloc_method, cum_alloc, n_cell, cum_prev, cell_prob, fixed_alloc, level_table, sub_names, model, cells, has_dropout, has_d1, switch_start, seed, stream)
+simdata_core_trial <- function(nsim, n_grp, a_time, acc_cum, alloc_method, cum_alloc, n_cell, cum_prev, cell_prob, fixed_alloc, level_table, sub_names, model, cells, has_dropout, has_d1, switch_start, seed, stream, stages) {
+    .Call(`_FastSurvival_simdata_core_trial`, nsim, n_grp, a_time, acc_cum, alloc_method, cum_alloc, n_cell, cum_prev, cell_prob, fixed_alloc, level_table, sub_names, model, cells, has_dropout, has_d1, switch_start, seed, stream, stages)
 }
 
 #' Core stratified log-rank computation on stratum-blocked sorted vectors

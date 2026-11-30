@@ -345,7 +345,8 @@
 #'   other paths.
 #' @param alloc.method Allocation to the groups in the generation in one
 #'   enrollment stream: \code{"permuted"} (default; the group sizes are fixed
-#'   and put in a random order in every simulated trial) or \code{"simple"}
+#'   and given to the patients in the order of a random key of each patient,
+#'   a random order in every simulated trial) or \code{"simple"}
 #'   (simple randomization with probabilities proportional to the group
 #'   sizes, so that the group sizes vary between the simulated trials).
 #'
@@ -416,13 +417,18 @@
 #' \code{a.prop}) and \eqn{u_k} is uniform, so that the accrual follows the
 #' same expected curve as in the other paths. The groups are allocated by
 #' \code{alloc.method}, and the subgroup cells are drawn from the prevalence
-#' or, with \code{fixed.alloc}, given in fixed numbers in a random order
-#' within each group. The rows of a simulated trial are in the order of the
-#' groups and, within a group, of enrollment.
+#' or, with \code{fixed.alloc}, given in fixed numbers within each group.
+#' Fixed numbers (the group sizes with \code{alloc.method = "permuted"}, and
+#' the subgroup counts with \code{fixed.alloc}) are given in the order of a
+#' random key of each patient: the \code{n[1]} patients with the smallest keys
+#' form the first group, the next \code{n[2]} the second, and so on, so that a
+#' group size larger by one changes the group of at most one of the other
+#' patients. The rows of a simulated trial are in the order of the groups and,
+#' within a group, of enrollment.
 #'
 #' The random numbers do not come from the \code{dqrng} stream of the
-#' session: every simulated trial has generators of its own (Xoroshiro128++,
-#' the default generator of \code{dqrng}), whose states are made from
+#' session: every simulated trial has a generator of its own (Xoroshiro128++,
+#' the default generator of \code{dqrng}), whose state is made from
 #' \code{seed}, \code{stream}, and the number of the simulated trial by
 #' splitmix64, so that a simulated trial gets the same data whatever the
 #' value of \code{nsim}. Every patient receives the same number of random

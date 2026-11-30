@@ -10,7 +10,14 @@ counts, the prevalence differing between the groups in some), one to three
 accrual intervals, the single endpoint (piecewise exponential, Weibull,
 lognormal, log-logistic) or the illness-death model with the switching
 rules, with or without dropout, the censoring of the first endpoint only,
-switching from a calendar time, negative seeds and positive streams.
+switching from a calendar time, negative seeds and positive streams; and, in
+about half of them, one or two stages that change the trials after an interim
+analysis (cutoffs per trial, some missing or not after the previous one,
+dropped and added groups, the three kinds of targets, allocation ratios, a
+new accrual rate, allowed subgroup cells, stopped follow-up, and new
+specifications of the event times). For every specification without stages it
+also writes spec_dir/noopNNN.txt, the same specification with a stage that
+changes nothing (see trial_noop_check.py).
 """
 import math
 import os
@@ -20,9 +27,10 @@ import sys
 from idsubject_cases import rand_pw, PIECES
 from trial_reference import trial, M64
 
-COLS_SINGLE = ["group", "cell", "acc", "surv", "dro", "tte", "evt", "cal"]
+COLS_SINGLE = ["group", "cell", "acc", "surv", "dro", "tte", "evt", "cal",
+               "stage"]
 COLS_ID = ["group", "cell", "acc", "e1s", "e2s", "dro", "d1", "e1t", "e1e",
-           "e2t", "e2e", "e1c", "e2c", "inter", "sw", "st"]
+           "e2t", "e2e", "e1c", "e2c", "inter", "sw", "st", "stage"]
 
 
 def pw_tokens(pw):
@@ -74,6 +82,16 @@ def random_spec(rng):
         "switch_start": 0.0 if rng.random() < 0.5 else rng.uniform(0.0, 30.0),
     }
     sp["cum_alloc"][-1] = 1.0
+    cells, any_pre = random_cells(rng, G, n_cell, model, True)
+    if any_pre:
+        sp["switch_start"] = 0.0       # not combined with h0s (as in R)
+    sp["cells"] = cells
+    if rng.random() < 0.5:
+        sp["stages"] = random_stages(rng, sp)
+    return sp
+
+
+def random_cells(rng, G, n_cell, model, pre_ok):
     cells = []
     any_pre = False
     for g in range(G):
@@ -86,7 +104,7 @@ def random_spec(rng):
                             "scale": rng.uniform(5.0, 30.0), "d": rand_pw(rng)})
             else:
                 cs = {p: rand_pw(rng) for p in PIECES}
-                cs["pre"] = rng.random() < 0.2
+                cs["pre"] = pre_ok and rng.random() < 0.2
                 any_pre = any_pre or cs["pre"]
                 cs["post"] = rng.random() < 0.5
                 cs["forward"] = rng.random() < 0.5
@@ -99,10 +117,131 @@ def random_spec(rng):
                 cs["d1"] = rand_pw(rng)
                 row.append(cs)
         cells.append(row)
-    if any_pre:
-        sp["switch_start"] = 0.0       # not combined with h0s (as in R)
-    sp["cells"] = cells
-    return sp
+    return cells, any_pre
+
+
+def random_prev(rng, n_cell):
+    p = [rng.uniform(0.2, 1.0) for _ in range(n_cell)]
+    q = [x / sum(p) for x in p]
+    cp, acc = [], 0.0
+    for x in q:
+        acc += x
+        cp.append(acc)
+    return cp, q
+
+
+def random_stages(rng, sp):
+    stages = []
+    G, nsim, nc = len(sp["n_grp"]), sp["nsim"], sp["n_cell"]
+    a_end = sp["a_time"][-1]
+    N0 = sum(sp["n_grp"])
+    last = [None] * nsim
+    for s in range(rng.choice([1, 1, 2])):
+        Gs = min(G + (1 if rng.random() < 0.2 else 0), 5)
+        added = Gs > G
+        if added:
+            mode = 2 if sp["alloc_method"] == 0 else 1
+        else:
+            mode = rng.choice([0, 1, 2] if sp["alloc_method"] == 0 else [0, 1])
+        st = {"n_groups": Gs, "target_mode": mode, "cutoff": [], "arms": [],
+              "total": [], "n_arm": [], "alloc": [], "a_rate": [], "cells": [],
+              "stop": []}
+        for i in range(nsim):
+            if rng.random() < 0.2:
+                c = None
+            elif last[i] is None:
+                c = rng.uniform(0.0, 1.3 * a_end)
+            elif rng.random() < 0.05:
+                c = last[i] - rng.uniform(0.0, 1.0)     # not after: an error
+            else:
+                c = last[i] + rng.uniform(0.5, 10.0)
+            if c is not None and (last[i] is None or c > last[i]):
+                last[i] = c
+            arms = [1 if rng.random() < 0.7 else 0 for _ in range(Gs)]
+            if added:
+                arms[-1] = 1
+            if sum(arms) == 0:
+                arms[rng.randrange(Gs)] = 1
+            st["cutoff"].append(c)
+            st["arms"].append(arms)
+            st["total"].append(int(round(N0 * rng.uniform(0.5, 1.6))))
+            st["n_arm"].append([rng.randint(0, 50) for _ in range(Gs)])
+            if rng.random() < 0.5:
+                al = [float(x) for x in sp["n_grp"]] + \
+                    [10.0] * (Gs - len(sp["n_grp"]))
+            else:
+                al = [rng.uniform(0.5, 3.0) for _ in range(Gs)]
+            st["alloc"].append(al)
+            st["a_rate"].append(None if rng.random() < 0.5 else
+                                rng.uniform(0.5, 3.0) * N0 / a_end)
+            ok = [1] * nc if rng.random() < 0.5 else \
+                [1 if rng.random() < 0.7 else 0 for _ in range(nc)]
+            if sum(ok) == 0:
+                ok[rng.randrange(nc)] = 1
+            st["cells"].append(ok)
+            st["stop"].append([1 if rng.random() < 0.3 else 0 for _ in range(Gs)])
+        prev_cells = stages[-1]["cells_spec"] if stages else sp["cells"]
+        prev_cp = stages[-1]["cum_prev"] if stages else sp["cum_prev"]
+        prev_pr = stages[-1]["cell_prob"] if stages else sp["cell_prob"]
+        if rng.random() < 0.5 and not added:
+            st["cells_spec"] = prev_cells
+        else:
+            new, _ = random_cells(rng, Gs, nc, sp["model"],
+                                  sp["switch_start"] == 0.0 and
+                                  rng.random() < 0.5)
+            st["cells_spec"] = new
+        st["cum_prev"], st["cell_prob"] = list(prev_cp), list(prev_pr)
+        for g in range(len(prev_cp), Gs):
+            cp, q = random_prev(rng, nc)
+            st["cum_prev"].append(cp)
+            st["cell_prob"].append(q)
+        stages.append(st)
+        G = Gs
+    return stages
+
+
+def noop_stage(rng, sp):
+    """A stage that changes nothing: every group goes on as planned with the
+    same allocation, accrual, cells, and specifications."""
+    G, nsim, nc = len(sp["n_grp"]), sp["nsim"], sp["n_cell"]
+    a_end = sp["a_time"][-1]
+    st = {"n_groups": G, "target_mode": 0, "cutoff": [], "arms": [],
+          "total": [], "n_arm": [], "alloc": [], "a_rate": [], "cells": [],
+          "stop": [], "cells_spec": sp["cells"], "cum_prev": sp["cum_prev"],
+          "cell_prob": sp["cell_prob"]}
+    for i in range(nsim):
+        st["cutoff"].append(None if rng.random() < 0.2 else
+                            rng.uniform(0.0, 1.3 * a_end))
+        st["arms"].append([1] * G)
+        st["total"].append(0)
+        st["n_arm"].append([0] * G)
+        st["alloc"].append([float(x) for x in sp["n_grp"]])
+        st["a_rate"].append(None)
+        st["cells"].append([1] * nc)
+        st["stop"].append([0] * G)
+    return st
+
+
+def num(x):
+    return "nan" if x is None else repr(float(x))
+
+
+def cells_text(model, cells):
+    L = []
+    for row in cells:
+        for cs in row:
+            if model == 0:
+                t = pw_tokens(cs["e"]) + [str(cs["dist"]), repr(cs["shape"]),
+                                          repr(cs["scale"])] + pw_tokens(cs["d"])
+            else:
+                t = [str(int(cs["pre"])), str(int(cs["post"])), str(int(cs["forward"])),
+                     str(int(cs["same"])), str(int(cs["censor"])), repr(cs["aft"]),
+                     repr(cs["sw"])]
+                for p in PIECES:
+                    t += pw_tokens(cs[p])
+                t += pw_tokens(cs["d"]) + [str(int(cs["has_d1"]))] + pw_tokens(cs["d1"])
+            L.append(" ".join(t))
+    return L
 
 
 def spec_text(sp):
@@ -117,20 +256,38 @@ def spec_text(sp):
         L.append(" ".join([repr(x) for x in sp["cum_prev"][g]] +
                           [repr(x) for x in sp["cell_prob"][g]]))
     L.append("%d %d %r" % (sp["model"], int(sp["has_dropout"]), sp["switch_start"]))
-    for g in range(G):
-        for cs in sp["cells"][g]:
-            if sp["model"] == 0:
-                t = pw_tokens(cs["e"]) + [str(cs["dist"]), repr(cs["shape"]),
-                                          repr(cs["scale"])] + pw_tokens(cs["d"])
-            else:
-                t = [str(int(cs["pre"])), str(int(cs["post"])), str(int(cs["forward"])),
-                     str(int(cs["same"])), str(int(cs["censor"])), repr(cs["aft"]),
-                     repr(cs["sw"])]
-                for p in PIECES:
-                    t += pw_tokens(cs[p])
-                t += pw_tokens(cs["d"]) + [str(int(cs["has_d1"]))] + pw_tokens(cs["d1"])
-            L.append(" ".join(t))
+    L += cells_text(sp["model"], sp["cells"])
+    stages = sp.get("stages", [])
+    L.append(str(len(stages)))
+    for st in stages:
+        Gs = st["n_groups"]
+        L.append("%d %d" % (Gs, st["target_mode"]))
+        for i in range(sp["nsim"]):
+            L.append(" ".join([num(st["cutoff"][i])] +
+                              [str(x) for x in st["arms"][i]] +
+                              [str(st["total"][i])] +
+                              [str(x) for x in st["n_arm"][i]] +
+                              [repr(x) for x in st["alloc"][i]] +
+                              [num(st["a_rate"][i])] +
+                              [str(x) for x in st["cells"][i]] +
+                              [str(x) for x in st["stop"][i]]))
+        for g in range(Gs):
+            L.append(" ".join([repr(x) for x in st["cum_prev"][g]] +
+                              [repr(x) for x in st["cell_prob"][g]]))
+        L += cells_text(sp["model"], st["cells_spec"])
     return "\n".join(L) + "\n"
+
+
+def ref_text(sp, cols):
+    out = []
+    for s in range(sp["nsim"]):
+        rows = trial(sp, s)
+        if isinstance(rows, tuple):
+            out.append("error %d %d %d" % (s, rows[1], rows[2]))
+            continue
+        for r in rows:
+            out.append(" ".join([str(s)] + [repr(float(r[c])) for c in cols]))
+    return out
 
 
 def main():
@@ -138,16 +295,23 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     rng = random.Random(seed)
     n_rows = 0
+    n_stage = n_err = n_noop = 0
     for i in range(nspec):
         sp = random_spec(rng)
         open(os.path.join(out_dir, "spec%03d.txt" % i), "w").write(spec_text(sp))
         cols = COLS_SINGLE if sp["model"] == 0 else COLS_ID
+        lines = ref_text(sp, cols)
+        n_rows += sum(1 for x in lines if not x.startswith("error"))
+        n_err += sum(1 for x in lines if x.startswith("error"))
+        n_stage += 1 if sp.get("stages") else 0
         with open(os.path.join(out_dir, "ref%03d.txt" % i), "w") as f:
-            for s in range(sp["nsim"]):
-                for r in trial(sp, s):
-                    f.write(" ".join([str(s)] + [repr(float(r[c])) for c in cols]) + "\n")
-                    n_rows += 1
-    print("specifications %d, rows %d" % (nspec, n_rows))
+            f.write("".join(x + "\n" for x in lines))
+        if not sp.get("stages"):
+            sp2 = dict(sp, stages=[noop_stage(rng, sp)])
+            open(os.path.join(out_dir, "noop%03d.txt" % i), "w").write(spec_text(sp2))
+            n_noop += 1
+    print("specifications %d (with stages %d, no-op copies %d), rows %d, "
+          "trials with an error %d" % (nspec, n_stage, n_noop, n_rows, n_err))
 
 
 if __name__ == "__main__":
