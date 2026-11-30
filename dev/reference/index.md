@@ -90,13 +90,16 @@ moments of the statistics estimated from simulated trials.
 
 ## Multiple testing
 
-Graphical multiple testing procedures with group sequential tests,
-applied to simulated trials.
+Graphical multiple testing procedures with group sequential tests, and
+closed combination tests of trials changed at interim looks, applied to
+simulated trials.
 
 - [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
   : Graph of a Graphical Multiple Testing Procedure
 - [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
   : Graphical Multiple Testing in Simulated Group Sequential Trials
+- [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
+  : Closed Combination Test of Simulated Adaptive Trials
 
 ## Design and visualization
 
@@ -122,6 +125,8 @@ Display methods for the returned S3 objects.
   : Print an ahr_fast object
 - [`print(`*`<ahsw_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.ahsw_fast.md)
   : Print Method for ahsw_fast Objects
+- [`print(`*`<combtest_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.combtest_fast.md)
+  : Print the Results of a Closed Combination Test
 - [`print(`*`<coxph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.coxph_fast.md)
   : Print Method for coxph_fast Objects
 - [`print(`*`<graph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.graph_fast.md)

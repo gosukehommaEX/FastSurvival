@@ -193,6 +193,11 @@ Multiple testing:
   The graphical procedure with group sequential tests applied to every
   simulated trial.
 
+- [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md):
+
+  Closed combination test of simulated trials with changes at the
+  interim looks.
+
 Visualization:
 
 - [`gen_scenario_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gen_scenario_fast.md):

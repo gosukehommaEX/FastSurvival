@@ -73,6 +73,7 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 |----|----|
 | [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md) | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases). |
 | [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md) | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses. |
+| [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md) | Closed combination test of every simulated trial with changes at the interim looks: inverse normal combination of the stage-wise increments of the log-rank statistics with weights fixed in advance, intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and hypotheses dropped at interim looks; or the combined statistics of each hypothesis for [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md). |
 
 ### Visualization
 

@@ -205,13 +205,16 @@ at the cutoffs of
 [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md).
 Changes that depend on the interim data can inflate the type I error of
 the conventional tests of the final analysis; such designs need tests
-that take the changes into account.
+that take the changes into account, such as the closed combination tests
+of
+[`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md).
 
 ## See also
 
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
 [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md),
-[`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md)
+[`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md),
+[`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
 
 ## Examples
 

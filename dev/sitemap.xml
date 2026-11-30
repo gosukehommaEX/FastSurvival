@@ -27,6 +27,7 @@
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/as.data.frame.fastsurv.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/as.data.frame.kmcurve_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/combo_logrank_core.html</loc></url>
+<url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/cox_core.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/coxph_fast.html</loc></url>
@@ -52,6 +53,7 @@
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.simsummary_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.ahr_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.ahsw_fast.html</loc></url>
+<url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.combtest_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.coxph_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.graph_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.graphtest_fast.html</loc></url>
