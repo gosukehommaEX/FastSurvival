@@ -1,0 +1,13 @@
+Speed of the generation in one enrollment stream, adapt_fast() and combtest_fast()
+Run at: 2026-12-01 23:31 JST
+R version 4.6.1 (2026-06-24 ucrt); FastSurvival 2.0.0.9000 (loaded by pkgload::load_all()); Windows 11 x64 (build 26200)
+Elapsed seconds of 5 runs after one run that is not counted
+
+Call                                         median      min      max
+(a) simdata_fast(), paths of 2.0.0            0.270    0.140    0.940
+(a) simdata_fast(), adaptable = TRUE          0.340    0.220    0.640
+(b) adapt_fast(), total 400 to 600            0.300    0.250    0.520
+(c) combtest_fast(), bonferroni               0.160    0.140    0.530
+(c) combtest_fast(), simes                    0.160    0.130    0.200
+(c) combtest_fast(), sidak                    0.140    0.120    0.170
+(c) combtest_fast(), dunnett                  7.430    6.910    8.700

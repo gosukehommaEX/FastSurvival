@@ -123,6 +123,7 @@ Schoenfeld
 Shih
 Sidak
 Silverman
+Simes
 Springer
 Stata
 Therneau
@@ -218,6 +219,7 @@ simsummary
 simtrial
 splitmix
 struct
+subpopulation
 subsetting
 surv
 survAH
