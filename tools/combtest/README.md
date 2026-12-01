@@ -20,12 +20,14 @@ R code of the package.
 | File | Content |
 |------|---------|
 | `combtest_reference.py` | Independent reference: one trial at a time, the intersections enumerated with itertools, the Sidak p-value in exact rational arithmetic, the Dunnett probability by adaptive quadrature of the one-dimensional integral, and the rejection of a hypothesis checked look by look over all its intersections |
-| `test_expected.py` | Inputs and expected values of the tests (cases 1 to 6: three hypotheses with hypotheses dropped at looks 2 and 3 and the four intersection tests; missing statistics and no new events; stage-wise statistics given; Dunnett probabilities, also for thresholds far below zero; an intersection rejected at look 1 but not at look 2, and the truncation of a large statistic; Dunnett with stage-wise statistics far below zero) |
+| `test_expected.py` | Inputs and expected values of the tests (cases 1 to 7: three hypotheses with hypotheses dropped at looks 2 and 3 and the four intersection tests; missing statistics and no new events; stage-wise statistics given; Dunnett probabilities, also for thresholds far below zero; an intersection rejected at look 1 but not at look 2, and the truncation of a large statistic; Dunnett with stage-wise statistics far below zero; Dunnett probabilities with hypotheses that share an allocation ratio) |
 | `test_template.R`, `make_r_test.py` | Write `tests/testthat/test-combtest_fast.R` from the template and the output of `test_expected.py`, and read the values back from the written file (no value is copied by hand) |
 | `mutation_check.py` | Self-check: eleven changed copies of the reference, each with an error that an implementation could make, must change some of the expected values |
 | `rcode_copy.py`, `rcode_copy_check.py` | A line-by-line copy of the R code in Python (vectorized over the trials as in R), compared with the expected values, to check the logic of the R code before it could be run in R |
 | `dunnett_check.py` | Compares the one-dimensional integral of the Dunnett probabilities with the multivariate normal distribution function of scipy (a different method) and with the Gauss-Hermite rule of 128 points of the package |
-| `*_output.txt` | Outputs of the runs (2026-11-30; Python 3.13, numpy 2.5.3, scipy 1.18.1) |
+| `dunnett_p_all_rows.R` | Copy of `R/dot-dunnett_p.R` before the change for speed of 2026-12-02 (commit 15221ee; MD5 72a67f5f42893adf45fe9747a853feb3), which integrates every trial |
+| `dunnett_same_values.py`, `dunnett_same_values.R` | Check that the change for speed keeps the values: the code before and after the change on random inputs, bitwise in Python (with the column-by-column matrix-vector product of the reference BLAS) and by `identical()` in R, with self-checks, and `combtest_fast()` before and after the change in R (identical results and the time) |
+| `*_output.txt` | Outputs of the runs (2026-11-30 to 2026-12-02; Python 3.13, numpy 2.5.3, scipy 1.18.1); `dunnett_same_values_R_output.txt` is written by `dunnett_same_values.R` in R |
 
 Run from this folder:
 
@@ -35,6 +37,7 @@ python3 -B make_r_test.py ../../tests/testthat/test-combtest_fast.R
 python3 -B mutation_check.py > mutation_output.txt
 python3 -B dunnett_check.py > dunnett_check_output.txt
 python3 -B rcode_copy_check.py > rcode_copy_check_output.txt
+python3 -B dunnett_same_values.py > dunnett_same_values_output.txt
 ```
 
 Results (2026-11-30): every one of the eleven changed copies changes some
@@ -62,6 +65,39 @@ within 3.6e-15, the eleven changed copies still change some expected
 values, and `dunnett_check_output.txt` is unchanged. The code before the
 change fails the new tests: with weights that add up to less than 1 the
 probability at -9 and -40 is 0.9999999999999994, not 1.
+
+Change of 2026-12-02 (M4f): `combtest_fast()` with Dunnett intersections took
+7.4 s for 10000 trials, three hypotheses and two looks
+(`tools/timings/time_adapt_combtest_log.txt` of 2026-12-01), because
+`.dunnett_p()` integrated every trial, also those with one selected
+hypothesis, computed the matrix of `pnorm(log.p = TRUE)` for every
+hypothesis even when the allocation ratios are equal, and computed both
+`-expm1()` and `exp()` for every trial. It now integrates only the trials
+with another number of selected hypotheses than one, computes the matrix
+once for each distinct ratio (and drops it after its last hypothesis) but
+adds it for each hypothesis in their order as before, does not multiply by
+the selection when the hypothesis is selected in all these trials, and
+computes `-expm1()` only where it is used. Each trial gets the same
+arithmetic as before, so that the values do not change when the
+matrix-vector product sums each row in the same order whatever the other
+rows (the reference BLAS of R). `dunnett_same_values.py` finds the values
+before and after the change bitwise equal in 600 random cases (61202
+trials, ratios equal, two values, or all different, one to eight
+hypotheses, also trials without a selected hypothesis), finds a change of
+one unit in the last place and two changed copies of the new code, and
+shows the time in Python on the call of the timings: 1.20 s before and
+0.27 s after with three hypotheses, 6.90 s and 1.67 s with five, with the
+normal distribution function evaluated 25.6 and 5.1 million times (three
+hypotheses) and 163.8 and 33.3 million times (five). The new case 7 has
+Dunnett probabilities with hypotheses that share a ratio (hypothesis 1
+selected in every trial, and in 7b a hypothesis selected only in a trial
+with one selected hypothesis); the copy of the R code gives all the
+expected values of cases 1 to 7 within 3.6e-15 (cases 1 to 6 as before),
+and the eleven changed copies of the reference still change some expected
+values. In R, `dunnett_same_values.R` compares the code before and after
+the change by `identical()` on random inputs and `combtest_fast()` on the
+call of the timings, and times both
+(`dunnett_same_values_R_output.txt`).
 
 Findings in the source of rpact 5.0.0 that the package follows:
 

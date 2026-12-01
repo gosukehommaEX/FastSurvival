@@ -363,6 +363,33 @@ test_that("the Dunnett probabilities equal those of the reference", {
   expect_equal(sum(gh$w * gh$x^2), 1, tolerance = 1e-12)
 })
 
+test_that("Dunnett probabilities with a shared allocation ratio equal those of the reference", {
+  # hypotheses 1, 3 and 4 have the same allocation ratio, and hypothesis 1 is
+  # selected in every trial
+  lam <- c(0.7071067811865476, 0.816496580927726, 0.7071067811865476, 0.7071067811865476)
+  cc <- c(0.5, 1.2, 2.0, -0.3, 2.6, 3.3, 1.7, 4.2, -9.0, -2.5, 2.24, 5.0)
+  sel <- matrix(c(TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, FALSE, TRUE, FALSE,
+    TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, TRUE, TRUE, TRUE, FALSE,
+    FALSE, FALSE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE,
+    TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, TRUE), 12, 4, byrow = TRUE)
+  gh <- .gauss_hermite(128L)
+  p <- .dunnett_p(cc, lam, sel, gh)
+  pr <- c(0.58740133951735, 0.18485735525546246, 0.04144731766119543, 0.7765114740656559,
+    0.012431010551514375, 0.0013931266845290157, 0.04456546275854304, 3.9299673795224325e-05,
+    1.0000000000000002, 0.999330635252474, 0.04028026232753011, 5.72478435115122e-07)
+  expect_lt(max(abs(p - pr)), 1e-12)
+  expect_identical(p[cc < -8], 1)
+  # hypothesis 4 is selected only in a trial with one selected hypothesis
+  cb <- c(1.0, 1.5, 0.2, 2.8, -1.2, 2.0)
+  sb <- matrix(c(FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, TRUE, FALSE,
+    TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, FALSE),
+    6, 4, byrow = TRUE)
+  pb <- .dunnett_p(cb, lam, sb, gh)
+  pr <- c(0.15865525393145707, 0.11190214980219274, 0.5695239026518737, 0.006960055475397591,
+    0.9604546462025225, 0.022750131948179195)
+  expect_lt(max(abs(pb - pr)), 1e-12)
+})
+
 test_that("combined statistics equal the cumulative statistics at the planned events", {
   z <- rbind(c(1.2, 2.0, 2.4), c(-0.3, 0.8, 1.9))
   d <- matrix(c(100, 180, 300), 2, 3, byrow = TRUE)

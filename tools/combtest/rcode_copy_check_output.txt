@@ -24,3 +24,5 @@ case5.bonferroni.look: NA pattern same True, max abs diff 0.000e+00 OK
 case5.bonferroni.z: NA pattern same True, max abs diff 0.000e+00 OK
 case6.dunnett.look: NA pattern same True, max abs diff 0.000e+00 OK
 case6.dunnett.z: NA pattern same True, max abs diff 3.553e-15 OK
+case7.p: NA pattern same True, max abs diff 3.331e-16 OK
+case7b.p: NA pattern same True, max abs diff 2.220e-16 OK

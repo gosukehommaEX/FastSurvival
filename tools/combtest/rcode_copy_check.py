@@ -78,3 +78,9 @@ for j in range(m):
 rej, dp, dz, st, nm = R.combtest(z, None, [1.0, 1.0], [2.9, 2.0], np.ones((nsim, m, K), bool), "dunnett", increments=False)
 cmp("case6.dunnett.look", np.where(rej > 0, rej, np.nan), L["case6.dunnett.look"], 0)
 cmp("case6.dunnett.z", dz, L["case6.dunnett.z"], 1e-12)
+# case 7
+lam = np.array(L["case7.lambda"]); gh = R.gauss_hermite(128)
+c = np.array(L["case7.c"]); s7 = np.array(L["case7.selected"], bool).reshape(-1, 4)
+cmp("case7.p", R.dunnett_p(c, lam, s7, gh), L["case7.p"], 1e-11)
+c = np.array(L["case7b.c"]); s7 = np.array(L["case7b.selected"], bool).reshape(-1, 4)
+cmp("case7b.p", R.dunnett_p(c, lam, s7, gh), L["case7b.p"], 1e-11)

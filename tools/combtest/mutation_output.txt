@@ -8,6 +8,6 @@ M6 Dunnett correlation from the share of the control: differing values 57
 M7 selection ignored: all hypotheses tested at every look: differing values 406
 M8 no truncation of the normal quantile (large statistics): differing values 4
 M9 p-value 1 gives the statistic -QMAX only through the truncation of isf: differing values 9
-M10 an intersection without a selected hypothesis is tested with p = 1: differing values 1362, error ValueError('min() iterable argument is empty')
+M10 an intersection without a selected hypothesis is tested with p = 1: differing values 1474, error ValueError('min() iterable argument is empty')
 M11 a statistic that cannot be computed is missing (NaN) instead of 0: differing values 10
 all changed copies detected: True

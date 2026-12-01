@@ -16,22 +16,44 @@ def gauss_hermite(q):
     return vals, vecs[0, :] ** 2
 
 
+def matvec(a, w):
+    # R: as.vector(a %*% w); dunnett_same_values.py replaces it by the
+    # column-by-column sum of the reference BLAS dgemv
+    return a @ w
+
+
 def dunnett_p(c, lam, sel, gh):
     x, w = gh
-    n, q = len(c), len(x)
-    acc = np.zeros((n, q))
-    for j in range(len(lam)):
-        if not sel[:, j].any():
-            continue
-        s = math.sqrt(1 - lam[j] ** 2)
-        arg = (c[:, None] - lam[j] * x[None, :]) / s
-        acc = acc + sel[:, j][:, None] * stats.norm.logcdf(arg)
-    out = (-np.expm1(acc)) @ w
-    low = np.exp(acc) @ w
-    big = low < 0.5
-    out[big] = 1 - low[big]
     one = sel.sum(axis=1) == 1
+    out = np.zeros(len(c))
     out[one] = stats.norm.sf(c[one])
+    multi = ~one
+    if not multi.any():
+        return out
+    cm = c[multi]
+    sm = sel[multi, :]
+    n, q = len(cm), len(x)
+    hit = sm.sum(axis=0) > 0
+    ul = list(dict.fromkeys(lam[hit].tolist()))
+    idx = [ul.index(v) if v in ul else None for v in lam.tolist()]
+    last = [max(j for j in range(len(lam)) if hit[j] and idx[j] == u) for u in range(len(ul))]
+    lp = [None] * len(ul)
+    acc = np.zeros((n, q))
+    for j in np.nonzero(hit)[0]:
+        u = idx[j]
+        if lp[u] is None:
+            s = math.sqrt(1 - lam[j] ** 2)
+            arg = (cm[:, None] - lam[j] * x[None, :]) / s
+            lp[u] = stats.norm.logcdf(arg)
+        acc = acc + lp[u] if sm[:, j].all() else acc + sm[:, j][:, None] * lp[u]
+        if j == last[u]:
+            lp[u] = None
+    low = matvec(np.exp(acc), w)
+    big = low < 0.5
+    res = 1 - low
+    if not big.all():
+        res[~big] = matvec(-np.expm1(acc[~big, :]), w)
+    out[multi] = res
     return out
 
 

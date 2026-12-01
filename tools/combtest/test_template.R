@@ -180,6 +180,26 @@ test_that("the Dunnett probabilities equal those of the reference", {
   expect_equal(sum(gh$w * gh$x^2), 1, tolerance = 1e-12)
 })
 
+test_that("Dunnett probabilities with a shared allocation ratio equal those of the reference", {
+  # hypotheses 1, 3 and 4 have the same allocation ratio, and hypothesis 1 is
+  # selected in every trial
+  lam <- c(@@case7.lambda@@)
+  cc <- c(@@case7.c@@)
+  sel <- matrix(c(@@case7.selected@@), 12, 4, byrow = TRUE)
+  gh <- .gauss_hermite(128L)
+  p <- .dunnett_p(cc, lam, sel, gh)
+  pr <- c(@@case7.p@@)
+  expect_lt(max(abs(p - pr)), 1e-12)
+  expect_identical(p[cc < -8], 1)
+  # hypothesis 4 is selected only in a trial with one selected hypothesis
+  cb <- c(@@case7b.c@@)
+  sb <- matrix(c(@@case7b.selected@@),
+    6, 4, byrow = TRUE)
+  pb <- .dunnett_p(cb, lam, sb, gh)
+  pr <- c(@@case7b.p@@)
+  expect_lt(max(abs(pb - pr)), 1e-12)
+})
+
 test_that("combined statistics equal the cumulative statistics at the planned events", {
   z <- rbind(c(1.2, 2.0, 2.4), c(-0.3, 0.8, 1.9))
   d <- matrix(c(100, 180, 300), 2, 3, byrow = TRUE)

@@ -1,0 +1,20 @@
+Random cases: 600 (61202 trials, 400 of them without a selected hypothesis)
+  ratios equal: bitwise equal in 200 of 200 cases
+  ratios two: bitwise equal in 200 of 200 cases
+  ratios different: bitwise equal in 200 of 200 cases
+  with the matrix product of numpy: largest absolute difference 1.110e-16
+Self-checks:
+  a change of one unit in the last place is found: True
+  changed copy 1 (ratios added in another order) differs in 135 cases
+  changed copy 2 (first ratio for all hypotheses) differs in 326 cases
+RESULT: PASS
+
+Speed in Python (numpy matrix product): closed test with Dunnett intersections,
+10000 trials, two looks, the hypothesis with the largest statistic at look 1
+selected for look 2, equal allocation ratios (minimum and median of 3 runs)
+  3 hypotheses, before:   1.20 s (median 1.22), normal distribution function 25,600,000
+  3 hypotheses, after :   0.27 s (median 0.27), normal distribution function 5,120,000
+    same rejections: True; largest difference of the p-values 1.4e-17
+  5 hypotheses, before:   6.90 s (median 7.01), normal distribution function 163,840,000
+  5 hypotheses, after :   1.67 s (median 1.74), normal distribution function 33,280,000
+    same rejections: True; largest difference of the p-values 5.6e-17

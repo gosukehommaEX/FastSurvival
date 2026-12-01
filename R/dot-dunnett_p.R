@@ -20,6 +20,18 @@
 #' inst/validation/validate_adapt.R). With one selected hypothesis the
 #' probability is \code{pnorm(c, lower.tail = FALSE)}.
 #'
+#' To save time, only the trials with another number of selected hypotheses
+#' than one are integrated, the matrix of \code{pnorm(log.p = TRUE)} is
+#' computed once for each distinct value of \code{lambda} (and dropped after
+#' its last hypothesis) but added for each hypothesis in their order as
+#' before, the factor \code{sel[, j]} is not multiplied when the hypothesis
+#' is selected in all these trials, and \code{-expm1()} is computed only for
+#' the trials whose probability is computed from it. Each trial thus gets
+#' the same arithmetic as when every term is computed for every trial, and
+#' the values do not change (with a matrix-vector product that sums each
+#' row in the same order whatever the other rows, as the reference BLAS of
+#' R; tools/combtest/dunnett_same_values.py and dunnett_same_values.R).
+#'
 #' @param c Thresholds, one per simulated trial.
 #' @param lambda Factors of the correlations, one per hypothesis (below 1).
 #' @param sel Logical matrix with one row per simulated trial and one column
@@ -29,22 +41,42 @@
 #' @return The probabilities, one per simulated trial.
 #' @noRd
 .dunnett_p <- function(c, lambda, sel, gh) {
-  n <- length(c)
-  q <- length(gh$x)
-  acc <- matrix(0, n, q)
-  for (j in seq_along(lambda)) {
-    if (!any(sel[, j])) {
-      next
-    }
-    s <- sqrt(1 - lambda[j]^2)
-    arg <- (matrix(c, n, q) - matrix(lambda[j] * gh$x, n, q, byrow = TRUE)) / s
-    acc <- acc + sel[, j] * stats::pnorm(arg, log.p = TRUE)
+  one <- rowSums(sel) == 1L
+  out <- numeric(length(c))
+  out[one] <- stats::pnorm(c[one], lower.tail = FALSE)
+  multi <- !one
+  if (!any(multi)) {
+    return(out)
   }
-  out <- as.vector(-expm1(acc) %*% gh$w)
+  cm <- c[multi]
+  sm <- sel[multi, , drop = FALSE]
+  n <- length(cm)
+  q <- length(gh$x)
+  hit <- colSums(sm) > 0L
+  ul <- unique(lambda[hit])
+  id <- match(lambda, ul)
+  last <- vapply(seq_along(ul), function(u) max(which(hit & id == u)), integer(1))
+  lp <- vector("list", length(ul))
+  acc <- matrix(0, n, q)
+  for (j in which(hit)) {
+    u <- id[j]
+    if (is.null(lp[[u]])) {
+      s <- sqrt(1 - lambda[j]^2)
+      arg <- (cm - rep(lambda[j] * gh$x, each = n)) / s
+      dim(arg) <- c(n, q)
+      lp[[u]] <- stats::pnorm(arg, log.p = TRUE)
+    }
+    acc <- if (all(sm[, j])) acc + lp[[u]] else acc + sm[, j] * lp[[u]]
+    if (j == last[u]) {
+      lp[u] <- list(NULL)
+    }
+  }
   low <- as.vector(exp(acc) %*% gh$w)
   big <- low < 0.5
-  out[big] <- 1 - low[big]
-  one <- rowSums(sel) == 1L
-  out[one] <- stats::pnorm(c[one], lower.tail = FALSE)
+  res <- 1 - low
+  if (!all(big)) {
+    res[!big] <- as.vector(-expm1(acc[!big, , drop = FALSE]) %*% gh$w)
+  }
+  out[multi] <- res
   out
 }

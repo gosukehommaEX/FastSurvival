@@ -197,3 +197,24 @@ for t in range(2):
     zs.extend([d[4] for d in det])
 put("case6.dunnett.look", looks)
 put("case6.dunnett.z", zs)
+
+# Case 7: Dunnett probabilities when hypotheses share an allocation ratio
+# (1, 2, 1, 1: hypotheses 1, 3 and 4 have the same lambda), with hypothesis 1
+# selected in every trial; in 7b hypothesis 4 is selected only in a trial
+# with one selected hypothesis
+r7 = [1.0, 2.0, 1.0, 1.0]
+lam7 = [math.sqrt(x / (1 + x)) for x in r7]
+c7 = [0.5, 1.2, 2.0, -0.3, 2.6, 3.3, 1.7, 4.2, -9.0, -2.5, 2.24, 5.0]
+sel7 = [[1, 1, 1, 1], [1, 1, 0, 0], [1, 0, 1, 0], [1, 0, 0, 1], [1, 1, 1, 0], [1, 0, 1, 1],
+        [1, 0, 0, 0], [1, 1, 0, 1], [1, 1, 1, 1], [1, 0, 1, 0], [1, 1, 1, 1], [1, 0, 0, 1]]
+c7b = [1.0, 1.5, 0.2, 2.8, -1.2, 2.0]
+sel7b = [[0, 0, 0, 1], [1, 1, 0, 0], [0, 1, 1, 0], [1, 1, 1, 0], [1, 0, 1, 0], [0, 1, 0, 0]]
+put("case7.lambda", lam7)
+put("case7.c", c7)
+put("case7.selected", [v == 1 for row in sel7 for v in row])
+put("case7.p", [ref.dunnett_upper(c, [lam7[i] for i in range(4) if s[i] == 1])
+                for c, s in zip(c7, sel7)])
+put("case7b.c", c7b)
+put("case7b.selected", [v == 1 for row in sel7b for v in row])
+put("case7b.p", [ref.dunnett_upper(c, [lam7[i] for i in range(4) if s[i] == 1])
+                 for c, s in zip(c7b, sel7b)])

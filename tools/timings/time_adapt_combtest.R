@@ -16,7 +16,9 @@
 #     to 600 at the cutoff of the 150th event (cutoff_fast() is not timed);
 # (c) combtest_fast(), 10000 trials, three hypotheses, two looks, the
 #     hypothesis with the largest statistic at look 1 selected, the bounds of
-#     gsbound_fast(c(0.5, 1)), each intersection test.
+#     gsbound_fast(c(0.5, 1)), each intersection test;
+# (d) as (c) with five hypotheses and Dunnett intersections (the number of
+#     intersections of two or more hypotheses grows as 2^m - 1 - m).
 
 if (!"FastSurvival" %in% loadedNamespaces()) library(FastSurvival)
 out_dir <- file.path("tools", "timings")
@@ -67,6 +69,16 @@ for (test in c("bonferroni", "simes", "sidak", "dunnett")) {
     combtest_fast(dat_c, bounds = b_c, selected = keep_c, intersection = test)
   })
 }
+
+# (d) Closed combination test with five hypotheses and Dunnett intersections
+dat_d <- list(H1 = make_h(0), H2 = make_h(0.075), H3 = make_h(0.15), H4 = make_h(0.225),
+              H5 = make_h(0.3))
+z_look1_d <- vapply(dat_d, function(x) -x$logrank.z[x$look == 1L], numeric(nsim_c))
+keep_d <- matrix(FALSE, nsim_c, 5L, dimnames = list(NULL, names(dat_d)))
+keep_d[cbind(seq_len(nsim_c), max.col(z_look1_d, ties.method = "first"))] <- TRUE
+res[["(d) combtest_fast(), dunnett, 5 hypotheses"]] <- time_it(function() {
+  combtest_fast(dat_d, bounds = b_c, selected = keep_d, intersection = "dunnett")
+})
 
 dev <- isTRUE(tryCatch(pkgload::is_dev_package("FastSurvival"), error = function(e) FALSE))
 lines <- c(

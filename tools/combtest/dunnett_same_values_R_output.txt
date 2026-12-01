@@ -1,0 +1,23 @@
+Check that the change of .dunnett_p() for speed keeps the values (M4f)
+Run at: 2026-12-02 00:47 JST
+R version 4.6.1 (2026-06-24 ucrt); FastSurvival 2.0.0.9000; BLAS 
+
+dunnett_p_all_rows.R: MD5 72a67f5f42893adf45fe9747a853feb3 (expected 72a67f5f42893adf45fe9747a853feb3): OK
+Random cases: 600 (61067 trials, 343 of them without a selected hypothesis)
+  ratios equal: identical in 200 of 200 cases
+  ratios two: identical in 200 of 200 cases
+  ratios different: identical in 200 of 200 cases
+Self-checks:
+  a change of one unit in the last place is found: TRUE
+  changed copy 1 (ratios added in another order) differs in 137 cases
+  changed copy 2 (first ratio for all hypotheses) differs in 314 cases
+
+combtest_fast() before and after the change (10000 trials, 3 hypotheses, 2 looks):
+  alloc = c(1), details = TRUE: identical results TRUE (rejections of H1, H2, H3: 0.0063, 0.0881, 0.5163)
+  alloc = c(1, 2, 1), details = TRUE: identical results TRUE (rejections of H1, H2, H3: 0.0064, 0.0896, 0.5199)
+  elapsed seconds of 3 alternate runs (alloc = 1, details = FALSE):
+    before: median 8.56, min 7.50, max 11.04
+    after:  median 2.52, min 1.58, max 3.28
+    ratio of the medians: 3.4
+
+RESULT: PASS
