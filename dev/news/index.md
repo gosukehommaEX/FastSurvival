@@ -124,6 +124,23 @@
   [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md).
   The decisions are checked against an independent implementation in
   Python in `tools/combtest/` of the development repository.
+- `inst/validation/validate_adapt.R` compares trials with three arms and
+  a shared control in which the best arm is selected at an interim
+  analysis, simulated with
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
+  [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md),
+  [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md)
+  and
+  [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md),
+  with `getSimulationMultiArmSurvival()` of rpact; compares the closed
+  tests of
+  [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
+  with `getClosedCombinationTestResults()` of rpact; checks the type I
+  error rate of the combination test after changes of the number of
+  events and of the sample size at an interim analysis and after the
+  selection of an arm; and checks the patients generated after the
+  cutoff by
+  [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md).
 - [`pairwise_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)
   has the argument `cutoff.by`: with `"each"` and `event.looks`, every
   contrast is analyzed at the events of its own two arms instead of at
