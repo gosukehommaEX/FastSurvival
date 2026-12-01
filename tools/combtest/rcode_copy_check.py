@@ -71,3 +71,10 @@ for j in range(m):
 rej, dp, dz, st, nm = R.combtest(z, None, [1.0, 1.0], [2.9, 3.65], np.ones((nsim, m, K), bool), "bonferroni", increments=False)
 cmp("case5.bonferroni.look", np.where(rej > 0, rej, np.nan), L["case5.bonferroni.look"], 0)
 cmp("case5.bonferroni.z", dz, L["case5.bonferroni.z"], 1e-12)
+# case 6
+z = np.zeros((nsim, m, K))
+for j in range(m):
+    z[:, j, :] = arr(L[f"case6.H{j+1}.z"], nsim, K)
+rej, dp, dz, st, nm = R.combtest(z, None, [1.0, 1.0], [2.9, 2.0], np.ones((nsim, m, K), bool), "dunnett", increments=False)
+cmp("case6.dunnett.look", np.where(rej > 0, rej, np.nan), L["case6.dunnett.look"], 0)
+cmp("case6.dunnett.z", dz, L["case6.dunnett.z"], 1e-12)

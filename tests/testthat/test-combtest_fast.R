@@ -326,19 +326,38 @@ test_that("combtest_fast takes the statistics of the looks as stage-wise statist
   i12 <- r5$intersections[r5$intersections$intersection == "H1,H2" & r5$intersections$sim == 1, ]
   expect_lt(i12$z[2L], 3.65)
   expect_identical(i12$rejected, c(TRUE, TRUE))
+  # case 6: Dunnett with stage-wise statistics far below zero, whose
+  # intersection statistics are the truncation and not NaN
+  y1 <- matrix(c(1.0, -40.0, 2.0, -9.0), 2, 2, byrow = TRUE)
+  y2 <- matrix(c(0.5, -40.0, -30.0, -9.0), 2, 2, byrow = TRUE)
+  r6 <- combtest_fast(list(H1 = ct_data(y1), H2 = ct_data(y2)), bounds = c(2.9, 2.0),
+                      weights = c(1, 1), intersection = "dunnett", increments = FALSE,
+                      details = TRUE)
+  # no rejection: every look is NA (integer)
+  expect_identical(r6$decisions$look, as.integer(c(NA, NA, NA, NA)))
+  expect_false(any(r6$decisions$rejected))
+  zr <- c(1.0, -14.335496491029138, 0.5000000000000001, -14.689049881622411,
+    0.6594718352556813, -14.576286265504857, 2.000000000000001, -13.62838970984259,
+    -21.273453560965322, -30.08520654443137, 1.7341321665108471, -13.816386657802147)
+  expect_true(all(is.finite(r6$intersections$z)))
+  expect_lt(max(abs(r6$intersections$z - zr)), 1e-12)
 })
 
 test_that("the Dunnett probabilities equal those of the reference", {
   lam <- c(0.7071067811865476, 0.816496580927726, 0.5773502691896257, 0.8660254037844386)
-  cc <- c(-1.0, 0.0, 0.7, 1.5, 1.96, 2.4, 3.1, 4.0, 5.5)
+  cc <- c(-1.0, 0.0, 0.7, 1.5, 1.96, 2.4, 3.1, 4.0, 5.5, -9.0, -40.0)
   sel <- matrix(c(TRUE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, FALSE, TRUE,
     FALSE, FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, TRUE,
-    TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE), 9, 4, byrow = TRUE)
+    TRUE, TRUE, TRUE, FALSE, FALSE, TRUE, TRUE, TRUE, TRUE, FALSE, TRUE, TRUE, TRUE, TRUE,
+    FALSE, TRUE, TRUE, FALSE), 11, 4, byrow = TRUE)
   p <- .dunnett_p(cc, lam, sel, .gauss_hermite(128L))
   pr <- c(0.9747232507306673, 0.6830698817996926, 0.33850457892060626, 0.06680720126885807,
     0.0441688224664045, 0.02098843500019887, 0.0034683643375572094, 6.209894148849315e-05,
-    5.688547980991857e-08)
+    5.688547980991857e-08, 1.0000000000000002, 1.0000000000000002)
   expect_lt(max(abs(p - pr)), 1e-12)
+  # thresholds far below zero: the probability is 1, not above it
+  expect_true(all(p <= 1))
+  expect_identical(p[cc < -8], c(1, 1))
   gh <- .gauss_hermite(128L)
   expect_equal(sum(gh$w), 1, tolerance = 1e-14)
   expect_equal(sum(gh$w * gh$x^2), 1, tolerance = 1e-12)

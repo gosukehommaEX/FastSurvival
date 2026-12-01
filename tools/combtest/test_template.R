@@ -150,15 +150,31 @@ test_that("combtest_fast takes the statistics of the looks as stage-wise statist
   i12 <- r5$intersections[r5$intersections$intersection == "H1,H2" & r5$intersections$sim == 1, ]
   expect_lt(i12$z[2L], 3.65)
   expect_identical(i12$rejected, c(TRUE, TRUE))
+  # case 6: Dunnett with stage-wise statistics far below zero, whose
+  # intersection statistics are the truncation and not NaN
+  y1 <- matrix(c(@@case6.H1.z@@), 2, 2, byrow = TRUE)
+  y2 <- matrix(c(@@case6.H2.z@@), 2, 2, byrow = TRUE)
+  r6 <- combtest_fast(list(H1 = ct_data(y1), H2 = ct_data(y2)), bounds = c(2.9, 2.0),
+                      weights = c(1, 1), intersection = "dunnett", increments = FALSE,
+                      details = TRUE)
+  # no rejection: every look is NA (integer)
+  expect_identical(r6$decisions$look, as.integer(c(@@case6.dunnett.look:int@@)))
+  expect_false(any(r6$decisions$rejected))
+  zr <- c(@@case6.dunnett.z@@)
+  expect_true(all(is.finite(r6$intersections$z)))
+  expect_lt(max(abs(r6$intersections$z - zr)), 1e-12)
 })
 
 test_that("the Dunnett probabilities equal those of the reference", {
   lam <- c(@@case4.lambda@@)
   cc <- c(@@case4.c@@)
-  sel <- matrix(c(@@case4.selected@@), 9, 4, byrow = TRUE)
+  sel <- matrix(c(@@case4.selected@@), 11, 4, byrow = TRUE)
   p <- .dunnett_p(cc, lam, sel, .gauss_hermite(128L))
   pr <- c(@@case4.p@@)
   expect_lt(max(abs(p - pr)), 1e-12)
+  # thresholds far below zero: the probability is 1, not above it
+  expect_true(all(p <= 1))
+  expect_identical(p[cc < -8], c(1, 1))
   gh <- .gauss_hermite(128L)
   expect_equal(sum(gh$w), 1, tolerance = 1e-14)
   expect_equal(sum(gh$w * gh$x^2), 1, tolerance = 1e-12)

@@ -1,0 +1,13 @@
+Bounds (Lan-DeMets O'Brien-Fleming, alpha 0.025, fractions 0.5 and 1): c1 = 2.9625880427, c2 = 1.9685956406; alpha spent at look 1: 1.525e-03
+Limit of part (c) with nsim = 100000: alpha + 4 SE = 0.02697 (SE 0.000494)
+
+c1. Two groups, 100 events at the interim analysis
+  combination test (weights sqrt(0.5), sqrt(0.5)), any rule: 0.025000
+  promising zone of rule P in z1: [1.2128, 1.8128]
+  pooled statistic, no change (200 events): 0.025000
+  pooled statistic, rule P: 0.024156 (-5.7 SE from the limit)
+  pooled statistic, rule I: 0.039592 (+25.6 SE from the limit)
+
+c2. Three arms and a control, selection of the best arm, global null hypothesis
+  selected arm alone, combination test: 0.05250 (Monte Carlo SE 0.00011; +51.7 SE from the limit)
+  selected arm alone, pooled statistic: 0.04848 (+43.6 SE from the limit)

@@ -20,7 +20,7 @@ R code of the package.
 | File | Content |
 |------|---------|
 | `combtest_reference.py` | Independent reference: one trial at a time, the intersections enumerated with itertools, the Sidak p-value in exact rational arithmetic, the Dunnett probability by adaptive quadrature of the one-dimensional integral, and the rejection of a hypothesis checked look by look over all its intersections |
-| `test_expected.py` | Inputs and expected values of the tests (cases 1 to 5: three hypotheses with hypotheses dropped at looks 2 and 3 and the four intersection tests; missing statistics and no new events; stage-wise statistics given; Dunnett probabilities; an intersection rejected at look 1 but not at look 2, and the truncation of a large statistic) |
+| `test_expected.py` | Inputs and expected values of the tests (cases 1 to 6: three hypotheses with hypotheses dropped at looks 2 and 3 and the four intersection tests; missing statistics and no new events; stage-wise statistics given; Dunnett probabilities, also for thresholds far below zero; an intersection rejected at look 1 but not at look 2, and the truncation of a large statistic; Dunnett with stage-wise statistics far below zero) |
 | `test_template.R`, `make_r_test.py` | Write `tests/testthat/test-combtest_fast.R` from the template and the output of `test_expected.py`, and read the values back from the written file (no value is copied by hand) |
 | `mutation_check.py` | Self-check: eleven changed copies of the reference, each with an error that an implementation could make, must change some of the expected values |
 | `rcode_copy.py`, `rcode_copy_check.py` | A line-by-line copy of the R code in Python (vectorized over the trials as in R), compared with the expected values, to check the logic of the R code before it could be run in R |
@@ -45,6 +45,23 @@ integration) and with the Gauss-Hermite rule of 128 points within 6.7e-16
 (`dunnett_check_output.txt`). Before R could be run, the line-by-line copy
 of the R code gave the expected values of all the cases within 3e-15
 (`rcode_copy_check_output.txt`).
+
+Change of 2026-12-01: part b of `inst/validation/validate_adapt.R` found
+combined statistics of `NaN` for Dunnett intersections whose largest
+stage-wise statistic was about -9. The probability was the sum of the
+complements over the Gauss-Hermite nodes, and the weights add up to 1 only
+up to rounding (in R slightly above 1, in numpy slightly below), so that
+the probability exceeded 1 and `qnorm()` returned `NaN`. `.dunnett_p()` now
+computes a probability above 0.5 as `1 - F` from the integral `F` of the
+product, which is exactly 1 for such thresholds on every platform; the
+line-by-line copy `rcode_copy.py` follows the change. Case 4 has the
+thresholds -9 and -40 (probability 1, not above it) and the new case 6 a
+Dunnett test with stage-wise statistics of -40 and -9 (finite statistics,
+the truncation). The copy of the R code gives all the expected values
+within 3.6e-15, the eleven changed copies still change some expected
+values, and `dunnett_check_output.txt` is unchanged. The code before the
+change fails the new tests: with weights that add up to less than 1 the
+probability at -9 and -40 is 0.9999999999999994, not 1.
 
 Findings in the source of rpact 5.0.0 that the package follows:
 

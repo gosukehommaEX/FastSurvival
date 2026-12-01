@@ -8,8 +8,8 @@ case1.sidak.look: NA pattern same True, max abs diff 0.000e+00 OK
 case1.sidak.p: NA pattern same True, max abs diff 2.776e-17 OK
 case1.sidak.z: NA pattern same True, max abs diff 2.220e-16 OK
 case1.dunnett.look: NA pattern same True, max abs diff 0.000e+00 OK
-case1.dunnett.p: NA pattern same True, max abs diff 7.772e-16 OK
-case1.dunnett.z: NA pattern same True, max abs diff 2.776e-15 OK
+case1.dunnett.p: NA pattern same True, max abs diff 2.776e-16 OK
+case1.dunnett.z: NA pattern same True, max abs diff 1.332e-15 OK
 case2.H1.stage_z: NA pattern same True, max abs diff 0.000e+00 OK
 case2.H1.comb_z: NA pattern same True, max abs diff 0.000e+00 OK
 case2.H2.stage_z: NA pattern same True, max abs diff 0.000e+00 OK
@@ -19,6 +19,8 @@ case2.bonferroni.look: NA pattern same True, max abs diff 0.000e+00 OK
 case2.bonferroni.z: NA pattern same True, max abs diff 0.000e+00 OK
 case3.simes.look: NA pattern same True, max abs diff 0.000e+00 OK
 case3.simes.z: NA pattern same True, max abs diff 0.000e+00 OK
-case4.p: NA pattern same True, max abs diff 6.661e-16 OK
+case4.p: NA pattern same True, max abs diff 2.220e-16 OK
 case5.bonferroni.look: NA pattern same True, max abs diff 0.000e+00 OK
 case5.bonferroni.z: NA pattern same True, max abs diff 0.000e+00 OK
+case6.dunnett.look: NA pattern same True, max abs diff 0.000e+00 OK
+case6.dunnett.z: NA pattern same True, max abs diff 3.553e-15 OK

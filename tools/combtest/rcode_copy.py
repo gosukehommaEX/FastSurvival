@@ -27,6 +27,9 @@ def dunnett_p(c, lam, sel, gh):
         arg = (c[:, None] - lam[j] * x[None, :]) / s
         acc = acc + sel[:, j][:, None] * stats.norm.logcdf(arg)
     out = (-np.expm1(acc)) @ w
+    low = np.exp(acc) @ w
+    big = low < 0.5
+    out[big] = 1 - low[big]
     one = sel.sum(axis=1) == 1
     out[one] = stats.norm.sf(c[one])
     return out

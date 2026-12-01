@@ -12,8 +12,13 @@
 #' for allocation ratios up to 3, tools/combtest/dunnett_check.py). The
 #' product is summed on the log scale and the complement taken by
 #' \code{expm1()}, so that small probabilities keep their relative accuracy.
-#' With one selected hypothesis the probability is \code{pnorm(c, lower.tail =
-#' FALSE)}.
+#' A probability above 0.5 is instead computed as \code{1 - F} from the
+#' integral \code{F} of the product, so that it never exceeds 1: the weights
+#' add up to 1 only up to rounding (in a way that depends on the linear
+#' algebra library), and for a very small \code{c} the sum of the complements
+#' could exceed 1, which would make \code{qnorm()} return \code{NaN} (found by
+#' inst/validation/validate_adapt.R). With one selected hypothesis the
+#' probability is \code{pnorm(c, lower.tail = FALSE)}.
 #'
 #' @param c Thresholds, one per simulated trial.
 #' @param lambda Factors of the correlations, one per hypothesis (below 1).
@@ -36,6 +41,9 @@
     acc <- acc + sel[, j] * stats::pnorm(arg, log.p = TRUE)
   }
   out <- as.vector(-expm1(acc) %*% gh$w)
+  low <- as.vector(exp(acc) %*% gh$w)
+  big <- low < 0.5
+  out[big] <- 1 - low[big]
   one <- rowSums(sel) == 1L
   out[one] <- stats::pnorm(c[one], lower.tail = FALSE)
   out

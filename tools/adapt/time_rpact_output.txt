@@ -1,0 +1,763 @@
+Run at 2026-11-30 23:50:13 JST with R version 4.6.1 (2026-06-24 ucrt)
+FastSurvival 2.0.0.9000, rpact 5.0.0
+Critical values (asOF, information rates 0.5 and 1): 2.96258804273, 1.96859564632
+design$directionUpper: NA; design$futilityBounds: -6
+
+== 1. rpact::getSimulationMultiArmSurvival(simulationType = "patientWise")
+Bonferroni, 2 scenarios x 100 iterations: 1.9 s (9.6 ms per iteration)
+$effectMatrix:
+      Situation 1 Situation 2
+Arm 1           1        0.85
+Arm 2           1        0.75
+Arm 3           1        0.65
+$rejectAtLeastOne:
+[1] 0.00 0.46
+$rejectedArmsPerStage:
+, , 1
+
+     [,1] [,2]
+[1,]    0 0.00
+[2,]    0 0.04
+
+, , 2
+
+     [,1] [,2]
+[1,]    0 0.01
+[2,]    0 0.10
+
+, , 3
+
+     [,1] [,2]
+[1,]    0 0.04
+[2,]    0 0.28
+
+$selectedArms:
+, , 1
+
+     [,1] [,2]
+[1,] 1.00 1.00
+[2,] 0.13 0.14
+
+, , 2
+
+     [,1] [,2]
+[1,] 1.00  1.0
+[2,] 0.18  0.3
+
+, , 3
+
+     [,1] [,2]
+[1,] 1.00 1.00
+[2,] 0.26 0.42
+
+$successPerStage:
+     [,1] [,2]
+[1,]    0 0.04
+[2,]    0 0.42
+$futilityPerStage:
+     [,1] [,2]
+[1,] 0.43  0.1
+$analysisTime:
+         [,1]     [,2]
+[1,] 15.05653 16.54399
+[2,] 25.91874 28.42683
+$numberOfSubjects:
+       [,1]   [,2]
+[1,] 300.66 330.41
+[2,] 480.00 480.00
+$singleEventsPerArmAndStage:
+, , 1
+
+         [,1]      [,2]
+[1,] 25.58000 26.020000
+[2,] 11.87719  7.697674
+
+, , 2
+
+        [,1]    [,2]
+[1,] 24.9700 23.7700
+[2,] 16.2807 16.2907
+
+, , 3
+
+         [,1]     [,2]
+[1,] 24.99000 21.53000
+[2,] 23.66667 21.05814
+
+, , 4
+
+         [,1]     [,2]
+[1,] 24.46000 28.68000
+[2,] 48.17544 54.95349
+
+$cumulativeEventsPerStage:
+, , 1
+
+         [,1]     [,2]
+[1,]  50.0400  54.7000
+[2,] 110.0926 117.3512
+
+, , 2
+
+         [,1]     [,2]
+[1,]  49.4300  52.4500
+[2,] 113.8861 123.6942
+
+, , 3
+
+         [,1]     [,2]
+[1,]  49.4500  50.2100
+[2,] 121.2921 126.2216
+
+$iterations:
+     [,1] [,2]
+[1,]  100  100
+[2,]   57   86
+$eventsNotAchieved:
+     [,1] [,2]
+[1,]    0    0
+[2,]    0    0
+Dunnett, 2 scenarios x 100 iterations: 2.1 s (10.7 ms per iteration)
+$effectMatrix:
+      Situation 1 Situation 2
+Arm 1           1        0.85
+Arm 2           1        0.75
+Arm 3           1        0.65
+$rejectAtLeastOne:
+[1] 0.00 0.51
+$rejectedArmsPerStage:
+, , 1
+
+     [,1] [,2]
+[1,]    0 0.00
+[2,]    0 0.05
+
+, , 2
+
+     [,1] [,2]
+[1,]    0 0.01
+[2,]    0 0.12
+
+, , 3
+
+     [,1] [,2]
+[1,]    0 0.05
+[2,]    0 0.29
+
+$selectedArms:
+, , 1
+
+     [,1] [,2]
+[1,] 1.00 1.00
+[2,] 0.33 0.15
+
+, , 2
+
+     [,1] [,2]
+[1,]  1.0 1.00
+[2,]  0.3 0.31
+
+, , 3
+
+     [,1] [,2]
+[1,] 1.00 1.00
+[2,] 0.37 0.49
+
+$successPerStage:
+     [,1] [,2]
+[1,]    0 0.05
+[2,]    0 0.46
+$futilityPerStage:
+     [,1] [,2]
+[1,]    0    0
+$analysisTime:
+         [,1]     [,2]
+[1,] 15.05653 16.54399
+[2,] 25.69155 28.52646
+$numberOfSubjects:
+       [,1]   [,2]
+[1,] 300.66 330.41
+[2,] 480.00 480.00
+$singleEventsPerArmAndStage:
+, , 1
+
+      [,1]      [,2]
+[1,] 25.58 26.020000
+[2,] 16.75  7.421053
+
+, , 2
+
+      [,1]     [,2]
+[1,] 24.97 23.77000
+[2,] 15.14 15.21053
+
+, , 3
+
+      [,1]     [,2]
+[1,] 24.99 21.53000
+[2,] 19.00 22.15789
+
+, , 4
+
+      [,1]     [,2]
+[1,] 24.46 28.68000
+[2,] 49.11 55.21053
+
+$cumulativeEventsPerStage:
+, , 1
+
+       [,1]     [,2]
+[1,]  50.04  54.7000
+[2,] 115.90 117.3316
+
+, , 2
+
+       [,1]     [,2]
+[1,]  49.43  52.4500
+[2,] 113.68 122.8711
+
+, , 3
+
+       [,1]     [,2]
+[1,]  49.45  50.2100
+[2,] 117.56 127.5784
+
+$iterations:
+     [,1] [,2]
+[1,]  100  100
+[2,]  100   95
+$eventsNotAchieved:
+     [,1] [,2]
+[1,]    0    0
+[2,]    0    0
+rpact:::.generateRecruitmentTimes:
+function (allocationRatio, accrualTime, accrualIntensity) 
+{
+    .assertIsSingleNumber(allocationRatio, "allocationRatio")
+    accrualTime <- .assertIsNumericVector(accrualTime, "accrualTime")
+    accrualIntensity <- .assertIsNumericVector(accrualIntensity, 
+        "accrualIntensity")
+    if (length(accrualTime) != length(accrualIntensity)) {
+        stopRuntimeIssue("length of accrualTime (", length(accrualTime), 
+            ") and ", "accrualIntensity (", length(accrualIntensity), 
+            ") must be identical", functionName = ".generateRecruitmentTimes", 
+            parameter = "accrualTime", value = length(accrualTime), 
+            relatedParameter = "accrualIntensity", relatedValue = length(accrualIntensity))
+    }
+    densityIntervals <- accrualTime
+    if (length(densityIntervals) > 1) {
+        densityIntervals[2:length(densityIntervals)] <- densityIntervals[2:length(densityIntervals)] - 
+            densityIntervals[1:(length(densityIntervals) - 1)]
+        maxNumberOfSubjects <- ceiling(sum(densityIntervals * 
+            accrualIntensity))
+    }
+    else {
+        maxNumberOfSubjects <- ceiling(accrualTime * accrualIntensity)
+    }
+    subjectFractions <- cumsum(densityIntervals * accrualIntensity)/maxNumberOfSubjects
+    subjectFractions[length(accrualTime)] <- 1
+    recruit <- numeric()
+    for (fraction in (1:maxNumberOfSubjects)/maxNumberOfSubjects) {
+        recruit <- c(recruit, .generateSingleRecruitmentTimes(fraction, 
+            accrualTime, subjectFractions))
+    }
+    recruit[length(recruit)] <- accrualTime[length(accrualTime)]
+    allocationFraction <- .getFraction(allocationRatio)
+    allocation1 <- allocationFraction[1]
+    allocation2 <- allocationFraction[2]
+    .warnInCaseOfExtremeAllocationRatios(allocation1, allocation2)
+    treatments <- c()
+    while (length(treatments) < maxNumberOfSubjects) {
+        if (allocation1 > allocation2) {
+            treatments <- c(treatments, rep(c(1, 2), allocation2), 
+                rep(1, allocation1 - allocation2))
+        }
+        else {
+            treatments <- c(treatments, rep(c(1, 2), allocation1), 
+                rep(2, allocation2 - allocation1))
+        }
+    }
+    treatments <- treatments[1:maxNumberOfSubjects]
+    return(data.frame(treatments = treatments, recruit = recruit))
+}
+<bytecode: 0x0000014081f52d80>
+<environment: namespace:rpact>
+Its recruitment times for allocation 1, accrual time 24, intensity 20 (first 12, length, last 3):
+ [1] 0.05 0.10 0.15 0.20 0.25 0.30 0.35 0.40 0.45 0.50 0.55 0.60
+[1] 480
+[1] 23.90 23.95 24.00
+rpact::getRawData() of 2 iterations with maxNumberOfRawDatasetsPerStage = 1:
+'data.frame':	1440 obs. of  12 variables:
+ $ scenario            : int  1 1 1 1 1 1 1 1 1 1 ...
+ $ iterationNumber     : int  1 1 1 1 1 1 1 1 1 1 ...
+ $ stopStage           : int  2 2 2 2 2 2 2 2 2 2 ...
+ $ subjectId           : int  1 2 3 4 5 6 7 8 9 10 ...
+ $ accrualTime         : num  0.05 0.1 0.15 0.2 0.25 0.3 0.35 0.4 0.45 0.5 ...
+ $ treatmentGroup      : int  1 2 3 4 1 2 3 4 1 2 ...
+ $ survivalTime        : num  17.07 8.35 14.28 33.91 23.98 ...
+ $ dropoutTime         : num  NA NA NA NA NA NA NA NA NA NA ...
+ $ lastObservationTime : num  25.8 25.8 25.8 25.8 25.8 ...
+ $ timeUnderObservation: num  17.07 8.35 14.28 25.61 23.98 ...
+ $ event               : logi  TRUE TRUE TRUE FALSE TRUE TRUE ...
+ $ dropoutEvent        : logi  FALSE FALSE FALSE FALSE FALSE FALSE ...
+First 16 patients of the first raw data set, by recruitment time:
+   scenario iterationNumber stopStage subjectId accrualTime treatmentGroup survivalTime dropoutTime lastObservationTime
+1         1               1         2         1        0.05              1   17.0713316          NA            25.81327
+2         1               1         2         2        0.10              2    8.3492726          NA            25.81327
+3         1               1         2         3        0.15              3   14.2792157          NA            25.81327
+4         1               1         2         4        0.20              4   33.9094675          NA            25.81327
+5         1               1         2         5        0.25              1   23.9755745          NA            25.81327
+6         1               1         2         6        0.30              2   16.1023846          NA            25.81327
+7         1               1         2         7        0.35              3   11.5661517          NA            25.81327
+8         1               1         2         8        0.40              4   73.4705039          NA            25.81327
+9         1               1         2         9        0.45              1   21.8946284          NA            25.81327
+10        1               1         2        10        0.50              2    3.0177959          NA            25.81327
+11        1               1         2        11        0.55              3   47.8511613          NA            25.81327
+12        1               1         2        12        0.60              4    0.1222809          NA            25.81327
+13        1               1         2        13        0.65              1   20.1738523          NA            25.81327
+14        1               1         2        14        0.70              2   11.3473644          NA            25.81327
+15        1               1         2        15        0.75              3    2.5225412          NA            25.81327
+16        1               1         2        16        0.80              4   27.7291760          NA            25.81327
+   timeUnderObservation event dropoutEvent
+1            17.0713316  TRUE        FALSE
+2             8.3492726  TRUE        FALSE
+3            14.2792157  TRUE        FALSE
+4            25.6132653 FALSE        FALSE
+5            23.9755745  TRUE        FALSE
+6            16.1023846  TRUE        FALSE
+7            11.5661517  TRUE        FALSE
+8            25.4132653 FALSE        FALSE
+9            21.8946284  TRUE        FALSE
+10            3.0177959  TRUE        FALSE
+11           25.2632653 FALSE        FALSE
+12            0.1222809  TRUE        FALSE
+13           20.1738523  TRUE        FALSE
+14           11.3473644  TRUE        FALSE
+15            2.5225412  TRUE        FALSE
+16           25.0132653 FALSE        FALSE
+
+== 2. rpact::getClosedCombinationTestResults() and combtest_fast()
+Bonferroni: getStageResults() 30.0 ms, getClosedCombinationTestResults() 3.5 ms per call
+stageResults$intersectionTest:
+[1] "Bonferroni"
+stageResults$testStatistics:
+      stage 1   stage 2  stage 3
+arm 1     1.2 1.3455844 1.784543
+arm 2     0.5 0.7710588       NA
+arm 3     0.2 1.3777189 3.525926
+arm 4    -0.3        NA       NA
+stageResults$overallTestStatistics:
+      stage 1 stage 2 stage 3
+arm 1     1.2     1.8     2.5
+arm 2     0.5     0.9      NA
+arm 3     0.2     1.1     2.9
+arm 4    -0.3      NA      NA
+stageResults$separatePValues:
+        stage 1    stage 2      stage 3
+arm 1 0.1150697 0.08921829 0.0371677690
+arm 2 0.3085375 0.22033603           NA
+arm 3 0.4207403 0.08414504 0.0002110028
+arm 4 0.6179114         NA           NA
+closedTest$indices:
+   Var1 Var2 Var3 Var4
+1     1    1    1    1
+2     1    1    1    0
+3     1    1    0    1
+4     1    0    1    1
+5     0    1    1    1
+6     1    1    0    0
+7     1    0    1    0
+8     1    0    0    1
+9     0    1    1    0
+10    0    1    0    1
+11    0    0    1    1
+12    1    0    0    0
+13    0    1    0    0
+14    0    0    1    0
+15    0    0    0    1
+closedTest$separatePValues:
+        stage 1    stage 2      stage 3
+arm 1 0.1150697 0.08921829 0.0371677690
+arm 2 0.3085375 0.22033603           NA
+arm 3 0.4207403 0.08414504 0.0002110028
+arm 4 0.6179114         NA           NA
+closedTest$adjustedStageWisePValues:
+        stage 1    stage 2      stage 3
+ [1,] 0.4602787 0.25243513 0.0004220055
+ [2,] 0.3452090 0.25243513 0.0004220055
+ [3,] 0.3452090 0.17843658 0.0371677690
+ [4,] 0.3452090 0.16829009 0.0004220055
+ [5,] 0.9256126 0.16829009 0.0002110028
+ [6,] 0.2301393 0.17843658 0.0371677690
+ [7,] 0.2301393 0.16829009 0.0004220055
+ [8,] 0.2301393 0.08921829 0.0371677690
+ [9,] 0.6170751 0.16829009 0.0002110028
+[10,] 0.6170751 0.22033603           NA
+[11,] 0.8414806 0.08414504 0.0002110028
+[12,] 0.1150697 0.08921829 0.0371677690
+[13,] 0.3085375 0.22033603           NA
+[14,] 0.4207403 0.08414504 0.0002110028
+[15,] 0.6179114         NA           NA
+closedTest$overallAdjustedTestStatistics:
+          stage 1    stage 2  stage 3
+ [1,]  0.09973166  0.5420525 2.530973
+ [2,]  0.39828784  0.7531636 2.694498
+ [3,]  0.39828784  0.9331175 1.851434
+ [4,]  0.39828784  0.9611223 2.855583
+ [5,] -1.44387277 -0.3414820 1.965480
+ [6,]  0.73838804  1.1736047 2.037714
+ [7,]  0.73838804  1.2016094 3.041863
+ [8,]  0.73838804  1.4735911 2.270083
+ [9,] -0.29780782  0.4689083 2.593206
+[10,] -0.29780782  0.3346390       NA
+[11,] -1.00056153  0.2666905 2.436569
+[12,]  1.20000000  1.8000000 2.522918
+[13,]  0.50000000  0.8987743       NA
+[14,]  0.20000000  1.1156157 3.094143
+[15,] -0.30000000         NA       NA
+closedTest$rejectedIntersections:
+       [,1]  [,2]  [,3]
+ [1,] FALSE FALSE  TRUE
+ [2,] FALSE FALSE  TRUE
+ [3,] FALSE FALSE FALSE
+ [4,] FALSE FALSE  TRUE
+ [5,] FALSE FALSE FALSE
+ [6,] FALSE FALSE  TRUE
+ [7,] FALSE FALSE  TRUE
+ [8,] FALSE FALSE  TRUE
+ [9,] FALSE FALSE  TRUE
+[10,] FALSE FALSE FALSE
+[11,] FALSE FALSE  TRUE
+[12,] FALSE FALSE  TRUE
+[13,] FALSE FALSE FALSE
+[14,] FALSE FALSE  TRUE
+[15,] FALSE FALSE FALSE
+closedTest$rejected:
+      stage 1 stage 2 stage 3
+arm 1   FALSE   FALSE   FALSE
+arm 2   FALSE   FALSE   FALSE
+arm 3   FALSE   FALSE   FALSE
+arm 4   FALSE   FALSE   FALSE
+combtest_fast() warnings: none
+combtest_fast()$intersections:
+   sim intersection look n.tested            p           z rejected
+1    1           H1    1        1 0.1150696702  1.20000000    FALSE
+2    1           H1    2        1 0.0892182907  1.80000000    FALSE
+3    1           H1    3        1 0.0371677690  2.52291785     TRUE
+4    1           H2    1        1 0.3085375387  0.50000000    FALSE
+5    1           H2    2        1 0.2203360264  0.89877433    FALSE
+6    1           H2    3        0           NA          NA    FALSE
+7    1        H1,H2    1        2 0.2301393404  0.73838804    FALSE
+8    1        H1,H2    2        2 0.1784365815  1.17360465    FALSE
+9    1        H1,H2    3        1 0.0371677690  2.03771410     TRUE
+10   1           H3    1        1 0.4207402906  0.20000000    FALSE
+11   1           H3    2        1 0.0841450447  1.11561574    FALSE
+12   1           H3    3        1 0.0002110028  3.09414339     TRUE
+13   1        H1,H3    1        2 0.2301393404  0.73838804    FALSE
+14   1        H1,H3    2        2 0.1682900894  1.20160941    FALSE
+15   1        H1,H3    3        2 0.0004220055  3.04186308     TRUE
+16   1        H2,H3    1        2 0.6170750775 -0.29780782    FALSE
+17   1        H2,H3    2        2 0.1682900894  0.46890830    FALSE
+18   1        H2,H3    3        1 0.0002110028  2.59320595     TRUE
+19   1     H1,H2,H3    1        3 0.3452090107  0.39828784    FALSE
+20   1     H1,H2,H3    2        3 0.2524351341  0.75316363    FALSE
+21   1     H1,H2,H3    3        2 0.0004220055  2.69449847     TRUE
+22   1           H4    1        1 0.6179114222 -0.30000000    FALSE
+23   1           H4    2        0           NA          NA    FALSE
+24   1           H4    3        0           NA          NA    FALSE
+25   1        H1,H4    1        2 0.2301393404  0.73838804    FALSE
+26   1        H1,H4    2        1 0.0892182907  1.47359105    FALSE
+27   1        H1,H4    3        1 0.0371677690  2.27008256     TRUE
+28   1        H2,H4    1        2 0.6170750775 -0.29780782    FALSE
+29   1        H2,H4    2        1 0.2203360264  0.33463901    FALSE
+30   1        H2,H4    3        0           NA          NA    FALSE
+31   1     H1,H2,H4    1        3 0.3452090107  0.39828784    FALSE
+32   1     H1,H2,H4    2        2 0.1784365815  0.93311750    FALSE
+33   1     H1,H2,H4    3        1 0.0371677690  1.85143355    FALSE
+34   1        H3,H4    1        2 0.8414805811 -1.00056153    FALSE
+35   1        H3,H4    2        1 0.0841450447  0.26669055    FALSE
+36   1        H3,H4    3        1 0.0002110028  2.43656876     TRUE
+37   1     H1,H3,H4    1        3 0.3452090107  0.39828784    FALSE
+38   1     H1,H3,H4    2        2 0.1682900894  0.96112226    FALSE
+39   1     H1,H3,H4    3        2 0.0004220055  2.85558253     TRUE
+40   1     H2,H3,H4    1        3 0.9256126162 -1.44387277    FALSE
+41   1     H2,H3,H4    2        2 0.1682900894 -0.34148200    FALSE
+42   1     H2,H3,H4    3        1 0.0002110028  1.96548033    FALSE
+43   1  H1,H2,H3,H4    1        4 0.4602786809  0.09973166    FALSE
+44   1  H1,H2,H3,H4    2        3 0.2524351341  0.54205253    FALSE
+45   1  H1,H2,H3,H4    3        2 0.0004220055  2.53097252     TRUE
+combtest_fast()$decisions:
+  sim hypothesis rejected look cutoff
+1   1         H1    FALSE   NA     NA
+2   1         H2    FALSE   NA     NA
+3   1         H3    FALSE   NA     NA
+4   1         H4    FALSE   NA     NA
+Dunnett: getStageResults() 114.0 ms, getClosedCombinationTestResults() 13.0 ms per call
+stageResults$intersectionTest:
+[1] "Dunnett"
+stageResults$testStatistics:
+      stage 1   stage 2  stage 3
+arm 1     1.2 1.3455844 1.784543
+arm 2     0.5 0.7710588       NA
+arm 3     0.2 1.3777189 3.525926
+arm 4    -0.3        NA       NA
+stageResults$overallTestStatistics:
+      stage 1 stage 2 stage 3
+arm 1     1.2     1.8     2.5
+arm 2     0.5     0.9      NA
+arm 3     0.2     1.1     2.9
+arm 4    -0.3      NA      NA
+stageResults$separatePValues:
+        stage 1    stage 2      stage 3
+arm 1 0.1150697 0.08921829 0.0371677690
+arm 2 0.3085375 0.22033603           NA
+arm 3 0.4207403 0.08414504 0.0002110028
+arm 4 0.6179114         NA           NA
+closedTest$indices:
+   Var1 Var2 Var3 Var4
+1     1    1    1    1
+2     1    1    1    0
+3     1    1    0    1
+4     1    0    1    1
+5     0    1    1    1
+6     1    1    0    0
+7     1    0    1    0
+8     1    0    0    1
+9     0    1    1    0
+10    0    1    0    1
+11    0    0    1    1
+12    1    0    0    0
+13    0    1    0    0
+14    0    0    1    0
+15    0    0    0    1
+closedTest$separatePValues:
+        stage 1    stage 2      stage 3
+arm 1 0.1150697 0.08921829 0.0371677690
+arm 2 0.3085375 0.22033603           NA
+arm 3 0.4207403 0.08414504 0.0002110028
+arm 4 0.6179114         NA           NA
+closedTest$adjustedStageWisePValues:
+        stage 1    stage 2      stage 3
+ [1,] 0.2899961 0.18800211 0.0004154444
+ [2,] 0.2462686 0.18800211 0.0004154444
+ [3,] 0.2462686 0.15086949 0.0371677690
+ [4,] 0.2462686 0.14291370 0.0004154444
+ [5,] 0.5414517 0.14291370 0.0002110028
+ [6,] 0.1905938 0.15086949 0.0371677690
+ [7,] 0.1905938 0.14291370 0.0004154444
+ [8,] 0.1905938 0.08921829 0.0371677690
+ [9,] 0.4537553 0.14291370 0.0002110028
+[10,] 0.4537553 0.22033603           NA
+[11,] 0.5837719 0.08414504 0.0002110028
+[12,] 0.1150697 0.08921829 0.0371677690
+[13,] 0.3085375 0.22033603           NA
+[14,] 0.4207403 0.08414504 0.0002110028
+[15,] 0.6179114         NA           NA
+closedTest$overallAdjustedTestStatistics:
+         stage 1   stage 2  stage 3
+ [1,]  0.5533961 1.0172995 2.901849
+ [2,]  0.6862789 1.1112618 2.974632
+ [3,]  0.6862789 1.2155097 2.070174
+ [4,]  0.6862789 1.2399816 3.074338
+ [5,] -0.1040917 0.6811052 2.757573
+ [6,]  0.8757101 1.3494578 2.173929
+ [7,]  0.8757101 1.3739297 3.178094
+ [8,]  0.8757101 1.5706924 2.345297
+ [9,]  0.1161792 0.8368603 2.878220
+[10,]  0.1161792 0.6273720       NA
+[11,] -0.2115524 0.8246042 2.868727
+[12,]  1.2000000 1.8000000 2.522918
+[13,]  0.5000000 0.8987743       NA
+[14,]  0.2000000 1.1156157 3.094143
+[15,] -0.3000000        NA       NA
+closedTest$rejectedIntersections:
+       [,1]  [,2]  [,3]
+ [1,] FALSE FALSE  TRUE
+ [2,] FALSE FALSE  TRUE
+ [3,] FALSE FALSE  TRUE
+ [4,] FALSE FALSE  TRUE
+ [5,] FALSE FALSE  TRUE
+ [6,] FALSE FALSE  TRUE
+ [7,] FALSE FALSE  TRUE
+ [8,] FALSE FALSE  TRUE
+ [9,] FALSE FALSE  TRUE
+[10,] FALSE FALSE FALSE
+[11,] FALSE FALSE  TRUE
+[12,] FALSE FALSE  TRUE
+[13,] FALSE FALSE FALSE
+[14,] FALSE FALSE  TRUE
+[15,] FALSE FALSE FALSE
+closedTest$rejected:
+      stage 1 stage 2 stage 3
+arm 1   FALSE   FALSE    TRUE
+arm 2   FALSE   FALSE   FALSE
+arm 3   FALSE   FALSE    TRUE
+arm 4   FALSE   FALSE   FALSE
+combtest_fast() warnings: none
+combtest_fast()$intersections:
+   sim intersection look n.tested            p          z rejected
+1    1           H1    1        1 0.1150696702  1.2000000    FALSE
+2    1           H1    2        1 0.0892182907  1.8000000    FALSE
+3    1           H1    3        1 0.0371677690  2.5229178     TRUE
+4    1           H2    1        1 0.3085375387  0.5000000    FALSE
+5    1           H2    2        1 0.2203360264  0.8987743    FALSE
+6    1           H2    3        0           NA         NA    FALSE
+7    1        H1,H2    1        2 0.1905939866  0.8757095    FALSE
+8    1        H1,H2    2        2 0.1508695673  1.3494571    FALSE
+9    1        H1,H2    3        1 0.0371677690  2.1739288     TRUE
+10   1           H3    1        1 0.4207402906  0.2000000    FALSE
+11   1           H3    2        1 0.0841450447  1.1156157    FALSE
+12   1           H3    3        1 0.0002110028  3.0941434     TRUE
+13   1        H1,H3    1        2 0.1905939866  0.8757095    FALSE
+14   1        H1,H3    2        2 0.1429138341  1.3739289    FALSE
+15   1        H1,H3    3        2 0.0004155490  3.1780491     TRUE
+16   1        H2,H3    1        2 0.4537555561  0.1161785    FALSE
+17   1        H2,H3    2        2 0.1429138341  0.8368593    FALSE
+18   1        H2,H3    3        1 0.0002110028  2.8782196     TRUE
+19   1     H1,H2,H3    1        3 0.2462687361  0.6862786    FALSE
+20   1     H1,H2,H3    2        3 0.1880020131  1.1112618    FALSE
+21   1     H1,H2,H3    3        2 0.0004155490  2.9745881     TRUE
+22   1           H4    1        1 0.6179114222 -0.3000000    FALSE
+23   1           H4    2        0           NA         NA    FALSE
+24   1           H4    3        0           NA         NA    FALSE
+25   1        H1,H4    1        2 0.1905939866  0.8757095    FALSE
+26   1        H1,H4    2        1 0.0892182907  1.5706920    FALSE
+27   1        H1,H4    3        1 0.0371677690  2.3452966     TRUE
+28   1        H2,H4    1        2 0.4537555561  0.1161785    FALSE
+29   1        H2,H4    2        1 0.2203360264  0.6273715    FALSE
+30   1        H2,H4    3        0           NA         NA    FALSE
+31   1     H1,H2,H4    1        3 0.2462687361  0.6862786    FALSE
+32   1     H1,H2,H4    2        2 0.1508695673  1.2155092    FALSE
+33   1     H1,H2,H4    3        1 0.0371677690  2.0701732     TRUE
+34   1        H3,H4    1        2 0.5837719672 -0.2115526    FALSE
+35   1        H3,H4    2        1 0.0841450447  0.8246041    FALSE
+36   1        H3,H4    3        1 0.0002110028  2.8687267     TRUE
+37   1     H1,H3,H4    1        3 0.2462687361  0.6862786    FALSE
+38   1     H1,H3,H4    2        2 0.1429138341  1.2399809    FALSE
+39   1     H1,H3,H4    3        2 0.0004155490  3.0742935     TRUE
+40   1     H2,H3,H4    1        3 0.5414516572 -0.1040916    FALSE
+41   1     H2,H3,H4    2        2 0.1429138341  0.6811049    FALSE
+42   1     H2,H3,H4    3        1 0.0002110028  2.7575727     TRUE
+43   1  H1,H2,H3,H4    1        4 0.2899961993  0.5533958    FALSE
+44   1  H1,H2,H3,H4    2        3 0.1880020131  1.0172995    FALSE
+45   1  H1,H2,H3,H4    3        2 0.0004155490  2.9018052     TRUE
+combtest_fast()$decisions:
+  sim hypothesis rejected look cutoff
+1   1         H1     TRUE    3     NA
+2   1         H2    FALSE   NA     NA
+3   1         H3     TRUE    3     NA
+4   1         H4    FALSE   NA     NA
+
+== 3. FastSurvival for design A1 (2000 simulated trials per effect scenario)
+Scenario 1 (hazard ratios 1, 1, 1): rows of the adapted data 960000
+Times (s): simdata_fast 2.81; cutoff_fast 1 0.23; pairwise_fast 1 1.03; adapt_fast 1.19; cutoff_fast 2 0.25; pairwise_fast 2 1.11; combtest_fast Bonferroni 0.03; combtest_fast Dunnett 1.19
+Patients by stage (rows) and group (columns), all trials:
+   
+         1      2      3      4
+  0 149639 149838 150397 150054
+  1 180541  62094  62080  55357
+Bonferroni, scenario 1: rpact rules applied to combtest_fast():
+                         rpact (100) FastSurvival (2000)
+rejectAtLeastOne              0.0000              0.0200
+successPerStage 1             0.0000              0.0025
+futilityPerStage 1            0.4300              0.4360
+selectedArms 2, arm 1         0.1300              0.1900
+selectedArms 2, arm 2         0.1800              0.2035
+selectedArms 2, arm 3         0.2600              0.1680
+rejected, arm 1               0.0000              0.0085
+rejected, arm 2               0.0000              0.0065
+rejected, arm 3               0.0000              0.0055
+analysisTime 1               15.0565             14.9978
+analysisTime 2               25.9187             25.7010
+numberOfSubjects 1          300.6600            299.9640
+numberOfSubjects 2          480.0000            479.8121
+single events 1, group 1     25.5800             24.9465
+single events 1, group 2     24.9700             25.0245
+single events 1, group 3     24.9900             25.0920
+single events 1, group 4     24.4600             24.9370
+single events 2, group 1     11.8772             17.4541
+single events 2, group 2     16.2807             18.7088
+single events 2, group 3     23.6667             15.4123
+single events 2, group 4     48.1754             48.4248
+Trials whose decisions under the rules of the rpact simulation differ from those of combtest_fast(): 0
+Dunnett, scenario 1: rpact rules applied to combtest_fast():
+                         rpact (100) FastSurvival (2000)
+rejectAtLeastOne              0.0000              0.0245
+successPerStage 1             0.0000              0.0025
+futilityPerStage 1            0.0000              0.0000
+selectedArms 2, arm 1         0.3300              0.3445
+selectedArms 2, arm 2         0.3000              0.3470
+selectedArms 2, arm 3         0.3700              0.3060
+rejected, arm 1               0.0000              0.0095
+rejected, arm 2               0.0000              0.0070
+rejected, arm 3               0.0000              0.0085
+analysisTime 1               15.0565             14.9978
+analysisTime 2               25.6916             25.6765
+numberOfSubjects 1          300.6600            299.9640
+numberOfSubjects 2          480.0000            479.8005
+single events 1, group 1     25.5800             24.9465
+single events 1, group 2     24.9700             25.0245
+single events 1, group 3     24.9900             25.0920
+single events 1, group 4     24.4600             24.9370
+single events 2, group 1     16.7500             17.4942
+single events 2, group 2     15.1400             17.6817
+single events 2, group 3     19.0000             15.5594
+single events 2, group 4     49.1100             49.2647
+Trials whose decisions under the rules of the rpact simulation differ from those of combtest_fast(): 0
+Scenario 2 (hazard ratios 0.85, 0.75, 0.65): rows of the adapted data 960000
+Times (s): simdata_fast 2.72; cutoff_fast 1 0.25; pairwise_fast 1 0.45; adapt_fast 1.17; cutoff_fast 2 0.17; pairwise_fast 2 0.89; combtest_fast Bonferroni 0.03; combtest_fast Dunnett 1.23
+Patients by stage (rows) and group (columns), all trials:
+   
+         1      2      3      4
+  0 164845 165033 165065 164650
+  1 150697  17539  41735  90436
+Bonferroni, scenario 2: rpact rules applied to combtest_fast():
+                         rpact (100) FastSurvival (2000)
+rejectAtLeastOne              0.4600              0.5355
+successPerStage 1             0.0400              0.0420
+futilityPerStage 1            0.1000              0.0745
+selectedArms 2, arm 1         0.1400              0.1015
+selectedArms 2, arm 2         0.3000              0.2465
+selectedArms 2, arm 3         0.4200              0.5355
+rejected, arm 1               0.0400              0.0260
+rejected, arm 2               0.1100              0.1235
+rejected, arm 3               0.3200              0.3925
+analysisTime 1               16.5440             16.4892
+analysisTime 2               28.4268             28.5325
+numberOfSubjects 1          330.4100            329.7965
+numberOfSubjects 2          480.0000            480.0000
+single events 1, group 1     26.0200             26.0350
+single events 1, group 2     23.7700             23.6400
+single events 1, group 3     21.5300             21.0620
+single events 1, group 4     28.6800             29.2630
+single events 2, group 1      7.6977              5.5580
+single events 2, group 2     16.2907             12.9468
+single events 2, group 3     21.0581             26.6650
+single events 2, group 4     54.9535             54.8302
+Trials whose decisions under the rules of the rpact simulation differ from those of combtest_fast(): 0
+Dunnett, scenario 2: rpact rules applied to combtest_fast():
+                         rpact (100) FastSurvival (2000)
+rejectAtLeastOne              0.5100              0.5860
+successPerStage 1             0.0500              0.0430
+futilityPerStage 1            0.0000              0.0000
+selectedArms 2, arm 1         0.1500              0.1150
+selectedArms 2, arm 2         0.3100              0.2705
+selectedArms 2, arm 3         0.4900              0.5715
+rejected, arm 1               0.0500              0.0290
+rejected, arm 2               0.1300              0.1375
+rejected, arm 3               0.3400              0.4260
+analysisTime 1               16.5440             16.4892
+analysisTime 2               28.5265             28.5078
+numberOfSubjects 1          330.4100            329.7965
+numberOfSubjects 2          480.0000            480.0000
+single events 1, group 1     26.0200             26.0350
+single events 1, group 2     23.7700             23.6400
+single events 1, group 3     21.5300             21.0620
+single events 1, group 4     28.6800             29.2630
+single events 2, group 1      7.4211              5.8004
+single events 2, group 2     15.2105             13.0658
+single events 2, group 3     22.1579             26.1850
+single events 2, group 4     55.2105             54.9488
+Trials whose decisions under the rules of the rpact simulation differ from those of combtest_fast(): 0
+
+Total time: 0.6 min

@@ -158,9 +158,9 @@ put("case3.simes.z", zs)
 # Case 4: Dunnett probabilities P(max X_i > c) for subsets of four hypotheses
 r4 = [1.0, 2.0, 0.5, 3.0]
 lam4 = [math.sqrt(x / (1 + x)) for x in r4]
-c4 = [-1.0, 0.0, 0.7, 1.5, 1.96, 2.4, 3.1, 4.0, 5.5]
+c4 = [-1.0, 0.0, 0.7, 1.5, 1.96, 2.4, 3.1, 4.0, 5.5, -9.0, -40.0]
 sel4 = [[1, 1, 1, 1], [1, 0, 1, 0], [0, 1, 0, 1], [0, 0, 1, 0], [1, 1, 0, 0], [0, 1, 1, 1],
-        [1, 1, 1, 1], [1, 0, 0, 1], [1, 1, 1, 0]]
+        [1, 1, 1, 1], [1, 0, 0, 1], [1, 1, 1, 0], [1, 1, 1, 1], [0, 1, 1, 0]]
 put("case4.lambda", lam4)
 put("case4.c", c4)
 put("case4.selected", [v == 1 for row in sel4 for v in row])
@@ -181,3 +181,19 @@ for t in range(2):
     zs.extend([d[4] for d in det])
 put("case5.bonferroni.look", looks)
 put("case5.bonferroni.z", zs)
+
+# Case 6: Dunnett with stage-wise statistics far below zero, whose probability
+# is 1 to double precision, so that the intersection statistic is the
+# truncation -Phi^-1(1 - 1e-100) (increments = FALSE)
+Y6 = [[[1.0, -40.0], [0.5, -40.0]], [[2.0, -9.0], [-30.0, -9.0]]]
+w6 = [1.0, 1.0]
+upper6 = [2.9, 2.0]
+for j in range(2):
+    put(f"case6.H{j + 1}.z", [Y6[t][j][k] for t in range(2) for k in range(2)])
+looks, zs = [], []
+for t in range(2):
+    rj, det = ref.closed_test(Y6[t], [[True, True], [True, True]], w6, upper6, "dunnett")
+    looks.extend([None if v is None else v + 1 for v in rj])
+    zs.extend([d[4] for d in det])
+put("case6.dunnett.look", looks)
+put("case6.dunnett.z", zs)

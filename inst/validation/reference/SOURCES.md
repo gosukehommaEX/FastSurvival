@@ -52,3 +52,23 @@ procedure of `graphtest_fast()` against:
 The files were written by `tools/graphtest/make_validation_reference.py` of
 the development repository (<https://github.com/gosukehommaEX/FastSurvival>),
 which is not part of the package.
+
+## validate_adapt.R
+
+`inst/validation/validate_adapt.R` explains differences of the mean numbers
+of events of part a from rpact (E8 of `inst/validation/explained.csv`) by:
+
+- `adapt_cyclic_order.csv`: for each design, intersection test and scenario
+  of part a, the mean numbers of events of each group in each stage of a
+  simulation of the cyclic allocation of rpact and of the random allocation
+  of FastSurvival, their difference and its standard error. The simulation
+  (100000 trials per design, scenario and order, with the early stopping of
+  each intersection test at the interim analysis) is written in Python
+  independently of both packages.
+- `adapt_cyclic_order_info.txt`: the versions of Python, numpy and scipy,
+  the date, the settings, and the MD5 of `adapt_cyclic_order.csv`, which
+  `validate_adapt.R` checks before it uses it.
+
+The files were written by `tools/adapt/cyclic_order.py` of the development
+repository (<https://github.com/gosukehommaEX/FastSurvival>), which is not
+part of the package.
