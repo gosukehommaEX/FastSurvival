@@ -83,6 +83,8 @@ reference:
   - graph_fast
   - graphtest_fast
   - combtest_fast
+  - plot.graph_fast
+  - plot.graphtest_fast
 
 - title: Design and visualization
   desc: >
@@ -91,8 +93,10 @@ reference:
   contents:
   - gen_scenario_fast
   - kmcurve_fast
+  - statediagram_fast
   - plot.scenario_fast
   - plot.kmcurve_fast
+  - plot.statediagram_fast
   - as.data.frame.kmcurve_fast
 
 - title: Print methods

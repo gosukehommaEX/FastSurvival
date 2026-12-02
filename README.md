@@ -84,8 +84,8 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 
 | Function | Description |
 |----------|-------------|
-| `graph_fast()` | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases). |
-| `graphtest_fast()` | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses. |
+| `graph_fast()` | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases), with `print()` and `plot()` (the graph with its weights) methods. |
+| `graphtest_fast()` | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses, with `print()` and `plot()` (the graph with the probabilities of rejection) methods. |
 | `combtest_fast()` | Closed combination test of every simulated trial with changes at the interim looks: inverse normal combination of the stage-wise increments of the log-rank statistics with weights fixed in advance, intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and hypotheses dropped at interim looks; or the combined statistics of each hypothesis for `graphtest_fast()`. |
 
 ### Visualization
@@ -94,6 +94,7 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 |----------|-------------|
 | `gen_scenario_fast()` | Assemble one or more two-group scenarios into a `scenario_fast` object for design-stage exploration, with `plot()` (analytic survival curves and the piecewise hazard ratio) and `print()` methods. |
 | `kmcurve_fast()` | Build the Kaplan-Meier curves of a single trial realization into a `kmcurve_fast` object, with `plot()` (curves, confidence limits or band, restricted-mean shading, a smoothed time-varying hazard-ratio panel, and a number-at-risk table), `print()`, and `as.data.frame()` methods. |
+| `statediagram_fast()` | States and transitions by which `simdata_fast()` generates the data of each group (a single endpoint, or the illness-death model with its switching rules), with the arguments and values of each transition, from the arguments of `simdata_fast()`, a scenario of `gen_scenario_fast()`, or the data of `simdata_fast(adaptable = TRUE)` and each stage of `adapt_fast()`, with `print()` and `plot()` (a diagram of each group) methods. |
 
 The estimation and testing functions return S3-class objects with `print()`
 methods that display the results in a format similar to the corresponding

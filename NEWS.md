@@ -136,6 +136,18 @@
   `graphtest_fast()` tests the combined statistics of the output of
   `combtest_fast()` without further arguments. A trial with the selection
   of an arm is then one chain from `simdata_fast()` to `graphtest_fast()`.
+* Diagrams. `plot()` methods of `graph_fast()` and `graphtest_fast()` draw
+  the graph of the procedure (Bretz et al. 2009): the hypotheses with their
+  initial weights or local levels and, for `graphtest_fast()`, their
+  probabilities of rejection, and the transitions with their weights.
+  `statediagram_fast()` describes the states and transitions by which
+  `simdata_fast()` generates the data of each group (a single endpoint, or
+  the illness-death model with its switching rules), with the arguments and
+  values of each transition and notes on the censoring and the clocks, from
+  the arguments of `simdata_fast()`, a scenario of `gen_scenario_fast()`, or
+  the data of `simdata_fast(adaptable = TRUE)` and each stage of
+  `adapt_fast()`; it has `print()` and `plot()` methods. The diagrams are
+  drawn with base graphics, without new dependencies.
 
 ## Other changes
 
