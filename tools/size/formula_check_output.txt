@@ -1,0 +1,6 @@
+(1) case1: formula of eventtime_fast() gives the expected values: True
+(1) case2: formula of eventtime_fast() gives the expected values: True
+(2) whole numbers: 20000 random cases, wrong results: 0
+(2) real numbers: 20000 random cases, wrong results: 0
+self-check: the condition fails one below the solution 37: True
+RESULT: PASS

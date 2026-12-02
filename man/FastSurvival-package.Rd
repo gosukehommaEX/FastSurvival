@@ -130,6 +130,14 @@ Multiple testing:
     trials with changes at the interim looks.}
 }
 
+Design by simulation:
+\describe{
+  \item{\code{\link{size_fast}}}{Number of events, follow-up, sample size or
+    accrual duration for a target power, solved by simulation.}
+  \item{\code{\link{eventtime_fast}}}{Calendar times at which numbers of
+    events are reached.}
+}
+
 Visualization:
 \describe{
   \item{\code{\link{gen_scenario_fast}}}{Design-stage assembly of survival,

@@ -65,6 +65,15 @@ reference:
   - condpower_fast
   - zmoments_fast
 
+- title: Design by simulation
+  desc: >
+    Number of events, follow-up, sample size, or accrual duration for a
+    target power, and the calendar times at which numbers of events are
+    reached.
+  contents:
+  - size_fast
+  - eventtime_fast
+
 - title: Multiple testing
   desc: >
     Graphical multiple testing procedures with group sequential tests, and
