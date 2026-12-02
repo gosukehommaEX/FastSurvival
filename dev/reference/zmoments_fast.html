@@ -101,12 +101,12 @@ or one per hypothesis.</p></dd>
   <code>sigma</code>, the standard deviations <code>sd</code> and the correlation
   matrix <code>cor</code> of the statistics, named <code>"1"</code>, <code>"2"</code>, ...
   by look for one hypothesis and <code>"&lt;hypothesis&gt;.&lt;look&gt;"</code> for several;
-  their standard errors <code>se_mean</code>, <code>se_sd</code> and <code>se_cor</code>
+  their standard errors <code>se.mean</code>, <code>se.sd</code> and <code>se.cor</code>
   (zero on the diagonal); the number of complete trials <code>n</code> and of
   simulated trials <code>nsim</code>; and a data frame <code>looks</code> with one row
   per statistic (<code>hypothesis</code>, <code>look</code>, <code>mean</code>, <code>sd</code>,
-  <code>se_mean</code>, <code>se_sd</code> and the number of trials in which the
-  statistic is available, <code>n_available</code>).</p>
+  <code>se.mean</code>, <code>se.sd</code> and the number of trials in which the
+  statistic is available, <code>n.available</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -131,7 +131,7 @@ standard deviation and <code>(1 - r^2) / sqrt(n)</code> for a correlation
 <span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="analysis_fast.html">analysis_fast</a></span><span class="op">(</span><span class="va">d</span>, control <span class="op">=</span> <span class="fl">1</span>, event.looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">300</span><span class="op">)</span>, side <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">zm</span> <span class="op">&lt;-</span> <span class="fu">zmoments_fast</span><span class="op">(</span><span class="va">r</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">zm</span><span class="op">$</span><span class="va">looks</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   hypothesis look     mean        sd    se_mean      se_sd n_available</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   hypothesis look     mean        sd    se.mean      se.sd n.available</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1               1 1.381215 0.9577655 0.04283257 0.03031754         500</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2               2 1.948374 0.9947544 0.04448677 0.03148840         500</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3               3 2.388342 1.0683052 0.04777606 0.03381661         500</span>
@@ -144,7 +144,7 @@ standard deviation and <code>(1 - r^2) / sqrt(n)</code> for a correlation
 <span class="r-in"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span> <span class="op">/</span> <span class="fl">3</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="condpower_fast.html">condpower_fast</a></span><span class="op">(</span><span class="va">r</span>, look <span class="op">=</span> <span class="fl">1</span>, bounds <span class="op">=</span> <span class="va">b</span>, under <span class="op">=</span> <span class="st">"mean"</span>,</span></span>
 <span class="r-in"><span>                    mean <span class="op">=</span> <span class="va">zm</span><span class="op">$</span><span class="va">mean</span>, sigma <span class="op">=</span> <span class="va">zm</span><span class="op">$</span><span class="va">sigma</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   sim          z events hr crossed cond_power cond_power_nonbinding</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sim          z events hr crossed cond.power cond.power.nonbinding</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   1 -0.1803118    100 NA    none  0.2545320             0.2545320</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2   2 -0.3035140    100 NA    none  0.2272443             0.2272443</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3   3  2.8366364    100 NA    none  0.9424802             0.9424802</span>

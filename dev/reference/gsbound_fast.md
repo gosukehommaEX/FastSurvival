@@ -13,25 +13,25 @@ and their stopping probabilities are computed analytically by
 
 ``` r
 gsbound_fast(
-  info_frac,
+  info.frac,
   alpha = 0.025,
-  sf_eff = "OF",
-  param_eff = NULL,
+  sf.eff = "OF",
+  param.eff = NULL,
   futility = c("none", "fixed", "beta"),
-  fut_bound = NULL,
-  sf_fut = "OF",
-  param_fut = NULL,
+  fut.bound = NULL,
+  sf.fut = "OF",
+  param.fut = NULL,
   beta = 0.1,
   binding = FALSE,
   mean = NULL,
   corr = NULL,
-  sigma_alt = NULL
+  sigma.alt = NULL
 )
 ```
 
 ## Arguments
 
-- info_frac:
+- info.frac:
 
   Information fractions used for spending (strictly increasing and
   ending at 1).
@@ -40,23 +40,23 @@ gsbound_fast(
 
   One-sided type I error.
 
-- sf_eff, param_eff:
+- sf.eff, param.eff:
 
   Alpha spending function and its parameter (see
   [`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md)),
-  or `sf_eff = "HP"` with the nominal one-sided p-value of the interim
-  bounds in `param_eff`.
+  or `sf.eff = "HP"` with the nominal one-sided p-value of the interim
+  bounds in `param.eff`.
 
 - futility:
 
   `"none"`, `"fixed"` or `"beta"`.
 
-- fut_bound:
+- fut.bound:
 
   Fixed futility bounds on the Z scale at looks 1 to K - 1 (for
   `futility = "fixed"`).
 
-- sf_fut, param_fut:
+- sf.fut, param.fut:
 
   Beta spending function and its parameter.
 
@@ -76,9 +76,9 @@ gsbound_fast(
 - corr:
 
   Correlation matrix of the statistics under the null hypothesis.
-  Defaults to `sqrt(t_j / t_k)` for j \<= k with `t = info_frac`.
+  Defaults to `sqrt(t_j / t_k)` for j \<= k with `t = info.frac`.
 
-- sigma_alt:
+- sigma.alt:
 
   Covariance matrix of the statistics under the alternative. Defaults to
   `corr`.
@@ -86,10 +86,10 @@ gsbound_fast(
 ## Value
 
 An object of class `c("gsbound_fast", "data.frame")` with one row per
-look: `look`, `info_frac`, cumulative `alpha_spent` and `beta_spent`,
+look: `look`, `info.frac`, cumulative `alpha.spent` and `beta.spent`,
 the efficacy bound `upper`, the futility bound `lower` (`-Inf` when
 there is none) and the one-sided nominal p-value of the efficacy bound
-`nominal_p`. The attribute `method` is `"normal"`.
+`nominal.p`. The attribute `method` is `"normal"`.
 
 ## Details
 
@@ -101,7 +101,7 @@ includes the futility bounds; with `binding = FALSE` the futility bounds
 are ignored for the efficacy bounds.
 
 With `futility = "beta"`, the futility bound at look k solves, under the
-alternative (mean `mean`, covariance `sigma_alt`), the equation that the
+alternative (mean `mean`, covariance `sigma.alt`), the equation that the
 probability of continuing to look k and then falling below the bound
 equals the beta spent at look k. The mean may take any value at each
 look, so that non-proportional hazards are allowed. A futility bound
@@ -113,12 +113,12 @@ the function then stops with an error that names that look.
 
 The spending functions are those of
 [`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md).
-In addition, `sf_eff = "HP"` gives bounds of Haybittle-Peto type: the
+In addition, `sf.eff = "HP"` gives bounds of Haybittle-Peto type: the
 efficacy bounds at the interim looks are the fixed nominal one-sided
-p-value `param_eff`, and the bound at the last look spends the rest of
+p-value `param.eff`, and the bound at the last look spends the rest of
 `alpha`. The cumulative proportions of `alpha` spent by the interim
 bounds (without futility bounds) are computed first, and the bounds are
-then obtained as with `sf_eff = "user"` and these proportions. In a
+then obtained as with `sf.eff = "user"` and these proportions. In a
 graphical multiple testing procedure the same proportions are used at
 every level, as in the graphMTP application of Le, Yi and He (2026).
 
@@ -130,7 +130,7 @@ is negative when the treatment is better, so the bounds are applied to
 it with the opposite sign, for example
 `simsummary_fast(res, eff.col = "logrank.z", efficacy = -b$upper, direction = "lower")`,
 or to the one-sided p-values (`side = 1`) with `p.col` and
-`alpha = b$nominal_p`.
+`alpha = b$nominal.p`.
 
 The probabilities are computed as in
 [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md):
@@ -142,7 +142,11 @@ earlier looks), and with the Genz-Bretz algorithm otherwise.
 
 The computation is that of `gs_bounds()` of the DesignComplexSurvival
 package (version 0.4.0), which has the same author; `"HP"` and the class
-of the result are added here.
+of the result are added here. The names of the arguments and of the
+columns of the result are those of `gs_bounds()` with a dot in place of
+the underscore (for example `info.frac`, `sf.eff` and `fut.bound` for
+`info_frac`, `sf_eff` and `fut_bound`, and the column `alpha.spent` for
+`alpha_spent`).
 
 ## References
 
@@ -168,24 +172,24 @@ multiple testing and interim monitoring. arXiv:2611.27052.
 # O'Brien-Fleming type efficacy bounds at 50, 75 and 100 percent
 gsbound_fast(c(0.5, 0.75, 1))
 #> Group sequential bounds with 3 looks, by the normal approximation
-#>  look info_frac alpha_spent beta_spent upper lower nominal_p
+#>  look info.frac alpha.spent beta.spent upper lower nominal.p
 #>     1      0.50    0.001525         NA 2.963  -Inf  0.001525
 #>     2      0.75    0.009649         NA 2.359  -Inf  0.009162
 #>     3      1.00    0.025000         NA 2.014 2.014  0.022000
 
 # Non-binding futility by beta spending with a delayed effect
-gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf_fut = "HSD",
-             param_fut = -2, mean = c(0.8, 1.9, 2.8))
+gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf.fut = "HSD",
+             param.fut = -2, mean = c(0.8, 1.9, 2.8))
 #> Group sequential bounds with 3 looks, by the normal approximation
-#>  look info_frac alpha_spent beta_spent upper   lower nominal_p
+#>  look info.frac alpha.spent beta.spent upper   lower nominal.p
 #>     1      0.50    0.001525    0.02689 2.963 -1.1285  0.001525
 #>     2      0.75    0.009649    0.05449 2.359  0.1921  0.009162
 #>     3      1.00    0.025000    0.10000 2.014  2.0141  0.022000
 
 # Haybittle-Peto type: nominal p-value 0.001 at the interim looks
-gsbound_fast(c(0.5, 0.75, 1), sf_eff = "HP", param_eff = 0.001)
+gsbound_fast(c(0.5, 0.75, 1), sf.eff = "HP", param.eff = 0.001)
 #> Group sequential bounds with 3 looks, by the normal approximation
-#>  look info_frac alpha_spent beta_spent upper lower nominal_p
+#>  look info.frac alpha.spent beta.spent upper lower nominal.p
 #>     1      0.50    0.001000         NA 3.090  -Inf   0.00100
 #>     2      0.75    0.001714         NA 3.090  -Inf   0.00100
 #>     3      1.00    0.025000         NA 1.965 1.965   0.02468

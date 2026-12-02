@@ -52,7 +52,7 @@ combtest_fast(
   a numeric vector, or a data frame with the column `upper`, such as the
   result of
   [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
-  whose column `info_frac` then gives the default weights.
+  whose column `info.frac` then gives the default weights.
 
 - weights:
 
@@ -112,8 +112,8 @@ combtest_fast(
 Without `bounds`, the list of the data frames of `data` with the columns
 `stage.z` (the stage-wise statistic) and `comb.z` (the combined
 statistic) added, both on the benefit-positive scale, and the attributes
-`weights` and `info_frac`; for example
-`graphtest_fast(res, graph, col = "comb.z", direction = "upper", info_frac = attr(res, "info_frac"))`
+`weights` and `info.frac`; for example
+`graphtest_fast(res, graph, col = "comb.z", direction = "upper", info.frac = attr(res, "info.frac"))`
 applies a graphical procedure to the combined statistics.
 
 With `bounds`, an object of class `"combtest_fast"`: a list
@@ -144,7 +144,7 @@ With `bounds`, an object of class `"combtest_fast"`: a list
   hypotheses), the stage-wise p-value `p`, the combined statistic `z`,
   and `rejected` (at that look or before).
 
-- `weights`, `info_frac`, `bounds`, `intersection`, `alloc`, `nsim`:
+- `weights`, `info.frac`, `bounds`, `intersection`, `alloc`, `nsim`:
 
   The settings.
 

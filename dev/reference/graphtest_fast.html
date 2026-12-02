@@ -84,10 +84,10 @@ decisions of the procedure for that trial.</p>
 <span>  col <span class="op">=</span> <span class="st">"logrank.z"</span>,</span>
 <span>  scale <span class="op">=</span> <span class="st">"z"</span>,</span>
 <span>  direction <span class="op">=</span> <span class="st">"lower"</span>,</span>
-<span>  sf_eff <span class="op">=</span> <span class="st">"OF"</span>,</span>
-<span>  param_eff <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  info_frac <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  look_back <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  sf.eff <span class="op">=</span> <span class="st">"OF"</span>,</span>
+<span>  param.eff <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  info.frac <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  look.back <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  futility <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -130,14 +130,14 @@ treatment is better when the statistic is small, as for
 <code>logrank.z</code>) or <code>"upper"</code>, one value or one per hypothesis.</p></dd>
 
 
-<dt id="arg-sf-eff-param-eff">sf_eff, param_eff<a class="anchor" aria-label="anchor" href="#arg-sf-eff-param-eff"></a></dt>
+<dt id="arg-sf-eff-param-eff">sf.eff, param.eff<a class="anchor" aria-label="anchor" href="#arg-sf-eff-param-eff"></a></dt>
 <dd><p>Alpha spending function and its parameter for each
-hypothesis (see <code><a href="gsbound_fast.html">gsbound_fast</a></code>): <code>sf_eff</code> has one value
-or one per hypothesis, and <code>param_eff</code> is <code>NULL</code>, one number
+hypothesis (see <code><a href="gsbound_fast.html">gsbound_fast</a></code>): <code>sf.eff</code> has one value
+or one per hypothesis, and <code>param.eff</code> is <code>NULL</code>, one number
 for all hypotheses, or a list with one element per hypothesis.</p></dd>
 
 
-<dt id="arg-info-frac">info_frac<a class="anchor" aria-label="anchor" href="#arg-info-frac"></a></dt>
+<dt id="arg-info-frac">info.frac<a class="anchor" aria-label="anchor" href="#arg-info-frac"></a></dt>
 <dd><p>Information fractions of the looks of each hypothesis
 (strictly increasing and ending at 1): <code>NULL</code>, a numeric vector for
 all hypotheses, or a list with one element per hypothesis. The default
@@ -145,7 +145,7 @@ for a hypothesis is its column <code>look.value</code> divided by its value at
 the last look (event-driven looks).</p></dd>
 
 
-<dt id="arg-look-back">look_back<a class="anchor" aria-label="anchor" href="#arg-look-back"></a></dt>
+<dt id="arg-look-back">look.back<a class="anchor" aria-label="anchor" href="#arg-look-back"></a></dt>
 <dd><p>Whether a hypothesis that receives a level is also
 tested with its statistics at its earlier looks.</p></dd>
 
@@ -182,7 +182,7 @@ looks on the scale on which a large value favors the treatment;
 <dd><p>The bounds that were computed: one row per
     hypothesis, level and look.</p></dd>
 
-  <dt><code>nsim</code>, <code>alpha</code>, <code>look_back</code>, <code>graph</code></dt>
+  <dt><code>nsim</code>, <code>alpha</code>, <code>look.back</code>, <code>graph</code></dt>
 <dd><p>The
     number of simulated trials and the settings.</p></dd>
 
@@ -196,8 +196,8 @@ efficacy bounds obtained by alpha spending at its current local level
 rejected and <code>w(J)</code> are the weights of the graph after the removal of
 the rejected hypotheses (<code><a href="graph_fast.html">graph_fast</a></code>). The bounds at a level
 are computed over the whole planned schedule of the hypothesis
-(<code>info_frac</code>) with the spending function of the hypothesis, as in
-<code><a href="gsbound_fast.html">gsbound_fast</a></code>; with <code>sf_eff = "HP"</code>, the proportions of
+(<code>info.frac</code>) with the spending function of the hypothesis, as in
+<code><a href="gsbound_fast.html">gsbound_fast</a></code>; with <code>sf.eff = "HP"</code>, the proportions of
 the level spent at the looks are those of the initial level, at every
 level. The bounds of each level are computed once and used for all
 simulated trials.</p>
@@ -209,15 +209,15 @@ the analysis are compared with their bounds at their current levels. When a
 hypothesis is rejected, its level is passed on along the graph, and the
 remaining hypotheses are tested again at the same analysis with their new
 levels. A hypothesis whose level is 0 is not tested until it receives a
-level. With <code>look_back = FALSE</code> (the default, as in the graphMTP
+level. With <code>look.back = FALSE</code> (the default, as in the graphMTP
 application and in DesignComplexSurvival) a hypothesis is compared only
-with its statistic at its current look. With <code>look_back = TRUE</code> the
+with its statistic at its current look. With <code>look.back = TRUE</code> the
 statistics of its earlier looks are also compared with the bounds of the
 new level at those looks, which can reject more (Maurer and Bretz 2013;
 the <code>look_back</code> option of the graphicalMCP package).</p>
 <p>The procedure controls the familywise error rate when, within each
 hypothesis, the statistics at the looks are jointly normal with the
-correlation <code>sqrt(t_j / t_k)</code> of <code>info_frac</code>, and the bounds are
+correlation <code>sqrt(t_j / t_k)</code> of <code>info.frac</code>, and the bounds are
 nested in the level: a larger level gives bounds that are not larger at
 every look (Maurer and Bretz 2013, Section 3.1; Le, Yi and He 2026,
 equation 5). The function checks the nesting for the levels that were used
@@ -233,6 +233,9 @@ the given hypothesis at which it has not been rejected and its statistic
 is below the futility bound, after the tests of that analysis; the
 rejections made before stay. The futility bounds are non-binding for the
 efficacy bounds, as in DesignComplexSurvival.</p>
+<p>The arguments <code>sf.eff</code>, <code>param.eff</code> and <code>info.frac</code> are
+<code>sf_eff</code> and <code>param_eff</code> of <code>ms_test()</code> and
+<code>info_frac</code> of <code>gs_bounds()</code> of DesignComplexSurvival.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -268,7 +271,7 @@ multiple testing and interim monitoring. arXiv:2611.27052.</p>
 <span class="r-in"><span><span class="co"># OS is tested at the same calendar times with planned information</span></span></span>
 <span class="r-in"><span><span class="co"># fractions</span></span></span>
 <span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">graphtest_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>PFS <span class="op">=</span> <span class="va">pfs</span>, OS <span class="op">=</span> <span class="va">os</span><span class="op">)</span>, <span class="va">g</span>,</span></span>
-<span class="r-in"><span>                      info_frac <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>                      info.frac <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">res</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Graphical procedure applied to 200 simulated trials (alpha 0.025, current looks only)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  quantity probability      se</span>

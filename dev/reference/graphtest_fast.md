@@ -21,10 +21,10 @@ graphtest_fast(
   col = "logrank.z",
   scale = "z",
   direction = "lower",
-  sf_eff = "OF",
-  param_eff = NULL,
-  info_frac = NULL,
-  look_back = FALSE,
+  sf.eff = "OF",
+  param.eff = NULL,
+  info.frac = NULL,
+  look.back = FALSE,
   futility = NULL
 )
 ```
@@ -67,15 +67,15 @@ graphtest_fast(
   the statistic is small, as for `logrank.z`) or `"upper"`, one value or
   one per hypothesis.
 
-- sf_eff, param_eff:
+- sf.eff, param.eff:
 
   Alpha spending function and its parameter for each hypothesis (see
   [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)):
-  `sf_eff` has one value or one per hypothesis, and `param_eff` is
+  `sf.eff` has one value or one per hypothesis, and `param.eff` is
   `NULL`, one number for all hypotheses, or a list with one element per
   hypothesis.
 
-- info_frac:
+- info.frac:
 
   Information fractions of the looks of each hypothesis (strictly
   increasing and ending at 1): `NULL`, a numeric vector for all
@@ -83,7 +83,7 @@ graphtest_fast(
   a hypothesis is its column `look.value` divided by its value at the
   last look (event-driven looks).
 
-- look_back:
+- look.back:
 
   Whether a hypothesis that receives a level is also tested with its
   statistics at its earlier looks.
@@ -123,7 +123,7 @@ An object of class `"graphtest_fast"`: a list with
 
   The bounds that were computed: one row per hypothesis, level and look.
 
-- `nsim`, `alpha`, `look_back`, `graph`:
+- `nsim`, `alpha`, `look.back`, `graph`:
 
   The number of simulated trials and the settings.
 
@@ -136,10 +136,10 @@ efficacy bounds obtained by alpha spending at its current local level
 hypotheses
 ([`graph_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)).
 The bounds at a level are computed over the whole planned schedule of
-the hypothesis (`info_frac`) with the spending function of the
+the hypothesis (`info.frac`) with the spending function of the
 hypothesis, as in
 [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md);
-with `sf_eff = "HP"`, the proportions of the level spent at the looks
+with `sf.eff = "HP"`, the proportions of the level spent at the looks
 are those of the initial level, at every level. The bounds of each level
 are computed once and used for all simulated trials.
 
@@ -151,17 +151,17 @@ at the analysis are compared with their bounds at their current levels.
 When a hypothesis is rejected, its level is passed on along the graph,
 and the remaining hypotheses are tested again at the same analysis with
 their new levels. A hypothesis whose level is 0 is not tested until it
-receives a level. With `look_back = FALSE` (the default, as in the
+receives a level. With `look.back = FALSE` (the default, as in the
 graphMTP application and in DesignComplexSurvival) a hypothesis is
 compared only with its statistic at its current look. With
-`look_back = TRUE` the statistics of its earlier looks are also compared
+`look.back = TRUE` the statistics of its earlier looks are also compared
 with the bounds of the new level at those looks, which can reject more
 (Maurer and Bretz 2013; the `look_back` option of the graphicalMCP
 package).
 
 The procedure controls the familywise error rate when, within each
 hypothesis, the statistics at the looks are jointly normal with the
-correlation `sqrt(t_j / t_k)` of `info_frac`, and the bounds are nested
+correlation `sqrt(t_j / t_k)` of `info.frac`, and the bounds are nested
 in the level: a larger level gives bounds that are not larger at every
 look (Maurer and Bretz 2013, Section 3.1; Le, Yi and He 2026, equation
 5). The function checks the nesting for the levels that were used and
@@ -179,6 +179,10 @@ given hypothesis at which it has not been rejected and its statistic is
 below the futility bound, after the tests of that analysis; the
 rejections made before stay. The futility bounds are non-binding for the
 efficacy bounds, as in DesignComplexSurvival.
+
+The arguments `sf.eff`, `param.eff` and `info.frac` are `sf_eff` and
+`param_eff` of `ms_test()` and `info_frac` of `gs_bounds()` of
+DesignComplexSurvival.
 
 ## References
 
@@ -218,7 +222,7 @@ g <- graph_fast(c(PFS = 0.8, OS = 0.2), matrix(c(0, 1, 1, 0), 2))
 # OS is tested at the same calendar times with planned information
 # fractions
 res <- graphtest_fast(list(PFS = pfs, OS = os), g,
-                      info_frac = list(c(0.6, 1), c(0.5, 1)))
+                      info.frac = list(c(0.6, 1), c(0.5, 1)))
 res
 #> Graphical procedure applied to 200 simulated trials (alpha 0.025, current looks only)
 #>  quantity probability      se

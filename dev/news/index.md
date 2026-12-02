@@ -13,7 +13,7 @@
   computes efficacy bounds by alpha spending and fixed or beta-spending
   futility bounds, binding or non-binding, for statistics with a
   multivariate normal distribution, and bounds of Haybittle-Peto type
-  (`sf_eff = "HP"`).
+  (`sf.eff = "HP"`).
   [`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md)
   computes the probabilities of stopping at each look. The bounds have
   [`print()`](https://rdrr.io/r/base/print.html) and

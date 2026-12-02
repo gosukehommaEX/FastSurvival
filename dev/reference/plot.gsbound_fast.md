@@ -58,8 +58,8 @@ ratio that crosses it.
 ## Examples
 
 ``` r
-b <- gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf_fut = "HSD",
-                  param_fut = -2, mean = c(0.8, 1.9, 2.8))
+b <- gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf.fut = "HSD",
+                  param.fut = -2, mean = c(0.8, 1.9, 2.8))
 plot(b)
 
 plot(b, scale = "hr", events = c(100, 150, 200))

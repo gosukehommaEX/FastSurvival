@@ -41,12 +41,12 @@ zmoments_fast(data, col = "logrank.z", direction = "lower")
 A list with the mean vector `mean`, the covariance matrix `sigma`, the
 standard deviations `sd` and the correlation matrix `cor` of the
 statistics, named `"1"`, `"2"`, ... by look for one hypothesis and
-`"<hypothesis>.<look>"` for several; their standard errors `se_mean`,
-`se_sd` and `se_cor` (zero on the diagonal); the number of complete
+`"<hypothesis>.<look>"` for several; their standard errors `se.mean`,
+`se.sd` and `se.cor` (zero on the diagonal); the number of complete
 trials `n` and of simulated trials `nsim`; and a data frame `looks` with
-one row per statistic (`hypothesis`, `look`, `mean`, `sd`, `se_mean`,
-`se_sd` and the number of trials in which the statistic is available,
-`n_available`).
+one row per statistic (`hypothesis`, `look`, `mean`, `sd`, `se.mean`,
+`se.sd` and the number of trials in which the statistic is available,
+`n.available`).
 
 ## Details
 
@@ -73,7 +73,7 @@ d <- simdata_fast(nsim = 500, n = c(200, 200), a.time = c(0, 12),
 r <- analysis_fast(d, control = 1, event.looks = c(100, 200, 300), side = 1)
 zm <- zmoments_fast(r)
 zm$looks
-#>   hypothesis look     mean        sd    se_mean      se_sd n_available
+#>   hypothesis look     mean        sd    se.mean      se.sd n.available
 #> 1               1 1.381215 0.9577655 0.04283257 0.03031754         500
 #> 2               2 1.948374 0.9947544 0.04448677 0.03148840         500
 #> 3               3 2.388342 1.0683052 0.04777606 0.03381661         500
@@ -86,7 +86,7 @@ round(zm$cor, 3)
 b <- gsbound_fast(c(1, 2, 3) / 3)
 head(condpower_fast(r, look = 1, bounds = b, under = "mean",
                     mean = zm$mean, sigma = zm$sigma))
-#>   sim          z events hr crossed cond_power cond_power_nonbinding
+#>   sim          z events hr crossed cond.power cond.power.nonbinding
 #> 1   1 -0.1803118    100 NA    none  0.2545320             0.2545320
 #> 2   2 -0.3035140    100 NA    none  0.2272443             0.2272443
 #> 3   3  2.8366364    100 NA    none  0.9424802             0.9424802

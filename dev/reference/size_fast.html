@@ -73,7 +73,7 @@ the power and an interval for the solution.</p>
 <span>  <span class="va">looks</span>,</span>
 <span>  test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  power <span class="op">=</span> <span class="fl">0.9</span>,</span>
-<span>  solve_for <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"events"</span>, <span class="st">"n"</span>, <span class="st">"a.duration"</span>, <span class="st">"followup"</span><span class="op">)</span>,</span>
+<span>  solve.for <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"events"</span>, <span class="st">"n"</span>, <span class="st">"a.duration"</span>, <span class="st">"followup"</span><span class="op">)</span>,</span>
 <span>  followup <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  interval <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  analyze <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -103,19 +103,21 @@ is set to <code>TRUE</code>.</p></dd>
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
 <dd><p>A list of arguments of <code><a href="graphtest_fast.html">graphtest_fast</a></code> other
-than <code>data</code> and <code>info_frac</code>: <code>graph</code> (defaults to one
+than <code>data</code> and <code>info.frac</code>: <code>graph</code> (defaults to one
 hypothesis <code>"H1"</code> with weight 1), <code>alpha</code> (default 0.025),
-<code>col</code>, <code>scale</code>, <code>direction</code>, <code>sf_eff</code>,
-<code>param_eff</code>, <code>look_back</code> and <code>futility</code>.</p></dd>
+<code>col</code>, <code>scale</code>, <code>direction</code>, <code>sf.eff</code>,
+<code>param.eff</code>, <code>look.back</code> and <code>futility</code>.</p></dd>
 
 
 <dt id="arg-power">power<a class="anchor" aria-label="anchor" href="#arg-power"></a></dt>
 <dd><p>Target power.</p></dd>
 
 
-<dt id="arg-solve-for">solve_for<a class="anchor" aria-label="anchor" href="#arg-solve-for"></a></dt>
+<dt id="arg-solve-for">solve.for<a class="anchor" aria-label="anchor" href="#arg-solve-for"></a></dt>
 <dd><p><code>"events"</code>, <code>"n"</code>, <code>"a.duration"</code> or
-<code>"followup"</code>.</p></dd>
+<code>"followup"</code> (<code>solve_for</code> of <code>ms_size()</code> of
+DesignComplexSurvival, where <code>"a.duration"</code> is
+<code>"accrual_duration"</code>).</p></dd>
 
 
 <dt id="arg-followup">followup<a class="anchor" aria-label="anchor" href="#arg-followup"></a></dt>
@@ -159,7 +161,7 @@ looks. Default to <code>"tte"</code> and <code>"event"</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>"size_fast"</code>: a list with
-  <code>solve_for</code>; the <code>solution</code>; its <code>interval</code>; the power
+  <code>solve.for</code>; the <code>solution</code>; its <code>interval</code>; the power
   of the target at the solution (<code>power</code>) and its standard error
   <code>se</code>; <code>summary</code> (the probabilities of
   <code><a href="graphtest_fast.html">graphtest_fast</a></code> at the solution), <code>looks</code> (the
@@ -269,7 +271,7 @@ evaluations are kept and reused (<code>curve</code>).</p>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># Sample size with the final analysis 12 months after the end of accrual</span></span></span>
 <span class="r-in"><span><span class="fu">size_fast</span><span class="op">(</span><span class="va">gen</span>, looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, power <span class="op">=</span> <span class="fl">0.8</span>,</span></span>
-<span class="r-in"><span>          solve_for <span class="op">=</span> <span class="st">"n"</span>, followup <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></span>
+<span class="r-in"><span>          solve.for <span class="op">=</span> <span class="st">"n"</span>, followup <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Design solved by simulation for the total sample size (200 simulated trials)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Solution: 294 (95% interval from the Monte Carlo error: 258 to 334)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Power for H1: 0.8 (target 0.8, standard error 0.02828)</span>
@@ -298,7 +300,7 @@ evaluations are kept and reused (<code>curve</code>).</p>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-in"><span><span class="va">gr</span> <span class="op">&lt;-</span> <span class="fu"><a href="graph_fast.html">graph_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>PFS <span class="op">=</span> <span class="fl">1</span>, OS <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">size_fast</span><span class="op">(</span><span class="va">g2</span>, looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fraction <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>graph <span class="op">=</span> <span class="va">gr</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>          power <span class="op">=</span> <span class="fl">0.8</span>, solve_for <span class="op">=</span> <span class="st">"n"</span>, followup <span class="op">=</span> <span class="fl">6</span>, analyze <span class="op">=</span> <span class="va">an</span>,</span></span>
+<span class="r-in"><span>          power <span class="op">=</span> <span class="fl">0.8</span>, solve.for <span class="op">=</span> <span class="st">"n"</span>, followup <span class="op">=</span> <span class="fl">6</span>, analyze <span class="op">=</span> <span class="va">an</span>,</span></span>
 <span class="r-in"><span>          target <span class="op">=</span> <span class="st">"any"</span>, tte.col <span class="op">=</span> <span class="st">"e1_tte"</span>, event.col <span class="op">=</span> <span class="st">"e1_event"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Design solved by simulation for the total sample size (200 simulated trials)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Solution: 304 (95% interval from the Monte Carlo error: 268 to 336)</span>

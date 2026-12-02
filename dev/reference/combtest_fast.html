@@ -114,7 +114,7 @@ the same number of looks.</p></dd>
 efficacy bounds of the looks on the benefit-positive scale for the closed
 test: a numeric vector, or a data frame with the column <code>upper</code>,
 such as the result of <code><a href="gsbound_fast.html">gsbound_fast</a></code>, whose column
-<code>info_frac</code> then gives the default weights.</p></dd>
+<code>info.frac</code> then gives the default weights.</p></dd>
 
 
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
@@ -178,9 +178,9 @@ intersection at every look (with <code>bounds</code>).</p></dd>
   with the columns <code>stage.z</code> (the stage-wise statistic) and
   <code>comb.z</code> (the combined statistic) added, both on the
   benefit-positive scale, and the attributes <code>weights</code> and
-  <code>info_frac</code>; for example
+  <code>info.frac</code>; for example
   <code>graphtest_fast(res, graph, col = "comb.z", direction = "upper",
-  info_frac = attr(res, "info_frac"))</code> applies a graphical procedure to
+  info.frac = attr(res, "info.frac"))</code> applies a graphical procedure to
   the combined statistics.</p>
 <p>With <code>bounds</code>, an object of class <code>"combtest_fast"</code>: a list</p><dl><dt><code>decisions</code></dt>
 <dd><p>A data frame with one row per simulated trial
@@ -207,7 +207,7 @@ intersection at every look (with <code>bounds</code>).</p></dd>
     stage-wise p-value <code>p</code>, the combined statistic <code>z</code>, and
     <code>rejected</code> (at that look or before).</p></dd>
 
-  <dt><code>weights</code>, <code>info_frac</code>, <code>bounds</code>,
+  <dt><code>weights</code>, <code>info.frac</code>, <code>bounds</code>,
     <code>intersection</code>, <code>alloc</code>, <code>nsim</code></dt>
 <dd><p>The settings.</p></dd>
 

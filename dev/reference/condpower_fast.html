@@ -157,8 +157,8 @@ at least 2). Defaults to 18.</p></dd>
   the events at the interim look <code>events</code> (<code>NA</code> when
   <code>data</code> has no column <code>n.event</code>), the hazard ratio of
   <code>"trend"</code> and <code>"hr"</code> <code>hr</code> (<code>NA</code> otherwise),
-  <code>crossed</code> (see Details), <code>cond_power</code> and
-  <code>cond_power_nonbinding</code>. The attributes <code>look</code> and
+  <code>crossed</code> (see Details), <code>cond.power</code> and
+  <code>cond.power.nonbinding</code>. The attributes <code>look</code> and
   <code>under</code> record the inputs.</p>
     </div>
     <div class="section level2">
@@ -167,11 +167,11 @@ at least 2). Defaults to 18.</p></dd>
 value favors the treatment, as for <code><a href="gsbound_fast.html">gsbound_fast</a></code>), the
 statistics of the later looks given <code>Z_j = z</code> have the conditional
 normal distribution of the joint normal distribution chosen by
-<code>under</code>. The conditional power <code>cond_power</code> is the probability
+<code>under</code>. The conditional power <code>cond.power</code> is the probability
 that, at some later look k, the statistic crosses the efficacy bound
 <code>upper</code> after the statistics of the looks between j and k have stayed
 between the futility bound <code>lower</code> and the efficacy bound;
-<code>cond_power_nonbinding</code> leaves out the futility bounds of the later
+<code>cond.power.nonbinding</code> leaves out the futility bounds of the later
 interim looks (a trial that continues despite non-binding futility
 bounds). As in DesignComplexSurvival and gsDesign, the conditioning uses
 the statistic at the interim look only, not the fact that the trial did
@@ -220,7 +220,10 @@ With one later look the probability is a normal probability. With
 multivariate normal integration of <code><a href="gsprob_fast.html">gsprob_fast</a></code>, which is
 slower (about 1 ms per trial). The code that conditions the statistics and
 integrates them for <code>"mean"</code> is that of <code>ms_cond_power()</code> of
-DesignComplexSurvival (version 0.4.0), which has the same author.</p>
+DesignComplexSurvival (version 0.4.0), which has the same author. The
+columns <code>cond.power</code> and <code>cond.power.nonbinding</code> correspond to
+the elements <code>cond_power</code> and <code>cond_power_nonbinding</code> of the
+result of <code>ms_cond_power()</code>.</p>
 <p>The column <code>crossed</code> records whether the statistic of the trial
 crossed the efficacy bound at the interim look or before it
 (<code>"efficacy"</code>; such a trial has stopped and its conditional power is
@@ -252,10 +255,10 @@ Futility monitoring in clinical trials. Statistics in Medicine 44:e70157.</p>
 <span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="simdata_fast.html">simdata_fast</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">200</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">200</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                  a.rate <span class="op">=</span> <span class="fl">400</span> <span class="op">/</span> <span class="fl">12</span>, e.median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">16</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="analysis_fast.html">analysis_fast</a></span><span class="op">(</span><span class="va">d</span>, control <span class="op">=</span> <span class="fl">1</span>, event.looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">200</span>, <span class="fl">300</span><span class="op">)</span>, side <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span> <span class="op">/</span> <span class="fl">3</span>, futility <span class="op">=</span> <span class="st">"fixed"</span>, fut_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span> <span class="op">/</span> <span class="fl">3</span>, futility <span class="op">=</span> <span class="st">"fixed"</span>, fut.bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">cp</span> <span class="op">&lt;-</span> <span class="fu">condpower_fast</span><span class="op">(</span><span class="va">r</span>, look <span class="op">=</span> <span class="fl">1</span>, bounds <span class="op">=</span> <span class="va">b</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">cp</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   sim          z events        hr  crossed   cond_power cond_power_nonbinding</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sim          z events        hr  crossed   cond.power cond.power.nonbinding</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   1 -0.6011534    100 1.1277570 futility 9.060312e-05          0.0001017323</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2   2  2.6259268    100 0.5914457     none 9.992692e-01          0.9992702079</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3   3  1.8138598    100 0.6957451     none 9.240023e-01          0.9242100215</span>
@@ -264,7 +267,7 @@ Futility monitoring in clinical trials. Statistics in Medicine 44:e70157.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6   6  0.1871350    100 0.9632647     none 2.005218e-02          0.0206960035</span>
 <span class="r-in"><span><span class="co"># Conditional power under the hazard ratio of the design</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">condpower_fast</span><span class="op">(</span><span class="va">r</span>, look <span class="op">=</span> <span class="fl">1</span>, bounds <span class="op">=</span> <span class="va">b</span>, under <span class="op">=</span> <span class="st">"hr"</span>, hr <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   sim          z events   hr  crossed cond_power cond_power_nonbinding</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   sim          z events   hr  crossed cond.power cond.power.nonbinding</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1   1 -0.6011534    100 0.75 futility  0.1878811             0.2028745</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2   2  2.6259268    100 0.75     none  0.9364990             0.9365240</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3   3  1.8138598    100 0.75     none  0.8174538             0.8177730</span>

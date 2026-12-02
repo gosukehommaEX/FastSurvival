@@ -37,7 +37,7 @@ print(x, digits = 4, ...)
 ``` r
 print(gsbound_fast(c(0.5, 0.75, 1)))
 #> Group sequential bounds with 3 looks, by the normal approximation
-#>  look info_frac alpha_spent beta_spent upper lower nominal_p
+#>  look info.frac alpha.spent beta.spent upper lower nominal.p
 #>     1      0.50    0.001525         NA 2.963  -Inf  0.001525
 #>     2      0.75    0.009649         NA 2.359  -Inf  0.009162
 #>     3      1.00    0.025000         NA 2.014 2.014  0.022000

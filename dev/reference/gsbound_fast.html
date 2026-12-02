@@ -72,19 +72,19 @@ analytically by <code><a href="gsprob_fast.html">gsprob_fast</a></code>.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">gsbound_fast</span><span class="op">(</span></span>
-<span>  <span class="va">info_frac</span>,</span>
+<span>  <span class="va">info.frac</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
-<span>  sf_eff <span class="op">=</span> <span class="st">"OF"</span>,</span>
-<span>  param_eff <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sf.eff <span class="op">=</span> <span class="st">"OF"</span>,</span>
+<span>  param.eff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  futility <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"fixed"</span>, <span class="st">"beta"</span><span class="op">)</span>,</span>
-<span>  fut_bound <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  sf_fut <span class="op">=</span> <span class="st">"OF"</span>,</span>
-<span>  param_fut <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fut.bound <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sf.fut <span class="op">=</span> <span class="st">"OF"</span>,</span>
+<span>  param.fut <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  beta <span class="op">=</span> <span class="fl">0.1</span>,</span>
 <span>  binding <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mean <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  corr <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  sigma_alt <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  sigma.alt <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -92,7 +92,7 @@ analytically by <code><a href="gsprob_fast.html">gsprob_fast</a></code>.</p>
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-info-frac">info_frac<a class="anchor" aria-label="anchor" href="#arg-info-frac"></a></dt>
+<dl><dt id="arg-info-frac">info.frac<a class="anchor" aria-label="anchor" href="#arg-info-frac"></a></dt>
 <dd><p>Information fractions used for spending (strictly
 increasing and ending at 1).</p></dd>
 
@@ -101,22 +101,22 @@ increasing and ending at 1).</p></dd>
 <dd><p>One-sided type I error.</p></dd>
 
 
-<dt id="arg-sf-eff-param-eff">sf_eff, param_eff<a class="anchor" aria-label="anchor" href="#arg-sf-eff-param-eff"></a></dt>
+<dt id="arg-sf-eff-param-eff">sf.eff, param.eff<a class="anchor" aria-label="anchor" href="#arg-sf-eff-param-eff"></a></dt>
 <dd><p>Alpha spending function and its parameter (see
-<code><a href="gsspend_fast.html">gsspend_fast</a></code>), or <code>sf_eff = "HP"</code> with the nominal
-one-sided p-value of the interim bounds in <code>param_eff</code>.</p></dd>
+<code><a href="gsspend_fast.html">gsspend_fast</a></code>), or <code>sf.eff = "HP"</code> with the nominal
+one-sided p-value of the interim bounds in <code>param.eff</code>.</p></dd>
 
 
 <dt id="arg-futility">futility<a class="anchor" aria-label="anchor" href="#arg-futility"></a></dt>
 <dd><p><code>"none"</code>, <code>"fixed"</code> or <code>"beta"</code>.</p></dd>
 
 
-<dt id="arg-fut-bound">fut_bound<a class="anchor" aria-label="anchor" href="#arg-fut-bound"></a></dt>
+<dt id="arg-fut-bound">fut.bound<a class="anchor" aria-label="anchor" href="#arg-fut-bound"></a></dt>
 <dd><p>Fixed futility bounds on the Z scale at looks 1 to K - 1
 (for <code>futility = "fixed"</code>).</p></dd>
 
 
-<dt id="arg-sf-fut-param-fut">sf_fut, param_fut<a class="anchor" aria-label="anchor" href="#arg-sf-fut-param-fut"></a></dt>
+<dt id="arg-sf-fut-param-fut">sf.fut, param.fut<a class="anchor" aria-label="anchor" href="#arg-sf-fut-param-fut"></a></dt>
 <dd><p>Beta spending function and its parameter.</p></dd>
 
 
@@ -136,10 +136,10 @@ for <code>futility = "beta"</code>).</p></dd>
 <dt id="arg-corr">corr<a class="anchor" aria-label="anchor" href="#arg-corr"></a></dt>
 <dd><p>Correlation matrix of the statistics under the null
 hypothesis. Defaults to <code>sqrt(t_j / t_k)</code> for j &lt;= k with
-<code>t = info_frac</code>.</p></dd>
+<code>t = info.frac</code>.</p></dd>
 
 
-<dt id="arg-sigma-alt">sigma_alt<a class="anchor" aria-label="anchor" href="#arg-sigma-alt"></a></dt>
+<dt id="arg-sigma-alt">sigma.alt<a class="anchor" aria-label="anchor" href="#arg-sigma-alt"></a></dt>
 <dd><p>Covariance matrix of the statistics under the
 alternative. Defaults to <code>corr</code>.</p></dd>
 
@@ -147,11 +147,11 @@ alternative. Defaults to <code>corr</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An object of class <code>c("gsbound_fast", "data.frame")</code> with one
-  row per look: <code>look</code>, <code>info_frac</code>, cumulative
-  <code>alpha_spent</code> and <code>beta_spent</code>, the efficacy bound
+  row per look: <code>look</code>, <code>info.frac</code>, cumulative
+  <code>alpha.spent</code> and <code>beta.spent</code>, the efficacy bound
   <code>upper</code>, the futility bound <code>lower</code> (<code>-Inf</code> when there is
   none) and the one-sided nominal p-value of the efficacy bound
-  <code>nominal_p</code>. The attribute <code>method</code> is <code>"normal"</code>.</p>
+  <code>nominal.p</code>. The attribute <code>method</code> is <code>"normal"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -162,7 +162,7 @@ With <code>binding = TRUE</code> the continuation region at the earlier looks
 includes the futility bounds; with <code>binding = FALSE</code> the futility
 bounds are ignored for the efficacy bounds.</p>
 <p>With <code>futility = "beta"</code>, the futility bound at look k solves, under
-the alternative (mean <code>mean</code>, covariance <code>sigma_alt</code>), the
+the alternative (mean <code>mean</code>, covariance <code>sigma.alt</code>), the
 equation that the probability of continuing to look k and then falling
 below the bound equals the beta spent at look k. The mean may take any
 value at each look, so that non-proportional hazards are allowed. A
@@ -173,12 +173,12 @@ interim look stops every trial at that look, so that no alpha can be spent
 at the later looks; the function then stops with an error that names that
 look.</p>
 <p>The spending functions are those of <code><a href="gsspend_fast.html">gsspend_fast</a></code>. In
-addition, <code>sf_eff = "HP"</code> gives bounds of Haybittle-Peto type: the
+addition, <code>sf.eff = "HP"</code> gives bounds of Haybittle-Peto type: the
 efficacy bounds at the interim looks are the fixed nominal one-sided
-p-value <code>param_eff</code>, and the bound at the last look spends the rest of
+p-value <code>param.eff</code>, and the bound at the last look spends the rest of
 <code>alpha</code>. The cumulative proportions of <code>alpha</code> spent by the
 interim bounds (without futility bounds) are computed first, and the
-bounds are then obtained as with <code>sf_eff = "user"</code> and these
+bounds are then obtained as with <code>sf.eff = "user"</code> and these
 proportions. In a graphical multiple testing procedure the same
 proportions are used at every level, as in the graphMTP application of Le,
 Yi and He (2026).</p>
@@ -188,7 +188,7 @@ treatment, as in gsDesign and rpact. The log-rank statistic
 treatment is better, so the bounds are applied to it with the opposite
 sign, for example <code>simsummary_fast(res, eff.col = "logrank.z",
 efficacy = -b$upper, direction = "lower")</code>, or to the one-sided p-values
-(<code>side = 1</code>) with <code>p.col</code> and <code>alpha = b$nominal_p</code>.</p>
+(<code>side = 1</code>) with <code>p.col</code> and <code>alpha = b$nominal.p</code>.</p>
 <p>The probabilities are computed as in <code><a href="gsprob_fast.html">gsprob_fast</a></code>: with the
 Miwa algorithm for rectangles of at most three coordinates and for
 covariance matrices of Markov sequences, such as the default <code>corr</code>,
@@ -197,7 +197,12 @@ for some coordinate (nine or more looks with futility bounds at the earlier
 looks), and with the Genz-Bretz algorithm otherwise.</p>
 <p>The computation is that of <code>gs_bounds()</code> of the DesignComplexSurvival
 package (version 0.4.0), which has the same author; <code>"HP"</code> and the
-class of the result are added here.</p>
+class of the result are added here. The names of the arguments and of
+the columns of the result are those of <code>gs_bounds()</code> with a dot in
+place of the underscore (for example <code>info.frac</code>, <code>sf.eff</code>
+and <code>fut.bound</code> for <code>info_frac</code>, <code>sf_eff</code> and
+<code>fut_bound</code>, and the column <code>alpha.spent</code> for
+<code>alpha_spent</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -219,24 +224,24 @@ multiple testing and interim monitoring. arXiv:2611.27052.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># O'Brien-Fleming type efficacy bounds at 50, 75 and 100 percent</span></span></span>
 <span class="r-in"><span><span class="fu">gsbound_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Group sequential bounds with 3 looks, by the normal approximation</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  look info_frac alpha_spent beta_spent upper lower nominal_p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  look info.frac alpha.spent beta.spent upper lower nominal.p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     1      0.50    0.001525         NA 2.963  -Inf  0.001525</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2      0.75    0.009649         NA 2.359  -Inf  0.009162</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     3      1.00    0.025000         NA 2.014 2.014  0.022000</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Non-binding futility by beta spending with a delayed effect</span></span></span>
-<span class="r-in"><span><span class="fu">gsbound_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span><span class="op">)</span>, futility <span class="op">=</span> <span class="st">"beta"</span>, sf_fut <span class="op">=</span> <span class="st">"HSD"</span>,</span></span>
-<span class="r-in"><span>             param_fut <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.9</span>, <span class="fl">2.8</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">gsbound_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span><span class="op">)</span>, futility <span class="op">=</span> <span class="st">"beta"</span>, sf.fut <span class="op">=</span> <span class="st">"HSD"</span>,</span></span>
+<span class="r-in"><span>             param.fut <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">1.9</span>, <span class="fl">2.8</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Group sequential bounds with 3 looks, by the normal approximation</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  look info_frac alpha_spent beta_spent upper   lower nominal_p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  look info.frac alpha.spent beta.spent upper   lower nominal.p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     1      0.50    0.001525    0.02689 2.963 -1.1285  0.001525</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2      0.75    0.009649    0.05449 2.359  0.1921  0.009162</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     3      1.00    0.025000    0.10000 2.014  2.0141  0.022000</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Haybittle-Peto type: nominal p-value 0.001 at the interim looks</span></span></span>
-<span class="r-in"><span><span class="fu">gsbound_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span><span class="op">)</span>, sf_eff <span class="op">=</span> <span class="st">"HP"</span>, param_eff <span class="op">=</span> <span class="fl">0.001</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">gsbound_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span><span class="op">)</span>, sf.eff <span class="op">=</span> <span class="st">"HP"</span>, param.eff <span class="op">=</span> <span class="fl">0.001</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Group sequential bounds with 3 looks, by the normal approximation</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  look info_frac alpha_spent beta_spent upper lower nominal_p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  look info.frac alpha.spent beta.spent upper lower nominal.p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     1      0.50    0.001000         NA 3.090  -Inf   0.00100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2      0.75    0.001714         NA 3.090  -Inf   0.00100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     3      1.00    0.025000         NA 1.965 1.965   0.02468</span>

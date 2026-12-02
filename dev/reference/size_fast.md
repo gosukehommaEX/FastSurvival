@@ -15,7 +15,7 @@ size_fast(
   looks,
   test = list(),
   power = 0.9,
-  solve_for = c("events", "n", "a.duration", "followup"),
+  solve.for = c("events", "n", "a.duration", "followup"),
   followup = NULL,
   interval = NULL,
   analyze = NULL,
@@ -45,17 +45,19 @@ size_fast(
 
   A list of arguments of
   [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
-  other than `data` and `info_frac`: `graph` (defaults to one hypothesis
+  other than `data` and `info.frac`: `graph` (defaults to one hypothesis
   `"H1"` with weight 1), `alpha` (default 0.025), `col`, `scale`,
-  `direction`, `sf_eff`, `param_eff`, `look_back` and `futility`.
+  `direction`, `sf.eff`, `param.eff`, `look.back` and `futility`.
 
 - power:
 
   Target power.
 
-- solve_for:
+- solve.for:
 
-  `"events"`, `"n"`, `"a.duration"` or `"followup"`.
+  `"events"`, `"n"`, `"a.duration"` or `"followup"` (`solve_for` of
+  `ms_size()` of DesignComplexSurvival, where `"a.duration"` is
+  `"accrual_duration"`).
 
 - followup:
 
@@ -97,7 +99,7 @@ size_fast(
 
 ## Value
 
-An object of class `"size_fast"`: a list with `solve_for`; the
+An object of class `"size_fast"`: a list with `solve.for`; the
 `solution`; its `interval`; the power of the target at the solution
 (`power`) and its standard error `se`; `summary` (the probabilities of
 [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
@@ -220,7 +222,7 @@ size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8)
 # \donttest{
 # Sample size with the final analysis 12 months after the end of accrual
 size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
-          solve_for = "n", followup = 12)
+          solve.for = "n", followup = 12)
 #> Design solved by simulation for the total sample size (200 simulated trials)
 #> Solution: 294 (95% interval from the Monte Carlo error: 258 to 334)
 #> Power for H1: 0.8 (target 0.8, standard error 0.02828)
@@ -249,7 +251,7 @@ an <- function(d, cut) {
 }
 gr <- graph_fast(c(PFS = 1, OS = 0), matrix(c(0, 1, 0, 0), 2, byrow = TRUE))
 size_fast(g2, looks = list(fraction = 1), test = list(graph = gr),
-          power = 0.8, solve_for = "n", followup = 6, analyze = an,
+          power = 0.8, solve.for = "n", followup = 6, analyze = an,
           target = "any", tte.col = "e1_tte", event.col = "e1_event")
 #> Design solved by simulation for the total sample size (200 simulated trials)
 #> Solution: 304 (95% interval from the Monte Carlo error: 268 to 336)

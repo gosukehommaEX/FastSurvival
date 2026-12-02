@@ -98,7 +98,7 @@ A data frame with one row per simulated trial: `sim`, the statistic at
 the interim look on the benefit-positive scale `z`, the events at the
 interim look `events` (`NA` when `data` has no column `n.event`), the
 hazard ratio of `"trend"` and `"hr"` `hr` (`NA` otherwise), `crossed`
-(see Details), `cond_power` and `cond_power_nonbinding`. The attributes
+(see Details), `cond.power` and `cond.power.nonbinding`. The attributes
 `look` and `under` record the inputs.
 
 ## Details
@@ -108,10 +108,10 @@ large value favors the treatment, as for
 [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)),
 the statistics of the later looks given `Z_j = z` have the conditional
 normal distribution of the joint normal distribution chosen by `under`.
-The conditional power `cond_power` is the probability that, at some
+The conditional power `cond.power` is the probability that, at some
 later look k, the statistic crosses the efficacy bound `upper` after the
 statistics of the looks between j and k have stayed between the futility
-bound `lower` and the efficacy bound; `cond_power_nonbinding` leaves out
+bound `lower` and the efficacy bound; `cond.power.nonbinding` leaves out
 the futility bounds of the later interim looks (a trial that continues
 despite non-binding futility bounds). As in DesignComplexSurvival and
 gsDesign, the conditioning uses the statistic at the interim look only,
@@ -165,7 +165,10 @@ integration of
 [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md),
 which is slower (about 1 ms per trial). The code that conditions the
 statistics and integrates them for `"mean"` is that of `ms_cond_power()`
-of DesignComplexSurvival (version 0.4.0), which has the same author.
+of DesignComplexSurvival (version 0.4.0), which has the same author. The
+columns `cond.power` and `cond.power.nonbinding` correspond to the
+elements `cond_power` and `cond_power_nonbinding` of the result of
+`ms_cond_power()`.
 
 The column `crossed` records whether the statistic of the trial crossed
 the efficacy bound at the interim look or before it (`"efficacy"`; such
@@ -201,10 +204,10 @@ Futility monitoring in clinical trials. Statistics in Medicine
 d <- simdata_fast(nsim = 200, n = c(200, 200), a.time = c(0, 12),
                   a.rate = 400 / 12, e.median = list(12, 16), seed = 1)
 r <- analysis_fast(d, control = 1, event.looks = c(100, 200, 300), side = 1)
-b <- gsbound_fast(c(1, 2, 3) / 3, futility = "fixed", fut_bound = c(0, 0.5))
+b <- gsbound_fast(c(1, 2, 3) / 3, futility = "fixed", fut.bound = c(0, 0.5))
 cp <- condpower_fast(r, look = 1, bounds = b)
 head(cp)
-#>   sim          z events        hr  crossed   cond_power cond_power_nonbinding
+#>   sim          z events        hr  crossed   cond.power cond.power.nonbinding
 #> 1   1 -0.6011534    100 1.1277570 futility 9.060312e-05          0.0001017323
 #> 2   2  2.6259268    100 0.5914457     none 9.992692e-01          0.9992702079
 #> 3   3  1.8138598    100 0.6957451     none 9.240023e-01          0.9242100215
@@ -213,7 +216,7 @@ head(cp)
 #> 6   6  0.1871350    100 0.9632647     none 2.005218e-02          0.0206960035
 # Conditional power under the hazard ratio of the design
 head(condpower_fast(r, look = 1, bounds = b, under = "hr", hr = 0.75))
-#>   sim          z events   hr  crossed cond_power cond_power_nonbinding
+#>   sim          z events   hr  crossed cond.power cond.power.nonbinding
 #> 1   1 -0.6011534    100 0.75 futility  0.1878811             0.2028745
 #> 2   2  2.6259268    100 0.75     none  0.9364990             0.9365240
 #> 3   3  1.8138598    100 0.75     none  0.8174538             0.8177730
