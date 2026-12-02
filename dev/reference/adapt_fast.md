@@ -47,6 +47,8 @@ adapt_fast(
   reached), or a matrix with one column from
   [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md)
   (for a matrix with several looks, choose one, for example `cut[, 1]`).
+  Can also be a function of the data that returns such a value (see
+  Details).
 
 - arms:
 
@@ -55,7 +57,8 @@ adapt_fast(
   matrix with one row per simulated trial and one column per group.
   Columns after the groups of the data add groups. Defaults to the
   groups that continue in each simulated trial (all the groups at the
-  first change).
+  first change). Can also be a function of the data and the cutoff (see
+  Details).
 
 - n:
 
@@ -64,7 +67,8 @@ adapt_fast(
   a matrix of the group sizes with one row (shared) or one row per
   simulated trial and one column per group (the values of the groups
   that do not continue are not used). Required when groups are added.
-  With `alloc.method = "simple"`, only a total.
+  With `alloc.method = "simple"`, only a total. Can also be a function
+  of the data and the cutoff (see Details).
 
 - alloc:
 
@@ -75,13 +79,15 @@ adapt_fast(
   (the group sizes of the call of
   [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
   at the first change); required when groups are added and the ratios
-  are used.
+  are used. Can also be a function of the data and the cutoff (see
+  Details).
 
 - a.rate:
 
   Accrual rate after the cutoff (patients per unit time), a single value
   or one value per simulated trial; `NULL` (default) or `NA` for the
-  accrual of the stage before.
+  accrual of the stage before. Can also be a function of the data and
+  the cutoff (see Details).
 
 - cells:
 
@@ -91,7 +97,8 @@ adapt_fast(
   [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md))
   or a matrix with one row per simulated trial and one column per cell.
   Defaults to the cells of the stage before in each simulated trial (all
-  the cells at the first change). Requires subgroups.
+  the cells at the first change). Requires subgroups. Can also be a
+  function of the data and the cutoff (see Details).
 
 - stop.followup:
 
@@ -99,7 +106,8 @@ adapt_fast(
   at it, `TRUE` or `FALSE` for all the groups (default `FALSE`), a
   vector with one value per group, or a matrix with one row per
   simulated trial and one column per group. For example,
-  `stop.followup = !arms` stops the follow-up of the dropped groups.
+  `stop.followup = !arms` stops the follow-up of the dropped groups. Can
+  also be a function of the data and the cutoff (see Details).
 
 - ...:
 
@@ -209,6 +217,19 @@ that take the changes into account, such as the closed combination tests
 of
 [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md).
 
+In a chain with the native pipe, such as
+`simdata_fast(...) |> adapt_fast(...)`, the data have no name from which
+to compute the cutoff and the decisions. `cutoff` can then be a function
+of one argument, which is applied to `data`, and `arms`, `n`, `alloc`,
+`a.rate`, `cells`, and `stop.followup` can be functions of two
+arguments, which are applied to `data` and to the cutoff (the value
+given in `cutoff`, or the value returned by its function) and return the
+values described for these arguments. For example, with
+`cutoff = function(x) cutoff_fast(x, event.looks = 60)`, the function
+given in `arms` can compute the decisions from
+`pairwise_fast(x, control = 1, cutoff.looks = cut)`, where `x` and `cut`
+are its arguments.
+
 ## See also
 
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
@@ -262,4 +283,23 @@ table(e2$subgroup, e2$stage)
 #>        0    1    2
 #>   1 3711    0    0
 #>   2 3789 3750 3750
+
+# In a chain with the native pipe: the cutoff is a function of the data,
+# and the decision a function of the data and the cutoff (here the
+# experimental group with the larger log-rank statistic is dropped)
+drop_worse <- function(x, cut) {
+  r1 <- pairwise_fast(x, control = 1, cutoff.looks = cut)
+  z2 <- r1$logrank.z[r1$arm == 2]
+  z3 <- r1$logrank.z[r1$arm == 3]
+  cbind(TRUE, z2 <= z3, z3 < z2)
+}
+a3 <- d |>
+  adapt_fast(cutoff = function(x) cutoff_fast(x, event.looks = 60),
+             arms = drop_worse)
+table(a3$group[a3$sim == 1], a3$stage[a3$sim == 1])
+#>    
+#>      0  1
+#>   1 91  9
+#>   2 91  0
+#>   3 91  9
 ```

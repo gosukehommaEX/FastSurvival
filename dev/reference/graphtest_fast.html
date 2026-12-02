@@ -103,7 +103,13 @@ or one arm of <code><a href="pairwise_fast.html">pairwise_fast</a></code> (one p
 columns <code>sim</code>, <code>look</code>, <code>cutoff</code> (calendar time of the
 look; without this column the looks with the same number are taken as
 one analysis) and the statistic. All elements must hold the same
-simulated trials.</p></dd>
+simulated trials. The output of <code><a href="pairwise_fast.html">pairwise_fast</a></code> with two or
+more arms gives one hypothesis per arm, named by the arm (<code>"2"</code>,
+<code>"3"</code>); in a named list, an element with two or more arms gives
+hypotheses named <code>"&lt;name&gt;.&lt;arm&gt;"</code>. For the output of
+<code><a href="combtest_fast.html">combtest_fast</a></code> without bounds, <code>col</code>,
+<code>direction</code> and <code>info.frac</code> default to <code>"comb.z"</code>,
+<code>"upper"</code> and its attribute <code>info.frac</code>.</p></dd>
 
 
 <dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>
@@ -116,7 +122,8 @@ simulated trials.</p></dd>
 
 <dt id="arg-col">col<a class="anchor" aria-label="anchor" href="#arg-col"></a></dt>
 <dd><p>Name of the column of the statistic, one value or one per
-hypothesis. Defaults to <code>"logrank.z"</code>.</p></dd>
+hypothesis. Defaults to <code>"logrank.z"</code>, or to <code>"comb.z"</code> for the
+output of <code><a href="combtest_fast.html">combtest_fast</a></code> (see <code>data</code>).</p></dd>
 
 
 <dt id="arg-scale">scale<a class="anchor" aria-label="anchor" href="#arg-scale"></a></dt>
@@ -127,7 +134,8 @@ p-value in the direction of benefit, one value or one per hypothesis.</p></dd>
 <dt id="arg-direction">direction<a class="anchor" aria-label="anchor" href="#arg-direction"></a></dt>
 <dd><p>For <code>scale = "z"</code>: <code>"lower"</code> (default; the
 treatment is better when the statistic is small, as for
-<code>logrank.z</code>) or <code>"upper"</code>, one value or one per hypothesis.</p></dd>
+<code>logrank.z</code>) or <code>"upper"</code>, one value or one per hypothesis;
+<code>"upper"</code> by default for the output of <code><a href="combtest_fast.html">combtest_fast</a></code>.</p></dd>
 
 
 <dt id="arg-sf-eff-param-eff">sf.eff, param.eff<a class="anchor" aria-label="anchor" href="#arg-sf-eff-param-eff"></a></dt>
@@ -142,7 +150,8 @@ for all hypotheses, or a list with one element per hypothesis.</p></dd>
 (strictly increasing and ending at 1): <code>NULL</code>, a numeric vector for
 all hypotheses, or a list with one element per hypothesis. The default
 for a hypothesis is its column <code>look.value</code> divided by its value at
-the last look (event-driven looks).</p></dd>
+the last look (event-driven looks), or for the output of
+<code><a href="combtest_fast.html">combtest_fast</a></code> its attribute <code>info.frac</code>.</p></dd>
 
 
 <dt id="arg-look-back">look.back<a class="anchor" aria-label="anchor" href="#arg-look-back"></a></dt>

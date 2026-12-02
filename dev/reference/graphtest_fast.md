@@ -41,7 +41,14 @@ graphtest_fast(
   (one population), with the columns `sim`, `look`, `cutoff` (calendar
   time of the look; without this column the looks with the same number
   are taken as one analysis) and the statistic. All elements must hold
-  the same simulated trials.
+  the same simulated trials. The output of
+  [`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)
+  with two or more arms gives one hypothesis per arm, named by the arm
+  (`"2"`, `"3"`); in a named list, an element with two or more arms
+  gives hypotheses named `"<name>.<arm>"`. For the output of
+  [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
+  without bounds, `col`, `direction` and `info.frac` default to
+  `"comb.z"`, `"upper"` and its attribute `info.frac`.
 
 - graph:
 
@@ -54,7 +61,9 @@ graphtest_fast(
 - col:
 
   Name of the column of the statistic, one value or one per hypothesis.
-  Defaults to `"logrank.z"`.
+  Defaults to `"logrank.z"`, or to `"comb.z"` for the output of
+  [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
+  (see `data`).
 
 - scale:
 
@@ -65,7 +74,8 @@ graphtest_fast(
 
   For `scale = "z"`: `"lower"` (default; the treatment is better when
   the statistic is small, as for `logrank.z`) or `"upper"`, one value or
-  one per hypothesis.
+  one per hypothesis; `"upper"` by default for the output of
+  [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md).
 
 - sf.eff, param.eff:
 
@@ -81,7 +91,9 @@ graphtest_fast(
   increasing and ending at 1): `NULL`, a numeric vector for all
   hypotheses, or a list with one element per hypothesis. The default for
   a hypothesis is its column `look.value` divided by its value at the
-  last look (event-driven looks).
+  last look (event-driven looks), or for the output of
+  [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
+  its attribute `info.frac`.
 
 - look.back:
 

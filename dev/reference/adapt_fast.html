@@ -112,7 +112,8 @@ trial: a single value or one value per simulated trial (<code>NA</code> for a
 simulated trial that is not changed, such as one whose interim analysis
 is not reached), or a matrix with one column from
 <code><a href="cutoff_fast.html">cutoff_fast</a></code> (for a matrix with several looks, choose one,
-for example <code>cut[, 1]</code>).</p></dd>
+for example <code>cut[, 1]</code>). Can also be a function of the data that
+returns such a value (see Details).</p></dd>
 
 
 <dt id="arg-arms">arms<a class="anchor" aria-label="anchor" href="#arg-arms"></a></dt>
@@ -121,7 +122,7 @@ cutoff, a vector with one value per group (shared by the simulated
 trials) or a matrix with one row per simulated trial and one column per
 group. Columns after the groups of the data add groups. Defaults to the
 groups that continue in each simulated trial (all the groups at the first
-change).</p></dd>
+change). Can also be a function of the data and the cutoff (see Details).</p></dd>
 
 
 <dt id="arg-n">n<a class="anchor" aria-label="anchor" href="#arg-n"></a></dt>
@@ -130,7 +131,8 @@ planned group sizes, a total (a single whole number or one per simulated
 trial), or a matrix of the group sizes with one row (shared) or one row
 per simulated trial and one column per group (the values of the groups
 that do not continue are not used). Required when groups are added. With
-<code>alloc.method = "simple"</code>, only a total.</p></dd>
+<code>alloc.method = "simple"</code>, only a total. Can also be a function of
+the data and the cutoff (see Details).</p></dd>
 
 
 <dt id="arg-alloc">alloc<a class="anchor" aria-label="anchor" href="#arg-alloc"></a></dt>
@@ -140,13 +142,15 @@ column per group, used with a total <code>n</code> and with
 <code>alloc.method = "simple"</code>. Defaults to the ratios of the stage
 before in each simulated trial (the group sizes of the call of
 <code><a href="simdata_fast.html">simdata_fast()</a></code> at the first change); required when groups are
-added and the ratios are used.</p></dd>
+added and the ratios are used. Can also be a function of the data and the
+cutoff (see Details).</p></dd>
 
 
 <dt id="arg-a-rate">a.rate<a class="anchor" aria-label="anchor" href="#arg-a-rate"></a></dt>
 <dd><p>Accrual rate after the cutoff (patients per unit time), a
 single value or one value per simulated trial; <code>NULL</code> (default) or
-<code>NA</code> for the accrual of the stage before.</p></dd>
+<code>NA</code> for the accrual of the stage before. Can also be a function of
+the data and the cutoff (see Details).</p></dd>
 
 
 <dt id="arg-cells">cells<a class="anchor" aria-label="anchor" href="#arg-cells"></a></dt>
@@ -155,7 +159,8 @@ with one value per cell (in the order of the cells of <code>prevalence</code>,
 as in the per-cell lists of <code><a href="simdata_fast.html">simdata_fast()</a></code>) or a matrix with one
 row per simulated trial and one column per cell. Defaults to the cells
 of the stage before in each simulated trial (all the cells at the first
-change). Requires subgroups.</p></dd>
+change). Requires subgroups. Can also be a function of the data and the
+cutoff (see Details).</p></dd>
 
 
 <dt id="arg-stop-followup">stop.followup<a class="anchor" aria-label="anchor" href="#arg-stop-followup"></a></dt>
@@ -163,7 +168,8 @@ change). Requires subgroups.</p></dd>
 cutoff are censored at it, <code>TRUE</code> or <code>FALSE</code> for all the groups
 (default <code>FALSE</code>), a vector with one value per group, or a matrix
 with one row per simulated trial and one column per group. For example,
-<code>stop.followup = !arms</code> stops the follow-up of the dropped groups.</p></dd>
+<code>stop.followup = !arms</code> stops the follow-up of the dropped groups.
+Can also be a function of the data and the cutoff (see Details).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -258,6 +264,19 @@ Changes that depend on the interim data can inflate the type I error of
 the conventional tests of the final analysis; such designs need tests that
 take the changes into account, such as the closed combination tests of
 <code><a href="combtest_fast.html">combtest_fast</a></code>.</p>
+<p>In a chain with the native pipe, such as
+<code>simdata_fast(...) |&gt; adapt_fast(...)</code>, the data have no name from
+which to compute the cutoff and the decisions. <code>cutoff</code> can then be a
+function of one argument, which is applied to <code>data</code>, and
+<code>arms</code>, <code>n</code>, <code>alloc</code>, <code>a.rate</code>, <code>cells</code>, and
+<code>stop.followup</code> can be functions of two arguments, which are applied
+to <code>data</code> and to the cutoff (the value given in <code>cutoff</code>, or the
+value returned by its function) and return the values described for these
+arguments. For example, with
+<code>cutoff = function(x) cutoff_fast(x, event.looks = 60)</code>, the function
+given in <code>arms</code> can compute the decisions from
+<code>pairwise_fast(x, control = 1, cutoff.looks = cut)</code>, where <code>x</code>
+and <code>cut</code> are its arguments.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -310,6 +329,25 @@ take the changes into account, such as the closed combination tests of
 <span class="r-out co"><span class="r-pr">#&gt;</span>        0    1    2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   1 3711    0    0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   2 3789 3750 3750</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># In a chain with the native pipe: the cutoff is a function of the data,</span></span></span>
+<span class="r-in"><span><span class="co"># and the decision a function of the data and the cutoff (here the</span></span></span>
+<span class="r-in"><span><span class="co"># experimental group with the larger log-rank statistic is dropped)</span></span></span>
+<span class="r-in"><span><span class="va">drop_worse</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">cut</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">r1</span> <span class="op">&lt;-</span> <span class="fu"><a href="pairwise_fast.html">pairwise_fast</a></span><span class="op">(</span><span class="va">x</span>, control <span class="op">=</span> <span class="fl">1</span>, cutoff.looks <span class="op">=</span> <span class="va">cut</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">z2</span> <span class="op">&lt;-</span> <span class="va">r1</span><span class="op">$</span><span class="va">logrank.z</span><span class="op">[</span><span class="va">r1</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="fl">2</span><span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="va">z3</span> <span class="op">&lt;-</span> <span class="va">r1</span><span class="op">$</span><span class="va">logrank.z</span><span class="op">[</span><span class="va">r1</span><span class="op">$</span><span class="va">arm</span> <span class="op">==</span> <span class="fl">3</span><span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="cn">TRUE</span>, <span class="va">z2</span> <span class="op">&lt;=</span> <span class="va">z3</span>, <span class="va">z3</span> <span class="op">&lt;</span> <span class="va">z2</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-in"><span><span class="va">a3</span> <span class="op">&lt;-</span> <span class="va">d</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu">adapt_fast</span><span class="op">(</span>cutoff <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="fu"><a href="cutoff_fast.html">cutoff_fast</a></span><span class="op">(</span><span class="va">x</span>, event.looks <span class="op">=</span> <span class="fl">60</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>             arms <span class="op">=</span> <span class="va">drop_worse</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">a3</span><span class="op">$</span><span class="va">group</span><span class="op">[</span><span class="va">a3</span><span class="op">$</span><span class="va">sim</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span>, <span class="va">a3</span><span class="op">$</span><span class="va">stage</span><span class="op">[</span><span class="va">a3</span><span class="op">$</span><span class="va">sim</span> <span class="op">==</span> <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      0  1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   1 91  9</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   2 91  0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   3 91  9</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

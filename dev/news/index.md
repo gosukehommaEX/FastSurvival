@@ -171,6 +171,25 @@
   has the argument `cutoff.by`: with `"each"` and `event.looks`, every
   contrast is analyzed at the events of its own two arms instead of at
   the cutoffs of the primary contrast.
+- Chains with the native pipe `|>` extend to the new functions.
+  [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md)
+  takes a function of the data in `cutoff`, and functions of the data
+  and the cutoff in `arms`, `n`, `alloc`, `a.rate`, `cells`, and
+  `stop.followup`;
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  and
+  [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
+  take the output of
+  [`pairwise_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)
+  as one hypothesis per experimental arm; and
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  tests the combined statistics of the output of
+  [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
+  without further arguments. A trial with the selection of an arm is
+  then one chain from
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+  to
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md).
 
 ### Other changes
 

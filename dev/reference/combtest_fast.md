@@ -43,7 +43,11 @@ combtest_fast(
   (one population and one comparison), with the columns `sim`, `look`,
   the statistic `col`, and, with `increments = TRUE`, the number of
   events `info.col`. All the elements must hold the same simulated
-  trials and the same number of looks.
+  trials and the same number of looks. The output of
+  [`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)
+  with two or more arms gives one hypothesis per arm, named by the arm
+  (`"2"`, `"3"`); in a named list, an element with two or more arms
+  gives hypotheses named `"<name>.<arm>"`.
 
 - bounds:
 
@@ -112,9 +116,9 @@ combtest_fast(
 Without `bounds`, the list of the data frames of `data` with the columns
 `stage.z` (the stage-wise statistic) and `comb.z` (the combined
 statistic) added, both on the benefit-positive scale, and the attributes
-`weights` and `info.frac`; for example
-`graphtest_fast(res, graph, col = "comb.z", direction = "upper", info.frac = attr(res, "info.frac"))`
-applies a graphical procedure to the combined statistics.
+`weights` and `info.frac`; `graphtest_fast(res, graph)` applies a
+graphical procedure to the combined statistics (with `col = "comb.z"`,
+`direction = "upper"` and these information fractions).
 
 With `bounds`, an object of class `"combtest_fast"`: a list
 
@@ -312,4 +316,28 @@ head(cs$H2[, c("sim", "look", "logrank.z", "stage.z", "comb.z")])
 #> 4   4    1 -3.1280488  3.1280488  3.1280488
 #> 5   5    1 -2.8540386  2.8540386  2.8540386
 #> 6   6    1 -1.9803810  1.9803810  1.9803810
+
+# The output of pairwise_fast() gives one hypothesis per arm ("2" and "3"),
+# and the combined statistics can be tested by a graphical procedure
+r |> combtest_fast(bounds = b, selected = unname(keep),
+                   intersection = "dunnett")
+#> Closed combination test (dunnett) applied to 100 simulated trials with 2 looks
+#> Weights: 0.7071, 0.7071
+#> Information fractions: 0.5, 1.0
+#> Bounds: 2.963, 1.969
+#>  quantity probability      se
+#>         2        0.14 0.03470
+#>         3        0.56 0.04964
+#>       any        0.68 0.04665
+#>       all        0.02 0.01400
+g <- graph_fast(c("2" = 0.5, "3" = 0.5), matrix(c(0, 1, 1, 0), 2))
+r |> combtest_fast(weights = c(1, 1)) |> graphtest_fast(g)
+#> Graphical procedure applied to 100 simulated trials (alpha 0.025, current looks only)
+#>  quantity probability      se
+#>         2        0.37 0.04828
+#>         3        0.67 0.04702
+#>       any        0.69 0.04625
+#>       all        0.35 0.04770
+#>  futility        0.00 0.00000
+#> Bounds computed at 4 levels
 ```

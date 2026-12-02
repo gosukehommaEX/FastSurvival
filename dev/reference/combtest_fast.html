@@ -106,7 +106,10 @@ one arm of <code><a href="pairwise_fast.html">pairwise_fast</a></code> (one popu
 comparison), with the columns <code>sim</code>, <code>look</code>, the statistic
 <code>col</code>, and, with <code>increments = TRUE</code>, the number of events
 <code>info.col</code>. All the elements must hold the same simulated trials and
-the same number of looks.</p></dd>
+the same number of looks. The output of <code><a href="pairwise_fast.html">pairwise_fast</a></code> with
+two or more arms gives one hypothesis per arm, named by the arm
+(<code>"2"</code>, <code>"3"</code>); in a named list, an element with two or more
+arms gives hypotheses named <code>"&lt;name&gt;.&lt;arm&gt;"</code>.</p></dd>
 
 
 <dt id="arg-bounds">bounds<a class="anchor" aria-label="anchor" href="#arg-bounds"></a></dt>
@@ -178,10 +181,9 @@ intersection at every look (with <code>bounds</code>).</p></dd>
   with the columns <code>stage.z</code> (the stage-wise statistic) and
   <code>comb.z</code> (the combined statistic) added, both on the
   benefit-positive scale, and the attributes <code>weights</code> and
-  <code>info.frac</code>; for example
-  <code>graphtest_fast(res, graph, col = "comb.z", direction = "upper",
-  info.frac = attr(res, "info.frac"))</code> applies a graphical procedure to
-  the combined statistics.</p>
+  <code>info.frac</code>; <code>graphtest_fast(res, graph)</code> applies a graphical
+  procedure to the combined statistics (with <code>col = "comb.z"</code>,
+  <code>direction = "upper"</code> and these information fractions).</p>
 <p>With <code>bounds</code>, an object of class <code>"combtest_fast"</code>: a list</p><dl><dt><code>decisions</code></dt>
 <dd><p>A data frame with one row per simulated trial
     and hypothesis: <code>sim</code>, <code>hypothesis</code>, <code>rejected</code>,
@@ -361,6 +363,30 @@ trials. Biometrical Journal 48:714-729.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4   4    1 -3.1280488  3.1280488  3.1280488</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 5   5    1 -2.8540386  2.8540386  2.8540386</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6   6    1 -1.9803810  1.9803810  1.9803810</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The output of pairwise_fast() gives one hypothesis per arm ("2" and "3"),</span></span></span>
+<span class="r-in"><span><span class="co"># and the combined statistics can be tested by a graphical procedure</span></span></span>
+<span class="r-in"><span><span class="va">r</span> <span class="op">|&gt;</span> <span class="fu">combtest_fast</span><span class="op">(</span>bounds <span class="op">=</span> <span class="va">b</span>, selected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">keep</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                   intersection <span class="op">=</span> <span class="st">"dunnett"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Closed combination test (dunnett) applied to 100 simulated trials with 2 looks</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Weights: 0.7071, 0.7071</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Information fractions: 0.5, 1.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bounds: 2.963, 1.969</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity probability      se</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         2        0.14 0.03470</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         3        0.56 0.04964</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       any        0.68 0.04665</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       all        0.02 0.01400</span>
+<span class="r-in"><span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="graph_fast.html">graph_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2"</span> <span class="op">=</span> <span class="fl">0.5</span>, <span class="st">"3"</span> <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">r</span> <span class="op">|&gt;</span> <span class="fu">combtest_fast</span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="graphtest_fast.html">graphtest_fast</a></span><span class="op">(</span><span class="va">g</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Graphical procedure applied to 100 simulated trials (alpha 0.025, current looks only)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity probability      se</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         2        0.37 0.04828</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         3        0.67 0.04702</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       any        0.69 0.04625</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       all        0.35 0.04770</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  futility        0.00 0.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bounds computed at 4 levels</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
