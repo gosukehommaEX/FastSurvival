@@ -64,8 +64,9 @@ Computes one-sided efficacy bounds by alpha spending and, optionally,
 futility bounds that are fixed or obtained by beta spending, for a vector
 of standardized statistics with a multivariate normal distribution. The
 bounds can be applied to simulated trials with
-\code{\link{simsummary_fast}} (and, in later versions, with the graphical
-multiple testing procedure), and their stopping probabilities are computed
+\code{\link{simsummary_fast}} and with the graphical multiple testing
+procedure of \code{\link{graphtest_fast}}, and their stopping
+probabilities are computed
 analytically by \code{\link{gsprob_fast}}.
 }
 \details{

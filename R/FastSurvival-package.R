@@ -71,8 +71,11 @@
 #'   \item{\code{\link{simdata_fast}}}{Individual patient data simulator for
 #'     one-group, two-group, and K-arm time-to-event trials. Supports
 #'     piecewise uniform accrual, piecewise exponential survival and dropout
+#'     times, Weibull, lognormal, log-logistic, and user-supplied survival
 #'     times, subgroups, and correlated two-endpoint illness-death
-#'     generation. Random number generation uses \pkg{dqrng}.}
+#'     generation with treatment switching, and the generation in one
+#'     enrollment stream for \code{\link{adapt_fast}}. Random number
+#'     generation uses \pkg{dqrng}.}
 #'   \item{\code{\link{cutoff_fast}}}{Per-simulation calendar cutoffs of
 #'     the analysis looks from combined event, calendar-time, and enrollment
 #'     trigger rules.}
@@ -116,9 +119,11 @@
 #' Multiple testing:
 #' \describe{
 #'   \item{\code{\link{graph_fast}}}{Graph of a Bonferroni-based graphical
-#'     multiple testing procedure.}
+#'     multiple testing procedure, with \code{print()} and \code{plot()}
+#'     methods.}
 #'   \item{\code{\link{graphtest_fast}}}{The graphical procedure with group
-#'     sequential tests applied to every simulated trial.}
+#'     sequential tests applied to every simulated trial, with
+#'     \code{print()} and \code{plot()} methods.}
 #'   \item{\code{\link{combtest_fast}}}{Closed combination test of simulated
 #'     trials with changes at the interim looks.}
 #' }
@@ -135,6 +140,9 @@
 #' \describe{
 #'   \item{\code{\link{gen_scenario_fast}}}{Design-stage assembly of survival,
 #'     dropout, and accrual scenarios, with \code{plot()} and \code{print()}
+#'     methods.}
+#'   \item{\code{\link{statediagram_fast}}}{States and transitions of the
+#'     data generation of each group, with \code{print()} and \code{plot()}
 #'     methods.}
 #'   \item{\code{\link{kmcurve_fast}}}{Analysis-stage Kaplan-Meier curves of a
 #'     single data set, with \code{plot()} (optionally with restricted-mean

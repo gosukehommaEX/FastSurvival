@@ -4,7 +4,8 @@
 #' Computes, for every simulated trial, the probability that the trial
 #' crosses an efficacy bound at a later look, given its statistic at an
 #' interim look, under a chosen distribution of the statistics. This is the
-#' conditional power of \code{ms_cond_power()} of the DesignComplexSurvival
+#' conditional power (Jennison and Turnbull 2025, Section 11.2) of
+#' \code{ms_cond_power()} of the DesignComplexSurvival
 #' package and of \code{gsCP()} of gsDesign, applied to the output of
 #' \code{\link{analysis_fast}} so that, for example, the sample size or the
 #' number of events can be re-estimated trial by trial.
@@ -26,8 +27,9 @@
 #'
 #' The distributions (\code{under}):
 #' \describe{
-#'   \item{\code{"trend"}}{The current trend: a constant hazard ratio
-#'     \code{exp(-z / sqrt(p0 p1 d_j))} estimated from z, where p0 and p1 are
+#'   \item{\code{"trend"}}{The current trend (Ortega-Villa et al. 2025): a
+#'     constant hazard ratio \code{exp(-z / sqrt(p0 p1 d_j))} estimated from
+#'     z, where p0 and p1 are
 #'     the allocation probabilities (\code{alloc}) and \code{d_j} the events
 #'     of the trial at the interim look (\code{n.event}), so that the mean of
 #'     the statistic at a later look k is \code{z sqrt(d_k / d_j)}, with the
@@ -51,8 +53,8 @@
 #'
 #' With \code{"trend"}, \code{"hr"} and \code{"null"} the statistics have
 #' independent increments, and the probabilities are computed in C++ by the
-#' recursion of Armitage, McPherson and Rowe on the grid of Jennison and
-#' Turnbull (2000, Chapter 19) with Simpson's rule, as in gsDesign; the
+#' recursion of Armitage, McPherson and Rowe (1969) with the numerical
+#' integration of gsDesign (its grid and Simpson's rule); the
 #' parameter \code{r} of the grid (18, as in gsDesign, by default) gives an
 #' error below \code{1e-6}, and the error decreases as \code{r^-4} (at most
 #' 5.4e-7 with \code{r = 18} and 1.1e-8 with \code{r = 48} in 600 random
@@ -118,8 +120,8 @@
 #' accumulating data. Journal of the Royal Statistical Society, Series A
 #' 132:235-244.
 #'
-#' Jennison C, Turnbull BW (2000). Group Sequential Methods with
-#' Applications to Clinical Trials. Chapman and Hall/CRC, Boca Raton.
+#' Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods for
+#' Clinical Trials, 2nd edition. Chapman and Hall/CRC, Boca Raton.
 #'
 #' Ortega-Villa AM, Grieco MC, Rubenstein K, Wang J, Proschan MA (2025).
 #' Futility monitoring in clinical trials. Statistics in Medicine 44:e70157.

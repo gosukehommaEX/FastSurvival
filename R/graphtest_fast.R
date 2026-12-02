@@ -36,7 +36,8 @@
 #' application and in DesignComplexSurvival) a hypothesis is compared only
 #' with its statistic at its current look. With \code{look.back = TRUE} the
 #' statistics of its earlier looks are also compared with the bounds of the
-#' new level at those looks, which can reject more (Maurer and Bretz 2013;
+#' new level at those looks, which can reject more (Maurer and Bretz 2013,
+#' Section 3.3;
 #' the \code{look_back} option of the graphicalMCP package).
 #'
 #' The procedure controls the familywise error rate when, within each

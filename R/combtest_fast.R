@@ -176,7 +176,7 @@
 #'
 #' Bauer P, Posch M (2004). Letter to the editor: Modification of the sample
 #' size and the schedule of interim analyses in survival trials based on data
-#' inspections. Statistics in Medicine 23:1333-1334.
+#' inspections. Statistics in Medicine 23:1333-1335.
 #'
 #' Dunnett CW (1955). A multiple comparison procedure for comparing several
 #' treatments with a control. Journal of the American Statistical Association

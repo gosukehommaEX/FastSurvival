@@ -8,15 +8,19 @@
 #' @details
 #' The available types are
 #' \itemize{
-#'   \item \code{"OF"}: Lan-DeMets spending function of O'Brien-Fleming type,
+#'   \item \code{"OF"}: Lan-DeMets spending function of O'Brien-Fleming type
+#'     (Lan and DeMets 1983),
 #'     \code{2 - 2 pnorm(qnorm(1 - alpha / 2) / sqrt(t))}.
-#'   \item \code{"Pocock"}: Lan-DeMets spending function of Pocock type,
+#'   \item \code{"Pocock"}: Lan-DeMets spending function of Pocock type
+#'     (Lan and DeMets 1983),
 #'     \code{alpha log(1 + (exp(1) - 1) t)}.
-#'   \item \code{"HSD"}: Hwang-Shih-DeCani family with parameter
+#'   \item \code{"HSD"}: Hwang-Shih-DeCani family (Hwang, Shih and DeCani
+#'     1990) with parameter
 #'     \code{param} (gamma), \code{alpha (1 - exp(-gamma t)) / (1 - exp(-gamma))},
 #'     and \code{alpha t} for gamma = 0.
 #'   \item \code{"power"}: Kim-DeMets power family with parameter
-#'     \code{param} (rho), \code{alpha t^rho}.
+#'     \code{param} (rho), \code{alpha t^rho} (Kim and DeMets 1987 studied
+#'     rho = 1, 1.5 and 2).
 #'   \item \code{"user"}: cumulative proportions of \code{alpha} given in
 #'     \code{param}, one value per element of \code{t}.
 #' }
@@ -36,6 +40,13 @@
 #' @return Numeric vector of cumulative error spent.
 #'
 #' @references
+#' Hwang IK, Shih WJ, DeCani JS (1990). Group sequential designs using a
+#' family of type I error probability spending functions. Statistics in
+#' Medicine 9:1439-1445.
+#'
+#' Kim K, DeMets DL (1987). Design and analysis of group sequential tests
+#' based on the type I error spending rate function. Biometrika 74:149-154.
+#'
 #' Lan KKG, DeMets DL (1983). Discrete sequential boundaries for clinical
 #' trials. Biometrika 70:659-663.
 #'

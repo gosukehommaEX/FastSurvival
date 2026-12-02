@@ -24,15 +24,21 @@ Description: Provides fast alternatives to standard survival analysis functions
     Kalbfleisch-Prentice average hazard ratio (ahr_fast()). Besides vectors,
     these functions accept a model formula with a data frame, and their
     results can be returned as data frames. The simulation layer generates
-    individual patient data (simdata_fast()), determines the
+    individual patient data (simdata_fast()) with exponential, piecewise
+    exponential, Weibull, lognormal, log-logistic, or user-supplied survival
+    times, or with two correlated endpoints from an illness-death model with
+    treatment switching, determines the
     calendar time of each analysis from combined event and calendar-time
-    rules (cutoff_fast()), performs interim or sequential analyses
+    rules (cutoff_fast()), changes the simulated trials after an interim
+    analysis by dropping or adding arms, changing the sample size, or
+    enriching subgroups (adapt_fast()), performs interim or sequential analyses
     (analysis_fast()), compares several experimental arms with a shared
     control (pairwise_fast()), applies treatment switching at progression or
     after an interim analysis (switch_fast()), and aggregates operating
     characteristics (simsummary_fast()). Group sequential efficacy and
     futility bounds are computed by alpha and beta spending
-    (gsbound_fast()), also from trials simulated under the null hypothesis
+    (gsspend_fast(), gsbound_fast()), also from trials simulated under the
+    null hypothesis
     (simbound_fast()), together with their stopping probabilities
     (gsprob_fast()). The conditional power of every simulated trial at an
     interim look (condpower_fast()) is computed under the current trend, a
@@ -40,10 +46,18 @@ Description: Provides fast alternatives to standard survival analysis functions
     estimated from simulated trials (zmoments_fast()). A graphical multiple
     testing procedure with group
     sequential tests (graph_fast(), graphtest_fast()) is applied to every
-    simulated trial, for several endpoints, arms, or populations. A
-    visualization layer assembles
-    design-stage scenarios (gen_scenario_fast()) and builds analysis-stage
-    Kaplan-Meier curves (kmcurve_fast()), each with plot and print methods.
+    simulated trial, for several endpoints, arms, or populations, and the
+    inverse normal combination test with closed testing (combtest_fast())
+    to trials changed at interim looks. The number of events, the
+    follow-up, the sample size, or the accrual duration that gives a target
+    power is solved by simulation with common random numbers (size_fast()),
+    together with the calendar times at which numbers of events are reached
+    (eventtime_fast()). A visualization layer assembles
+    design-stage scenarios (gen_scenario_fast()), describes the states and
+    transitions of the data generation (statediagram_fast()), and builds
+    analysis-stage Kaplan-Meier curves (kmcurve_fast()), each with plot and
+    print methods; the graphs of the multiple testing procedures also have
+    plot methods.
     All functions are designed for repeated
     evaluation inside large simulation loops, such as adaptive sample-size
     re-estimation, probability-of-success calculations, and regional consistency
