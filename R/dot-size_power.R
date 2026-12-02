@@ -72,6 +72,6 @@
   if (!usable) {
     return(list(summary = NULL, bounds = NULL, looks = looks))
   }
-  gt <- do.call(graphtest_fast, c(list(data = res, graph = graph, info_frac = ifr), test_args))
+  gt <- do.call(graphtest_fast, c(list(data = res, graph = graph, info.frac = ifr), test_args))
   list(summary = gt$summary, bounds = gt$bounds, looks = looks)
 }

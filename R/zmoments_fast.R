@@ -32,12 +32,12 @@
 #'   \code{sigma}, the standard deviations \code{sd} and the correlation
 #'   matrix \code{cor} of the statistics, named \code{"1"}, \code{"2"}, ...
 #'   by look for one hypothesis and \code{"<hypothesis>.<look>"} for several;
-#'   their standard errors \code{se_mean}, \code{se_sd} and \code{se_cor}
+#'   their standard errors \code{se.mean}, \code{se.sd} and \code{se.cor}
 #'   (zero on the diagonal); the number of complete trials \code{n} and of
 #'   simulated trials \code{nsim}; and a data frame \code{looks} with one row
 #'   per statistic (\code{hypothesis}, \code{look}, \code{mean}, \code{sd},
-#'   \code{se_mean}, \code{se_sd} and the number of trials in which the
-#'   statistic is available, \code{n_available}).
+#'   \code{se.mean}, \code{se.sd} and the number of trials in which the
+#'   statistic is available, \code{n.available}).
 #'
 #' @seealso \code{\link{condpower_fast}}, \code{\link{graphtest_fast}}
 #'
@@ -126,16 +126,16 @@ zmoments_fast <- function(data, col = "logrank.z", direction = "lower") {
   sdv <- sqrt(diag(sigma))
   cr <- sigma / outer(sdv, sdv)
   diag(cr) <- 1
-  se_cor <- (1 - cr^2) / sqrt(n)
-  diag(se_cor) <- 0
+  se.cor <- (1 - cr^2) / sqrt(n)
+  diag(se.cor) <- 0
   names(sdv) <- labels
   looks_df <- data.frame(hypothesis = unlist(hyp_list), look = unlist(look_list),
                          mean = unname(mu), sd = unname(sdv),
-                         se_mean = unname(sdv) / sqrt(n),
-                         se_sd = unname(sdv) / sqrt(2 * (n - 1)),
-                         n_available = unname(colSums(!is.na(z))),
+                         se.mean = unname(sdv) / sqrt(n),
+                         se.sd = unname(sdv) / sqrt(2 * (n - 1)),
+                         n.available = unname(colSums(!is.na(z))),
                          stringsAsFactors = FALSE)
-  list(mean = mu, sigma = sigma, sd = sdv, cor = cr, se_mean = sdv / sqrt(n),
-       se_sd = sdv / sqrt(2 * (n - 1)), se_cor = se_cor, n = n, nsim = length(sims),
+  list(mean = mu, sigma = sigma, sd = sdv, cor = cr, se.mean = sdv / sqrt(n),
+       se.sd = sdv / sqrt(2 * (n - 1)), se.cor = se.cor, n = n, nsim = length(sims),
        looks = looks_df)
 }

@@ -29,8 +29,8 @@
 #'
 #' The bounds depend on the null scenario of the simulation (the hazard of the
 #' control group, the accrual and the censoring) and carry Monte Carlo error:
-#' the column \code{alpha_empirical} gives the proportion of the simulated
-#' trials that cross by each look and \code{alpha_empirical_se} its binomial
+#' the column \code{alpha.empirical} gives the proportion of the simulated
+#' trials that cross by each look and \code{alpha.empirical.se} its binomial
 #' standard error. With about \code{1e5} trials the standard error for a total
 #' alpha of 0.025 is about 0.0005. Bounds by the normal approximation
 #' (\code{\link{gsbound_fast}}) are deterministic and are the usual choice for
@@ -42,9 +42,9 @@
 #'   a numeric matrix with one row per simulated trial and one column per
 #'   look.
 #' @param alpha One-sided type I error.
-#' @param sf_eff,param_eff Alpha spending function and its parameter (see
+#' @param sf.eff,param.eff Alpha spending function and its parameter (see
 #'   \code{\link{gsspend_fast}}).
-#' @param info_frac Information fractions used for spending (strictly
+#' @param info.frac Information fractions used for spending (strictly
 #'   increasing and ending at 1). For a data frame with a \code{look.value}
 #'   column (event-driven looks), the default is \code{look.value} divided by
 #'   its value at the last look; for a matrix it must be given.
@@ -60,9 +60,9 @@
 #' @return An object of class \code{c("gsbound_fast", "data.frame")} with the
 #'   columns of \code{\link{gsbound_fast}} (the bounds \code{upper} on the
 #'   benefit-positive scale, \code{lower} equal to \code{-Inf} at the interim
-#'   looks and to \code{upper} at the last look, and \code{nominal_p}, which is
+#'   looks and to \code{upper} at the last look, and \code{nominal.p}, which is
 #'   the cutoff of the one-sided p-value when \code{scale = "p"}) and the
-#'   columns \code{alpha_empirical} and \code{alpha_empirical_se}. The
+#'   columns \code{alpha.empirical} and \code{alpha.empirical.se}. The
 #'   attributes \code{method} (\code{"simulation"}) and \code{nsim} record how
 #'   the bounds were obtained.
 #'
@@ -88,8 +88,8 @@
 #' }
 #'
 #' @export
-simbound_fast <- function(stat, alpha = 0.025, sf_eff = "OF", param_eff = NULL,
-                          info_frac = NULL, col = "logrank.z",
+simbound_fast <- function(stat, alpha = 0.025, sf.eff = "OF", param.eff = NULL,
+                          info.frac = NULL, col = "logrank.z",
                           direction = c("lower", "upper"), scale = c("z", "p")) {
   direction <- match.arg(direction)
   scale <- match.arg(scale)
@@ -111,9 +111,9 @@ simbound_fast <- function(stat, alpha = 0.025, sf_eff = "OF", param_eff = NULL,
     looks <- sort(unique(stat$look))
     z <- matrix(NA_real_, length(sims), length(looks))
     z[cbind(match(stat$sim, sims), match(stat$look, looks))] <- stat[[col]]
-    if (is.null(info_frac) && "look.value" %in% names(stat)) {
+    if (is.null(info.frac) && "look.value" %in% names(stat)) {
       lv <- stat$look.value[match(looks, stat$look)]
-      info_frac <- as.numeric(lv) / as.numeric(lv[length(lv)])
+      info.frac <- as.numeric(lv) / as.numeric(lv[length(lv)])
     }
   } else if (is.matrix(stat) && is.numeric(stat)) {
     z <- stat
@@ -123,19 +123,19 @@ simbound_fast <- function(stat, alpha = 0.025, sf_eff = "OF", param_eff = NULL,
   }
   k_max <- ncol(z)
   nsim <- nrow(z)
-  if (is.null(info_frac)) {
-    stop("'info_frac' must be given.", call. = FALSE)
+  if (is.null(info.frac)) {
+    stop("'info.frac' must be given.", call. = FALSE)
   }
-  if (length(info_frac) != k_max) {
-    stop("'info_frac' must have one value per look.", call. = FALSE)
+  if (length(info.frac) != k_max) {
+    stop("'info.frac' must have one value per look.", call. = FALSE)
   }
-  .check_info_frac(info_frac)
+  .check_info_frac(info.frac)
   if (scale == "p") {
     z <- stats::qnorm(z, lower.tail = FALSE)
   } else if (direction == "lower") {
     z <- -z
   }
-  a_cum <- gsspend_fast(info_frac, alpha, sf_eff, param_eff)
+  a_cum <- gsspend_fast(info.frac, alpha, sf.eff, param.eff)
   upper <- rep(Inf, k_max)
   alive <- rep(TRUE, nsim)
   crossed <- 0
@@ -158,12 +158,12 @@ simbound_fast <- function(stat, alpha = 0.025, sf_eff = "OF", param_eff = NULL,
     alive <- alive & !cross_k
     emp[k] <- crossed / nsim
   }
-  out <- data.frame(look = seq_len(k_max), info_frac = info_frac,
-                    alpha_spent = a_cum, beta_spent = NA_real_, upper = upper,
+  out <- data.frame(look = seq_len(k_max), info.frac = info.frac,
+                    alpha.spent = a_cum, beta.spent = NA_real_, upper = upper,
                     lower = c(rep(-Inf, k_max - 1L), upper[k_max]),
-                    nominal_p = stats::pnorm(upper, lower.tail = FALSE),
-                    alpha_empirical = emp,
-                    alpha_empirical_se = sqrt(emp * (1 - emp) / nsim))
+                    nominal.p = stats::pnorm(upper, lower.tail = FALSE),
+                    alpha.empirical = emp,
+                    alpha.empirical.se = sqrt(emp * (1 - emp) / nsim))
   attr(out, "method") <- "simulation"
   attr(out, "nsim") <- nsim
   class(out) <- c("gsbound_fast", "data.frame")

@@ -19,13 +19,13 @@ test_that("zmoments_fast gives the moments of one hypothesis", {
   expect_identical(dimnames(zm$sigma), list(c("1", "2"), c("1", "2")))
   expect_identical(zm$n, 5L)
   expect_identical(zm$nsim, 5L)
-  expect_equal(unname(zm$se_mean), unname(zm$sd) / sqrt(5))
-  expect_equal(unname(zm$se_sd), unname(zm$sd) / sqrt(8))
-  expect_equal(unname(zm$se_cor[1, 2]), (1 - stats::cor(z)[1, 2]^2) / sqrt(5),
+  expect_equal(unname(zm$se.mean), unname(zm$sd) / sqrt(5))
+  expect_equal(unname(zm$se.sd), unname(zm$sd) / sqrt(8))
+  expect_equal(unname(zm$se.cor[1, 2]), (1 - stats::cor(z)[1, 2]^2) / sqrt(5),
                tolerance = 1e-14)
-  expect_equal(unname(diag(zm$se_cor)), c(0, 0))
+  expect_equal(unname(diag(zm$se.cor)), c(0, 0))
   expect_identical(zm$looks$look, c(1L, 2L))
-  expect_identical(zm$looks$n_available, c(5, 5))
+  expect_identical(zm$looks$n.available, c(5, 5))
   expect_equal(zm$looks$mean, unname(colMeans(z)), tolerance = 1e-14)
   expect_identical(zmoments_fast(transform(zm_one, logrank.z = -logrank.z),
                                  direction = "upper"), zm)
@@ -43,7 +43,7 @@ test_that("zmoments_fast combines hypotheses and uses the complete trials", {
   expect_equal(unname(zm$mean), colMeans(z), tolerance = 1e-14)
   expect_equal(unname(zm$sigma), unname(stats::cov(z)), tolerance = 1e-14)
   expect_identical(zm$looks$hypothesis, c("OS", "OS", "PFS"))
-  expect_identical(zm$looks$n_available, c(5, 5, 4))
+  expect_identical(zm$looks$n.available, c(5, 5, 4))
 })
 
 test_that("zmoments_fast checks its inputs", {

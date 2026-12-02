@@ -1,6 +1,6 @@
 test_that("plot.gsbound_fast returns the plotted values on each scale", {
-  b <- gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf_fut = "HSD",
-                    param_fut = -2, mean = c(0.8, 1.9, 2.8))
+  b <- gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf.fut = "HSD",
+                    param.fut = -2, mean = c(0.8, 1.9, 2.8))
   grDevices::pdf(tempfile(fileext = ".pdf"))
   on.exit(grDevices::dev.off(), add = TRUE)
 
@@ -8,12 +8,12 @@ test_that("plot.gsbound_fast returns the plotted values on each scale", {
   expect_false(v$visible)
   d <- v$value
   expect_identical(names(d), c("look", "x", "upper", "lower"))
-  expect_equal(d$x, b$info_frac)
+  expect_equal(d$x, b$info.frac)
   expect_equal(d$upper, b$upper)
   expect_equal(d$lower, b$lower)
 
   dp <- plot(b, scale = "p", main = "Nominal p-values")
-  expect_equal(dp$upper, b$nominal_p)
+  expect_equal(dp$upper, b$nominal.p)
   expect_equal(dp$lower, pnorm(b$lower, lower.tail = FALSE))
 
   ev <- c(100, 150, 200)
@@ -26,7 +26,7 @@ test_that("plot.gsbound_fast returns the plotted values on each scale", {
   d0 <- plot(gsbound_fast(c(0.5, 1)))
   expect_identical(is.na(d0$lower), c(TRUE, FALSE))
   # An efficacy bound of Inf (no alpha spent) is not drawn
-  du <- plot(gsbound_fast(c(0.5, 1), sf_eff = "user", param_eff = c(0, 1)))
+  du <- plot(gsbound_fast(c(0.5, 1), sf.eff = "user", param.eff = c(0, 1)))
   expect_true(is.na(du$upper[1L]))
 })
 

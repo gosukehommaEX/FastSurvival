@@ -25,6 +25,6 @@ of them, and of stopping for futility, estimated by
 z <- data.frame(sim = 1:4, look = 1, cutoff = 1,
                 logrank.z = c(-2.5, -1.0, -2.3, 0.5))
 g <- graph_fast(c(H1 = 0.5, H2 = 0.5), matrix(c(0, 1, 1, 0), 2))
-print(graphtest_fast(list(H1 = z, H2 = z), g, info_frac = 1))
+print(graphtest_fast(list(H1 = z, H2 = z), g, info.frac = 1))
 
 }

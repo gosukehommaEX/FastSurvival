@@ -31,7 +31,7 @@ the same number of looks.}
 efficacy bounds of the looks on the benefit-positive scale for the closed
 test: a numeric vector, or a data frame with the column \code{upper},
 such as the result of \code{\link{gsbound_fast}}, whose column
-\code{info_frac} then gives the default weights.}
+\code{info.frac} then gives the default weights.}
 
 \item{weights}{Positive weights of the stages, one per look, fixed in
 advance. Defaults to the weights from the information fractions of
@@ -75,9 +75,9 @@ Without \code{bounds}, the list of the data frames of \code{data}
   with the columns \code{stage.z} (the stage-wise statistic) and
   \code{comb.z} (the combined statistic) added, both on the
   benefit-positive scale, and the attributes \code{weights} and
-  \code{info_frac}; for example
+  \code{info.frac}; for example
   \code{graphtest_fast(res, graph, col = "comb.z", direction = "upper",
-  info_frac = attr(res, "info_frac"))} applies a graphical procedure to
+  info.frac = attr(res, "info.frac"))} applies a graphical procedure to
   the combined statistics.
 
   With \code{bounds}, an object of class \code{"combtest_fast"}: a list
@@ -99,7 +99,7 @@ Without \code{bounds}, the list of the data frames of \code{data}
     \code{look}, \code{n.tested} (the number of selected hypotheses), the
     stage-wise p-value \code{p}, the combined statistic \code{z}, and
     \code{rejected} (at that look or before).}
-  \item{\code{weights}, \code{info_frac}, \code{bounds},
+  \item{\code{weights}, \code{info.frac}, \code{bounds},
     \code{intersection}, \code{alloc}, \code{nsim}}{The settings.}
 }
 }

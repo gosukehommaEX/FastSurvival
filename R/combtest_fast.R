@@ -105,7 +105,7 @@
 #'   efficacy bounds of the looks on the benefit-positive scale for the closed
 #'   test: a numeric vector, or a data frame with the column \code{upper},
 #'   such as the result of \code{\link{gsbound_fast}}, whose column
-#'   \code{info_frac} then gives the default weights.
+#'   \code{info.frac} then gives the default weights.
 #' @param weights Positive weights of the stages, one per look, fixed in
 #'   advance. Defaults to the weights from the information fractions of
 #'   \code{bounds} or from the column \code{look.value}.
@@ -139,9 +139,9 @@
 #'   with the columns \code{stage.z} (the stage-wise statistic) and
 #'   \code{comb.z} (the combined statistic) added, both on the
 #'   benefit-positive scale, and the attributes \code{weights} and
-#'   \code{info_frac}; for example
+#'   \code{info.frac}; for example
 #'   \code{graphtest_fast(res, graph, col = "comb.z", direction = "upper",
-#'   info_frac = attr(res, "info_frac"))} applies a graphical procedure to
+#'   info.frac = attr(res, "info.frac"))} applies a graphical procedure to
 #'   the combined statistics.
 #'
 #'   With \code{bounds}, an object of class \code{"combtest_fast"}: a list
@@ -163,7 +163,7 @@
 #'     \code{look}, \code{n.tested} (the number of selected hypotheses), the
 #'     stage-wise p-value \code{p}, the combined statistic \code{z}, and
 #'     \code{rejected} (at that look or before).}
-#'   \item{\code{weights}, \code{info_frac}, \code{bounds},
+#'   \item{\code{weights}, \code{info.frac}, \code{bounds},
 #'     \code{intersection}, \code{alloc}, \code{nsim}}{The settings.}
 #' }
 #'
@@ -335,8 +335,8 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
         stop(msg_b, call. = FALSE)
       }
       upper <- bounds$upper
-      if ("info_frac" %in% names(bounds)) {
-        bnd_frac <- as.numeric(bounds$info_frac)
+      if ("info.frac" %in% names(bounds)) {
+        bnd_frac <- as.numeric(bounds$info.frac)
       }
     } else {
       upper <- bounds
@@ -366,14 +366,14 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
     ok <- !is.null(l1) && all(vapply(lv, identical, logical(1), l1)) && !anyNA(l1) &&
       all(is.finite(l1)) && l1[1L] > 0 && all(diff(l1) > 0)
     if (!ok) {
-      stop(paste0("'weights' must be given when 'bounds' has no column 'info_frac' and the ",
+      stop(paste0("'weights' must be given when 'bounds' has no column 'info.frac' and the ",
                   "hypotheses do not have the same increasing planned numbers of events in ",
                   "the column 'look.value'."), call. = FALSE)
     }
     w <- sqrt(diff(c(0, l1)))
   }
   cw <- cumsum(w^2)
-  info_frac <- cw / cw[nlook]
+  info.frac <- cw / cw[nlook]
 
   # Other arguments that are used only with bounds
   if (is.null(bounds)) {
@@ -466,7 +466,7 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
       out[[i]] <- x
     }
     attr(out, "weights") <- w
-    attr(out, "info_frac") <- info_frac
+    attr(out, "info.frac") <- info.frac
     return(out)
   }
 
@@ -548,7 +548,7 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
     res$intersections <- inter
   }
   res$weights <- w
-  res$info_frac <- info_frac
+  res$info.frac <- info.frac
   res$bounds <- upper
   res$intersection <- intersection
   res$alloc <- if (intersection == "dunnett") r_alloc else NULL

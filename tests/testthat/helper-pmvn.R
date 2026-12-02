@@ -16,7 +16,7 @@
 #   bounds_*: bounds of gsbound_fast() with these inputs, the stopping
 #     probabilities at these bounds and the power
 pmvn_v2k5 <- list(
-  info_frac = c(0.2, 0.4, 0.6, 0.8, 1),
+  info.frac = c(0.2, 0.4, 0.6, 0.8, 1),
   mean = c(0.03136500376, 0.1636847573, 0.4297142694, 0.9535298331, 1.416778275),
   sigma = matrix(c(1.001408579, 0.7031236609, 0.5674164188, 0.4841443532, 0.4270453018,
                    0.7031236609, 1.004578143, 0.8117024007, 0.6913800771, 0.6085326028,

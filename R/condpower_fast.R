@@ -14,11 +14,11 @@
 #' value favors the treatment, as for \code{\link{gsbound_fast}}), the
 #' statistics of the later looks given \code{Z_j = z} have the conditional
 #' normal distribution of the joint normal distribution chosen by
-#' \code{under}. The conditional power \code{cond_power} is the probability
+#' \code{under}. The conditional power \code{cond.power} is the probability
 #' that, at some later look k, the statistic crosses the efficacy bound
 #' \code{upper} after the statistics of the looks between j and k have stayed
 #' between the futility bound \code{lower} and the efficacy bound;
-#' \code{cond_power_nonbinding} leaves out the futility bounds of the later
+#' \code{cond.power.nonbinding} leaves out the futility bounds of the later
 #' interim looks (a trial that continues despite non-binding futility
 #' bounds). As in DesignComplexSurvival and gsDesign, the conditioning uses
 #' the statistic at the interim look only, not the fact that the trial did
@@ -63,7 +63,10 @@
 #' multivariate normal integration of \code{\link{gsprob_fast}}, which is
 #' slower (about 1 ms per trial). The code that conditions the statistics and
 #' integrates them for \code{"mean"} is that of \code{ms_cond_power()} of
-#' DesignComplexSurvival (version 0.4.0), which has the same author.
+#' DesignComplexSurvival (version 0.4.0), which has the same author. The
+#' columns \code{cond.power} and \code{cond.power.nonbinding} correspond to
+#' the elements \code{cond_power} and \code{cond_power_nonbinding} of the
+#' result of \code{ms_cond_power()}.
 #'
 #' The column \code{crossed} records whether the statistic of the trial
 #' crossed the efficacy bound at the interim look or before it
@@ -106,8 +109,8 @@
 #'   the events at the interim look \code{events} (\code{NA} when
 #'   \code{data} has no column \code{n.event}), the hazard ratio of
 #'   \code{"trend"} and \code{"hr"} \code{hr} (\code{NA} otherwise),
-#'   \code{crossed} (see Details), \code{cond_power} and
-#'   \code{cond_power_nonbinding}. The attributes \code{look} and
+#'   \code{crossed} (see Details), \code{cond.power} and
+#'   \code{cond.power.nonbinding}. The attributes \code{look} and
 #'   \code{under} record the inputs.
 #'
 #' @references
@@ -129,7 +132,7 @@
 #' d <- simdata_fast(nsim = 200, n = c(200, 200), a.time = c(0, 12),
 #'                   a.rate = 400 / 12, e.median = list(12, 16), seed = 1)
 #' r <- analysis_fast(d, control = 1, event.looks = c(100, 200, 300), side = 1)
-#' b <- gsbound_fast(c(1, 2, 3) / 3, futility = "fixed", fut_bound = c(0, 0.5))
+#' b <- gsbound_fast(c(1, 2, 3) / 3, futility = "fixed", fut.bound = c(0, 0.5))
 #' cp <- condpower_fast(r, look = 1, bounds = b)
 #' head(cp)
 #' # Conditional power under the hazard ratio of the design
@@ -237,8 +240,8 @@ condpower_fast <- function(data, look, bounds,
   if (under == "mean") {
     for (i in which(todo)) {
       cpi <- .cond_probs(mean, sigma, look, z[i], lower, upper)
-      cp[i] <- cpi$cond_power
-      cpn[i] <- cpi$cond_power_nonbinding
+      cp[i] <- cpi$cond.power
+      cpn[i] <- cpi$cond.power.nonbinding
     }
   } else {
     if (is.null(events)) {
@@ -304,7 +307,7 @@ condpower_fast <- function(data, look, bounds,
     }
   }
   out <- data.frame(sim = sims, z = z, events = d_j, hr = hr_out, crossed = crossed,
-                    cond_power = cp, cond_power_nonbinding = cpn,
+                    cond.power = cp, cond.power.nonbinding = cpn,
                     stringsAsFactors = FALSE)
   attr(out, "look") <- look
   attr(out, "under") <- under

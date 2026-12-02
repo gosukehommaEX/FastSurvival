@@ -16,7 +16,7 @@ sz_power <- function(d, fraction, D) {
   a <- analysis_fast(d, control = 1, cutoff.looks = cut)
   ok <- !is.na(a$cutoff)
   m <- as.numeric(tapply(a$n.event[ok], a$look[ok], mean))
-  g <- graphtest_fast(list(H1 = a), graph_fast(c(H1 = 1)), info_frac = list(m / m[length(m)]))
+  g <- graphtest_fast(list(H1 = a), graph_fast(c(H1 = 1)), info.frac = list(m / m[length(m)]))
   g$summary$probability[1L]
 }
 
@@ -47,7 +47,7 @@ test_that("size_fast solves for the number of events", {
   expect_equal(r$curve$power[r$curve$value == D], r$power)
   expect_lt(r$curve$power[r$curve$value == D - 1], 0.7)
   # the same design with the follow-up as the unknown
-  rf <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7, solve_for = "followup")
+  rf <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7, solve.for = "followup")
   et <- eventtime_fast(d, events = D - 1 + 1 / 300, probs = 0.5)
   expect_equal(rf$solution, et$time - 8)
   expect_identical(rf$events, D)
@@ -58,7 +58,7 @@ test_that("size_fast solves for the number of events", {
 test_that("size_fast solves for the sample size", {
   gen <- list(nsim = 200, n = c(60, 60), a.time = c(0, 6), a.rate = 20,
               e.median = list(10, 16), seed = 12)
-  r <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7, solve_for = "n",
+  r <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7, solve.for = "n",
                  followup = 6)
   n_tot <- r$solution
   expect_equal(n_tot %% 2, 0)
@@ -77,7 +77,7 @@ test_that("size_fast solves for the sample size", {
   # groups of sizes 1:2 move in steps of 3
   gen3 <- list(nsim = 100, n = c(40, 80), a.time = c(0, 6), a.rate = 20,
                e.median = list(10, 16), seed = 13)
-  r3 <- size_fast(gen3, looks = list(time = 18), power = 0.6, solve_for = "n")
+  r3 <- size_fast(gen3, looks = list(time = 18), power = 0.6, solve.for = "n")
   expect_equal(r3$solution %% 3, 0)
   expect_equal(r3$n, r3$solution * c(1, 2) / 3)
   expect_true(is.na(r3$events))
@@ -87,7 +87,7 @@ test_that("size_fast solves for the sample size", {
 test_that("size_fast solves for the accrual duration", {
   gen <- list(nsim = 200, n = c(80, 80), a.time = c(0, 4, 8), a.prop = c(0.3, 0.7),
               e.median = list(10, 16), seed = 14)
-  r <- size_fast(gen, looks = list(fraction = 1), power = 0.6, solve_for = "a.duration",
+  r <- size_fast(gen, looks = list(fraction = 1), power = 0.6, solve.for = "a.duration",
                  followup = 2)
   expect_equal(r$accrual.end, r$solution)
   expect_gte(r$power, 0.6)
@@ -133,15 +133,15 @@ test_that("size_fast stops with clear errors", {
   expect_error(size_fast(gen, looks = list(c(0.5, 1))), "'looks' must be list")
   expect_error(size_fast(gen, looks = list(time = 12)), "needs event-driven looks")
   expect_error(size_fast(gen, looks = lk, followup = 3), "'followup' must not be given")
-  expect_error(size_fast(gen, looks = lk, solve_for = "n"), "'followup' must be given")
-  expect_error(size_fast(gen, looks = list(time = 12), solve_for = "n", followup = 3),
+  expect_error(size_fast(gen, looks = lk, solve.for = "n"), "'followup' must be given")
+  expect_error(size_fast(gen, looks = list(time = 12), solve.for = "n", followup = 3),
                "'followup' is not used with calendar looks")
-  expect_error(size_fast(gen, looks = lk, solve_for = "a.duration", followup = 3),
+  expect_error(size_fast(gen, looks = lk, solve.for = "a.duration", followup = 3),
                "needs an accrual given by 'a.prop'")
   expect_error(size_fast(gen, looks = lk, power = 0.02), "'power' must be a number")
   expect_error(size_fast(gen, looks = lk, target = "OS"), "'target' must be one of")
   expect_error(size_fast(gen, looks = lk, target = "each"), "two or more hypotheses")
-  expect_error(size_fast(gen, looks = lk, test = list(info_frac = 1)),
+  expect_error(size_fast(gen, looks = lk, test = list(info.frac = 1)),
                "'test' must be a named list")
   expect_error(size_fast(gen, looks = lk, interval = c(10, 5)),
                "'interval' must be two increasing positive numbers")

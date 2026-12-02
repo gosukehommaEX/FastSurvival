@@ -3,8 +3,8 @@
 #' Computes, under the null hypothesis, the cumulative probabilities of
 #' crossing the fixed interim efficacy bounds \code{qnorm(1 - p1)} by each
 #' interim look, as proportions of \code{alpha}, with 1 at the last look. Used
-#' by \code{gsbound_fast(sf_eff = "HP")}, which then computes the bounds with
-#' \code{sf_eff = "user"} and these proportions.
+#' by \code{gsbound_fast(sf.eff = "HP")}, which then computes the bounds with
+#' \code{sf.eff = "user"} and these proportions.
 #'
 #' @param alpha One-sided type I error.
 #' @param p1 Nominal one-sided p-value of the interim bounds (between 0 and
@@ -18,8 +18,8 @@
   k <- nrow(corr)
   if (!is.numeric(p1) || length(p1) != 1L || is.na(p1) || !(p1 > 0) ||
       !(p1 < alpha)) {
-    stop(paste0("'param_eff' must be the nominal one-sided p-value of the interim ",
-                "bounds, between 0 and 'alpha', for sf_eff = \"HP\"."), call. = FALSE)
+    stop(paste0("'param.eff' must be the nominal one-sided p-value of the interim ",
+                "bounds, between 0 and 'alpha', for sf.eff = \"HP\"."), call. = FALSE)
   }
   if (k == 1L) {
     return(1)
@@ -30,8 +30,8 @@
               corr[seq_len(j), seq_len(j), drop = FALSE])
   }, numeric(1))
   if (cum[k - 1L] >= alpha) {
-    stop(paste0("The interim bounds of sf_eff = \"HP\" spend all of 'alpha' before ",
-                "the last look; use a smaller 'param_eff'."), call. = FALSE)
+    stop(paste0("The interim bounds of sf.eff = \"HP\" spend all of 'alpha' before ",
+                "the last look; use a smaller 'param.eff'."), call. = FALSE)
   }
   c(cum / alpha, 1)
 }

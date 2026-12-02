@@ -14,7 +14,7 @@ test_that("print.size_fast shows the solution, the design and the probabilities"
   # calendar looks and the follow-up as the unknown
   r2 <- size_fast(list(nsim = 100, n = c(40, 80), a.time = c(0, 6), a.rate = 20,
                        e.median = list(10, 16), seed = 13),
-                  looks = list(time = 18), power = 0.6, solve_for = "n")
+                  looks = list(time = 18), power = 0.6, solve.for = "n")
   out2 <- capture.output(print(r2))
   expect_true(any(grepl("final number of events: calendar looks; follow-up: -", out2,
                         fixed = TRUE)))

@@ -17,15 +17,15 @@ bound is usually equal to the efficacy bound.}
 \item{sigma}{Covariance matrix.}
 }
 \value{
-A data frame with \code{look}, \code{prob_upper},
-  \code{prob_lower} and their cumulative sums \code{cum_upper} and
-  \code{cum_lower}.
+A data frame with \code{look}, \code{prob.upper},
+  \code{prob.lower} and their cumulative sums \code{cum.upper} and
+  \code{cum.lower}.
 }
 \description{
 For statistics with a multivariate normal distribution, computes at each
 look the probability of continuing to the look and then crossing the
-efficacy bound (\code{prob_upper}) or falling below the futility bound
-(\code{prob_lower}). With the bounds of \code{\link{gsbound_fast}} and the
+efficacy bound (\code{prob.upper}) or falling below the futility bound
+(\code{prob.lower}). With the bounds of \code{\link{gsbound_fast}} and the
 mean and covariance of the statistics under a scenario, this gives the
 analytic counterpart of the stopping probabilities that
 \code{\link{simsummary_fast}} estimates from simulated trials.
@@ -53,7 +53,11 @@ points of the Miwa algorithm (default 128) can be changed with
 \code{options(FastSurvival.miwa_steps = ...)}.
 
 The function is the same as \code{gs_prob()} of the DesignComplexSurvival
-package (version 0.4.0), which has the same author.
+package (version 0.4.0), which has the same author, except that the names
+of the columns of the result have a dot in place of the underscore
+(\code{prob.upper}, \code{prob.lower}, \code{cum.upper} and
+\code{cum.lower} for \code{prob_upper}, \code{prob_lower},
+\code{cum_upper} and \code{cum_lower}).
 }
 \examples{
 b <- gsbound_fast(c(0.5, 1))

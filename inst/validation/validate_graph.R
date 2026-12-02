@@ -261,10 +261,10 @@ fs_futility <- function(des) {
 fs_call <- function(des, dat, look_back, futility = TRUE, alpha = des$alpha) {
   graphtest_fast(dat, graph_fast(des$w, des$G, names = des$names), alpha = alpha,
                  col = "z", direction = "upper",
-                 sf_eff = vapply(des$hyps, function(h) h$sf, character(1)),
-                 param_eff = lapply(des$hyps, function(h) h$param),
-                 info_frac = lapply(des$hyps, function(h) h$info),
-                 look_back = look_back, futility = if (futility) fs_futility(des))
+                 sf.eff = vapply(des$hyps, function(h) h$sf, character(1)),
+                 param.eff = lapply(des$hyps, function(h) h$param),
+                 info.frac = lapply(des$hyps, function(h) h$info),
+                 look.back = look_back, futility = if (futility) fs_futility(des))
 }
 # Decisions as matrices: analysis of the rejection and look whose statistic
 # crossed (0 for none), and analysis of the futility stop (0 for none)

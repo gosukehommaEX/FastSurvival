@@ -26,7 +26,7 @@ print.combtest_fast <- function(x, digits = 4, ...) {
               if (nlook == 1L) "" else "s"))
   fmt <- function(v) paste(format(signif(v, digits)), collapse = ", ")
   cat(sprintf("Weights: %s\n", fmt(x$weights)))
-  cat(sprintf("Information fractions: %s\n", fmt(x$info_frac)))
+  cat(sprintf("Information fractions: %s\n", fmt(x$info.frac)))
   cat(sprintf("Bounds: %s\n", fmt(x$bounds)))
   s <- x$summary
   s$probability <- signif(s$probability, digits)

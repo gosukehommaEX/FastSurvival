@@ -12,9 +12,9 @@
 #' and of the options are changed (tools/dcs_port/check_port.py checks
 #' this).
 #'
-#' @param info_frac Information fractions of the looks of the endpoint.
+#' @param info.frac Information fractions of the looks of the endpoint.
 #' @param level Level after recycling.
-#' @param sf_eff,param_eff Spending function and its parameter.
+#' @param sf.eff,param.eff Spending function and its parameter.
 #' @param corr Correlation matrix of the statistics under the null
 #'   hypothesis.
 #' @param initial Efficacy bounds at the initial level.
@@ -24,16 +24,16 @@
 #' @return The efficacy bounds after recycling (set to the initial bounds
 #'   where they exceed them by less than 1e-8).
 #' @noRd
-.recycled_upper <- function(info_frac, level, sf_eff, param_eff, corr, initial,
+.recycled_upper <- function(info.frac, level, sf.eff, param.eff, corr, initial,
                             lower = NULL, endpoint) {
-  k <- length(info_frac)
+  k <- length(info.frac)
   b <- tryCatch({
     if (is.null(lower)) {
-      .gs_bounds(info_frac, alpha = level, sf_eff = sf_eff, param_eff = param_eff,
+      .gs_bounds(info.frac, alpha = level, sf.eff = sf.eff, param.eff = param.eff,
                 corr = corr)$upper
     } else {
-      .gs_bounds(info_frac, alpha = level, sf_eff = sf_eff, param_eff = param_eff,
-                futility = "fixed", fut_bound = lower[seq_len(k - 1L)], binding = TRUE,
+      .gs_bounds(info.frac, alpha = level, sf.eff = sf.eff, param.eff = param.eff,
+                futility = "fixed", fut.bound = lower[seq_len(k - 1L)], binding = TRUE,
                 corr = corr)$upper
     }
   }, error = function(e) {

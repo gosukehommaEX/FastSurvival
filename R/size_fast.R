@@ -87,13 +87,15 @@
 #'   (strictly increasing, positive and ending at 1) or
 #'   \code{list(time = ...)} for calendar looks (strictly increasing).
 #' @param test A list of arguments of \code{\link{graphtest_fast}} other
-#'   than \code{data} and \code{info_frac}: \code{graph} (defaults to one
+#'   than \code{data} and \code{info.frac}: \code{graph} (defaults to one
 #'   hypothesis \code{"H1"} with weight 1), \code{alpha} (default 0.025),
-#'   \code{col}, \code{scale}, \code{direction}, \code{sf_eff},
-#'   \code{param_eff}, \code{look_back} and \code{futility}.
+#'   \code{col}, \code{scale}, \code{direction}, \code{sf.eff},
+#'   \code{param.eff}, \code{look.back} and \code{futility}.
 #' @param power Target power.
-#' @param solve_for \code{"events"}, \code{"n"}, \code{"a.duration"} or
-#'   \code{"followup"}.
+#' @param solve.for \code{"events"}, \code{"n"}, \code{"a.duration"} or
+#'   \code{"followup"} (\code{solve_for} of \code{ms_size()} of
+#'   DesignComplexSurvival, where \code{"a.duration"} is
+#'   \code{"accrual_duration"}).
 #' @param followup Time from the end of accrual to the final analysis, for
 #'   \code{"n"} and \code{"a.duration"} with event-driven looks.
 #' @param interval Optional search range of the unknown: two increasing
@@ -116,7 +118,7 @@
 #' @param conf.level Confidence level of the interval of the solution.
 #'
 #' @return An object of class \code{"size_fast"}: a list with
-#'   \code{solve_for}; the \code{solution}; its \code{interval}; the power
+#'   \code{solve.for}; the \code{solution}; its \code{interval}; the power
 #'   of the target at the solution (\code{power}) and its standard error
 #'   \code{se}; \code{summary} (the probabilities of
 #'   \code{\link{graphtest_fast}} at the solution), \code{looks} (the
@@ -143,7 +145,7 @@
 #' \donttest{
 #' # Sample size with the final analysis 12 months after the end of accrual
 #' size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
-#'           solve_for = "n", followup = 12)
+#'           solve.for = "n", followup = 12)
 #'
 #' # PFS and OS of an illness-death model, with the looks at the PFS events
 #' # and both tested in this order (fixed sequence); total sample size for a
@@ -158,16 +160,16 @@
 #' }
 #' gr <- graph_fast(c(PFS = 1, OS = 0), matrix(c(0, 1, 0, 0), 2, byrow = TRUE))
 #' size_fast(g2, looks = list(fraction = 1), test = list(graph = gr),
-#'           power = 0.8, solve_for = "n", followup = 6, analyze = an,
+#'           power = 0.8, solve.for = "n", followup = 6, analyze = an,
 #'           target = "any", tte.col = "e1_tte", event.col = "e1_event")
 #' }
 #'
 #' @export
 size_fast <- function(gen, looks, test = list(), power = 0.9,
-                      solve_for = c("events", "n", "a.duration", "followup"),
+                      solve.for = c("events", "n", "a.duration", "followup"),
                       followup = NULL, interval = NULL, analyze = NULL, target = NULL,
                       tte.col = "tte", event.col = "event", conf.level = 0.95) {
-  solve_for <- match.arg(solve_for)
+  solve.for <- match.arg(solve.for)
 
   # Generation
   if (!is.list(gen) || is.data.frame(gen) || is.null(names(gen)) ||
@@ -227,9 +229,9 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
   lv <- as.numeric(lv)
 
   # Unknown and fixed parameters
-  if (solve_for %in% c("events", "followup")) {
+  if (solve.for %in% c("events", "followup")) {
     if (!event_driven) {
-      stop(sprintf("solve_for = \"%s\" needs event-driven looks.", solve_for), call. = FALSE)
+      stop(sprintf("solve.for = \"%s\" needs event-driven looks.", solve.for), call. = FALSE)
     }
     if (!is.null(followup)) {
       stop("'followup' must not be given when solving for the events or the follow-up.",
@@ -246,11 +248,11 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
   } else if (!is.null(followup)) {
     stop("'followup' is not used with calendar looks.", call. = FALSE)
   }
-  if (solve_for == "a.duration" && !has_prop) {
-    stop("solve_for = \"a.duration\" needs an accrual given by 'a.prop'.", call. = FALSE)
+  if (solve.for == "a.duration" && !has_prop) {
+    stop("solve.for = \"a.duration\" needs an accrual given by 'a.prop'.", call. = FALSE)
   }
-  if (solve_for == "a.duration" && !event_driven) {
-    stop("solve_for = \"a.duration\" needs event-driven looks.", call. = FALSE)
+  if (solve.for == "a.duration" && !event_driven) {
+    stop("solve.for = \"a.duration\" needs event-driven looks.", call. = FALSE)
   }
   if (!is.null(interval) && (!is.numeric(interval) || length(interval) != 2L ||
                              anyNA(interval) || any(!is.finite(interval)) ||
@@ -259,8 +261,8 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
   }
 
   # Test and target
-  allowed <- c("graph", "alpha", "col", "scale", "direction", "sf_eff", "param_eff",
-               "look_back", "futility")
+  allowed <- c("graph", "alpha", "col", "scale", "direction", "sf.eff", "param.eff",
+               "look.back", "futility")
   if (!is.list(test) || (length(test) > 0L && (is.null(names(test)) ||
                                                !all(names(test) %in% allowed)))) {
     stop(sprintf("'test' must be a named list of arguments of graphtest_fast() from: %s.",
@@ -355,7 +357,7 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
   }
 
   base_args <- gen
-  if (solve_for %in% c("events", "followup")) {
+  if (solve.for %in% c("events", "followup")) {
     data <- do.call(simdata_fast, base_args)
     a_end <- accrual_end(base_args)
     cnt <- tapply(as.numeric(data[[event.col]] == 1), data$sim, sum)
@@ -375,7 +377,7 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
     lower <- d_min
     upper <- d_max
     if (!is.null(interval)) {
-      if (solve_for == "events") {
+      if (solve.for == "events") {
         lower <- max(d_min, ceiling(interval[1L]))
         upper <- min(d_max, floor(interval[2L]))
       } else {
@@ -388,7 +390,7 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
     }
     integer <- TRUE
     start <- upper
-  } else if (solve_for == "n") {
+  } else if (solve.for == "n") {
     if (length(n0) == 1L) {
       unit <- 1
       step <- 1
@@ -496,9 +498,9 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
     r <- evaluate(x)
     r$power - zq * r$se >= power
   }
-  what <- switch(solve_for, events = "number of events", followup = "number of events",
+  what <- switch(solve.for, events = "number of events", followup = "number of events",
                  n = "sample size", a.duration = "accrual duration")
-  scale_x <- function(x) if (solve_for == "n") x * step else x
+  scale_x <- function(x) if (solve.for == "n") x * step else x
   sol <- .size_solve(ok_main, start, lower, upper, integer)
   if (sol$status == "lower") {
     stop(sprintf(paste0("The target power is already reached at the lower end of the search ",
@@ -514,13 +516,13 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
   hi <- .size_solve(ok_high, sol$value, lower, upper, integer, grow = 1.1)
   best <- evaluate(sol$value)
   fu <- followup
-  if (solve_for == "followup") {
+  if (solve.for == "followup") {
     # First calendar time at which the rounded-up mean count reaches d
     time_of <- function(d) ec$times[(d - 1) * ec$nsim + 1]
     fu <- time_of(sol$value) - a_end
     if (fu < 0) {
       stop(paste0("The target power is reached before the end of accrual; use ",
-                  "solve_for = \"events\"."), call. = FALSE)
+                  "solve.for = \"events\"."), call. = FALSE)
     }
     # The design at this follow-up has D = sol$value (a larger D only when
     # several events share the time; best is not evaluated again at
@@ -538,13 +540,13 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
   rownames(curve) <- NULL
   solution <- scale_x(sol$value)
   interval_out <- c(lower = scale_x(lo$value), upper = scale_x(hi$value))
-  if (solve_for == "followup") {
+  if (solve.for == "followup") {
     solution <- fu
     interval_out <- c(lower = max(0, time_of(lo$value) - a_end),
                       upper = if (is.na(hi$value)) NA_real_ else time_of(hi$value) - a_end)
     curve$followup <- vapply(curve$events, function(d) time_of(d) - a_end, numeric(1))
   }
-  res <- list(solve_for = solve_for, solution = solution, interval = interval_out,
+  res <- list(solve.for = solve.for, solution = solution, interval = interval_out,
               power = best$power, se = best$se, summary = best$summary,
               looks = best$looks, bounds = best$bounds, n = best$n,
               events = best$events, accrual.end = best$accrual.end, followup = fu,

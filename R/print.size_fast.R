@@ -20,7 +20,7 @@
 #'
 #' @export
 print.size_fast <- function(x, digits = 4, ...) {
-  what <- switch(x$solve_for, events = "final number of events",
+  what <- switch(x$solve.for, events = "final number of events",
                  followup = "follow-up after the end of accrual", n = "total sample size",
                  a.duration = "accrual duration")
   f <- function(v) format(signif(v, digits))

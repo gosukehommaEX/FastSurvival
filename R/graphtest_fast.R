@@ -18,8 +18,8 @@
 #' rejected and \code{w(J)} are the weights of the graph after the removal of
 #' the rejected hypotheses (\code{\link{graph_fast}}). The bounds at a level
 #' are computed over the whole planned schedule of the hypothesis
-#' (\code{info_frac}) with the spending function of the hypothesis, as in
-#' \code{\link{gsbound_fast}}; with \code{sf_eff = "HP"}, the proportions of
+#' (\code{info.frac}) with the spending function of the hypothesis, as in
+#' \code{\link{gsbound_fast}}; with \code{sf.eff = "HP"}, the proportions of
 #' the level spent at the looks are those of the initial level, at every
 #' level. The bounds of each level are computed once and used for all
 #' simulated trials.
@@ -32,16 +32,16 @@
 #' hypothesis is rejected, its level is passed on along the graph, and the
 #' remaining hypotheses are tested again at the same analysis with their new
 #' levels. A hypothesis whose level is 0 is not tested until it receives a
-#' level. With \code{look_back = FALSE} (the default, as in the graphMTP
+#' level. With \code{look.back = FALSE} (the default, as in the graphMTP
 #' application and in DesignComplexSurvival) a hypothesis is compared only
-#' with its statistic at its current look. With \code{look_back = TRUE} the
+#' with its statistic at its current look. With \code{look.back = TRUE} the
 #' statistics of its earlier looks are also compared with the bounds of the
 #' new level at those looks, which can reject more (Maurer and Bretz 2013;
 #' the \code{look_back} option of the graphicalMCP package).
 #'
 #' The procedure controls the familywise error rate when, within each
 #' hypothesis, the statistics at the looks are jointly normal with the
-#' correlation \code{sqrt(t_j / t_k)} of \code{info_frac}, and the bounds are
+#' correlation \code{sqrt(t_j / t_k)} of \code{info.frac}, and the bounds are
 #' nested in the level: a larger level gives bounds that are not larger at
 #' every look (Maurer and Bretz 2013, Section 3.1; Le, Yi and He 2026,
 #' equation 5). The function checks the nesting for the levels that were used
@@ -59,6 +59,10 @@
 #' rejections made before stay. The futility bounds are non-binding for the
 #' efficacy bounds, as in DesignComplexSurvival.
 #'
+#' The arguments \code{sf.eff}, \code{param.eff} and \code{info.frac} are
+#' \code{sf_eff} and \code{param_eff} of \code{ms_test()} and
+#' \code{info_frac} of \code{gs_bounds()} of DesignComplexSurvival.
+#'
 #' @param data A named list with one element per hypothesis of \code{graph}:
 #'   the analysis output of that hypothesis, from \code{\link{analysis_fast}}
 #'   or one arm of \code{\link{pairwise_fast}} (one population), with the
@@ -75,16 +79,16 @@
 #' @param direction For \code{scale = "z"}: \code{"lower"} (default; the
 #'   treatment is better when the statistic is small, as for
 #'   \code{logrank.z}) or \code{"upper"}, one value or one per hypothesis.
-#' @param sf_eff,param_eff Alpha spending function and its parameter for each
-#'   hypothesis (see \code{\link{gsbound_fast}}): \code{sf_eff} has one value
-#'   or one per hypothesis, and \code{param_eff} is \code{NULL}, one number
+#' @param sf.eff,param.eff Alpha spending function and its parameter for each
+#'   hypothesis (see \code{\link{gsbound_fast}}): \code{sf.eff} has one value
+#'   or one per hypothesis, and \code{param.eff} is \code{NULL}, one number
 #'   for all hypotheses, or a list with one element per hypothesis.
-#' @param info_frac Information fractions of the looks of each hypothesis
+#' @param info.frac Information fractions of the looks of each hypothesis
 #'   (strictly increasing and ending at 1): \code{NULL}, a numeric vector for
 #'   all hypotheses, or a list with one element per hypothesis. The default
 #'   for a hypothesis is its column \code{look.value} divided by its value at
 #'   the last look (event-driven looks).
-#' @param look_back Whether a hypothesis that receives a level is also
+#' @param look.back Whether a hypothesis that receives a level is also
 #'   tested with its statistics at its earlier looks.
 #' @param futility \code{NULL}, or a list with the elements \code{hypothesis}
 #'   (a name of \code{graph}) and \code{bound} (futility bounds at its interim
@@ -108,7 +112,7 @@
 #'     and of stopping for futility, with their Monte Carlo standard errors.}
 #'   \item{\code{bounds}}{The bounds that were computed: one row per
 #'     hypothesis, level and look.}
-#'   \item{\code{nsim}, \code{alpha}, \code{look_back}, \code{graph}}{The
+#'   \item{\code{nsim}, \code{alpha}, \code{look.back}, \code{graph}}{The
 #'     number of simulated trials and the settings.}
 #' }
 #'
@@ -143,13 +147,13 @@
 #' # OS is tested at the same calendar times with planned information
 #' # fractions
 #' res <- graphtest_fast(list(PFS = pfs, OS = os), g,
-#'                       info_frac = list(c(0.6, 1), c(0.5, 1)))
+#'                       info.frac = list(c(0.6, 1), c(0.5, 1)))
 #' res
 #'
 #' @export
 graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
-                           scale = "z", direction = "lower", sf_eff = "OF",
-                           param_eff = NULL, info_frac = NULL, look_back = FALSE,
+                           scale = "z", direction = "lower", sf.eff = "OF",
+                           param.eff = NULL, info.frac = NULL, look.back = FALSE,
                            futility = NULL) {
   if (!inherits(graph, "graph_fast")) {
     stop("'graph' must be an object of class \"graph_fast\" (see graph_fast()).",
@@ -164,8 +168,8 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
          "'graph'.", call. = FALSE)
   }
   data <- data[hyp_names]
-  if (!is.logical(look_back) || length(look_back) != 1L || is.na(look_back)) {
-    stop("'look_back' must be TRUE or FALSE.", call. = FALSE)
+  if (!is.logical(look.back) || length(look.back) != 1L || is.na(look.back)) {
+    stop("'look.back' must be TRUE or FALSE.", call. = FALSE)
   }
   recycle <- function(x, name, ok) {
     if (!is.character(x) || !(length(x) %in% c(1L, m)) || anyNA(x) || !all(x %in% ok)) {
@@ -176,23 +180,23 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
   }
   scale <- recycle(scale, "scale", c("z", "p"))
   direction <- recycle(direction, "direction", c("lower", "upper"))
-  sf_eff <- recycle(sf_eff, "sf_eff", c("OF", "Pocock", "HSD", "power", "user", "HP"))
+  sf.eff <- recycle(sf.eff, "sf.eff", c("OF", "Pocock", "HSD", "power", "user", "HP"))
   if (!is.character(col) || !(length(col) %in% c(1L, m)) || anyNA(col)) {
     stop("'col' must have one value or one value per hypothesis.", call. = FALSE)
   }
   col <- rep_len(col, m)
-  if (is.null(param_eff) || !is.list(param_eff)) {
-    param_eff <- rep(list(param_eff), m)
-  } else if (length(param_eff) != m) {
-    stop("'param_eff' must be NULL, one number, or a list with one element per hypothesis.",
+  if (is.null(param.eff) || !is.list(param.eff)) {
+    param.eff <- rep(list(param.eff), m)
+  } else if (length(param.eff) != m) {
+    stop("'param.eff' must be NULL, one number, or a list with one element per hypothesis.",
          call. = FALSE)
   }
-  if (!is.null(info_frac) && !is.list(info_frac)) {
-    info_frac <- rep(list(info_frac), m)
-  } else if (is.null(info_frac)) {
-    info_frac <- vector("list", m)
-  } else if (length(info_frac) != m) {
-    stop("'info_frac' must be NULL, one numeric vector, or a list with one element per ",
+  if (!is.null(info.frac) && !is.list(info.frac)) {
+    info.frac <- rep(list(info.frac), m)
+  } else if (is.null(info.frac)) {
+    info.frac <- vector("list", m)
+  } else if (length(info.frac) != m) {
+    stop("'info.frac' must be NULL, one numeric vector, or a list with one element per ",
          "hypothesis.", call. = FALSE)
   }
 
@@ -242,18 +246,18 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     ti[is.na(ti)] <- Inf
     z_list[[i]] <- zi
     t_list[[i]] <- ti
-    if (is.null(info_frac[[i]])) {
+    if (is.null(info.frac[[i]])) {
       if (!("look.value" %in% names(d))) {
-        stop(sprintf("'info_frac' must be given for %s (its data have no column 'look.value').",
+        stop(sprintf("'info.frac' must be given for %s (its data have no column 'look.value').",
                      lab), call. = FALSE)
       }
       lv <- as.numeric(d$look.value[match(looks, d$look)])
-      info_frac[[i]] <- lv / lv[length(lv)]
+      info.frac[[i]] <- lv / lv[length(lv)]
     }
-    if (length(info_frac[[i]]) != length(looks)) {
-      stop(sprintf("'info_frac' of %s must have one value per look.", lab), call. = FALSE)
+    if (length(info.frac[[i]]) != length(looks)) {
+      stop(sprintf("'info.frac' of %s must have one value per look.", lab), call. = FALSE)
     }
-    .check_info_frac(info_frac[[i]])
+    .check_info_frac(info.frac[[i]])
   }
   nlook <- vapply(z_list, ncol, integer(1))
   hyp0 <- rep(seq_len(m) - 1L, nlook)
@@ -264,7 +268,7 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
 
   # Futility rule
   fut_hyp <- -1L
-  fut_bound <- numeric(0)
+  fut.bound <- numeric(0)
   if (!is.null(futility)) {
     if (!is.list(futility) || !all(c("hypothesis", "bound") %in% names(futility)) ||
         !is.character(futility$hypothesis) || length(futility$hypothesis) != 1L ||
@@ -284,32 +288,32 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     fb <- as.numeric(fb)
     fb[is.na(fb)] <- -Inf
     fut_hyp <- f - 1L
-    fut_bound <- c(fb, -Inf)
+    fut.bound <- c(fb, -Inf)
   }
 
   # Bounds of a hypothesis at a level, computed once
   cache <- new.env(parent = emptyenv())
   hp_props <- vector("list", m)
-  sf_use <- sf_eff
-  par_use <- param_eff
-  for (i in which(sf_eff == "HP")) {
+  sf_use <- sf.eff
+  par_use <- param.eff
+  for (i in which(sf.eff == "HP")) {
     lev0 <- alpha * graph$weights[[i]]
     if (!(lev0 > 0)) {
-      stop(sprintf("sf_eff = \"HP\" needs a positive initial weight (%s).", hyp_names[i]),
+      stop(sprintf("sf.eff = \"HP\" needs a positive initial weight (%s).", hyp_names[i]),
            call. = FALSE)
     }
-    tt <- info_frac[[i]]
+    tt <- info.frac[[i]]
     corr <- sqrt(outer(tt, tt, pmin) / outer(tt, tt, pmax))
     sf_use[i] <- "user"
-    par_use[[i]] <- .hp_props(lev0, param_eff[[i]], corr)
+    par_use[[i]] <- .hp_props(lev0, param.eff[[i]], corr)
   }
   bound_at <- function(i, level) {
     key <- sprintf("%d|%.17g", i, level)
     b <- cache[[key]]
     if (is.null(b)) {
       b <- if (level > 0) {
-        .gs_bounds(info_frac[[i]], alpha = level, sf_eff = sf_use[i],
-                   param_eff = par_use[[i]])$upper
+        .gs_bounds(info.frac[[i]], alpha = level, sf.eff = sf_use[i],
+                   param.eff = par_use[[i]])$upper
       } else {
         rep(Inf, nlook[i])
       }
@@ -344,7 +348,7 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
   todo <- seq_len(nsim)
   repeat {
     res <- graphtest_core(z, tm, hyp0, look0, nlook, keys, do.call(rbind, rows_b),
-                          look_back, fut_hyp, fut_bound, todo - 1L)
+                          look.back, fut_hyp, fut.bound, todo - 1L)
     done <- res$missing < 0
     rej_col[todo[done], ] <- res$rej_col[done, , drop = FALSE]
     rej_at[todo[done], ] <- res$rej_at[done, , drop = FALSE]
@@ -425,14 +429,14 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     i <- as.integer(parts[1L])
     b <- cache[[k]]
     data.frame(hypothesis = hyp_names[i], level = as.numeric(parts[2L]),
-               look = seq_along(b), info_frac = info_frac[[i]], upper = b,
-               nominal_p = stats::pnorm(b, lower.tail = FALSE),
+               look = seq_along(b), info.frac = info.frac[[i]], upper = b,
+               nominal.p = stats::pnorm(b, lower.tail = FALSE),
                stringsAsFactors = FALSE)
   })
   bounds <- do.call(rbind, bl)
   bounds <- bounds[order(match(bounds$hypothesis, hyp_names), bounds$level, bounds$look), ]
   rownames(bounds) <- NULL
   structure(list(decisions = decisions, trials = trials, summary = summ, bounds = bounds,
-                 nsim = nsim, alpha = alpha, look_back = look_back, graph = graph),
+                 nsim = nsim, alpha = alpha, look.back = look.back, graph = graph),
             class = "graphtest_fast")
 }

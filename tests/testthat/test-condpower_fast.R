@@ -16,12 +16,12 @@ test_that("condpower_fast matches the independent recursion with two later looks
   for (u in names(ex)) {
     hr <- if (u == "hr") 0.75 else NULL
     x <- condpower_fast(cp_data, look = 1, bounds = cp_bounds, under = u, hr = hr, r = 48L)
-    expect_lt(max(abs(x$cond_power[1:3] - ex[[u]][[1]])), 1e-8, label = u)
-    expect_lt(max(abs(x$cond_power_nonbinding[1:3] - ex[[u]][[2]])), 1e-8, label = u)
-    expect_true(is.na(x$cond_power[4]) && is.na(x$cond_power_nonbinding[4]))
+    expect_lt(max(abs(x$cond.power[1:3] - ex[[u]][[1]])), 1e-8, label = u)
+    expect_lt(max(abs(x$cond.power.nonbinding[1:3] - ex[[u]][[2]])), 1e-8, label = u)
+    expect_true(is.na(x$cond.power[4]) && is.na(x$cond.power.nonbinding[4]))
     x18 <- condpower_fast(cp_data, look = 1, bounds = cp_bounds, under = u, hr = hr)
-    expect_lt(max(abs(x18$cond_power[1:3] - ex[[u]][[1]])), 1e-6, label = u)
-    expect_lt(max(abs(x18$cond_power_nonbinding[1:3] - ex[[u]][[2]])), 1e-6, label = u)
+    expect_lt(max(abs(x18$cond.power[1:3] - ex[[u]][[1]])), 1e-6, label = u)
+    expect_lt(max(abs(x18$cond.power.nonbinding[1:3] - ex[[u]][[2]])), 1e-6, label = u)
   }
   expect_identical(x$crossed, c("none", "futility", "none", "efficacy"))
   expect_equal(x$z, c(1.2, -0.3, 2.0, 4.5))
@@ -35,8 +35,8 @@ test_that("condpower_fast gives the hazard ratio of the trend and uses the alloc
   expect_lt(max(abs(x$hr - c(0.7866278610665534, 1.0618365465453596, 0.6742652420631974, 0.4065696597405991))), 1e-12)
   y <- condpower_fast(cp_data, look = 1, bounds = cp_bounds, under = "hr", hr = 0.75,
                       alloc = c(2, 1), r = 48L)
-  expect_lt(max(abs(y$cond_power[1:3] - c(0.6275116133682013, 0.21293791936933504, 0.8220191007796227))), 1e-8)
-  expect_lt(max(abs(y$cond_power_nonbinding[1:3] - c(0.6299993974758457, 0.22881607239612514, 0.8223806572587358))), 1e-8)
+  expect_lt(max(abs(y$cond.power[1:3] - c(0.6275116133682013, 0.21293791936933504, 0.8220191007796227))), 1e-8)
+  expect_lt(max(abs(y$cond.power.nonbinding[1:3] - c(0.6299993974758457, 0.22881607239612514, 0.8223806572587358))), 1e-8)
   expect_equal(y$hr, rep(0.75, 4))
   expect_true(all(is.na(condpower_fast(cp_data, 1, cp_bounds, under = "null")$hr)))
 })
@@ -52,27 +52,27 @@ test_that("condpower_fast agrees with the ported .cond_probs() of DesignComplexS
   for (i in 1:2) {
     z <- x$z[i]
     ref <- .cond_probs(z * sqrt(d / d[1]), corr, 1L, z, cp_bounds$lower, cp_bounds$upper)
-    expect_lt(abs(x$cond_power[i] - ref$cond_power), 1e-8)
-    expect_lt(abs(x$cond_power_nonbinding[i] - ref$cond_power_nonbinding), 1e-8)
+    expect_lt(abs(x$cond.power[i] - ref$cond.power), 1e-8)
+    expect_lt(abs(x$cond.power.nonbinding[i] - ref$cond.power.nonbinding), 1e-8)
     ref0 <- .cond_probs(rep(0, 3), corr, 1L, z, cp_bounds$lower, cp_bounds$upper)
-    expect_lt(abs(xn$cond_power[i] - ref0$cond_power), 1e-8)
+    expect_lt(abs(xn$cond.power[i] - ref0$cond.power), 1e-8)
   }
   # under = "mean" uses .cond_probs() itself
   m <- condpower_fast(cp_data, look = 1, bounds = cp_bounds, under = "mean",
                       mean = rep(0, 3), sigma = corr)
   for (i in 1:3) {
     ref0 <- .cond_probs(rep(0, 3), corr, 1L, m$z[i], cp_bounds$lower, cp_bounds$upper)
-    expect_identical(m$cond_power[i], ref0$cond_power)
-    expect_identical(m$cond_power_nonbinding[i], ref0$cond_power_nonbinding)
+    expect_identical(m$cond.power[i], ref0$cond.power)
+    expect_identical(m$cond.power.nonbinding[i], ref0$cond.power.nonbinding)
   }
-  expect_true(is.na(m$cond_power[4]))
-  expect_lt(max(abs(m$cond_power[1:2] - xn$cond_power[1:2])), 1e-6)
+  expect_true(is.na(m$cond.power[4]))
+  expect_lt(max(abs(m$cond.power[1:2] - xn$cond.power[1:2])), 1e-6)
 })
 
 test_that("condpower_fast with one later look is a normal probability", {
   x <- condpower_fast(cp_data, look = 2, bounds = cp_bounds)
-  expect_lt(max(abs(x$cond_power[1:3] - c(0.638433600494828, 0.008120783970204517, 0.8843818745260287))), 1e-12)
-  expect_identical(x$cond_power, x$cond_power_nonbinding)
+  expect_lt(max(abs(x$cond.power[1:3] - c(0.638433600494828, 0.008120783970204517, 0.8843818745260287))), 1e-12)
+  expect_identical(x$cond.power, x$cond.power.nonbinding)
   expect_identical(x$crossed, c("none", "futility", "none", "efficacy"))
   expect_equal(x$events, c(200, 200, 201, 200))
 })
@@ -80,8 +80,8 @@ test_that("condpower_fast with one later look is a normal probability", {
 test_that("condpower_fast takes the events of the later looks from 'events'", {
   x <- condpower_fast(cp_data, look = 1, bounds = cp_bounds, events = c(210, 320),
                       r = 48L)
-  expect_lt(max(abs(x$cond_power[1:3] - c(0.5740354128092288, 0.0010104284851943533, 0.9702232690015755))), 1e-8)
-  expect_lt(max(abs(x$cond_power_nonbinding[1:3] - c(0.5768553191444734, 0.0011222288840310281, 0.9703997916316467))), 1e-8)
+  expect_lt(max(abs(x$cond.power[1:3] - c(0.5740354128092288, 0.0010104284851943533, 0.9702232690015755))), 1e-8)
+  expect_lt(max(abs(x$cond.power.nonbinding[1:3] - c(0.5768553191444734, 0.0011222288840310281, 0.9703997916316467))), 1e-8)
   xm <- condpower_fast(cp_data, look = 1, bounds = cp_bounds, r = 48L,
                        events = matrix(c(210, 320), 4, 2, byrow = TRUE))
   expect_identical(xm, x)
@@ -89,7 +89,7 @@ test_that("condpower_fast takes the events of the later looks from 'events'", {
                                      events = matrix(c(210, 320, 100, 320, 210, 320,
                                                        210, 320), 4, 2, byrow = TRUE)),
                  "For 1 simulated trials")
-  expect_true(is.na(w$cond_power[2]) && !is.na(w$cond_power[1]))
+  expect_true(is.na(w$cond.power[2]) && !is.na(w$cond.power[1]))
 })
 
 test_that("condpower_fast handles the direction and missing statistics", {
@@ -100,8 +100,8 @@ test_that("condpower_fast handles the direction and missing statistics", {
   na <- cp_data
   na$logrank.z[na$sim == 1 & na$look == 1] <- NA
   x <- condpower_fast(na, 1, cp_bounds)
-  expect_true(is.na(x$cond_power[1]) && is.na(x$z[1]))
-  expect_identical(x$cond_power[2:3], condpower_fast(cp_data, 1, cp_bounds)$cond_power[2:3])
+  expect_true(is.na(x$cond.power[1]) && is.na(x$z[1]))
+  expect_identical(x$cond.power[2:3], condpower_fast(cp_data, 1, cp_bounds)$cond.power[2:3])
 })
 
 test_that("condpower_fast checks its inputs", {

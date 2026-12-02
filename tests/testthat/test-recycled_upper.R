@@ -1,25 +1,25 @@
 test_that(".recycled_upper gives the bounds of gsbound_fast at the level after recycling", {
   tf <- c(0.4, 0.7, 1)
   corr <- sqrt(outer(tf, tf, pmin) / outer(tf, tf, pmax))
-  a0 <- gsbound_fast(tf, alpha = 0.0125, sf_eff = "OF")$upper
+  a0 <- gsbound_fast(tf, alpha = 0.0125, sf.eff = "OF")$upper
   b <- .recycled_upper(tf, 0.025, "OF", NULL, corr, a0, NULL, "pfs")
-  expect_identical(b, gsbound_fast(tf, alpha = 0.025, sf_eff = "OF")$upper)
+  expect_identical(b, gsbound_fast(tf, alpha = 0.025, sf.eff = "OF")$upper)
   expect_true(all(b < a0))
   # binding futility bounds of the initial level
   lo <- c(0.2, 0.9, 2)
-  a1 <- gsbound_fast(tf, alpha = 0.0125, sf_eff = "Pocock", futility = "fixed",
-                  fut_bound = lo[1:2], binding = TRUE)$upper
+  a1 <- gsbound_fast(tf, alpha = 0.0125, sf.eff = "Pocock", futility = "fixed",
+                  fut.bound = lo[1:2], binding = TRUE)$upper
   b1 <- .recycled_upper(tf, 0.02, "Pocock", NULL, corr, a1, lo, "pfs")
-  expect_identical(b1, gsbound_fast(tf, alpha = 0.02, sf_eff = "Pocock", futility = "fixed",
-                                 fut_bound = lo[1:2], binding = TRUE)$upper)
-  nb <- gsbound_fast(tf, alpha = 0.02, sf_eff = "Pocock")$upper
+  expect_identical(b1, gsbound_fast(tf, alpha = 0.02, sf.eff = "Pocock", futility = "fixed",
+                                 fut.bound = lo[1:2], binding = TRUE)$upper)
+  nb <- gsbound_fast(tf, alpha = 0.02, sf.eff = "Pocock")$upper
   expect_identical(b1[1], nb[1])
   expect_true(all(b1[2:3] < nb[2:3]))
   # user-defined spending
   pu <- c(0.2, 0.5, 1)
-  au <- gsbound_fast(tf, alpha = 0.01, sf_eff = "user", param_eff = pu)$upper
+  au <- gsbound_fast(tf, alpha = 0.01, sf.eff = "user", param.eff = pu)$upper
   bu <- .recycled_upper(tf, 0.025, "user", pu, corr, au, NULL, "os")
-  expect_identical(bu, gsbound_fast(tf, alpha = 0.025, sf_eff = "user", param_eff = pu)$upper)
+  expect_identical(bu, gsbound_fast(tf, alpha = 0.025, sf.eff = "user", param.eff = pu)$upper)
 })
 
 test_that(".recycled_upper stops when the bounds after recycling are not valid", {

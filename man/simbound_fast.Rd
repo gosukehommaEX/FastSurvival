@@ -7,9 +7,9 @@
 simbound_fast(
   stat,
   alpha = 0.025,
-  sf_eff = "OF",
-  param_eff = NULL,
-  info_frac = NULL,
+  sf.eff = "OF",
+  param.eff = NULL,
+  info.frac = NULL,
   col = "logrank.z",
   direction = c("lower", "upper"),
   scale = c("z", "p")
@@ -24,10 +24,10 @@ look.}
 
 \item{alpha}{One-sided type I error.}
 
-\item{sf_eff, param_eff}{Alpha spending function and its parameter (see
+\item{sf.eff, param.eff}{Alpha spending function and its parameter (see
 \code{\link{gsspend_fast}}).}
 
-\item{info_frac}{Information fractions used for spending (strictly
+\item{info.frac}{Information fractions used for spending (strictly
 increasing and ending at 1). For a data frame with a \code{look.value}
 column (event-driven looks), the default is \code{look.value} divided by
 its value at the last look; for a matrix it must be given.}
@@ -47,9 +47,9 @@ p-value in the direction of benefit (\code{side = 1} in
 An object of class \code{c("gsbound_fast", "data.frame")} with the
   columns of \code{\link{gsbound_fast}} (the bounds \code{upper} on the
   benefit-positive scale, \code{lower} equal to \code{-Inf} at the interim
-  looks and to \code{upper} at the last look, and \code{nominal_p}, which is
+  looks and to \code{upper} at the last look, and \code{nominal.p}, which is
   the cutoff of the one-sided p-value when \code{scale = "p"}) and the
-  columns \code{alpha_empirical} and \code{alpha_empirical_se}. The
+  columns \code{alpha.empirical} and \code{alpha.empirical.se}. The
   attributes \code{method} (\code{"simulation"}) and \code{nsim} record how
   the bounds were obtained.
 }
@@ -82,8 +82,8 @@ more simulated trials are then needed.
 
 The bounds depend on the null scenario of the simulation (the hazard of the
 control group, the accrual and the censoring) and carry Monte Carlo error:
-the column \code{alpha_empirical} gives the proportion of the simulated
-trials that cross by each look and \code{alpha_empirical_se} its binomial
+the column \code{alpha.empirical} gives the proportion of the simulated
+trials that cross by each look and \code{alpha.empirical.se} its binomial
 standard error. With about \code{1e5} trials the standard error for a total
 alpha of 0.025 is about 0.0005. Bounds by the normal approximation
 (\code{\link{gsbound_fast}}) are deterministic and are the usual choice for

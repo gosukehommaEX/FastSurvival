@@ -18,7 +18,7 @@
 #' bounds are ignored for the efficacy bounds.
 #'
 #' With \code{futility = "beta"}, the futility bound at look k solves, under
-#' the alternative (mean \code{mean}, covariance \code{sigma_alt}), the
+#' the alternative (mean \code{mean}, covariance \code{sigma.alt}), the
 #' equation that the probability of continuing to look k and then falling
 #' below the bound equals the beta spent at look k. The mean may take any
 #' value at each look, so that non-proportional hazards are allowed. A
@@ -30,12 +30,12 @@
 #' look.
 #'
 #' The spending functions are those of \code{\link{gsspend_fast}}. In
-#' addition, \code{sf_eff = "HP"} gives bounds of Haybittle-Peto type: the
+#' addition, \code{sf.eff = "HP"} gives bounds of Haybittle-Peto type: the
 #' efficacy bounds at the interim looks are the fixed nominal one-sided
-#' p-value \code{param_eff}, and the bound at the last look spends the rest of
+#' p-value \code{param.eff}, and the bound at the last look spends the rest of
 #' \code{alpha}. The cumulative proportions of \code{alpha} spent by the
 #' interim bounds (without futility bounds) are computed first, and the
-#' bounds are then obtained as with \code{sf_eff = "user"} and these
+#' bounds are then obtained as with \code{sf.eff = "user"} and these
 #' proportions. In a graphical multiple testing procedure the same
 #' proportions are used at every level, as in the graphMTP application of Le,
 #' Yi and He (2026).
@@ -46,7 +46,7 @@
 #' treatment is better, so the bounds are applied to it with the opposite
 #' sign, for example \code{simsummary_fast(res, eff.col = "logrank.z",
 #' efficacy = -b$upper, direction = "lower")}, or to the one-sided p-values
-#' (\code{side = 1}) with \code{p.col} and \code{alpha = b$nominal_p}.
+#' (\code{side = 1}) with \code{p.col} and \code{alpha = b$nominal.p}.
 #'
 #' The probabilities are computed as in \code{\link{gsprob_fast}}: with the
 #' Miwa algorithm for rectangles of at most three coordinates and for
@@ -57,34 +57,39 @@
 #'
 #' The computation is that of \code{gs_bounds()} of the DesignComplexSurvival
 #' package (version 0.4.0), which has the same author; \code{"HP"} and the
-#' class of the result are added here.
+#' class of the result are added here. The names of the arguments and of
+#' the columns of the result are those of \code{gs_bounds()} with a dot in
+#' place of the underscore (for example \code{info.frac}, \code{sf.eff}
+#' and \code{fut.bound} for \code{info_frac}, \code{sf_eff} and
+#' \code{fut_bound}, and the column \code{alpha.spent} for
+#' \code{alpha_spent}).
 #'
-#' @param info_frac Information fractions used for spending (strictly
+#' @param info.frac Information fractions used for spending (strictly
 #'   increasing and ending at 1).
 #' @param alpha One-sided type I error.
-#' @param sf_eff,param_eff Alpha spending function and its parameter (see
-#'   \code{\link{gsspend_fast}}), or \code{sf_eff = "HP"} with the nominal
-#'   one-sided p-value of the interim bounds in \code{param_eff}.
+#' @param sf.eff,param.eff Alpha spending function and its parameter (see
+#'   \code{\link{gsspend_fast}}), or \code{sf.eff = "HP"} with the nominal
+#'   one-sided p-value of the interim bounds in \code{param.eff}.
 #' @param futility \code{"none"}, \code{"fixed"} or \code{"beta"}.
-#' @param fut_bound Fixed futility bounds on the Z scale at looks 1 to K - 1
+#' @param fut.bound Fixed futility bounds on the Z scale at looks 1 to K - 1
 #'   (for \code{futility = "fixed"}).
-#' @param sf_fut,param_fut Beta spending function and its parameter.
+#' @param sf.fut,param.fut Beta spending function and its parameter.
 #' @param beta Total type II error for beta spending.
 #' @param binding Whether the futility bounds are binding.
 #' @param mean Mean vector of the statistics under the alternative (required
 #'   for \code{futility = "beta"}).
 #' @param corr Correlation matrix of the statistics under the null
 #'   hypothesis. Defaults to \code{sqrt(t_j / t_k)} for j <= k with
-#'   \code{t = info_frac}.
-#' @param sigma_alt Covariance matrix of the statistics under the
+#'   \code{t = info.frac}.
+#' @param sigma.alt Covariance matrix of the statistics under the
 #'   alternative. Defaults to \code{corr}.
 #'
 #' @return An object of class \code{c("gsbound_fast", "data.frame")} with one
-#'   row per look: \code{look}, \code{info_frac}, cumulative
-#'   \code{alpha_spent} and \code{beta_spent}, the efficacy bound
+#'   row per look: \code{look}, \code{info.frac}, cumulative
+#'   \code{alpha.spent} and \code{beta.spent}, the efficacy bound
 #'   \code{upper}, the futility bound \code{lower} (\code{-Inf} when there is
 #'   none) and the one-sided nominal p-value of the efficacy bound
-#'   \code{nominal_p}. The attribute \code{method} is \code{"normal"}.
+#'   \code{nominal.p}. The attribute \code{method} is \code{"normal"}.
 #'
 #' @references
 #' Haybittle JL (1971). Repeated assessment of results in clinical trials of
@@ -104,37 +109,37 @@
 #' gsbound_fast(c(0.5, 0.75, 1))
 #'
 #' # Non-binding futility by beta spending with a delayed effect
-#' gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf_fut = "HSD",
-#'              param_fut = -2, mean = c(0.8, 1.9, 2.8))
+#' gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf.fut = "HSD",
+#'              param.fut = -2, mean = c(0.8, 1.9, 2.8))
 #'
 #' # Haybittle-Peto type: nominal p-value 0.001 at the interim looks
-#' gsbound_fast(c(0.5, 0.75, 1), sf_eff = "HP", param_eff = 0.001)
+#' gsbound_fast(c(0.5, 0.75, 1), sf.eff = "HP", param.eff = 0.001)
 #'
 #' @export
-gsbound_fast <- function(info_frac, alpha = 0.025, sf_eff = "OF", param_eff = NULL,
-                         futility = c("none", "fixed", "beta"), fut_bound = NULL,
-                         sf_fut = "OF", param_fut = NULL, beta = 0.1,
+gsbound_fast <- function(info.frac, alpha = 0.025, sf.eff = "OF", param.eff = NULL,
+                         futility = c("none", "fixed", "beta"), fut.bound = NULL,
+                         sf.fut = "OF", param.fut = NULL, beta = 0.1,
                          binding = FALSE, mean = NULL, corr = NULL,
-                         sigma_alt = NULL) {
+                         sigma.alt = NULL) {
   futility <- match.arg(futility)
-  if (identical(sf_eff, "HP")) {
-    .check_info_frac(info_frac)
+  if (identical(sf.eff, "HP")) {
+    .check_info_frac(info.frac)
     .check_prob(alpha, "alpha")
-    k_max <- length(info_frac)
+    k_max <- length(info.frac)
     corr_hp <- corr
     if (is.null(corr_hp)) {
-      corr_hp <- sqrt(outer(info_frac, info_frac, pmin) /
-                        outer(info_frac, info_frac, pmax))
+      corr_hp <- sqrt(outer(info.frac, info.frac, pmin) /
+                        outer(info.frac, info.frac, pmax))
     }
     .check_sigma(corr_hp, k_max, "corr")
-    param_eff <- .hp_props(alpha, param_eff, corr_hp)
-    sf_eff <- "user"
+    param.eff <- .hp_props(alpha, param.eff, corr_hp)
+    sf.eff <- "user"
   }
-  out <- .gs_bounds(info_frac, alpha = alpha, sf_eff = sf_eff,
-                    param_eff = param_eff, futility = futility,
-                    fut_bound = fut_bound, sf_fut = sf_fut,
-                    param_fut = param_fut, beta = beta, binding = binding,
-                    mean = mean, corr = corr, sigma_alt = sigma_alt)
+  out <- .gs_bounds(info.frac, alpha = alpha, sf.eff = sf.eff,
+                    param.eff = param.eff, futility = futility,
+                    fut.bound = fut.bound, sf.fut = sf.fut,
+                    param.fut = param.fut, beta = beta, binding = binding,
+                    mean = mean, corr = corr, sigma.alt = sigma.alt)
   attr(out, "method") <- "normal"
   class(out) <- c("gsbound_fast", "data.frame")
   out

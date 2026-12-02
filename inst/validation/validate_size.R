@@ -161,7 +161,7 @@ eval_design <- function(ds, gen, D = NULL, accrual_end = NULL) {
     m <- as.numeric(tapply(a$n.event[ok], a$look[ok], mean))
     m / m[length(m)]
   })
-  s <- graphtest_fast(r, ds$graph, info_frac = ifr)$summary
+  s <- graphtest_fast(r, ds$graph, info.frac = ifr)$summary
   pw <- if (ds$target == "each") {
     min(s$probability[s$quantity %in% names(ds$graph$weights)])
   } else {
@@ -205,7 +205,7 @@ for (nm in names(designs)) {
   t0 <- Sys.time()
   args <- list(gen = ds$gen, looks = if (is.null(ds$fraction)) list(time = ds$time) else
                  list(fraction = ds$fraction),
-               test = list(graph = ds$graph), power = ds$power, solve_for = ds$solve_for,
+               test = list(graph = ds$graph), power = ds$power, solve.for = ds$solve_for,
                followup = ds$followup, target = ds$target)
   if (!is.null(ds$analyze)) args$analyze <- ds$analyze
   if (!is.null(ds$tte.col)) {

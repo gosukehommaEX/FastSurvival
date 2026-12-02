@@ -24,7 +24,7 @@ test_that("graphtest_fast gives the decisions of the reference in a fixed design
   g <- graph_fast(c(0.5, 0.5, 0), rbind(c(0, 0.5, 0.5), c(0.5, 0, 0.5), c(0, 1, 0)))
   dat <- list(H1 = gt_data(z[, 1, drop = FALSE]), H2 = gt_data(z[, 2, drop = FALSE]),
               H3 = gt_data(z[, 3, drop = FALSE]))
-  r <- graphtest_fast(dat, g, info_frac = 1)
+  r <- graphtest_fast(dat, g, info.frac = 1)
   expect_s3_class(r, "graphtest_fast")
   rej <- matrix(r$decisions$rejected, 6, 3, byrow = TRUE)
   expect_identical(rej, rbind(c(TRUE, FALSE, TRUE), c(TRUE, TRUE, FALSE),
@@ -50,7 +50,7 @@ test_that("graphtest_fast tests again after recycling and looks back on request"
   dat <- list(H1 = gt_data(z[, 1:2], look_value = c(50, 100)),
               H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
   g <- graph_fast(c(0.5, 0.5), matrix(c(0, 1, 1, 0), 2))
-  r <- graphtest_fast(dat, g, sf_eff = "Pocock")
+  r <- graphtest_fast(dat, g, sf.eff = "Pocock")
   d <- r$decisions
   look <- matrix(d$look, 5, 2, byrow = TRUE)
   cut <- matrix(d$cutoff, 5, 2, byrow = TRUE)
@@ -59,15 +59,15 @@ test_that("graphtest_fast tests again after recycling and looks back on request"
   expect_equal(d$level[d$hypothesis == "H1" & d$rejected], rep(0.0125, 4))
   expect_equal(d$level[d$hypothesis == "H2" & d$rejected], rep(0.025, 3))
   # The bounds used are those of gsbound_fast() at the levels
-  b1 <- gsbound_fast(c(0.5, 1), alpha = 0.0125, sf_eff = "Pocock")$upper
-  b2 <- gsbound_fast(c(0.5, 1), alpha = 0.025, sf_eff = "Pocock")$upper
+  b1 <- gsbound_fast(c(0.5, 1), alpha = 0.0125, sf.eff = "Pocock")$upper
+  b2 <- gsbound_fast(c(0.5, 1), alpha = 0.025, sf.eff = "Pocock")$upper
   expect_equal(d$bound[d$rejected], c(b1[1], b2[1], b1[2], b1[1], b2[2], b1[2], b2[2]))
   # Reference bounds (tools/graphtest/test_expected.py)
   expect_lt(max(abs(b1 - c(2.4204136051575347, 2.480918688516894))), 1e-5)
   expect_lt(max(abs(b2 - c(2.1569992183446822, 2.2009769671580295))), 1e-5)
   # With look back, H2 is rejected in trial 2 at analysis 2 with its
   # statistic of look 1
-  rb <- graphtest_fast(dat, g, sf_eff = "Pocock", look_back = TRUE)
+  rb <- graphtest_fast(dat, g, sf.eff = "Pocock", look.back = TRUE)
   db <- rb$decisions
   expect_identical(matrix(db$look, 5, 2, byrow = TRUE),
                    rbind(c(1L, 1L), c(2L, 1L), c(NA, NA), c(1L, 2L), c(2L, 2L)))
@@ -79,13 +79,13 @@ test_that("graphtest_fast stops for futility", {
   dat <- list(H1 = gt_data(z[, 1:2], look_value = c(50, 100)),
               H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
   g <- graph_fast(c(0.5, 0.5), matrix(c(0, 1, 1, 0), 2))
-  r <- graphtest_fast(dat, g, sf_eff = "Pocock",
+  r <- graphtest_fast(dat, g, sf.eff = "Pocock",
                       futility = list(hypothesis = "H1", bound = 1.5))
   expect_identical(r$trials$stop.futility, c(TRUE, FALSE))
   expect_equal(r$trials$stop.cutoff, c(1, NA))
   expect_identical(r$trials$n.rejected, c(0, 0))
   expect_equal(r$summary$probability[r$summary$quantity == "futility"], 0.5)
-  r0 <- graphtest_fast(dat, g, sf_eff = "Pocock")
+  r0 <- graphtest_fast(dat, g, sf.eff = "Pocock")
   expect_identical(r0$trials$n.rejected, c(2, 0))
   expect_error(graphtest_fast(dat, g, futility = list(hypothesis = "H3", bound = 1)),
                "a hypothesis of 'graph'")
@@ -103,7 +103,7 @@ test_that("graphtest_fast orders the analyses by calendar time in each trial", {
   d2 <- gt_data(z2, times = 1)
   d2$cutoff <- c(1, 5)
   g <- graph_fast(c(H1 = 0, H2 = 1), matrix(c(0, 1, 0, 0), 2))
-  r <- graphtest_fast(list(H1 = d1, H2 = d2), g, info_frac = 1)
+  r <- graphtest_fast(list(H1 = d1, H2 = d2), g, info.frac = 1)
   d <- r$decisions
   # Trial 1: H2 at time 1, then H1 at time 5 with the level 0.025; trial 2:
   # H1 at time 1 with level 0 (not tested), then H2 at time 5
@@ -132,7 +132,7 @@ test_that("graphtest_fast agrees with gs_prob_mtp() of DesignComplexSurvival", {
     set.seed(31)
     z <- mvtnorm::rmvnorm(nsim, mean = mu, sigma = sigma)
     dat <- list(H1 = gt_data(z[, 1:2]), H2 = gt_data(z[, 3:4]))
-    r <- graphtest_fast(dat, g, sf_eff = c("OF", "Pocock"), info_frac = tt)
+    r <- graphtest_fast(dat, g, sf.eff = c("OF", "Pocock"), info.frac = tt)
     rej <- matrix(r$decisions$rejected, nsim, 2, byrow = TRUE)
     est <- c(first = mean(rej[, 1]), second = mean(rej[, 2]),
              both = mean(rej[, 1] & rej[, 2]), any = mean(rej[, 1] | rej[, 2]))
@@ -149,8 +149,8 @@ test_that("graphtest_fast accepts one-sided p-values", {
     d
   })
   g <- graph_fast(c(H1 = 0.5, H2 = 0.5), matrix(c(0, 1, 1, 0), 2))
-  rz <- graphtest_fast(dz, g, info_frac = 1)
-  rp <- graphtest_fast(dp, g, col = "logrank.p", scale = "p", info_frac = 1)
+  rz <- graphtest_fast(dz, g, info.frac = 1)
+  rp <- graphtest_fast(dp, g, col = "logrank.p", scale = "p", info.frac = 1)
   expect_identical(rz$decisions$rejected, rp$decisions$rejected)
 })
 
@@ -161,19 +161,19 @@ test_that("graphtest_fast checks its input", {
   expect_error(graphtest_fast(list(H1 = d, H2 = d), list()), "graph_fast")
   expect_error(graphtest_fast(list(H1 = d), g), "one element per hypothesis")
   expect_error(graphtest_fast(list(H1 = d, H3 = d), g), "one element per hypothesis")
-  expect_error(graphtest_fast(list(H1 = d, H2 = d), g), "'info_frac' must be given")
-  expect_error(graphtest_fast(list(H1 = d, H2 = d[1, ]), g, info_frac = 1),
+  expect_error(graphtest_fast(list(H1 = d, H2 = d), g), "'info.frac' must be given")
+  expect_error(graphtest_fast(list(H1 = d, H2 = d[1, ]), g, info.frac = 1),
                "same simulated trials")
-  expect_error(graphtest_fast(list(H1 = d, H2 = d), g, info_frac = c(0.5, 1)),
+  expect_error(graphtest_fast(list(H1 = d, H2 = d), g, info.frac = c(0.5, 1)),
                "one value per look")
-  expect_error(graphtest_fast(list(H1 = d, H2 = d), g, scale = "x", info_frac = 1),
+  expect_error(graphtest_fast(list(H1 = d, H2 = d), g, scale = "x", info.frac = 1),
                "'scale'")
-  expect_error(graphtest_fast(list(H1 = d, H2 = d), g, col = "cox.z", info_frac = 1),
+  expect_error(graphtest_fast(list(H1 = d, H2 = d), g, col = "cox.z", info.frac = 1),
                "columns 'sim', 'look' and 'cox.z'")
-  expect_error(graphtest_fast(list(H1 = rbind(d, d), H2 = d), g, info_frac = 1),
+  expect_error(graphtest_fast(list(H1 = rbind(d, d), H2 = d), g, info.frac = 1),
                "at most one row")
   expect_error(graphtest_fast(list(H1 = d, H2 = d), graph_fast(c(H1 = 0, H2 = 1),
                                                                matrix(0, 2, 2)),
-                              sf_eff = "HP", param_eff = 0.001, info_frac = 1),
+                              sf.eff = "HP", param.eff = 0.001, info.frac = 1),
                "positive initial weight")
 })

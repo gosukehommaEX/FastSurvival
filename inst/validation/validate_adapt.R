@@ -849,7 +849,7 @@ for (b in seq_along(sizes)) count_warnings("c", {
   r1 <- analysis_fast(d, control = 1, cutoff.looks = cut1)
   z1 <- -r1$logrank.z[match(sims, r1$sim)]
   cp <- condpower_fast(r1, look = 1, bounds = b2, under = "trend", events = 200)
-  cp <- cp$cond_power[match(sims, cp$sim)]
+  cp <- cp$cond.power[match(sims, cp$sim)]
   zone_p <- !is.na(cp) & cp >= 0.36 & cp < 0.8
   zone_i <- z1 >= 1.5 & z1 < cv2[1]
   for (rule in c("P", "I")) {

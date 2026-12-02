@@ -11,10 +11,10 @@ graphtest_fast(
   col = "logrank.z",
   scale = "z",
   direction = "lower",
-  sf_eff = "OF",
-  param_eff = NULL,
-  info_frac = NULL,
-  look_back = FALSE,
+  sf.eff = "OF",
+  param.eff = NULL,
+  info.frac = NULL,
+  look.back = FALSE,
   futility = NULL
 )
 }
@@ -41,18 +41,18 @@ p-value in the direction of benefit, one value or one per hypothesis.}
 treatment is better when the statistic is small, as for
 \code{logrank.z}) or \code{"upper"}, one value or one per hypothesis.}
 
-\item{sf_eff, param_eff}{Alpha spending function and its parameter for each
-hypothesis (see \code{\link{gsbound_fast}}): \code{sf_eff} has one value
-or one per hypothesis, and \code{param_eff} is \code{NULL}, one number
+\item{sf.eff, param.eff}{Alpha spending function and its parameter for each
+hypothesis (see \code{\link{gsbound_fast}}): \code{sf.eff} has one value
+or one per hypothesis, and \code{param.eff} is \code{NULL}, one number
 for all hypotheses, or a list with one element per hypothesis.}
 
-\item{info_frac}{Information fractions of the looks of each hypothesis
+\item{info.frac}{Information fractions of the looks of each hypothesis
 (strictly increasing and ending at 1): \code{NULL}, a numeric vector for
 all hypotheses, or a list with one element per hypothesis. The default
 for a hypothesis is its column \code{look.value} divided by its value at
 the last look (event-driven looks).}
 
-\item{look_back}{Whether a hypothesis that receives a level is also
+\item{look.back}{Whether a hypothesis that receives a level is also
 tested with its statistics at its earlier looks.}
 
 \item{futility}{\code{NULL}, or a list with the elements \code{hypothesis}
@@ -78,7 +78,7 @@ An object of class \code{"graphtest_fast"}: a list with
     and of stopping for futility, with their Monte Carlo standard errors.}
   \item{\code{bounds}}{The bounds that were computed: one row per
     hypothesis, level and look.}
-  \item{\code{nsim}, \code{alpha}, \code{look_back}, \code{graph}}{The
+  \item{\code{nsim}, \code{alpha}, \code{look.back}, \code{graph}}{The
     number of simulated trials and the settings.}
 }
 }
@@ -100,8 +100,8 @@ efficacy bounds obtained by alpha spending at its current local level
 rejected and \code{w(J)} are the weights of the graph after the removal of
 the rejected hypotheses (\code{\link{graph_fast}}). The bounds at a level
 are computed over the whole planned schedule of the hypothesis
-(\code{info_frac}) with the spending function of the hypothesis, as in
-\code{\link{gsbound_fast}}; with \code{sf_eff = "HP"}, the proportions of
+(\code{info.frac}) with the spending function of the hypothesis, as in
+\code{\link{gsbound_fast}}; with \code{sf.eff = "HP"}, the proportions of
 the level spent at the looks are those of the initial level, at every
 level. The bounds of each level are computed once and used for all
 simulated trials.
@@ -114,16 +114,16 @@ the analysis are compared with their bounds at their current levels. When a
 hypothesis is rejected, its level is passed on along the graph, and the
 remaining hypotheses are tested again at the same analysis with their new
 levels. A hypothesis whose level is 0 is not tested until it receives a
-level. With \code{look_back = FALSE} (the default, as in the graphMTP
+level. With \code{look.back = FALSE} (the default, as in the graphMTP
 application and in DesignComplexSurvival) a hypothesis is compared only
-with its statistic at its current look. With \code{look_back = TRUE} the
+with its statistic at its current look. With \code{look.back = TRUE} the
 statistics of its earlier looks are also compared with the bounds of the
 new level at those looks, which can reject more (Maurer and Bretz 2013;
 the \code{look_back} option of the graphicalMCP package).
 
 The procedure controls the familywise error rate when, within each
 hypothesis, the statistics at the looks are jointly normal with the
-correlation \code{sqrt(t_j / t_k)} of \code{info_frac}, and the bounds are
+correlation \code{sqrt(t_j / t_k)} of \code{info.frac}, and the bounds are
 nested in the level: a larger level gives bounds that are not larger at
 every look (Maurer and Bretz 2013, Section 3.1; Le, Yi and He 2026,
 equation 5). The function checks the nesting for the levels that were used
@@ -140,6 +140,10 @@ the given hypothesis at which it has not been rejected and its statistic
 is below the futility bound, after the tests of that analysis; the
 rejections made before stay. The futility bounds are non-binding for the
 efficacy bounds, as in DesignComplexSurvival.
+
+The arguments \code{sf.eff}, \code{param.eff} and \code{info.frac} are
+\code{sf_eff} and \code{param_eff} of \code{ms_test()} and
+\code{info_frac} of \code{gs_bounds()} of DesignComplexSurvival.
 }
 \examples{
 # PFS and OS of an illness-death model, both analyzed at the calendar
@@ -157,7 +161,7 @@ g <- graph_fast(c(PFS = 0.8, OS = 0.2), matrix(c(0, 1, 1, 0), 2))
 # OS is tested at the same calendar times with planned information
 # fractions
 res <- graphtest_fast(list(PFS = pfs, OS = os), g,
-                      info_frac = list(c(0.6, 1), c(0.5, 1)))
+                      info.frac = list(c(0.6, 1), c(0.5, 1)))
 res
 
 }

@@ -78,12 +78,12 @@ designs <- list(
   G1 = list(events = c(100, 200, 300),
             bounds = gsbound_fast(c(100, 200, 300) / 300)),
   G2 = list(events = c(60, 90, 120),
-            bounds = gsbound_fast(c(60, 90, 120) / 120, sf_eff = "Pocock",
-                                  futility = "fixed", fut_bound = c(0, 0.5))),
+            bounds = gsbound_fast(c(60, 90, 120) / 120, sf.eff = "Pocock",
+                                  futility = "fixed", fut.bound = c(0, 0.5))),
   G3 = list(events = c(80, 160, 240, 320, 400),
-            bounds = gsbound_fast(c(80, 160, 240, 320, 400) / 400, sf_eff = "HSD",
-                                  param_eff = -4, futility = "beta", sf_fut = "HSD",
-                                  param_fut = -2, beta = 0.1,
+            bounds = gsbound_fast(c(80, 160, 240, 320, 400) / 400, sf.eff = "HSD",
+                                  param.eff = -4, futility = "beta", sf.fut = "HSD",
+                                  param.fut = -2, beta = 0.1,
                                   mean = -log(0.7) / 2 * sqrt(c(80, 160, 240, 320, 400)))))
 zs <- c(-1, 0, 1, 2)
 hr <- 0.7
@@ -110,9 +110,9 @@ for (nm in names(designs)) {
           ref_b <- sum(gsDesign::gsCP(g_b, theta = theta, i = look, zi = zs[j])$upper$prob)
           ref_nb <- sum(gsDesign::gsCP(g_nb, theta = theta, i = look, zi = zs[j])$upper$prob)
         }
-        add("gsCP", nm, look, zs[j], u, "cond_power", fs$cond_power[j], ref_b, "abs:1e-5")
+        add("gsCP", nm, look, zs[j], u, "cond_power", fs$cond.power[j], ref_b, "abs:1e-5")
         add("gsCP", nm, look, zs[j], u, "cond_power_nonbinding",
-            fs$cond_power_nonbinding[j], ref_nb, "abs:1e-5")
+            fs$cond.power.nonbinding[j], ref_nb, "abs:1e-5")
       }
     }
   }
@@ -154,7 +154,7 @@ for (look in 1:2) {
                                   sigma = des$sigma, col = "z", direction = "upper"),
           null = condpower_fast(dat, look, bd, under = "mean", mean = rep(0, k_max),
                                 sigma = des$sigma_null, col = "z", direction = "upper"))
-        fs <- c(fs$cond_power, fs$cond_power_nonbinding)
+        fs <- c(fs$cond.power, fs$cond.power.nonbinding)
       }
       crit <- if (u %in% c("trend", "hr")) "abs:1e-6" else "abs:1e-12"
       add("ms_cond_power", "M1", look, zv, u, "cond_power",

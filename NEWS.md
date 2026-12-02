@@ -8,7 +8,7 @@
   computes efficacy bounds by alpha spending and fixed or beta-spending
   futility bounds, binding or non-binding, for statistics with a multivariate
   normal distribution, and bounds of Haybittle-Peto type
-  (`sf_eff = "HP"`). `gsprob_fast()` computes the probabilities of stopping
+  (`sf.eff = "HP"`). `gsprob_fast()` computes the probabilities of stopping
   at each look. The bounds have `print()` and `plot()` methods (Z, nominal
   p-value and hazard ratio scales). The computation is that of `gs_spend()`,
   `gs_bounds()` and `gs_prob()` of the DesignComplexSurvival package, which

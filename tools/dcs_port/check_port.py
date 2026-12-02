@@ -3,15 +3,17 @@ is the same as in DCS, apart from the allowed changes.
 
 FastSurvival 2.1.0 takes the computation of the group sequential bounds (and,
 later, of the conditional power) from DCS, which has the same author
-(release_2.1.0_plan.md, Section 7.2). The function bodies, the variable names
-and the algorithms are not changed. The only changes are the names of the
-exported functions that the code calls (PORT_RENAMES below) and the names of
-the options. For each ported function this script takes the code of the DCS
-file and of the FastSurvival file (the lines from the definition of the
-function to the end of the file, without the roxygen lines that start with
-#'), applies the renames to the DCS code and compares the two texts. Any other
-difference is reported as FAIL with a diff, so that a change made in one
-package and not in the other is found.
+(release_2.1.0_plan.md, Section 7.2). The function bodies and the algorithms
+are not changed. The only changes are the names of the exported functions
+that the code calls and the names of the options (PORT_RENAMES below), and
+the names of arguments, columns and list elements, which FastSurvival writes
+with a dot in place of the underscore (NAME_RENAMES below; Section 7.9). For
+each ported function this script takes the code of the DCS file and of the
+FastSurvival file (the lines from the definition of the function to the end
+of the file, without the roxygen lines that start with #'), applies the
+renames to the DCS code and compares the two texts. Any other difference is
+reported as FAIL with a diff, so that a change made in one package and not in
+the other is found.
 
 Usage (from any folder):
     python3 -B check_port.py --dcs <DCS package root> --fs <FastSurvival root>
@@ -19,7 +21,9 @@ Usage (from any folder):
 
 With --self-check the script also changes one character in the code of every
 ported function, in a copy held in memory, and confirms that each change is
-reported as FAIL (so that the comparison does not pass vacuously). The result
+reported as FAIL (so that the comparison does not pass vacuously), and leaves
+out each name of NAME_RENAMES in turn and confirms that some function is then
+reported as FAIL (so that every name of the table is used). The result
 is written to tools/dcs_port/check_port.log of FastSurvival.
 """
 import argparse
@@ -65,6 +69,21 @@ PORT_RENAMES = [
     (r"DesignComplexSurvival\.genz_abseps", "FastSurvival.genz_abseps"),
 ]
 
+# Names of arguments, columns and list elements that FastSurvival writes with
+# a dot in place of the underscore, as the other names of the package
+# (decided on 2026-12-02; release_2.1.0_plan.md, Section 7.9). A name is
+# renamed only as a whole word, not inside a longer name (.check_info_frac and
+# alpha_empirical_se keep their names), as in
+# Planning/release_2.1.0_edits/m6a_rename/rename_args.py.
+NAME_RENAMES = ["info_frac", "sf_eff", "param_eff", "fut_bound", "sf_fut",
+                "param_fut", "sigma_alt", "alpha_spent", "beta_spent", "nominal_p",
+                "prob_upper", "prob_lower", "cum_upper", "cum_lower", "cond_power",
+                "cond_power_nonbinding"]
+
+
+def name_pattern(name):
+    return r"(?<![\w.])" + re.escape(name) + r"(?![\w]|\.[A-Za-z0-9_])"
+
 
 def code_of(text, fname):
     """Lines from the definition of fname to the end, without roxygen lines."""
@@ -83,16 +102,18 @@ def code_of(text, fname):
     return "\n".join(body) + "\n"
 
 
-def renamed(code):
+def renamed(code, names=None):
     for pat, rep in PORT_RENAMES:
         code = re.sub(pat, rep, code)
+    for name in (NAME_RENAMES if names is None else names):
+        code = re.sub(name_pattern(name), name.replace("_", "."), code)
     return code
 
 
-def compare(dcs_code, fs_code):
+def compare(dcs_code, fs_code, names=None):
     if dcs_code is None or fs_code is None:
         return False, "function definition not found"
-    want = renamed(dcs_code)
+    want = renamed(dcs_code, names)
     if want == fs_code:
         return True, ""
     diff = difflib.unified_diff(want.splitlines(), fs_code.splitlines(),
@@ -144,6 +165,7 @@ def main():
         if not ok:
             out.append(detail)
     out.append("%d ported functions: %d PASS, %d FAIL" % (len(PORTED), len(PORTED) - n_fail, n_fail))
+    out.append("Names written with a dot in FastSurvival (NAME_RENAMES): %s" % ", ".join(NAME_RENAMES))
     sc_ok = True
     if a.self_check:
         caught = 0
@@ -157,6 +179,21 @@ def main():
         out.append("Self-check: a one-character change was reported as FAIL for %d of %d "
                    "functions (in each package): %s" % (caught, len(PORTED),
                                                        "OK" if sc_ok else "FAILED"))
+        caught_names = 0
+        for name in NAME_RENAMES:
+            others = [n for n in NAME_RENAMES if n != name]
+            hit = False
+            for dfile, dname, ffile, fname in PORTED:
+                dc = code_of(open(os.path.join(a.dcs, dfile), encoding="utf-8").read(), dname)
+                fc = code_of(open(os.path.join(a.fs, ffile), encoding="utf-8").read(), fname)
+                ok, _ = compare(dc, fc, others)
+                hit = hit or not ok
+            caught_names += hit
+        names_ok = caught_names == len(NAME_RENAMES)
+        out.append("Self-check: leaving out one name of NAME_RENAMES gave a FAIL for %d of %d "
+                   "names: %s" % (caught_names, len(NAME_RENAMES),
+                                  "OK" if names_ok else "FAILED"))
+        sc_ok = sc_ok and names_ok
     log = os.path.join(a.fs, "tools", "dcs_port", "check_port.log")
     with open(log, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(out) + "\n")

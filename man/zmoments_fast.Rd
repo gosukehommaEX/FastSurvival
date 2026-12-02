@@ -23,12 +23,12 @@ A list with the mean vector \code{mean}, the covariance matrix
   \code{sigma}, the standard deviations \code{sd} and the correlation
   matrix \code{cor} of the statistics, named \code{"1"}, \code{"2"}, ...
   by look for one hypothesis and \code{"<hypothesis>.<look>"} for several;
-  their standard errors \code{se_mean}, \code{se_sd} and \code{se_cor}
+  their standard errors \code{se.mean}, \code{se.sd} and \code{se.cor}
   (zero on the diagonal); the number of complete trials \code{n} and of
   simulated trials \code{nsim}; and a data frame \code{looks} with one row
   per statistic (\code{hypothesis}, \code{look}, \code{mean}, \code{sd},
-  \code{se_mean}, \code{se_sd} and the number of trials in which the
-  statistic is available, \code{n_available}).
+  \code{se.mean}, \code{se.sd} and the number of trials in which the
+  statistic is available, \code{n.available}).
 }
 \description{
 Estimates, from simulated trials, the mean, the standard deviation and the

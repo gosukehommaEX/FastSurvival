@@ -21,7 +21,7 @@
 # EXPLAINED (E5 of inst/validation/explained.csv) when the same bound of
 # gsbound_fast() agrees with rpact within 1e-5; any other difference is FAIL.
 # A package that is not installed is reported as INFO. The bounds of
-# Haybittle-Peto type (sf_eff = "HP") are compared with typeOfDesign = "HP" of
+# Haybittle-Peto type (sf.eff = "HP") are compared with typeOfDesign = "HP" of
 # rpact. The designs cover two to five looks, the levels of a graphical
 # procedure (0.00625 to 0.05) and all spending functions, and futility bounds
 # by beta spending (binding and non-binding) for gsDesign and gsDesign2. The
@@ -104,7 +104,7 @@ for (tt in info_sets) {
     for (s in sfs) {
       design <- sprintf("K%d_alpha%s_%s%s", length(tt), format(alpha), s$sf,
                         if (is.null(s$par)) "" else format(s$par))
-      fs <- gsbound_fast(tt, alpha = alpha, sf_eff = s$sf, param_eff = s$par)$upper
+      fs <- gsbound_fast(tt, alpha = alpha, sf.eff = s$sf, param.eff = s$par)$upper
       for (pkg in c("DesignComplexSurvival", "gsDesign", "rpact", "lrstat")) {
         ref <- ref_bounds(pkg, tt, alpha, s$sf, s$par)
         crit <- if (pkg == "DesignComplexSurvival") "identical" else "abs:1e-5"
@@ -120,8 +120,8 @@ for (tt in info_sets) {
 for (tt in info_sets[2:3]) {
   for (alpha in c(0.0125, 0.025)) {
     design <- sprintf("K%d_alpha%s_HP3", length(tt), format(alpha))
-    fs <- gsbound_fast(tt, alpha = alpha, sf_eff = "HP",
-                       param_eff = stats::pnorm(3, lower.tail = FALSE))$upper
+    fs <- gsbound_fast(tt, alpha = alpha, sf.eff = "HP",
+                       param.eff = stats::pnorm(3, lower.tail = FALSE))$upper
     ref <- if (has("rpact")) {
       rpact::getDesignGroupSequential(kMax = length(tt), alpha = alpha, sided = 1,
                                       typeOfDesign = "HP", constantBoundsHP = 3,
@@ -146,7 +146,7 @@ for (tt in info_sets) {
                             beta = 0.1, sfu = gsDesign::sfLDOF,
                             sfl = gsDesign::sfHSD, sflpar = -2, timing = tt)
     mu <- x$delta * sqrt(x$n.I)
-    b <- gsbound_fast(x$timing, futility = "beta", sf_fut = "HSD", param_fut = -2,
+    b <- gsbound_fast(x$timing, futility = "beta", sf.fut = "HSD", param.fut = -2,
                       beta = 0.1, mean = mu, binding = (tt_type == 3))
     # The non-binding efficacy bounds are those of the efficacy-only design,
     # and the futility bound at the last look is the efficacy bound there.

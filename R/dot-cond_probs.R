@@ -19,11 +19,11 @@
 #' @param lower,upper Futility and efficacy bounds at all looks (the last
 #'   futility bound equals the last efficacy bound).
 #' @return A list with a data frame \code{looks} (\code{look},
-#'   \code{cond_mean}, \code{cond_sd}, \code{prob_upper}, \code{prob_lower},
-#'   \code{cum_upper}) of the later looks, the conditional power
-#'   \code{cond_power} (the sum of \code{prob_upper}) and the conditional power
+#'   \code{cond_mean}, \code{cond_sd}, \code{prob.upper}, \code{prob.lower},
+#'   \code{cum.upper}) of the later looks, the conditional power
+#'   \code{cond.power} (the sum of \code{prob.upper}) and the conditional power
 #'   without the futility bounds of the later interim looks
-#'   \code{cond_power_nonbinding}.
+#'   \code{cond.power.nonbinding}.
 #' @noRd
 .cond_probs <- function(mean, sigma, look, z, lower, upper) {
   k_max <- length(upper)
@@ -36,7 +36,7 @@
   lo_nb <- c(rep(-Inf, length(future) - 1L), lo[length(lo)])
   nb <- gsprob_fast(lo_nb, up, cm$mean, cm$sigma)
   list(looks = data.frame(look = future, cond_mean = cm$mean,
-                          cond_sd = sqrt(diag(cm$sigma)), prob_upper = pr$prob_upper,
-                          prob_lower = pr$prob_lower, cum_upper = pr$cum_upper),
-       cond_power = sum(pr$prob_upper), cond_power_nonbinding = sum(nb$prob_upper))
+                          cond_sd = sqrt(diag(cm$sigma)), prob.upper = pr$prob.upper,
+                          prob.lower = pr$prob.lower, cum.upper = pr$cum.upper),
+       cond.power = sum(pr$prob.upper), cond.power.nonbinding = sum(nb$prob.upper))
 }

@@ -29,7 +29,7 @@ test_that(".pmvn keeps the Miwa algorithm for three coordinates and for Markov m
   expect_identical(.pmvn(lo3, hi3, x$mean[1:3], x$sigma[1:3, 1:3]),
                    miwa(lo3, hi3, x$mean[1:3], x$sigma[1:3, 1:3]))
   # four coordinates with the correlation of independent increments
-  tt <- x$info_frac[1:4]
+  tt <- x$info.frac[1:4]
   corr <- sqrt(outer(tt, tt, pmin) / outer(tt, tt, pmax))
   lo4 <- c(-Inf, -Inf, -Inf, x$upper[4])
   hi4 <- c(x$upper[1:3], Inf)

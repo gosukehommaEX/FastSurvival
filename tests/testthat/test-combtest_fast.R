@@ -117,7 +117,7 @@ test_that("combtest_fast gives the Bonferroni closed test of the reference", {
   expect_identical(nrow(r$intersections), 6L * 7L * 3L)
   expect_identical(r$decisions$rejected, !is.na(r$decisions$look))
   expect_equal(r$weights, sqrt(c(100, 80, 120)))
-  expect_equal(r$info_frac, c(100, 180, 300) / 300)
+  expect_equal(r$info.frac, c(100, 180, 300) / 300)
   # the numbers tested at each look are the numbers of selected hypotheses
   i1 <- r$intersections[r$intersections$intersection == "H1,H2,H3", ]
   expect_identical(i1$n.tested, c(3L, 3L, 3L, 3L, 2L, 2L, 3L, 1L, 1L, 3L, 3L, 1L,
@@ -281,7 +281,7 @@ test_that("combtest_fast sets statistics that cannot be computed to 0, with a wa
   expect_equal(r$H1$comb.z, e1, tolerance = 1e-13)
   expect_equal(r$H2$comb.z, e2, tolerance = 1e-13)
   expect_identical(r$H1$stage.z[c(9L, 6L)], c(0, 0))
-  expect_equal(attr(r, "info_frac"), c(1, 2, 6) / 6)
+  expect_equal(attr(r, "info.frac"), c(1, 2, 6) / 6)
   expect_identical(names(r$H1), c(names(dat$H1), "stage.z", "comb.z"))
   sel3 <- matrix(c(TRUE, TRUE, TRUE, FALSE, TRUE, TRUE), 3, 2, byrow = TRUE)
   expect_warning(rb <- combtest_fast(dat, bounds = c(3.0, 2.6, 2.0), weights = c(1, 1, 2),
@@ -398,7 +398,7 @@ test_that("combined statistics equal the cumulative statistics at the planned ev
   expect_identical(names(r), "H1")
   expect_equal(r$H1$comb.z, -x$logrank.z, tolerance = 1e-12)
   expect_equal(attr(r, "weights"), sqrt(c(100, 80, 120)))
-  expect_equal(attr(r, "info_frac"), c(100, 180, 300) / 300)
+  expect_equal(attr(r, "info.frac"), c(100, 180, 300) / 300)
   inc <- (sqrt(180) * z[, 2] - sqrt(100) * z[, 1]) / sqrt(80)
   expect_equal(r$H1$stage.z[c(2L, 5L)], inc, tolerance = 1e-12)
   expect_equal(r$H1$stage.z[c(1L, 4L)], z[, 1])
@@ -420,7 +420,7 @@ test_that("a single hypothesis gives the group sequential test of graphtest_fast
   cs <- combtest_fast(x)
   g <- graph_fast(c(H1 = 1))
   gt <- graphtest_fast(cs, g, col = "comb.z", direction = "upper",
-                       info_frac = attr(cs, "info_frac"))
+                       info.frac = attr(cs, "info.frac"))
   expect_identical(r$decisions$rejected, gt$decisions$rejected)
   expect_identical(r$decisions$look, gt$decisions$look)
   expect_true(any(r$decisions$rejected) && !all(r$decisions$rejected))

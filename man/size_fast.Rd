@@ -9,7 +9,7 @@ size_fast(
   looks,
   test = list(),
   power = 0.9,
-  solve_for = c("events", "n", "a.duration", "followup"),
+  solve.for = c("events", "n", "a.duration", "followup"),
   followup = NULL,
   interval = NULL,
   analyze = NULL,
@@ -30,15 +30,17 @@ is set to \code{TRUE}.}
 \code{list(time = ...)} for calendar looks (strictly increasing).}
 
 \item{test}{A list of arguments of \code{\link{graphtest_fast}} other
-than \code{data} and \code{info_frac}: \code{graph} (defaults to one
+than \code{data} and \code{info.frac}: \code{graph} (defaults to one
 hypothesis \code{"H1"} with weight 1), \code{alpha} (default 0.025),
-\code{col}, \code{scale}, \code{direction}, \code{sf_eff},
-\code{param_eff}, \code{look_back} and \code{futility}.}
+\code{col}, \code{scale}, \code{direction}, \code{sf.eff},
+\code{param.eff}, \code{look.back} and \code{futility}.}
 
 \item{power}{Target power.}
 
-\item{solve_for}{\code{"events"}, \code{"n"}, \code{"a.duration"} or
-\code{"followup"}.}
+\item{solve.for}{\code{"events"}, \code{"n"}, \code{"a.duration"} or
+\code{"followup"} (\code{solve_for} of \code{ms_size()} of
+DesignComplexSurvival, where \code{"a.duration"} is
+\code{"accrual_duration"}).}
 
 \item{followup}{Time from the end of accrual to the final analysis, for
 \code{"n"} and \code{"a.duration"} with event-driven looks.}
@@ -68,7 +70,7 @@ looks. Default to \code{"tte"} and \code{"event"}.}
 }
 \value{
 An object of class \code{"size_fast"}: a list with
-  \code{solve_for}; the \code{solution}; its \code{interval}; the power
+  \code{solve.for}; the \code{solution}; its \code{interval}; the power
   of the target at the solution (\code{power}) and its standard error
   \code{se}; \code{summary} (the probabilities of
   \code{\link{graphtest_fast}} at the solution), \code{looks} (the
@@ -171,7 +173,7 @@ size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8)
 \donttest{
 # Sample size with the final analysis 12 months after the end of accrual
 size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
-          solve_for = "n", followup = 12)
+          solve.for = "n", followup = 12)
 
 # PFS and OS of an illness-death model, with the looks at the PFS events
 # and both tested in this order (fixed sequence); total sample size for a
@@ -186,7 +188,7 @@ an <- function(d, cut) {
 }
 gr <- graph_fast(c(PFS = 1, OS = 0), matrix(c(0, 1, 0, 0), 2, byrow = TRUE))
 size_fast(g2, looks = list(fraction = 1), test = list(graph = gr),
-          power = 0.8, solve_for = "n", followup = 6, analyze = an,
+          power = 0.8, solve.for = "n", followup = 6, analyze = an,
           target = "any", tte.col = "e1_tte", event.col = "e1_event")
 }
 

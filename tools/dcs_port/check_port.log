@@ -16,4 +16,6 @@ PASS  .plot_colors (R/plot_colors.R, MD5 e413d8566587b06975d95f6a4ae516e5) -> .p
 PASS  .cond_probs (R/cond_probs.R, MD5 84d3bf74259cb8cb4c6cc289dedcfde5) -> .cond_probs (R/dot-cond_probs.R)
 PASS  .cond_moments (R/cond_moments.R, MD5 3d65539a3821d14929dd948722e72fb2) -> .cond_moments (R/dot-cond_moments.R)
 16 ported functions: 16 PASS, 0 FAIL
+Names written with a dot in FastSurvival (NAME_RENAMES): info_frac, sf_eff, param_eff, fut_bound, sf_fut, param_fut, sigma_alt, alpha_spent, beta_spent, nominal_p, prob_upper, prob_lower, cum_upper, cum_lower, cond_power, cond_power_nonbinding
 Self-check: a one-character change was reported as FAIL for 16 of 16 functions (in each package): OK
+Self-check: leaving out one name of NAME_RENAMES gave a FAIL for 16 of 16 names: OK
