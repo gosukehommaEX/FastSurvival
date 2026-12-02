@@ -111,9 +111,12 @@ Simulation and sequential analysis:
 
   Individual patient data simulator for one-group, two-group, and K-arm
   time-to-event trials. Supports piecewise uniform accrual, piecewise
-  exponential survival and dropout times, subgroups, and correlated
-  two-endpoint illness-death generation. Random number generation uses
-  dqrng.
+  exponential survival and dropout times, Weibull, lognormal,
+  log-logistic, and user-supplied survival times, subgroups, and
+  correlated two-endpoint illness-death generation with treatment
+  switching, and the generation in one enrollment stream for
+  [`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md).
+  Random number generation uses dqrng.
 
 - [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md):
 
@@ -186,12 +189,15 @@ Multiple testing:
 
 - [`graph_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md):
 
-  Graph of a Bonferroni-based graphical multiple testing procedure.
+  Graph of a Bonferroni-based graphical multiple testing procedure, with
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
 
 - [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md):
 
   The graphical procedure with group sequential tests applied to every
-  simulated trial.
+  simulated trial, with [`print()`](https://rdrr.io/r/base/print.html)
+  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
 
 - [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md):
 
@@ -216,6 +222,12 @@ Visualization:
   Design-stage assembly of survival, dropout, and accrual scenarios,
   with [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
   [`print()`](https://rdrr.io/r/base/print.html) methods.
+
+- [`statediagram_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md):
+
+  States and transitions of the data generation of each group, with
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
 
 - [`kmcurve_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/kmcurve_fast.md):
 

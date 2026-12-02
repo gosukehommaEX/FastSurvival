@@ -3,8 +3,9 @@
 Computes, for every simulated trial, the probability that the trial
 crosses an efficacy bound at a later look, given its statistic at an
 interim look, under a chosen distribution of the statistics. This is the
-conditional power of `ms_cond_power()` of the DesignComplexSurvival
-package and of `gsCP()` of gsDesign, applied to the output of
+conditional power (Jennison and Turnbull 2025, Section 11.2) of
+`ms_cond_power()` of the DesignComplexSurvival package and of `gsCP()`
+of gsDesign, applied to the output of
 [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md)
 so that, for example, the sample size or the number of events can be
 re-estimated trial by trial.
@@ -121,11 +122,12 @@ The distributions (`under`):
 
 - `"trend"`:
 
-  The current trend: a constant hazard ratio `exp(-z / sqrt(p0 p1 d_j))`
-  estimated from z, where p0 and p1 are the allocation probabilities
-  (`alloc`) and `d_j` the events of the trial at the interim look
-  (`n.event`), so that the mean of the statistic at a later look k is
-  `z sqrt(d_k / d_j)`, with the correlations `sqrt(d_j / d_k)`.
+  The current trend (Ortega-Villa et al. 2025): a constant hazard ratio
+  `exp(-z / sqrt(p0 p1 d_j))` estimated from z, where p0 and p1 are the
+  allocation probabilities (`alloc`) and `d_j` the events of the trial
+  at the interim look (`n.event`), so that the mean of the statistic at
+  a later look k is `z sqrt(d_k / d_j)`, with the correlations
+  `sqrt(d_j / d_k)`.
 
 - `"hr"`:
 
@@ -153,15 +155,14 @@ are not above its events at the interim look gets `NA` with a warning.
 
 With `"trend"`, `"hr"` and `"null"` the statistics have independent
 increments, and the probabilities are computed in C++ by the recursion
-of Armitage, McPherson and Rowe on the grid of Jennison and Turnbull
-(2000, Chapter 19) with Simpson's rule, as in gsDesign; the parameter
-`r` of the grid (18, as in gsDesign, by default) gives an error below
-`1e-6`, and the error decreases as `r^-4` (at most 5.4e-7 with `r = 18`
-and 1.1e-8 with `r = 48` in 600 random cases checked against a fine
-grid; tools/condpower in the development repository). With one later
-look the probability is a normal probability. With `"mean"` the
-probabilities are computed for every trial by the multivariate normal
-integration of
+of Armitage, McPherson and Rowe (1969) with the numerical integration of
+gsDesign (its grid and Simpson's rule); the parameter `r` of the grid
+(18, as in gsDesign, by default) gives an error below `1e-6`, and the
+error decreases as `r^-4` (at most 5.4e-7 with `r = 18` and 1.1e-8 with
+`r = 48` in 600 random cases checked against a fine grid;
+tools/condpower in the development repository). With one later look the
+probability is a normal probability. With `"mean"` the probabilities are
+computed for every trial by the multivariate normal integration of
 [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md),
 which is slower (about 1 ms per trial). The code that conditions the
 statistics and integrates them for `"mean"` is that of `ms_cond_power()`
@@ -184,8 +185,8 @@ Armitage P, McPherson CK, Rowe BC (1969). Repeated significance tests on
 accumulating data. Journal of the Royal Statistical Society, Series A
 132:235-244.
 
-Jennison C, Turnbull BW (2000). Group Sequential Methods with
-Applications to Clinical Trials. Chapman and Hall/CRC, Boca Raton.
+Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods
+for Clinical Trials, 2nd edition. Chapman and Hall/CRC, Boca Raton.
 
 Ortega-Villa AM, Grieco MC, Rubenstein K, Wang J, Proschan MA (2025).
 Futility monitoring in clinical trials. Statistics in Medicine

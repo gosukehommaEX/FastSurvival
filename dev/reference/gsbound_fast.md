@@ -5,7 +5,8 @@ futility bounds that are fixed or obtained by beta spending, for a
 vector of standardized statistics with a multivariate normal
 distribution. The bounds can be applied to simulated trials with
 [`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.md)
-(and, in later versions, with the graphical multiple testing procedure),
+and with the graphical multiple testing procedure of
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md),
 and their stopping probabilities are computed analytically by
 [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md).
 

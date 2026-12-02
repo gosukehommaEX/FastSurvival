@@ -44,18 +44,19 @@ Numeric vector of cumulative error spent.
 
 The available types are
 
-- `"OF"`: Lan-DeMets spending function of O'Brien-Fleming type,
-  `2 - 2 pnorm(qnorm(1 - alpha / 2) / sqrt(t))`.
+- `"OF"`: Lan-DeMets spending function of O'Brien-Fleming type (Lan and
+  DeMets 1983), `2 - 2 pnorm(qnorm(1 - alpha / 2) / sqrt(t))`.
 
-- `"Pocock"`: Lan-DeMets spending function of Pocock type,
-  `alpha log(1 + (exp(1) - 1) t)`.
+- `"Pocock"`: Lan-DeMets spending function of Pocock type (Lan and
+  DeMets 1983), `alpha log(1 + (exp(1) - 1) t)`.
 
-- `"HSD"`: Hwang-Shih-DeCani family with parameter `param` (gamma),
+- `"HSD"`: Hwang-Shih-DeCani family (Hwang, Shih and DeCani 1990) with
+  parameter `param` (gamma),
   `alpha (1 - exp(-gamma t)) / (1 - exp(-gamma))`, and `alpha t` for
   gamma = 0.
 
 - `"power"`: Kim-DeMets power family with parameter `param` (rho),
-  `alpha t^rho`.
+  `alpha t^rho` (Kim and DeMets 1987 studied rho = 1, 1.5 and 2).
 
 - `"user"`: cumulative proportions of `alpha` given in `param`, one
   value per element of `t`.
@@ -67,6 +68,13 @@ The function is the same as `gs_spend()` of the DesignComplexSurvival
 package (version 0.4.0), which has the same author.
 
 ## References
+
+Hwang IK, Shih WJ, DeCani JS (1990). Group sequential designs using a
+family of type I error probability spending functions. Statistics in
+Medicine 9:1439-1445.
+
+Kim K, DeMets DL (1987). Design and analysis of group sequential tests
+based on the type I error spending rate function. Biometrika 74:149-154.
 
 Lan KKG, DeMets DL (1983). Discrete sequential boundaries for clinical
 trials. Biometrika 70:659-663.

@@ -95,15 +95,19 @@ the beta spending of the futility bounds of <code><a href="gsbound_fast.html">gs
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The available types are</p><ul><li><p><code>"OF"</code>: Lan-DeMets spending function of O'Brien-Fleming type,
+    <p>The available types are</p><ul><li><p><code>"OF"</code>: Lan-DeMets spending function of O'Brien-Fleming type
+    (Lan and DeMets 1983),
     <code>2 - 2 pnorm(qnorm(1 - alpha / 2) / sqrt(t))</code>.</p></li>
-<li><p><code>"Pocock"</code>: Lan-DeMets spending function of Pocock type,
+<li><p><code>"Pocock"</code>: Lan-DeMets spending function of Pocock type
+    (Lan and DeMets 1983),
     <code>alpha log(1 + (exp(1) - 1) t)</code>.</p></li>
-<li><p><code>"HSD"</code>: Hwang-Shih-DeCani family with parameter
+<li><p><code>"HSD"</code>: Hwang-Shih-DeCani family (Hwang, Shih and DeCani
+    1990) with parameter
     <code>param</code> (gamma), <code>alpha (1 - exp(-gamma t)) / (1 - exp(-gamma))</code>,
     and <code>alpha t</code> for gamma = 0.</p></li>
 <li><p><code>"power"</code>: Kim-DeMets power family with parameter
-    <code>param</code> (rho), <code>alpha t^rho</code>.</p></li>
+    <code>param</code> (rho), <code>alpha t^rho</code> (Kim and DeMets 1987 studied
+    rho = 1, 1.5 and 2).</p></li>
 <li><p><code>"user"</code>: cumulative proportions of <code>alpha</code> given in
     <code>param</code>, one value per element of <code>t</code>.</p></li>
 </ul><p>The same functions are used for beta spending, with <code>alpha</code> replaced
@@ -113,7 +117,12 @@ package (version 0.4.0), which has the same author.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Lan KKG, DeMets DL (1983). Discrete sequential boundaries for clinical
+    <p>Hwang IK, Shih WJ, DeCani JS (1990). Group sequential designs using a
+family of type I error probability spending functions. Statistics in
+Medicine 9:1439-1445.</p>
+<p>Kim K, DeMets DL (1987). Design and analysis of group sequential tests
+based on the type I error spending rate function. Biometrika 74:149-154.</p>
+<p>Lan KKG, DeMets DL (1983). Discrete sequential boundaries for clinical
 trials. Biometrika 70:659-663.</p>
     </div>
     <div class="section level2">

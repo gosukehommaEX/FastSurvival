@@ -154,8 +154,11 @@ accept a model formula <code>Surv(time, event) ~ group</code> with a data frame
 <dd><p>Individual patient data simulator for
     one-group, two-group, and K-arm time-to-event trials. Supports
     piecewise uniform accrual, piecewise exponential survival and dropout
+    times, Weibull, lognormal, log-logistic, and user-supplied survival
     times, subgroups, and correlated two-endpoint illness-death
-    generation. Random number generation uses <span class="pkg">dqrng</span>.</p></dd>
+    generation with treatment switching, and the generation in one
+    enrollment stream for <code><a href="adapt_fast.html">adapt_fast</a></code>. Random number
+    generation uses <span class="pkg">dqrng</span>.</p></dd>
 
   <dt><code><a href="cutoff_fast.html">cutoff_fast</a></code></dt>
 <dd><p>Per-simulation calendar cutoffs of
@@ -216,11 +219,13 @@ accept a model formula <code>Surv(time, event) ~ group</code> with a data frame
 
 </dl><p>Multiple testing:</p><dl><dt><code><a href="graph_fast.html">graph_fast</a></code></dt>
 <dd><p>Graph of a Bonferroni-based graphical
-    multiple testing procedure.</p></dd>
+    multiple testing procedure, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
+    methods.</p></dd>
 
   <dt><code><a href="graphtest_fast.html">graphtest_fast</a></code></dt>
 <dd><p>The graphical procedure with group
-    sequential tests applied to every simulated trial.</p></dd>
+    sequential tests applied to every simulated trial, with
+    <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.</p></dd>
 
   <dt><code><a href="combtest_fast.html">combtest_fast</a></code></dt>
 <dd><p>Closed combination test of simulated
@@ -239,6 +244,11 @@ accept a model formula <code>Surv(time, event) ~ group</code> with a data frame
 </dl><p>Visualization:</p><dl><dt><code><a href="gen_scenario_fast.html">gen_scenario_fast</a></code></dt>
 <dd><p>Design-stage assembly of survival,
     dropout, and accrual scenarios, with <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
+    methods.</p></dd>
+
+  <dt><code><a href="statediagram_fast.html">statediagram_fast</a></code></dt>
+<dd><p>States and transitions of the
+    data generation of each group, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
     methods.</p></dd>
 
   <dt><code><a href="kmcurve_fast.html">kmcurve_fast</a></code></dt>

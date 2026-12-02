@@ -168,8 +168,8 @@ graphMTP application and in DesignComplexSurvival) a hypothesis is
 compared only with its statistic at its current look. With
 `look.back = TRUE` the statistics of its earlier looks are also compared
 with the bounds of the new level at those looks, which can reject more
-(Maurer and Bretz 2013; the `look_back` option of the graphicalMCP
-package).
+(Maurer and Bretz 2013, Section 3.3; the `look_back` option of the
+graphicalMCP package).
 
 The procedure controls the familywise error rate when, within each
 hypothesis, the statistics at the looks are jointly normal with the
