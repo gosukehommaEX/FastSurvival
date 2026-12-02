@@ -198,6 +198,17 @@ Multiple testing:
   Closed combination test of simulated trials with changes at the
   interim looks.
 
+Design by simulation:
+
+- [`size_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md):
+
+  Number of events, follow-up, sample size or accrual duration for a
+  target power, solved by simulation.
+
+- [`eventtime_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md):
+
+  Calendar times at which numbers of events are reached.
+
 Visualization:
 
 - [`gen_scenario_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gen_scenario_fast.md):

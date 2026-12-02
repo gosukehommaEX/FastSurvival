@@ -88,6 +88,18 @@ moments of the statistics estimated from simulated trials.
 - [`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md)
   : Moments of the Z Statistics of Simulated Trials
 
+## Design by simulation
+
+Number of events, follow-up, sample size, or accrual duration for a
+target power, and the calendar times at which numbers of events are
+reached.
+
+- [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
+  : Number of Events, Sample Size, Accrual Duration or Follow-Up for a
+  Target Power
+- [`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md)
+  : Calendar Times at Which Numbers of Events Are Reached
+
 ## Multiple testing
 
 Graphical multiple testing procedures with group sequential tests, and
@@ -151,6 +163,8 @@ Display methods for the returned S3 objects.
   : Print Method for Scenario Sets
 - [`print(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.simsummary_fast.md)
   : Print Method for Sequential Analysis Summaries
+- [`print(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.size_fast.md)
+  : Print a Design Solved by Simulation
 - [`print(`*`<survdiff_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survdiff_fast.md)
   : Print Method for survdiff_fast Objects
 - [`print(`*`<survfit_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survfit_fast.md)

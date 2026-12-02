@@ -67,6 +67,13 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | [`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md) | Conditional power of every simulated trial at an interim look under the current trend, a hazard ratio, the null hypothesis, or a given mean and covariance, with and without the later futility bounds; the same definition as `gsCP()` of gsDesign and `ms_cond_power()` of DesignComplexSurvival. |
 | [`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md) | Mean, standard deviation and correlations of the Z statistics of simulated trials across looks and hypotheses, with Monte Carlo standard errors. |
 
+### Design by simulation
+
+| Function | Description |
+|----|----|
+| [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md) | Final number of events, follow-up, sample size, or accrual duration for a target power (of one hypothesis, of each, of at least one, or of all), solved by simulation with common random numbers, with the Monte Carlo standard error of the power and an interval for the solution; the counterpart of `ms_size()` of DesignComplexSurvival. |
+| [`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md) | Calendar time at which the mean number of events of the simulated trials reaches a target, and the distribution of the times at which the trials reach it; the counterpart of `ms_event_time()` of DesignComplexSurvival. |
+
 ### Multiple testing
 
 | Function | Description |
