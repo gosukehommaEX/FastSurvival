@@ -48,10 +48,13 @@
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/medsurv_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/milestone_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.html</loc></url>
+<url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.graph_fast.html</loc></url>
+<url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.graphtest_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.gsbound_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.kmcurve_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.scenario_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.simsummary_fast.html</loc></url>
+<url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.statediagram_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.ahr_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.ahsw_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.combtest_fast.html</loc></url>
@@ -68,6 +71,7 @@
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.scenario_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.simsummary_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.size_fast.html</loc></url>
+<url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.statediagram_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survdiff_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survfit_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.wkm_fast.html</loc></url>
@@ -80,6 +84,7 @@
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.html</loc></url>
+<url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/stratified_logrank_core.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/stratified_weighted_logrank_core.html</loc></url>
 <url><loc>https://gosukehommaEX.github.io/FastSurvival/dev/reference/survdiff_fast.html</loc></url>

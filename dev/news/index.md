@@ -190,6 +190,31 @@
   [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
   to
   [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md).
+- Diagrams. [`plot()`](https://rdrr.io/r/graphics/plot.default.html)
+  methods of
+  [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
+  and
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  draw the graph of the procedure (Bretz et al. 2009): the hypotheses
+  with their initial weights or local levels and, for
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md),
+  their probabilities of rejection, and the transitions with their
+  weights.
+  [`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md)
+  describes the states and transitions by which
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+  generates the data of each group (a single endpoint, or the
+  illness-death model with its switching rules), with the arguments and
+  values of each transition and notes on the censoring and the clocks,
+  from the arguments of
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
+  a scenario of
+  [`gen_scenario_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gen_scenario_fast.md),
+  or the data of `simdata_fast(adaptable = TRUE)` and each stage of
+  [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md);
+  it has [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. The
+  diagrams are drawn with base graphics, without new dependencies.
 
 ### Other changes
 

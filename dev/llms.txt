@@ -78,8 +78,8 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 
 | Function | Description |
 |----|----|
-| [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md) | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases). |
-| [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md) | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses. |
+| [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md) | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases), with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (the graph with its weights) methods. |
+| [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md) | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses, with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (the graph with the probabilities of rejection) methods. |
 | [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md) | Closed combination test of every simulated trial with changes at the interim looks: inverse normal combination of the stage-wise increments of the log-rank statistics with weights fixed in advance, intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and hypotheses dropped at interim looks; or the combined statistics of each hypothesis for [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md). |
 
 ### Visualization
@@ -88,6 +88,7 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 |----|----|
 | [`gen_scenario_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gen_scenario_fast.md) | Assemble one or more two-group scenarios into a `scenario_fast` object for design-stage exploration, with [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (analytic survival curves and the piecewise hazard ratio) and [`print()`](https://rdrr.io/r/base/print.html) methods. |
 | [`kmcurve_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/kmcurve_fast.md) | Build the Kaplan-Meier curves of a single trial realization into a `kmcurve_fast` object, with [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (curves, confidence limits or band, restricted-mean shading, a smoothed time-varying hazard-ratio panel, and a number-at-risk table), [`print()`](https://rdrr.io/r/base/print.html), and [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) methods. |
+| [`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md) | States and transitions by which [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) generates the data of each group (a single endpoint, or the illness-death model with its switching rules), with the arguments and values of each transition, from the arguments of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md), a scenario of [`gen_scenario_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gen_scenario_fast.md), or the data of `simdata_fast(adaptable = TRUE)` and each stage of [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md), with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (a diagram of each group) methods. |
 
 The estimation and testing functions return S3-class objects with
 [`print()`](https://rdrr.io/r/base/print.html) methods that display the
@@ -809,6 +810,10 @@ simulated trials.
   : Graphical Multiple Testing in Simulated Group Sequential Trials
 - [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
   : Closed Combination Test of Simulated Adaptive Trials
+- [`plot(`*`<graph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.graph_fast.md)
+  : Plot the Graph of a Graphical Multiple Testing Procedure
+- [`plot(`*`<graphtest_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.graphtest_fast.md)
+  : Plot the Results of a Graphical Multiple Testing Procedure
 
 ## Design and visualization
 
@@ -819,10 +824,14 @@ curves, each with plot and print methods.
   : Build a Set of Two-Group Trial Scenarios for Design Exploration
 - [`kmcurve_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/kmcurve_fast.md)
   : Build Kaplan-Meier Curves for One Trial Realization
+- [`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md)
+  : States and Transitions of the Data Generation
 - [`plot(`*`<scenario_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.scenario_fast.md)
   : Plot Method for Scenario Sets
 - [`plot(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.kmcurve_fast.md)
   : Plot Method for Kaplan-Meier Curves
+- [`plot(`*`<statediagram_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.statediagram_fast.md)
+  : Plot the States and Transitions of the Data Generation
 - [`as.data.frame(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/as.data.frame.kmcurve_fast.md)
   : Kaplan-Meier Curves as a Data Frame
 
@@ -862,6 +871,8 @@ Display methods for the returned S3 objects.
   : Print Method for Sequential Analysis Summaries
 - [`print(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.size_fast.md)
   : Print a Design Solved by Simulation
+- [`print(`*`<statediagram_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.statediagram_fast.md)
+  : Print the States and Transitions of the Data Generation
 - [`print(`*`<survdiff_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survdiff_fast.md)
   : Print Method for survdiff_fast Objects
 - [`print(`*`<survfit_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survfit_fast.md)

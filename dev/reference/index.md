@@ -112,6 +112,10 @@ simulated trials.
   : Graphical Multiple Testing in Simulated Group Sequential Trials
 - [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
   : Closed Combination Test of Simulated Adaptive Trials
+- [`plot(`*`<graph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.graph_fast.md)
+  : Plot the Graph of a Graphical Multiple Testing Procedure
+- [`plot(`*`<graphtest_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.graphtest_fast.md)
+  : Plot the Results of a Graphical Multiple Testing Procedure
 
 ## Design and visualization
 
@@ -122,10 +126,14 @@ curves, each with plot and print methods.
   : Build a Set of Two-Group Trial Scenarios for Design Exploration
 - [`kmcurve_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/kmcurve_fast.md)
   : Build Kaplan-Meier Curves for One Trial Realization
+- [`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md)
+  : States and Transitions of the Data Generation
 - [`plot(`*`<scenario_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.scenario_fast.md)
   : Plot Method for Scenario Sets
 - [`plot(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.kmcurve_fast.md)
   : Plot Method for Kaplan-Meier Curves
+- [`plot(`*`<statediagram_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.statediagram_fast.md)
+  : Plot the States and Transitions of the Data Generation
 - [`as.data.frame(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/as.data.frame.kmcurve_fast.md)
   : Kaplan-Meier Curves as a Data Frame
 
@@ -165,6 +173,8 @@ Display methods for the returned S3 objects.
   : Print Method for Sequential Analysis Summaries
 - [`print(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.size_fast.md)
   : Print a Design Solved by Simulation
+- [`print(`*`<statediagram_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.statediagram_fast.md)
+  : Print the States and Transitions of the Data Generation
 - [`print(`*`<survdiff_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survdiff_fast.md)
   : Print Method for survdiff_fast Objects
 - [`print(`*`<survfit_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.survfit_fast.md)
