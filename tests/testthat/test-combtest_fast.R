@@ -482,8 +482,8 @@ test_that("combtest_fast stops with clear errors", {
   x3$look[x3$look == 2] <- 3
   expect_error(combtest_fast(x3), "must be numbered 1, 2")
   expect_error(combtest_fast(list(H1 = x, H2 = x[x$look == 1, ])), "the same number of looks")
-  xa <- rbind(cbind(x, arm = 2), cbind(x, arm = 3))
-  expect_error(combtest_fast(xa), "one population and one comparison")
+  xp <- rbind(cbind(x, population = "A"), cbind(x, population = "B"))
+  expect_error(combtest_fast(xp), "one population and one comparison")
   expect_error(combtest_fast(x, bounds = c(3, 2, 1)), "'bounds' must be a numeric vector")
   expect_error(combtest_fast(x, bounds = data.frame(lower = c(1, 2))), "'bounds' must be")
   expect_error(combtest_fast(x, weights = c(1, -1)), "'weights' must be positive numbers")
@@ -539,4 +539,23 @@ test_that("selected accepts named vectors and matrices in any order of the hypot
                                                         c(TRUE, FALSE, TRUE)))
   expect_identical(r1$decisions, r2$decisions)
   expect_identical(r1$trials$n.selected, rep(2L, 6))
+})
+
+test_that("combtest_fast takes the output of pairwise_fast() as one hypothesis per arm", {
+  d <- simdata_fast(nsim = 20, n = c(60, 60, 60), a.time = c(0, 8), a.rate = 22.5,
+                    e.median = list(8, 11, 13), seed = 72)
+  r <- pairwise_fast(d, control = 1, cutoff.looks = cutoff_fast(d, event.looks = c(50, 100)))
+  by_arm <- list("2" = r[r$arm == 2, ], "3" = r[r$arm == 3, ])
+  b <- gsbound_fast(c(0.5, 1))
+  res <- r |> combtest_fast(bounds = b, intersection = "dunnett")
+  expect_identical(res, combtest_fast(by_arm, bounds = b, intersection = "dunnett"))
+  expect_identical(res$summary$quantity, c("2", "3", "any", "all"))
+  expect_identical(r |> combtest_fast(weights = c(1, 1)),
+                   combtest_fast(by_arm, weights = c(1, 1)))
+  expect_identical(list(A = r) |> combtest_fast(weights = c(1, 1)),
+                   combtest_fast(list(A.2 = by_arm[["2"]], A.3 = by_arm[["3"]]),
+                                 weights = c(1, 1)))
+  # One arm: one hypothesis named H1, as before
+  expect_identical(by_arm[["2"]] |> combtest_fast(weights = c(1, 1)),
+                   combtest_fast(list(H1 = by_arm[["2"]]), weights = c(1, 1)))
 })

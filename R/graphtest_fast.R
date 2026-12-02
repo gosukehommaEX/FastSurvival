@@ -69,16 +69,24 @@
 #'   columns \code{sim}, \code{look}, \code{cutoff} (calendar time of the
 #'   look; without this column the looks with the same number are taken as
 #'   one analysis) and the statistic. All elements must hold the same
-#'   simulated trials.
+#'   simulated trials. The output of \code{\link{pairwise_fast}} with two or
+#'   more arms gives one hypothesis per arm, named by the arm (\code{"2"},
+#'   \code{"3"}); in a named list, an element with two or more arms gives
+#'   hypotheses named \code{"<name>.<arm>"}. For the output of
+#'   \code{\link{combtest_fast}} without bounds, \code{col},
+#'   \code{direction} and \code{info.frac} default to \code{"comb.z"},
+#'   \code{"upper"} and its attribute \code{info.frac}.
 #' @param graph An object of class \code{"graph_fast"}.
 #' @param alpha One-sided familywise error rate.
 #' @param col Name of the column of the statistic, one value or one per
-#'   hypothesis. Defaults to \code{"logrank.z"}.
+#'   hypothesis. Defaults to \code{"logrank.z"}, or to \code{"comb.z"} for the
+#'   output of \code{\link{combtest_fast}} (see \code{data}).
 #' @param scale \code{"z"} for a statistic or \code{"p"} for a one-sided
 #'   p-value in the direction of benefit, one value or one per hypothesis.
 #' @param direction For \code{scale = "z"}: \code{"lower"} (default; the
 #'   treatment is better when the statistic is small, as for
-#'   \code{logrank.z}) or \code{"upper"}, one value or one per hypothesis.
+#'   \code{logrank.z}) or \code{"upper"}, one value or one per hypothesis;
+#'   \code{"upper"} by default for the output of \code{\link{combtest_fast}}.
 #' @param sf.eff,param.eff Alpha spending function and its parameter for each
 #'   hypothesis (see \code{\link{gsbound_fast}}): \code{sf.eff} has one value
 #'   or one per hypothesis, and \code{param.eff} is \code{NULL}, one number
@@ -87,7 +95,8 @@
 #'   (strictly increasing and ending at 1): \code{NULL}, a numeric vector for
 #'   all hypotheses, or a list with one element per hypothesis. The default
 #'   for a hypothesis is its column \code{look.value} divided by its value at
-#'   the last look (event-driven looks).
+#'   the last look (event-driven looks), or for the output of
+#'   \code{\link{combtest_fast}} its attribute \code{info.frac}.
 #' @param look.back Whether a hypothesis that receives a level is also
 #'   tested with its statistics at its earlier looks.
 #' @param futility \code{NULL}, or a list with the elements \code{hypothesis}
@@ -160,6 +169,23 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
          call. = FALSE)
   }
   .check_prob(alpha, "alpha")
+  # The output of combtest_fast() without bounds (for a chain with |>): its
+  # combined statistics, their direction and their information fractions
+  # are the defaults
+  if (is.list(data) && !is.data.frame(data) && !is.null(attr(data, "info.frac")) &&
+      !is.null(attr(data, "weights"))) {
+    if (missing(col)) {
+      col <- "comb.z"
+    }
+    if (missing(direction)) {
+      direction <- "upper"
+    }
+    if (is.null(info.frac)) {
+      info.frac <- attr(data, "info.frac")
+    }
+  }
+  # The output of pairwise_fast(): one hypothesis per arm
+  data <- .split_arms(data)
   hyp_names <- names(graph$weights)
   m <- length(hyp_names)
   if (!is.list(data) || is.data.frame(data) || is.null(names(data)) ||

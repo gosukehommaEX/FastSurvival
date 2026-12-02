@@ -493,3 +493,41 @@ test_that("adapt_fast: input validation", {
   expect_error(adapt_fast(a1, cutoff = 1),
                "stage 2 has a cutoff that is not after")
 })
+
+test_that("adapt_fast: functions of the data in a chain with the native pipe", {
+  d <- simdata_fast(nsim = 10, n = c(40, 40, 40), a.time = c(0, 8), a.rate = 15,
+                    e.median = list(8, 10, 12), seed = 61, adaptable = TRUE)
+  cut <- cutoff_fast(d, event.looks = 30)
+  worse <- function(x, cut) {
+    r1 <- pairwise_fast(x, control = 1, cutoff.looks = cut)
+    z2 <- r1$logrank.z[r1$arm == 2]
+    z3 <- r1$logrank.z[r1$arm == 3]
+    cbind(TRUE, z2 <= z3, z3 < z2)
+  }
+  keep <- worse(d, cut)
+  ref <- adapt_fast(d, cutoff = cut, arms = keep, n = 150, a.rate = 20,
+                    stop.followup = !keep)
+  expect_identical(
+    d |> adapt_fast(cutoff = function(x) cutoff_fast(x, event.looks = 30),
+                    arms = worse, n = function(x, cut) 150,
+                    a.rate = function(x, cut) 20,
+                    stop.followup = function(x, cut) !worse(x, cut)),
+    ref)
+  # The functions receive the data and the cutoff as given
+  seen <- new.env()
+  a <- adapt_fast(d, cutoff = cut, n = 150, alloc = function(x, cut) {
+    seen$x <- x
+    seen$cut <- cut
+    c(1, 2, 1)
+  })
+  expect_identical(seen$x, d)
+  expect_identical(seen$cut, cut)
+  expect_identical(a, adapt_fast(d, cutoff = cut, n = 150, alloc = c(1, 2, 1)))
+  ds <- simdata_fast(nsim = 5, n = c(30, 30), a.time = c(0, 6), a.rate = 10,
+                     e.median = list(8, 10), prevalence = c(0.5, 0.5),
+                     seed = 62, adaptable = TRUE)
+  expect_identical(ds |> adapt_fast(cutoff = 3, cells = function(x, cut) c(FALSE, TRUE)),
+                   adapt_fast(ds, cutoff = 3, cells = c(FALSE, TRUE)))
+  expect_error(adapt_fast(d, cutoff = function(x) "a"),
+               "the function given as 'cutoff' must return a numeric")
+})

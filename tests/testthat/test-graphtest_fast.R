@@ -177,3 +177,35 @@ test_that("graphtest_fast checks its input", {
                               sf.eff = "HP", param.eff = 0.001, info.frac = 1),
                "positive initial weight")
 })
+
+test_that("graphtest_fast takes the outputs of pairwise_fast() and combtest_fast()", {
+  d <- simdata_fast(nsim = 20, n = c(60, 60, 60), a.time = c(0, 8), a.rate = 22.5,
+                    e.median = list(8, 11, 13), seed = 71)
+  r <- pairwise_fast(d, control = 1, cutoff.looks = cutoff_fast(d, event.looks = c(50, 100)))
+  by_arm <- list("2" = r[r$arm == 2, ], "3" = r[r$arm == 3, ])
+  g <- graph_fast(c("2" = 0.5, "3" = 0.5), matrix(c(0, 1, 1, 0), 2))
+  expect_identical(r |> graphtest_fast(g), graphtest_fast(by_arm, g))
+  # A named list: one hypothesis per element and arm; an element with one arm
+  # keeps its name
+  g4 <- graph_fast(c(A.2 = 0.25, A.3 = 0.25, B.2 = 0.25, B.3 = 0.25),
+                   rbind(c(0, 0.5, 0.5, 0), c(0.5, 0, 0, 0.5),
+                         c(0.5, 0, 0, 0.5), c(0, 0.5, 0.5, 0)))
+  ref4 <- graphtest_fast(list(A.2 = by_arm[["2"]], A.3 = by_arm[["3"]],
+                              B.2 = by_arm[["2"]], B.3 = by_arm[["3"]]), g4)
+  expect_identical(list(A = r, B = r) |> graphtest_fast(g4), ref4)
+  expect_identical(list(A = r, B.2 = by_arm[["2"]], B.3 = by_arm[["3"]]) |>
+                     graphtest_fast(g4), ref4)
+  # The combined statistics of combtest_fast() without bounds; with weights
+  # 1 and 3 the information fractions are 0.1 and 1, not those of the events
+  cs <- combtest_fast(by_arm, weights = c(1, 3))
+  ref_c <- graphtest_fast(cs, g, col = "comb.z", direction = "upper",
+                          info.frac = attr(cs, "info.frac"))
+  expect_identical(cs |> graphtest_fast(g), ref_c)
+  expect_identical(r |> combtest_fast(weights = c(1, 3)) |> graphtest_fast(g), ref_c)
+  expect_equal(sort(unique(ref_c$bounds$info.frac)), c(0.1, 1))
+  expect_false(identical(ref_c$bounds, graphtest_fast(by_arm, g)$bounds))
+  # Values given are used
+  expect_identical(graphtest_fast(cs, g, col = "logrank.z", direction = "lower",
+                                  info.frac = c(0.5, 1)),
+                   graphtest_fast(by_arm, g, info.frac = c(0.5, 1)))
+})

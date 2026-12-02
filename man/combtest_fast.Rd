@@ -25,7 +25,10 @@ one arm of \code{\link{pairwise_fast}} (one population and one
 comparison), with the columns \code{sim}, \code{look}, the statistic
 \code{col}, and, with \code{increments = TRUE}, the number of events
 \code{info.col}. All the elements must hold the same simulated trials and
-the same number of looks.}
+the same number of looks. The output of \code{\link{pairwise_fast}} with
+two or more arms gives one hypothesis per arm, named by the arm
+(\code{"2"}, \code{"3"}); in a named list, an element with two or more
+arms gives hypotheses named \code{"<name>.<arm>"}.}
 
 \item{bounds}{\code{NULL} (default) for the combined statistics only, or the
 efficacy bounds of the looks on the benefit-positive scale for the closed
@@ -75,10 +78,9 @@ Without \code{bounds}, the list of the data frames of \code{data}
   with the columns \code{stage.z} (the stage-wise statistic) and
   \code{comb.z} (the combined statistic) added, both on the
   benefit-positive scale, and the attributes \code{weights} and
-  \code{info.frac}; for example
-  \code{graphtest_fast(res, graph, col = "comb.z", direction = "upper",
-  info.frac = attr(res, "info.frac"))} applies a graphical procedure to
-  the combined statistics.
+  \code{info.frac}; \code{graphtest_fast(res, graph)} applies a graphical
+  procedure to the combined statistics (with \code{col = "comb.z"},
+  \code{direction = "upper"} and these information fractions).
 
   With \code{bounds}, an object of class \code{"combtest_fast"}: a list
 \describe{
@@ -221,6 +223,13 @@ res
 cs <- combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]),
                     weights = c(1, 1))
 head(cs$H2[, c("sim", "look", "logrank.z", "stage.z", "comb.z")])
+
+# The output of pairwise_fast() gives one hypothesis per arm ("2" and "3"),
+# and the combined statistics can be tested by a graphical procedure
+r |> combtest_fast(bounds = b, selected = unname(keep),
+                   intersection = "dunnett")
+g <- graph_fast(c("2" = 0.5, "3" = 0.5), matrix(c(0, 1, 1, 0), 2))
+r |> combtest_fast(weights = c(1, 1)) |> graphtest_fast(g)
 
 }
 \references{

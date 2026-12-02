@@ -26,21 +26,23 @@ trial: a single value or one value per simulated trial (\code{NA} for a
 simulated trial that is not changed, such as one whose interim analysis
 is not reached), or a matrix with one column from
 \code{\link{cutoff_fast}} (for a matrix with several looks, choose one,
-for example \code{cut[, 1]}).}
+for example \code{cut[, 1]}). Can also be a function of the data that
+returns such a value (see Details).}
 
 \item{arms}{Logical: the groups whose enrollment continues after the
 cutoff, a vector with one value per group (shared by the simulated
 trials) or a matrix with one row per simulated trial and one column per
 group. Columns after the groups of the data add groups. Defaults to the
 groups that continue in each simulated trial (all the groups at the first
-change).}
+change). Can also be a function of the data and the cutoff (see Details).}
 
 \item{n}{Sample size after the change: \code{NULL} (default) for the
 planned group sizes, a total (a single whole number or one per simulated
 trial), or a matrix of the group sizes with one row (shared) or one row
 per simulated trial and one column per group (the values of the groups
 that do not continue are not used). Required when groups are added. With
-\code{alloc.method = "simple"}, only a total.}
+\code{alloc.method = "simple"}, only a total. Can also be a function of
+the data and the cutoff (see Details).}
 
 \item{alloc}{Allocation ratios of the groups, a vector with one value per
 group or a matrix with one row (or one row per simulated trial) and one
@@ -48,24 +50,28 @@ column per group, used with a total \code{n} and with
 \code{alloc.method = "simple"}. Defaults to the ratios of the stage
 before in each simulated trial (the group sizes of the call of
 \code{simdata_fast()} at the first change); required when groups are
-added and the ratios are used.}
+added and the ratios are used. Can also be a function of the data and the
+cutoff (see Details).}
 
 \item{a.rate}{Accrual rate after the cutoff (patients per unit time), a
 single value or one value per simulated trial; \code{NULL} (default) or
-\code{NA} for the accrual of the stage before.}
+\code{NA} for the accrual of the stage before. Can also be a function of
+the data and the cutoff (see Details).}
 
 \item{cells}{Logical: the subgroup cells enrolled after the cutoff, a vector
 with one value per cell (in the order of the cells of \code{prevalence},
 as in the per-cell lists of \code{simdata_fast()}) or a matrix with one
 row per simulated trial and one column per cell. Defaults to the cells
 of the stage before in each simulated trial (all the cells at the first
-change). Requires subgroups.}
+change). Requires subgroups. Can also be a function of the data and the
+cutoff (see Details).}
 
 \item{stop.followup}{Logical: the groups whose patients enrolled by the
 cutoff are censored at it, \code{TRUE} or \code{FALSE} for all the groups
 (default \code{FALSE}), a vector with one value per group, or a matrix
 with one row per simulated trial and one column per group. For example,
-\code{stop.followup = !arms} stops the follow-up of the dropped groups.}
+\code{stop.followup = !arms} stops the follow-up of the dropped groups.
+Can also be a function of the data and the cutoff (see Details).}
 
 \item{...}{Specifications of the patients enrolled after the cutoff, named
 as the arguments of \code{\link{simdata_fast}}: \code{e.hazard},
@@ -173,6 +179,20 @@ Changes that depend on the interim data can inflate the type I error of
 the conventional tests of the final analysis; such designs need tests that
 take the changes into account, such as the closed combination tests of
 \code{\link{combtest_fast}}.
+
+In a chain with the native pipe, such as
+\code{simdata_fast(...) |> adapt_fast(...)}, the data have no name from
+which to compute the cutoff and the decisions. \code{cutoff} can then be a
+function of one argument, which is applied to \code{data}, and
+\code{arms}, \code{n}, \code{alloc}, \code{a.rate}, \code{cells}, and
+\code{stop.followup} can be functions of two arguments, which are applied
+to \code{data} and to the cutoff (the value given in \code{cutoff}, or the
+value returned by its function) and return the values described for these
+arguments. For example, with
+\code{cutoff = function(x) cutoff_fast(x, event.looks = 60)}, the function
+given in \code{arms} can compute the decisions from
+\code{pairwise_fast(x, control = 1, cutoff.looks = cut)}, where \code{x}
+and \code{cut} are its arguments.
 }
 \examples{
 # Three groups (control first); the interim analysis is at 60 events.
@@ -205,6 +225,20 @@ ds <- simdata_fast(nsim = 50, n = c(150, 150), a.time = c(0, 12),
 e1 <- adapt_fast(ds, cutoff = 6, cells = c(FALSE, TRUE))
 e2 <- adapt_fast(e1, cutoff = 9, e.median = list(12, list(14, 24)))
 table(e2$subgroup, e2$stage)
+
+# In a chain with the native pipe: the cutoff is a function of the data,
+# and the decision a function of the data and the cutoff (here the
+# experimental group with the larger log-rank statistic is dropped)
+drop_worse <- function(x, cut) {
+  r1 <- pairwise_fast(x, control = 1, cutoff.looks = cut)
+  z2 <- r1$logrank.z[r1$arm == 2]
+  z3 <- r1$logrank.z[r1$arm == 3]
+  cbind(TRUE, z2 <= z3, z3 < z2)
+}
+a3 <- d |>
+  adapt_fast(cutoff = function(x) cutoff_fast(x, event.looks = 60),
+             arms = drop_worse)
+table(a3$group[a3$sim == 1], a3$stage[a3$sim == 1])
 
 }
 \seealso{
