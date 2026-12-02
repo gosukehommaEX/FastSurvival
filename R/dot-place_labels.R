@@ -2,11 +2,12 @@
 #'
 #' Places the label of each arrow on the arrow, at the first of the fractions
 #' 0.5, 0.4, 0.6, 0.3, 0.7, 0.25, 0.75, 0.2 and 0.8 of its length at which
-#' the box of the label overlaps no shape, no label placed before and no
-#' point of another arrow; when there is no such place, at the one with the
-#' fewest overlaps with shapes and labels and then with the fewest points of
-#' other arrows. The sizes of the labels are those on the current plot. Used
-#' by the plots of \code{graph_fast()}, \code{graphtest_fast()} and
+#' the box of the label overlaps no shape and no label placed before, and
+#' no point of another arrow is in the box or within 1.5 line heights of it;
+#' when there is no such place, at the one with the fewest overlaps with
+#' shapes and labels and then with the fewest points of other arrows. The
+#' sizes of the labels are those on the current plot. Used by the plots of
+#' \code{graph_fast()}, \code{graphtest_fast()} and
 #' \code{statediagram_fast()}.
 #'
 #' @param paths A list of arrows, each a list with the coordinates \code{x}
@@ -30,6 +31,8 @@
     matrix(as.numeric(circles), ncol = 3L)
   pad_x <- 0.4 * graphics::strwidth("0", cex = cex)
   pad_y <- 0.4 * graphics::strheight("0", cex = cex)
+  # margin between a label and the other arrows
+  m <- 1.5 * graphics::strheight("0", cex = cex)
   for (i in seq_along(paths)) {
     p <- paths[[i]]
     w <- graphics::strwidth(labels[i], cex = cex) + 2 * pad_x
@@ -53,7 +56,7 @@
       cx <- pmin(pmax(circ[, 1L], xl), xr)
       cy <- pmin(pmax(circ[, 2L], yb), yt)
       n_circ <- sum((cx - circ[, 1L])^2 + (cy - circ[, 2L])^2 < circ[, 3L]^2)
-      n_pts <- sum(ox > xl & ox < xr & oy > yb & oy < yt)
+      n_pts <- sum(ox > xl - m & ox < xr + m & oy > yb - m & oy < yt + m)
       score <- 1e6 * (n_box + n_circ) + n_pts
       if (score < best) {
         best <- score
