@@ -215,7 +215,7 @@ h02 <- log(2) / 30
 h12 <- log(2) / 12
 n_rep <- 10
 big <- simdata_fast(
-  nsim = n_rep, n = c(2000, 2000), a.time = c(0, 12), a.rate = 4000 / 12,
+  nsim = n_rep, n = c(1000, 1000), a.time = c(0, 12), a.rate = 2000 / 12,
   h01.hazard = list(h01, h01 / f), h02.hazard = list(h02, h02 / f),
   h12.hazard = list(h12, h12 / f), seed = 7
 ) |>

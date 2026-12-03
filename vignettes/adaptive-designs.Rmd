@@ -123,7 +123,7 @@ rule_table <- function(x) {
 Under the null hypothesis, with the same survival in both groups:
 
 ```{r ssr-null}
-nsim0 <- 10000
+nsim0 <- 5000
 ssr0 <- rule_table(run_rules(gen2(nsim0, hr = 1, seed = 11)))
 ssr0
 ```
@@ -147,7 +147,7 @@ promising zone raises the power, at the cost of more patients in the trials
 that it changes:
 
 ```{r ssr-alt}
-nsim1 <- 4000
+nsim1 <- 2000
 ssr1 <- run_rules(gen2(nsim1, hr = 0.75, seed = 12))
 power1 <- rule_table(ssr1)[1:2, ]
 power1$mean_n <- c(300, 300 + 150 * mean(ssr1$promising))
@@ -253,7 +253,7 @@ Dunnett test is compared with that of testing the selected group alone with its
 cumulative log-rank statistic, as if it had been the only experimental group:
 
 ```{r select-null}
-nsim_sel0 <- 5000
+nsim_sel0 <- 3000
 d_sel0 <- gen4(nsim_sel0, hr = c(1, 1, 1), seed = 22)
 keep0 <- select_best(d_sel0, interim_cut(d_sel0))
 res_sel0 <- d_sel0 |>

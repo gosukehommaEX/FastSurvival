@@ -264,7 +264,7 @@ gen_a <- function(nsim, n, seed) {
   list(nsim = nsim, n = c(n / 2, n / 2), a.time = c(0, n / 20), a.rate = 20,
        e.hazard = list(h0, 0.7 * h0), seed = seed)
 }
-sz_ev <- size_fast(gen_a(4000, 500, 71), looks = list(fraction = c(0.5, 1)),
+sz_ev <- size_fast(gen_a(2000, 500, 71), looks = list(fraction = c(0.5, 1)),
                    power = 0.9)
 sz_ev
 ```
@@ -323,8 +323,9 @@ rbind(events = half_width(sz_ev), n = half_width(sz_n))
 
 With `r format(sz_n$nsim, big.mark = ",")` simulated trials instead of
 `r format(sz_ev$nsim, big.mark = ",")`, the standard error of the power is about
-twice as large, which widens the interval in the same proportion for a given
-slope; more trials narrow it. The evaluated candidates of the number of events show the
+`r round(sz_n$se / sz_ev$se, 1)` times as large, which widens the interval in the
+same proportion for a given slope; more trials narrow it. The evaluated
+candidates of the number of events show the
 power against the unknown, with intervals of plus or minus `qnorm(0.975)`
 standard errors:
 
