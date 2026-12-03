@@ -166,8 +166,9 @@ and 100% of the final event count. The first look is futility-only, the
 second is efficacy-only, and the final look tests both. Boundaries are
 on the overall log-rank <code>Z</code> scale, where treatment benefit is
 a negative <code>Z</code>; in practice they would come from
-<code>gsDesign</code> or <code>rpact</code>. A boundary set to
-<code>NA</code> omits that rule at that look.</p>
+<code><a href="../reference/gsbound_fast.html">gsbound_fast()</a></code>, <code>gsDesign</code>, or
+<code>rpact</code>. A boundary set to <code>NA</code> omits that rule at
+that look.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">eff.bound</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="op">-</span><span class="fl">2.437</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span>   <span class="co"># lower efficacy boundary on logrank.z</span></span>
 <span><span class="va">fut.bound</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.381</span>, <span class="cn">NA</span>, <span class="op">-</span><span class="fl">2</span><span class="op">)</span>    <span class="co"># upper (non-binding) futility boundary</span></span></code></pre></div>

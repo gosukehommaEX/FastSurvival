@@ -93,8 +93,10 @@ The design is group-sequential with three looks at roughly 40%, 70%, and
 100% of the final event count. The first look is futility-only, the
 second is efficacy-only, and the final look tests both. Boundaries are
 on the overall log-rank `Z` scale, where treatment benefit is a negative
-`Z`; in practice they would come from `gsDesign` or `rpact`. A boundary
-set to `NA` omits that rule at that look.
+`Z`; in practice they would come from
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
+`gsDesign`, or `rpact`. A boundary set to `NA` omits that rule at that
+look.
 
 ``` r
 

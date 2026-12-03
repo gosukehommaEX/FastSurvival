@@ -682,6 +682,106 @@ switching model with the rank-preserving structural failure time
 estimator of the rpsftm package.</p>
 </div>
 <div class="section level2">
+<h2 id="validation-scripts">Validation scripts<a class="anchor" aria-label="anchor" href="#validation-scripts"></a>
+</h2>
+<p>The comparisons above use one data set. The folder
+<code>validation</code> of the installed package holds scripts that
+compare the simulation and design functions with other packages, with
+analytic values, and with independent implementations in Python,
+together with their results in <code>validation/results</code>. Each
+comparison is judged PASS, EXPLAINED (a difference with a documented
+reason), or FAIL. The table counts the judged comparisons of each script
+from the first table of its summary; the comparisons reported for
+information and the self-checks of the scripts are not counted.</p>
+<table class="table">
+<colgroup>
+<col width="19%">
+<col width="55%">
+<col width="6%">
+<col width="5%">
+<col width="8%">
+<col width="4%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">script</th>
+<th align="left">reference</th>
+<th align="right">judged</th>
+<th align="right">PASS</th>
+<th align="right">EXPLAINED</th>
+<th align="right">FAIL</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">validate_bounds.R</td>
+<td align="left">gsDesign, gsDesign2, rpact, lrstat,
+DesignComplexSurvival</td>
+<td align="right">883</td>
+<td align="right">879</td>
+<td align="right">4</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">validate_graph.R</td>
+<td align="left">graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival,
+Python</td>
+<td align="right">211</td>
+<td align="right">211</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">validate_condpower.R</td>
+<td align="left">gsDesign, DesignComplexSurvival</td>
+<td align="right">240</td>
+<td align="right">240</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">validate_size.R</td>
+<td align="left">DesignComplexSurvival, direct evaluation</td>
+<td align="right">24</td>
+<td align="right">24</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">validate_adapt.R</td>
+<td align="left">rpact, type I error rate</td>
+<td align="right">316</td>
+<td align="right">300</td>
+<td align="right">16</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">validate_generation.R</td>
+<td align="left">DesignComplexSurvival, the two generation paths</td>
+<td align="right">374</td>
+<td align="right">374</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">validate_switching.R</td>
+<td align="left">DesignComplexSurvival, Python</td>
+<td align="right">1,242</td>
+<td align="right">1,242</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">validate_coxph.R</td>
+<td align="left">survival</td>
+<td align="right">9,186</td>
+<td align="right">8,505</td>
+<td align="right">681</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p>Of the 12,476 judged comparisons, 0 are FAIL.</p>
+</div>
+<div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
 <p>Across all functions the FastSurvival results reproduce the reference
@@ -695,8 +795,10 @@ ratio matches a survival-based reference; and the Cox hazard ratio and
 its standard error, with or without strata and with either handling of
 tied event times, agree with <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> to rounding error. In
 the simulation layer, the analysis cutoffs agree with simtrial and the
-switched survival times follow their analytic distribution. This
-agreement is verified continuously by the package test suite.</p>
+switched survival times follow their analytic distribution. The scripts
+in the folder <code>validation</code> extend these comparisons to the
+simulation and design functions, and the package test suite checks the
+agreement continuously.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

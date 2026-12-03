@@ -276,7 +276,7 @@ scenario, runs in about a second.</p>
 <span>    <span class="fu">os_final</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    user  system elapsed </span></span>
-<span><span class="co">#&gt;   0.433   0.021   0.455</span></span></code></pre></div>
+<span><span class="co">#&gt;   0.452   0.025   0.477</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="a-check-with-the-rank-preserving-structural-failure-time-model">A check with the rank-preserving structural failure time model<a class="anchor" aria-label="anchor" href="#a-check-with-the-rank-preserving-structural-failure-time-model"></a>
@@ -365,7 +365,14 @@ switch;</li>
 <li>
 <code>h12.switch.hazard</code> or <code>switch.aft.factor</code>:
 the effect of a switch on survival, as a new hazard or as an
-acceleration factor of the remaining time.</li>
+acceleration factor of the remaining time;</li>
+<li>
+<code>switch.start</code>: the calendar time before which nobody
+switches at or after progression, for example when switching is allowed
+only after an interim analysis;</li>
+<li>
+<code>d1.hazard</code>: a censoring of PFS only, for example by the
+end of tumor assessments, that does not censor OS.</li>
 </ul>
 <p>The post-progression hazards are functions of the time since
 progression by default (<code>switch.clock = "reset"</code>) or of the
@@ -386,7 +393,7 @@ before progression, death before progression keeps the control hazard
 progression has the median of 18 months, on the clock of
 <code>switch.clock</code> (from progression by default).</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">df_rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simdata_fast.html">simdata_fast</a></span><span class="op">(</span></span>
+<code class="sourceCode R"><span><span class="va">rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  nsim              <span class="op">=</span> <span class="va">nsim</span>,</span>
 <span>  n                 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">300</span><span class="op">)</span>,</span>
 <span>  a.time            <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">18</span><span class="op">)</span>,</span>
@@ -402,6 +409,7 @@ progression has the median of 18 months, on the clock of
 <span>  d.hazard          <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fl">0.05</span><span class="op">)</span> <span class="op">/</span> <span class="fl">12</span>,</span>
 <span>  seed              <span class="op">=</span> <span class="va">seed</span></span>
 <span><span class="op">)</span></span>
+<span><span class="va">df_rules</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">simdata_fast</span>, <span class="va">rules</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Kind of switch in the control group, from the switch time and the time of</span></span>
 <span><span class="co"># leaving the progression-free state</span></span>
@@ -415,15 +423,53 @@ progression has the median of 18 months, on the clock of
 <span><span class="co">#&gt; kind</span></span>
 <span><span class="co">#&gt;  after progression     at progression before progression          no switch </span></span>
 <span><span class="co">#&gt;              0.192              0.209              0.080              0.519</span></span></code></pre></div>
+<p><code><a href="../reference/statediagram_fast.html">statediagram_fast()</a></code> draws the states and transitions
+that these arguments define in the control group, with the median or
+hazard of each transition and notes on the censoring and the clocks.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/statediagram_fast.html">statediagram_fast</a></span><span class="op">(</span><span class="va">rules</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>group <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p><img src="treatment-switching_files/figure-html/rules-diagram-1.png" class="r-plt" alt="" width="768"></p>
 <p>The OS analysis of these data can be compared with the scenarios in
 the table above.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r_rules</span> <span class="op">&lt;-</span> <span class="fu">os_final</span><span class="op">(</span><span class="va">df_rules</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>control_switched <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ctl</span><span class="op">$</span><span class="va">switched</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  OS_power         <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">r_rules</span><span class="op">$</span><span class="va">logrank.p</span> <span class="op">&lt;=</span> <span class="fl">0.025</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
 <span>  mean_HR          <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">r_rules</span><span class="op">$</span><span class="va">cox.coef</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; control_switched         OS_power          mean_HR </span></span>
 <span><span class="co">#&gt;            0.481            0.068            0.950</span></span></code></pre></div>
+<p><code>switch.start</code> cannot be combined with switching before
+progression, so the example below leaves out <code>h0s.hazard</code> and
+<code>e1.censor.switch</code>. If switching at or after progression is
+allowed only from month 24, after an interim analysis, and tumor
+assessments end at 1 percent per month, which censors PFS but not OS,
+<code>switch.start</code> and <code>d1.hazard</code> are added to these
+arguments.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rules_post</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">rules</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>h0s.hazard <span class="op">=</span> <span class="cn">NULL</span>, e1.censor.switch <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rules_start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/modifyList.html" class="external-link">modifyList</a></span><span class="op">(</span><span class="va">rules_post</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>switch.start <span class="op">=</span> <span class="fl">24</span>, d1.hazard <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sets</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"at and after progression"</span> <span class="op">=</span> <span class="va">rules_post</span>,</span>
+<span>             <span class="st">"switch.start = 24, d1.hazard = 0.01"</span> <span class="op">=</span> <span class="va">rules_start</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sets</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">nm</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">simdata_fast</span>, <span class="va">sets</span><span class="op">[[</span><span class="va">nm</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="va">ctl_d</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="fl">1</span>, <span class="op">]</span></span>
+<span>  <span class="va">r</span> <span class="op">&lt;-</span> <span class="fu">os_final</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    rules              <span class="op">=</span> <span class="va">nm</span>,</span>
+<span>    control_switched   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ctl_d</span><span class="op">$</span><span class="va">switched</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>    control_PFS_events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ctl_d</span><span class="op">$</span><span class="va">e1_event</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span>,</span>
+<span>    OS_power           <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">logrank.p</span> <span class="op">&lt;=</span> <span class="fl">0.025</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                                 rules control_switched control_PFS_events</span></span>
+<span><span class="co">#&gt; 1            at and after progression            0.436              0.962</span></span>
+<span><span class="co">#&gt; 2 switch.start = 24, d1.hazard = 0.01            0.224              0.884</span></span>
+<span><span class="co">#&gt;   OS_power</span></span>
+<span><span class="co">#&gt; 1    0.075</span></span>
+<span><span class="co">#&gt; 2    0.316</span></span></code></pre></div>
+<p>Fewer control patients switch, because a progression before month 24
+does not lead to a switch at it, and fewer PFS events are observed
+because of the censoring of PFS.</p>
 </div>
 <div class="section level2">
 <h2 id="remarks">Remarks<a class="anchor" aria-label="anchor" href="#remarks"></a>
@@ -437,8 +483,9 @@ can also be applied to data with the switching rules of
 interim analysis; the patients who already switched are left unchanged.
 Designs in which an interim decision changes the enrollment or the
 randomization itself, such as dropping an arm and re-randomizing new
-patients, change the data-generating process and are outside this
-approach.</p>
+patients, change the data-generating process; <code><a href="../reference/adapt_fast.html">adapt_fast()</a></code>
+generates such trials stage by stage (see the vignette <em>Adaptive
+designs</em>).</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

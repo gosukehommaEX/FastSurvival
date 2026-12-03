@@ -94,15 +94,18 @@ rate across the comparisons.</p>
 per-arm survival list, each arm is generated with the validated
 single-group kernel over a common accrual window, and the arms are
 stacked into one data frame with a <code>group</code> column labeled 1
-to <code>length(n)</code>. The analysis path keeps its two-group
-contract, so a multi-arm design is analyzed as a set of pairwise
-contrasts. Each experimental arm is compared against the control by
-subsetting the generated data to those two arms and calling
-<code>analysis_fast</code> once per contrast, which
-<code>pairwise_fast</code> does in a single call. Because every contrast
-reuses the same control arm, the pairwise statistics are positively
-correlated, and that correlation is what a Dunnett-type adjustment
-exploits to be less conservative than a Bonferroni correction.</p>
+to <code>length(n)</code>. With the illness-death model or subgroups, or
+with <code>adaptable = TRUE</code>, the patients of each trial are
+instead generated as one enrollment stream and allocated to the arms, as
+in the last section. The analysis path keeps its two-group contract, so
+a multi-arm design is analyzed as a set of pairwise contrasts. Each
+experimental arm is compared against the control by subsetting the
+generated data to those two arms and calling <code>analysis_fast</code>
+once per contrast, which <code>pairwise_fast</code> does in a single
+call. Because every contrast reuses the same control arm, the pairwise
+statistics are positively correlated, and that correlation is what a
+Dunnett-type adjustment exploits to be less conservative than a
+Bonferroni correction.</p>
 <p>This vignette generates a three-arm trial (one control and two
 experimental arms), runs the two pairwise log-rank tests, and reports
 the operating characteristics of the screening design under a Bonferroni
@@ -400,24 +403,78 @@ some of the conservatism by using the shared-control correlation, at the
 cost of the closed-form simplicity of the Bonferroni threshold.</p>
 </div>
 <div class="section level2">
+<h2 id="three-arms-in-an-illness-death-model">Three arms in an illness-death model<a class="anchor" aria-label="anchor" href="#three-arms-in-an-illness-death-model"></a>
+</h2>
+<p><code>simdata_fast</code> also generates three or more arms in the
+illness-death model, with the progression-free survival (PFS) and
+overall survival (OS) of each patient. The arms below differ in the
+hazards of progression and of death without progression.
+<code><a href="../reference/pairwise_fast.html">pairwise_fast()</a></code> analyzes PFS through <code>tte.col</code>
+and <code>event.col</code>. With <code>event.looks</code>, the default
+<code>cutoff.by = "primary"</code> analyzes both contrasts at the
+calendar time of the 180th PFS event of the control and the primary arm
+3, whereas <code>cutoff.by = "each"</code> analyzes each contrast at the
+180th PFS event of its own two arms.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">id3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simdata_fast.html">simdata_fast</a></span><span class="op">(</span></span>
+<span>  nsim       <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  n          <span class="op">=</span> <span class="va">n_arm</span>,</span>
+<span>  a.time     <span class="op">=</span> <span class="va">a_time</span>,</span>
+<span>  a.rate     <span class="op">=</span> <span class="va">a_rate</span>,</span>
+<span>  h01.median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">10</span>, <span class="fl">12</span><span class="op">)</span>,</span>
+<span>  h02.median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">36</span>, <span class="fl">40</span><span class="op">)</span>,</span>
+<span>  seed       <span class="op">=</span> <span class="va">seed</span> <span class="op">+</span> <span class="fl">2</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pfs_by</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>primary <span class="op">=</span> <span class="st">"primary"</span>, each <span class="op">=</span> <span class="st">"each"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">by</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">id3</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="../reference/pairwise_fast.html">pairwise_fast</a></span><span class="op">(</span>control <span class="op">=</span> <span class="va">control_arm</span>, event.looks <span class="op">=</span> <span class="fl">180</span>, primary <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>                  cutoff.by <span class="op">=</span> <span class="va">by</span>, tte.col <span class="op">=</span> <span class="st">"e1_tte"</span>, event.col <span class="op">=</span> <span class="st">"e1_event"</span>,</span>
+<span>                  side <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">mean_by_arm</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">res</span>, <span class="va">col</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">res</span><span class="op">[[</span><span class="va">col</span><span class="op">]</span><span class="op">]</span>, <span class="va">res</span><span class="op">$</span><span class="va">arm</span>, <span class="va">mean</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  arm            <span class="op">=</span> <span class="va">exp_arms</span>,</span>
+<span>  cutoff_primary <span class="op">=</span> <span class="fu">mean_by_arm</span><span class="op">(</span><span class="va">pfs_by</span><span class="op">$</span><span class="va">primary</span>, <span class="st">"cutoff"</span><span class="op">)</span>,</span>
+<span>  events_primary <span class="op">=</span> <span class="fu">mean_by_arm</span><span class="op">(</span><span class="va">pfs_by</span><span class="op">$</span><span class="va">primary</span>, <span class="st">"n.event"</span><span class="op">)</span>,</span>
+<span>  cutoff_each    <span class="op">=</span> <span class="fu">mean_by_arm</span><span class="op">(</span><span class="va">pfs_by</span><span class="op">$</span><span class="va">each</span>, <span class="st">"cutoff"</span><span class="op">)</span>,</span>
+<span>  events_each    <span class="op">=</span> <span class="fu">mean_by_arm</span><span class="op">(</span><span class="va">pfs_by</span><span class="op">$</span><span class="va">each</span>, <span class="st">"n.event"</span><span class="op">)</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">NULL</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;   arm cutoff_primary events_primary cutoff_each events_each</span></span>
+<span><span class="co">#&gt; 1   2           16.6          188.2        15.9         180</span></span>
+<span><span class="co">#&gt; 2   3           16.6          180.0        16.6         180</span></span></code></pre></div>
+<p>Arm 2 has more PFS events than arm 3, so at the cutoffs of the
+primary contrast the contrast of arm 2 has more than 180 events. With
+<code>cutoff.by = "each"</code> both contrasts have 180 events, and the
+contrast of arm 2 is analyzed earlier.</p>
+</div>
+<div class="section level2">
 <h2 id="remarks">Remarks<a class="anchor" aria-label="anchor" href="#remarks"></a>
 </h2>
-<p>The multi-arm generation reuses the validated single-group kernel
-once per arm, so every survival, dropout, and accrual draw comes from
-the same primitives that back the two-group path, and the whole study
-runs in a few seconds. The analysis keeps its two-group contract, so
-multiplicity and arm selection are handled as a thin post-processing
-layer over the pairwise statistics rather than inside the analysis
-kernel. This keeps the design flexible. Any of the statistics offered by
-<code>analysis_fast</code>, not only the log-rank test, can drive the
-pairwise comparisons, and any multiple-comparison procedure can be
-applied to the resulting p-values.</p>
-<p>Multi-arm mode shares the master seed across arms and generates each
-arm over a common accrual window, which is adequate for
-operating-characteristic screening. It does not reproduce a single
-randomization list with a common accrual stream, and it does not combine
-with subgroups or the illness-death model, both of which remain
-two-group.</p>
+<p>By default, the multi-arm generation reuses the validated
+single-group kernel once per arm, so every survival, dropout, and
+accrual draw comes from the same primitives that back the two-group
+path, and the whole study runs in a few seconds. The analysis keeps its
+two-group contract, so multiplicity and arm selection are handled as a
+thin post-processing layer over the pairwise statistics rather than
+inside the analysis kernel. This keeps the design flexible. Any of the
+statistics offered by <code>analysis_fast</code>, not only the log-rank
+test, can drive the pairwise comparisons, and any multiple-comparison
+procedure can be applied to the resulting p-values.
+<code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code> applies graphical procedures, such as the
+Holm procedure, to the output of <code><a href="../reference/pairwise_fast.html">pairwise_fast()</a></code> with one
+hypothesis per experimental arm, and <code><a href="../reference/combtest_fast.html">combtest_fast()</a></code>
+applies closed tests with the Dunnett test, also after the selection of
+an arm at an interim analysis by <code><a href="../reference/adapt_fast.html">adapt_fast()</a></code> (see the
+vignettes <em>Graphical multiple testing</em> and <em>Adaptive
+designs</em>).</p>
+<p>Multi-arm mode then shares the master seed across arms and generates
+each arm over a common accrual window, which is adequate for
+operating-characteristic screening. With <code>adaptable = TRUE</code>,
+and always with subgroups or the illness-death model, each trial is
+instead generated as one enrollment stream allocated to the arms, as in
+the previous section.</p>
 <div class="section level3">
 <h3 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h3>

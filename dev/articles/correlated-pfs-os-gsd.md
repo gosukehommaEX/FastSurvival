@@ -140,6 +140,30 @@ df <- simdata_fast(
 )
 ```
 
+[`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md)
+draws the states and transitions that these arguments define in each
+group, with the hazard of each transition, and `labels` names the
+states. Death after progression has the hazard of death without
+progression, since `h12.hazard` is not given, which is the
+maximal-independence model.
+
+``` r
+
+op <- par(mfrow = c(1, 2))
+statediagram_fast(list(n = c(n_control, n_treat),
+                       h01.hazard = list(lam_TTP_C, lam_TTP_T),
+                       h02.hazard = list(lam_OS_C, lam_OS_T),
+                       d.hazard = eta)) |>
+  plot(labels = c("0" = "Progression-free", "1" = "Progressed", "2" = "Death"))
+```
+
+![](correlated-pfs-os-gsd_files/figure-html/diagram-1.png)
+
+``` r
+
+par(op)
+```
+
 ## Primary endpoint analysis (PFS)
 
 PFS is analyzed at the three event-driven looks. `cutoff_fast` returns,
@@ -231,14 +255,23 @@ data.frame(
 
 ## Efficacy and futility boundaries
 
-Efficacy is assessed at the two later looks only. Two-look Lan-DeMets
-alpha-spending boundaries are computed with `gsDesign` at the
-information fractions implied by the event counts: the PFS information
-fractions are the exact event-target ratios, and the OS information
-fractions use the mean OS event counts. `gsDesign` reports its
-boundaries on the convention that a positive Z favors the treatment, so
-they are negated to match the natural sign of `logrank.z`, where
-treatment benefit is a negative value. The first look carries a
+Efficacy is assessed at the two later looks only.
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+computes Lan-DeMets alpha-spending boundaries at the information
+fractions of the three looks implied by the event counts: the PFS
+information fractions are the exact event-target ratios, and the OS
+information fractions use the mean OS event counts. The spending
+function is given by the cumulative proportions of alpha spent at the
+looks (`sf.eff = "user"`): none at the futility-only first look, whose
+efficacy boundary is then infinite, and at the second look the
+proportion spent by the O’Brien-Fleming type function (PFS) or the
+Pocock type function (OS) at the information fraction of that look. The
+boundaries of the two efficacy looks are therefore those of a two-look
+design, as the last lines of the chunk confirm.
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+reports its boundaries on the convention that a positive Z favors the
+treatment, so they are negated to match the natural sign of `logrank.z`,
+where treatment benefit is a negative value. The first look carries a
 non-binding futility rule on PFS, expressed as a threshold on the
 standardized statistic.
 
@@ -248,28 +281,28 @@ a trial would use the observed counts at each analysis. This vignette
 evaluates power under the alternative only; the family-wise error rate
 of the hierarchical procedure would be checked by a further simulation
 under the null hypothesis for both endpoints (equal transition hazards
-in the two groups).
+in the two groups), as in the vignette *Graphical multiple testing*.
 
 ``` r
 
-timing_PFS_eff <- c(d_PFS[2] / d_PFS[3], 1)
-timing_OS_eff  <- c(d_OS_emp[2] / d_OS_emp[3], 1)
+t_PFS <- d_PFS / d_PFS[L]
+t_OS  <- d_OS_emp / d_OS_emp[L]
 
-gs_PFS <- gsDesign::gsDesign(
-  k = 2, test.type = 1, alpha = alpha_total,
-  timing = timing_PFS_eff, sfu = gsDesign::sfLDOF
-)
-gs_OS <- gsDesign::gsDesign(
-  k = 2, test.type = 1, alpha = alpha_total,
-  timing = timing_OS_eff, sfu = gsDesign::sfLDPocock
-)
+# Cumulative proportions of alpha spent at the three looks: none at the
+# futility-only look 1, then the spending function at the second look.
+prop_PFS <- c(0, gsspend_fast(t_PFS[2], alpha = alpha_total, type = "OF"),
+              alpha_total) / alpha_total
+prop_OS  <- c(0, gsspend_fast(t_OS[2], alpha = alpha_total, type = "Pocock"),
+              alpha_total) / alpha_total
 
-b_PFS <- gs_PFS$upper$bound      # positive z-boundaries (interim, final)
-b_OS  <- gs_OS$upper$bound
+bnd_PFS <- gsbound_fast(t_PFS, alpha = alpha_total, sf.eff = "user",
+                        param.eff = prop_PFS)
+bnd_OS  <- gsbound_fast(t_OS, alpha = alpha_total, sf.eff = "user",
+                        param.eff = prop_OS)
 
 # Efficacy boundaries on the natural-sign scale; NA at the futility-only look 1.
-eff_PFS <- c(NA, -b_PFS[1], -b_PFS[2])
-eff_OS  <- c(NA, -b_OS[1],  -b_OS[2])
+eff_PFS <- ifelse(is.finite(bnd_PFS$upper), -bnd_PFS$upper, NA)
+eff_OS  <- ifelse(is.finite(bnd_OS$upper), -bnd_OS$upper, NA)
 
 # Non-binding PFS futility at look 1: stop if the observed PFS hazard ratio is at
 # or above futility_HR. On the natural-sign scale this is logrank.z at or above
@@ -288,6 +321,16 @@ data.frame(
 #> 1    1           NA            0          NA
 #> 2    2       -2.340           NA      -2.060
 #> 3    3       -2.012           NA      -2.252
+
+# The efficacy boundaries of looks 2 and 3 are those of two-look designs
+c(PFS = max(abs(bnd_PFS$upper[2:3] -
+                gsbound_fast(c(t_PFS[2], 1), alpha = alpha_total,
+                             sf.eff = "OF")$upper)),
+  OS  = max(abs(bnd_OS$upper[2:3] -
+                gsbound_fast(c(t_OS[2], 1), alpha = alpha_total,
+                             sf.eff = "Pocock")$upper)))
+#>          PFS           OS 
+#> 1.776357e-15 0.000000e+00
 ```
 
 ## Operating characteristics
@@ -388,13 +431,13 @@ The procedure tests OS only after PFS has been declared significant, and
 OS may be claimed only at the same look as, or a later look than, the
 PFS claim. After a PFS claim the trial continues to the later looks for
 OS, and OS is claimed at the first look, from the PFS claim onward, at
-which its statistic crosses the OS boundary of that look (Glimm, Maurer,
-and Bretz, 2010). An OS crossing before the PFS claim therefore does not
-prevent an OS claim at a later look. The per-simulation PFS rejection
-looks are recovered from the boundary-crossing logic, and the power of
-the hierarchical procedure for OS, which is also the probability of
-declaring both endpoints, follows from the OS crossings at the looks
-after the PFS claim.
+which its statistic crosses the OS boundary of that look, which is the
+overall hierarchical strategy of Glimm, Maurer, and Bretz (2010). An OS
+crossing before the PFS claim therefore does not prevent an OS claim at
+a later look. The per-simulation PFS rejection looks are recovered from
+the boundary-crossing logic, and the power of the hierarchical procedure
+for OS, which is also the probability of declaring both endpoints,
+follows from the OS crossings at the looks after the PFS claim.
 
 ``` r
 
@@ -452,6 +495,73 @@ boundary ignoring the gatekeeping, and the hierarchical OS power is the
 probability of claiming OS within the procedure, which is also the
 probability of claiming both endpoints. The latter cannot exceed the PFS
 power, since OS is reachable only through a PFS rejection.
+
+### The procedure as a graph
+
+The fixed sequence is the graphical procedure of Bretz et al. (2009) in
+which PFS has the whole level and passes it on to OS when it is
+rejected.
+[`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
+defines the graph, and
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws it with
+the local levels of the hypotheses.
+
+``` r
+
+g_seq <- graph_fast(c(PFS = 1, OS = 0), matrix(c(0, 0, 1, 0), 2))
+g_seq |> plot(alpha = alpha_total)
+```
+
+![](correlated-pfs-os-gsd_files/figure-html/graph-1.png)
+
+[`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+applies the graph to every simulated trial, with group-sequential tests
+of each hypothesis at its current level (Maurer and Bretz, 2013). The
+spending functions, the information fractions, and the futility rule are
+those above; the futility bound is given on the scale on which a large
+value favors the treatment.
+
+``` r
+
+gt_seq <- graphtest_fast(
+  list(PFS = pfs_res, OS = os_res), g_seq, alpha = alpha_total,
+  sf.eff = "user", param.eff = list(prop_PFS, prop_OS),
+  info.frac = list(t_PFS, t_OS),
+  futility = list(hypothesis = "PFS", bound = c(-fut1, NA))
+)
+gt_seq$summary
+#>   quantity probability           se
+#> 1      PFS      0.9766 0.0021378700
+#> 2       OS      0.4584 0.0070465515
+#> 3      any      0.9766 0.0021378700
+#> 4      all      0.4584 0.0070465515
+#> 5 futility      0.0030 0.0007734339
+
+# Trial-by-trial agreement with the hand-written rule above
+dec <- gt_seq$decisions[order(gt_seq$decisions$sim), ]
+gt_pfs <- dec$rejected[dec$hypothesis == "PFS"] %in% TRUE
+gt_os  <- dec$rejected[dec$hypothesis == "OS"] %in% TRUE
+gt_pfs_look <- dec$look[dec$hypothesis == "PFS"]
+n_differ <- sum(gt_pfs != pfs_reject | gt_os != hier_reject)
+n_look_differ <- sum(gt_pfs & pfs_reject & gt_pfs_look != pfs_look, na.rm = TRUE)
+c(trials_differing = n_differ, PFS_looks_differing = n_look_differ)
+#>    trials_differing PFS_looks_differing 
+#>                   0                   0
+```
+
+The rejections of
+[`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+differ from those of the hand-written rule in 0 of the 5,000 simulated
+trials, and the looks of the PFS rejections in 0.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) of the result
+draws the graph with the probability of rejecting each hypothesis.
+
+``` r
+
+plot(gt_seq)
+```
+
+![](correlated-pfs-os-gsd_files/figure-html/graphtest-plot-1.png)
 
 ## Correlation of the log-rank statistics
 
@@ -572,6 +682,10 @@ the correlation and power estimates at a proportional cost.
 
 ### References
 
+Bretz, F., Maurer, W., Brannath, W., & Posch, M. (2009). A graphical
+approach to sequentially rejective multiple test procedures. *Statistics
+in Medicine*, 28, 586-604.
+
 Fleischer, F., Gaschler-Markefski, B., & Bluhmki, E. (2009). A
 statistical model for the dependence between progression-free survival
 and overall survival. *Statistics in Medicine*, 28(21), 2669-2686.
@@ -582,6 +696,10 @@ multiple endpoints in group-sequential trials. *Statistics in Medicine*,
 
 Lan, K. K. G., & DeMets, D. L. (1983). Discrete sequential boundaries
 for clinical trials. *Biometrika*, 70(3), 659-663.
+
+Maurer, W., & Bretz, F. (2013). Multiple testing in group sequential
+trials using graphical approaches. *Statistics in Biopharmaceutical
+Research*, 5(4), 311-320.
 
 O’Brien, P. C., & Fleming, T. R. (1979). A multiple testing procedure
 for clinical trials. *Biometrics*, 35(3), 549-556.

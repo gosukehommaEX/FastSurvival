@@ -210,7 +210,7 @@ system.time({
     os_final()
 })
 #>    user  system elapsed 
-#>   0.433   0.021   0.455
+#>   0.452   0.025   0.477
 ```
 
 ## A check with the rank-preserving structural failure time model
@@ -297,7 +297,12 @@ transitions:
   `e1.censor.switch = TRUE`, PFS is censored at the switch;
 - `h12.switch.hazard` or `switch.aft.factor`: the effect of a switch on
   survival, as a new hazard or as an acceleration factor of the
-  remaining time.
+  remaining time;
+- `switch.start`: the calendar time before which nobody switches at or
+  after progression, for example when switching is allowed only after an
+  interim analysis;
+- `d1.hazard`: a censoring of PFS only, for example by the end of tumor
+  assessments, that does not censor OS.
 
 The post-progression hazards are functions of the time since progression
 by default (`switch.clock = "reset"`) or of the time since randomization
@@ -322,7 +327,7 @@ default).
 
 ``` r
 
-df_rules <- simdata_fast(
+rules <- list(
   nsim              = nsim,
   n                 = c(300, 300),
   a.time            = c(0, 18),
@@ -338,6 +343,7 @@ df_rules <- simdata_fast(
   d.hazard          = -log(1 - 0.05) / 12,
   seed              = seed
 )
+df_rules <- do.call(simdata_fast, rules)
 
 # Kind of switch in the control group, from the switch time and the time of
 # leaving the progression-free state
@@ -353,6 +359,18 @@ round(prop.table(table(kind)), 3)
 #>              0.192              0.209              0.080              0.519
 ```
 
+[`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md)
+draws the states and transitions that these arguments define in the
+control group, with the median or hazard of each transition and notes on
+the censoring and the clocks.
+
+``` r
+
+statediagram_fast(rules) |> plot(group = 1)
+```
+
+![](treatment-switching_files/figure-html/rules-diagram-1.png)
+
 The OS analysis of these data can be compared with the scenarios in the
 table above.
 
@@ -365,6 +383,42 @@ c(control_switched = round(mean(ctl$switched == 1), 3),
 #> control_switched         OS_power          mean_HR 
 #>            0.481            0.068            0.950
 ```
+
+`switch.start` cannot be combined with switching before progression, so
+the example below leaves out `h0s.hazard` and `e1.censor.switch`. If
+switching at or after progression is allowed only from month 24, after
+an interim analysis, and tumor assessments end at 1 percent per month,
+which censors PFS but not OS, `switch.start` and `d1.hazard` are added
+to these arguments.
+
+``` r
+
+rules_post  <- modifyList(rules, list(h0s.hazard = NULL, e1.censor.switch = NULL))
+rules_start <- modifyList(rules_post, list(switch.start = 24, d1.hazard = 0.01))
+sets <- list("at and after progression" = rules_post,
+             "switch.start = 24, d1.hazard = 0.01" = rules_start)
+do.call(rbind, lapply(names(sets), function(nm) {
+  d <- do.call(simdata_fast, sets[[nm]])
+  ctl_d <- d[d$group == 1, ]
+  r <- os_final(d)
+  data.frame(
+    rules              = nm,
+    control_switched   = round(mean(ctl_d$switched == 1), 3),
+    control_PFS_events = round(mean(ctl_d$e1_event == 1), 3),
+    OS_power           = round(mean(r$logrank.p <= 0.025, na.rm = TRUE), 3)
+  )
+}))
+#>                                 rules control_switched control_PFS_events
+#> 1            at and after progression            0.436              0.962
+#> 2 switch.start = 24, d1.hazard = 0.01            0.224              0.884
+#>   OS_power
+#> 1    0.075
+#> 2    0.316
+```
+
+Fewer control patients switch, because a progression before month 24
+does not lead to a switch at it, and fewer PFS events are observed
+because of the censoring of PFS.
 
 ## Remarks
 
@@ -379,7 +433,10 @@ for example for a crossover after an interim analysis; the patients who
 already switched are left unchanged. Designs in which an interim
 decision changes the enrollment or the randomization itself, such as
 dropping an arm and re-randomizing new patients, change the
-data-generating process and are outside this approach.
+data-generating process;
+[`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md)
+generates such trials stage by stage (see the vignette *Adaptive
+designs*).
 
 ## References
 
