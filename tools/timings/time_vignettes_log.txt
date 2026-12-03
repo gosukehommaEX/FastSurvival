@@ -1,24 +1,24 @@
 Vignette rendering times
-Run at: 2026-12-03 17:19:03
+Run at: 2026-12-03 21:53:03
 fresh (cold render) = TRUE
 
-adaptive-designs.Rmd                   30.0 s
-compare-logrank-rmst.Rmd               18.3 s
-correlated-pfs-os-gsd.Rmd              12.4 s
-design-calculations.Rmd                35.1 s
-external-data.Rmd                      15.7 s
-FastSurvival.Rmd                        9.0 s
-graphical-testing.Rmd                  24.4 s
-group-sequential-design.Rmd            24.4 s
-investigate-freidlin-and-korn.Rmd      25.8 s
-mrct-regional-consistency.Rmd          13.9 s
-multi-arm-pairwise.Rmd                 10.8 s
-simulation-pipe.Rmd                    10.9 s
-speed-comparison.Rmd                    7.2 s
-treatment-switching.Rmd                89.3 s
-validation.Rmd                         13.7 s
+adaptive-designs.Rmd                   17.8 s
+compare-logrank-rmst.Rmd               14.4 s
+correlated-pfs-os-gsd.Rmd              10.5 s
+design-calculations.Rmd                24.7 s
+external-data.Rmd                      12.7 s
+FastSurvival.Rmd                        7.6 s
+graphical-testing.Rmd                  19.9 s
+group-sequential-design.Rmd            20.9 s
+investigate-freidlin-and-korn.Rmd      21.1 s
+mrct-regional-consistency.Rmd          11.6 s
+multi-arm-pairwise.Rmd                  8.9 s
+simulation-pipe.Rmd                     9.6 s
+speed-comparison.Rmd                    6.5 s
+treatment-switching.Rmd                41.0 s
+validation.Rmd                         10.1 s
 
-Total elapsed over 15 vignette(s): 340.9 s
+Total elapsed over 15 vignette(s): 237.2 s
 
 sessionInfo():
 R version 4.6.1 (2026-06-24 ucrt)
