@@ -60,7 +60,7 @@ upper right, 2 below). With switching, the states without a switch
 the terminal state 2 in the middle, so that no arrows cross. The
 positions are the same in every group; a state that cannot be reached in
 a group (for example the switched states of a group without switching)
-is drawn with a dashed grey border and without arrows.
+is drawn with a dashed gray border and without arrows.
 
 ## See also
 
