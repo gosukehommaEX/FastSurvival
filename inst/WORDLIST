@@ -63,9 +63,11 @@ Herrmann
 Holm
 Horiguchi
 Hwang
+IK
 JAMA
 Jennison
 JL
+JS
 Kalbfleisch
 Kaplan
 Karrison
@@ -146,6 +148,7 @@ Wassmer
 WKM
 WMST
 Weibull
+WJ
 Xoroshiro
 Yi
 Zhang
@@ -156,6 +159,7 @@ ahsw
 al
 anticonservative
 benchmarked
+biomarker
 censorings
 centred
 combtest
@@ -169,6 +173,7 @@ dqrng
 du
 eq
 et
+eventtime
 exponentials
 familywise
 fh
@@ -178,6 +183,7 @@ graphtest
 gsbound
 gsDesign
 gsprob
+gsspend
 gw
 immuno
 innovaTV
@@ -221,6 +227,7 @@ simdata
 simsummary
 simtrial
 splitmix
+statediagram
 struct
 subpopulation
 subsetting

@@ -16,7 +16,7 @@
 #' the top, the switched states (0s, 1s) at the bottom and the terminal state
 #' 2 in the middle, so that no arrows cross. The positions are the same in
 #' every group; a state that cannot be reached in a group (for example the
-#' switched states of a group without switching) is drawn with a dashed grey
+#' switched states of a group without switching) is drawn with a dashed gray
 #' border and without arrows.
 #'
 #' @param x An object of class \code{"statediagram_fast"}.

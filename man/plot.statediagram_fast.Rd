@@ -44,7 +44,7 @@ right, 2 below). With switching, the states without a switch (0, 1) are at
 the top, the switched states (0s, 1s) at the bottom and the terminal state
 2 in the middle, so that no arrows cross. The positions are the same in
 every group; a state that cannot be reached in a group (for example the
-switched states of a group without switching) is drawn with a dashed grey
+switched states of a group without switching) is drawn with a dashed gray
 border and without arrows.
 }
 \examples{

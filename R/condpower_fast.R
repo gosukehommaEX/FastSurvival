@@ -121,7 +121,7 @@
 #' 132:235-244.
 #'
 #' Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods for
-#' Clinical Trials, 2nd edition. Chapman and Hall/CRC, Boca Raton.
+#' Clinical Trials, second edition. Chapman and Hall/CRC, Boca Raton.
 #'
 #' Ortega-Villa AM, Grieco MC, Rubenstein K, Wang J, Proschan MA (2025).
 #' Futility monitoring in clinical trials. Statistics in Medicine 44:e70157.
