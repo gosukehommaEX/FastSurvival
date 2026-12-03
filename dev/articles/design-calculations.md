@@ -1,0 +1,475 @@
+# Design calculations
+
+``` r
+
+library(FastSurvival)
+```
+
+## Overview
+
+This vignette covers the functions that design a group sequential trial:
+spending functions and bounds
+([`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md),
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
+[`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md)),
+bounds from trials simulated under the null hypothesis
+([`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simbound_fast.md)),
+the moments of the statistics and the conditional power of simulated
+trials
+([`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md),
+[`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md)),
+the calendar times at which numbers of events are reached
+([`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md)),
+and the number of events or the sample size for a target power
+([`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)).
+Where the DesignComplexSurvival package computes the same quantity
+without simulation (`gs_bounds()`, `ms_event_time()`, `ms_size()`), its
+value is shown alongside.
+
+Two scenarios are used. In scenario A the hazards are proportional: the
+control group has an exponential survival with a median of 12 months and
+the hazard ratio is 0.7. In scenario B the treatment has no effect for 3
+months and a hazard ratio of 0.65 afterwards. All tests are one-sided at
+the level 0.025.
+
+``` r
+
+alpha <- 0.025
+l2 <- log(2)
+h0 <- l2 / 12
+```
+
+## Spending functions and bounds
+
+[`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md)
+gives the cumulative alpha spent at the information fractions: the
+O’Brien-Fleming and Pocock types of Lan and DeMets (1983), the family of
+Hwang, Shih, and DeCani (1990), and the power family of Kim and DeMets
+(1987).
+
+``` r
+
+t3 <- c(0.5, 0.75, 1)
+spend <- cbind(OF = gsspend_fast(t3, alpha, "OF"),
+               Pocock = gsspend_fast(t3, alpha, "Pocock"),
+               HSD_minus4 = gsspend_fast(t3, alpha, "HSD", -4),
+               power_3 = gsspend_fast(t3, alpha, "power", 3))
+round(spend, 5)
+#>           OF Pocock HSD_minus4 power_3
+#> [1,] 0.00153 0.0155    0.00298 0.00313
+#> [2,] 0.00965 0.0207    0.00890 0.01055
+#> [3,] 0.02500 0.0250    0.02500 0.02500
+```
+
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+computes the efficacy bounds by alpha spending and, here, non-binding
+futility bounds by beta spending with the Hwang-Shih-DeCani function,
+for the mean of the statistics in scenario A with a final analysis at
+330 events. The mean is that of the usual large-sample approximation of
+the log-rank statistic with equal groups, `-log(HR) * sqrt(d) / 2` after
+`d` events.
+[`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md)
+gives the probabilities of crossing the bounds at each look.
+
+``` r
+
+d_final <- 330
+mu_a <- -log(0.7) * sqrt(t3 * d_final) / 2
+corr3 <- sqrt(outer(t3, t3, pmin) / outer(t3, t3, pmax))
+bnd <- gsbound_fast(t3, alpha = alpha, futility = "beta", sf.fut = "HSD",
+                    param.fut = -2, mean = mu_a)
+bnd
+#> Group sequential bounds with 3 looks, by the normal approximation
+#>  look info.frac alpha.spent beta.spent upper  lower nominal.p
+#>     1      0.50    0.001525    0.02689 2.963 0.3622  0.001525
+#>     2      0.75    0.009649    0.05449 2.359 1.0977  0.009162
+#>     3      1.00    0.025000    0.10000 2.014 2.0141  0.022000
+prob_a <- gsprob_fast(bnd$lower, bnd$upper, mean = mu_a, sigma = corr3)
+prob_0 <- gsprob_fast(bnd$lower, bnd$upper, mean = 0, sigma = corr3)
+```
+
+With the futility bounds applied, the power is 0.8817 and the type I
+error is 0.02353; the efficacy bounds are those of the full level 0.025,
+because the futility bounds are non-binding.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+bounds on the Z scale.
+
+``` r
+
+bnd |> plot()
+```
+
+![](design-calculations_files/figure-html/bounds-plot-1.png)
+
+A bound of Haybittle-Peto type stops at an interim look only for a
+nominal one-sided p-value below a fixed small value; Haybittle (1971)
+proposed a difference of more than three standard errors, which is used
+here.
+
+``` r
+
+gsbound_fast(t3, alpha = alpha, sf.eff = "HP", param.eff = stats::pnorm(-3))
+#> Group sequential bounds with 3 looks, by the normal approximation
+#>  look info.frac alpha.spent beta.spent upper lower nominal.p
+#>     1      0.50    0.001350         NA 3.000  -Inf   0.00135
+#>     2      0.75    0.002297         NA 3.000  -Inf   0.00135
+#>     3      1.00    0.025000         NA 1.968 1.968   0.02452
+```
+
+The bounds are computed by the code of `gs_bounds()` of
+DesignComplexSurvival:
+
+``` r
+
+bnd_dcs <- DesignComplexSurvival::gs_bounds(t3, alpha = alpha, futility = "beta",
+                                            sf_fut = "HSD", param_fut = -2, mean = mu_a)
+max(abs(c(bnd$upper - bnd_dcs$upper, bnd$lower - bnd_dcs$lower)))
+#> [1] 0
+```
+
+## Bounds for the max-combo test
+
+The bounds of
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+assume that the statistics at the looks are jointly normal with the
+correlation of independent increments. The p-values of a max-combo test
+(Lin et al., 2020) do not have this structure, and
+[`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simbound_fast.md)
+takes the bounds from trials simulated under the null hypothesis
+instead: at each look, the bound is set so that the share of the trials
+that cross it for the first time matches the alpha spent. The max-combo
+test here combines the log-rank and the Fleming-Harrington (0, 1)
+statistics, which gives weight to late differences. The trials of
+scenario B have 240 patients per group enrolled at 20 per month and
+looks at 160 and 320 events.
+
+``` r
+
+gen_b <- function(nsim, hr_late, seed) {
+  simdata_fast(nsim = nsim, n = c(240, 240), a.time = c(0, 24), a.rate = 20,
+               e.hazard = list(c(h0, h0), c(h0, hr_late * h0)), e.time = c(0, 3, Inf),
+               seed = seed)
+}
+analyze_b <- function(d) {
+  d |> analysis_fast(control = 1, event.looks = c(160, 320),
+                     stat = c("logrank", "maxcombo"), mc.rho = c(0, 0),
+                     mc.gamma = c(0, 1), side = 1)
+}
+nsim0 <- 5000
+r0 <- gen_b(nsim0, hr_late = 1, seed = 51) |> analyze_b()
+sb_mc <- r0 |> simbound_fast(col = "maxcombo.p", scale = "p")
+sb_mc
+#> Group sequential bounds with 2 looks, from 5000 trials simulated under the null hypothesis
+#>  look info.frac alpha.spent beta.spent upper lower nominal.p alpha.empirical
+#>     1       0.5    0.001525         NA 2.982  -Inf  0.001432          0.0014
+#>     2       1.0    0.025000         NA 1.993 1.993  0.023114          0.0250
+#>  alpha.empirical.se
+#>           0.0005288
+#>           0.0022079
+gs2 <- gsbound_fast(c(0.5, 1), alpha = alpha)
+```
+
+The column `alpha.empirical` is the share of the simulated trials that
+cross by each look, with its standard error. For the log-rank statistic
+the same procedure gives bounds near those of the normal approximation;
+the bound at the first look rests on the 7 trials that cross it, so that
+it carries a larger Monte Carlo error than the bound at the last look.
+
+``` r
+
+rbind(simulation = simbound_fast(r0, col = "logrank.z")$upper, normal = gs2$upper)
+#>                [,1]     [,2]
+#> simulation 3.098735 1.958515
+#> normal     2.962588 1.968596
+```
+
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+bounds of the max-combo p-values on the p-value scale.
+
+``` r
+
+sb_mc |> plot(scale = "p", events = c(160, 320))
+```
+
+![](design-calculations_files/figure-html/maxcombo-plot-1.png)
+
+Under the delayed effect of scenario B, the log-rank test with its
+bounds and the max-combo test with the simulated bounds have the powers
+
+``` r
+
+nsim1 <- 2000
+r1 <- gen_b(nsim1, hr_late = 0.65, seed = 52) |> analyze_b()
+oc_lr <- r1 |> simsummary_fast(eff.col = "logrank.z", efficacy = -gs2$upper,
+                               direction = "lower")
+oc_mc <- r1 |> simsummary_fast(p.col = "maxcombo.p", alpha = sb_mc$nominal.p)
+c(log_rank = oc_lr[oc_lr$look == "overall", "cum.reject"],
+  max_combo = oc_mc[oc_mc$look == "overall", "cum.reject"])
+#>  log_rank max_combo 
+#>    0.8215    0.8575
+```
+
+## Moments of the statistics and conditional power
+
+[`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md)
+estimates the mean, the standard deviation, and the correlation of the
+log-rank statistics at the looks from the simulated trials, on the scale
+on which a large value favors the treatment. Under the delayed effect
+the means are smaller than under a hazard ratio of 0.65 from the start,
+and the correlation of the two looks stays close to that of independent
+increments, `sqrt(0.5)`.
+
+``` r
+
+zm <- r1 |> zmoments_fast()
+data.frame(look = 1:2, mean = zm$mean, se = zm$se.mean,
+           ph_0.65 = -log(0.65) * sqrt(c(160, 320)) / 2, sd = zm$sd)
+#>   look     mean         se ph_0.65       sd
+#> 1    1 1.642652 0.02253492 2.72451 1.007792
+#> 2    2 2.901940 0.02254876 3.85304 1.008411
+c(correlation = zm$cor[1, 2], se = zm$se.cor[1, 2], independent = sqrt(0.5))
+#> correlation          se independent 
+#>  0.71558555  0.01091061  0.70710678
+```
+
+These moments can be used where the design needs the distribution of the
+statistics under the alternative, for example for beta spending: with
+the simulated means the futility bound at the interim look is lower than
+with the means of a hazard ratio of 0.65 from the start.
+
+``` r
+
+fut_sim <- gsbound_fast(c(0.5, 1), alpha = alpha, futility = "beta", sf.fut = "HSD",
+                        param.fut = -2, mean = zm$mean, sigma.alt = zm$sigma)
+fut_ph <- gsbound_fast(c(0.5, 1), alpha = alpha, futility = "beta", sf.fut = "HSD",
+                       param.fut = -2, mean = -log(0.65) * sqrt(c(160, 320)) / 2)
+c(simulated_moments = fut_sim$lower[1], hazard_ratio_0.65 = fut_ph$lower[1])
+#> simulated_moments hazard_ratio_0.65 
+#>        -0.3009131         0.7959727
+```
+
+[`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md)
+gives the conditional power of every simulated trial at the interim
+look: under the current trend, under a given hazard ratio, or under the
+joint normal distribution with given moments (`under = "mean"`), here
+those of
+[`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/zmoments_fast.md).
+For the trials that continue after the interim look, the mean
+conditional power can be compared with the share of them that cross the
+final bound.
+
+``` r
+
+cp_trend <- r1 |> condpower_fast(look = 1, bounds = gs2)
+cp_hr <- r1 |> condpower_fast(look = 1, bounds = gs2, under = "hr", hr = 0.65)
+cp_mean <- r1 |> condpower_fast(look = 1, bounds = gs2, under = "mean",
+                                mean = zm$mean, sigma = zm$sigma)
+go_on <- cp_trend$crossed != "efficacy" & !is.na(cp_trend$z)
+z2 <- -r1$logrank.z[r1$look == 2][order(r1$sim[r1$look == 2])]
+c(trend = mean(cp_trend$cond.power[go_on]),
+  hazard_ratio_0.65 = mean(cp_hr$cond.power[go_on]),
+  moments = mean(cp_mean$cond.power[go_on]),
+  observed = mean(z2[go_on] >= gs2$upper[2], na.rm = TRUE))
+#>             trend hazard_ratio_0.65           moments          observed 
+#>         0.5447148         0.8533094         0.8035769         0.8024350
+```
+
+Under `"mean"` the conditional distribution comes from the moments of
+the same simulated statistics, so its mean estimates the observed share.
+A hazard ratio of 0.65 from the start of follow-up overstates the
+effect, and the current trend, which uses the hazard ratio estimated at
+the interim look (Ortega-Villa et al., 2025), understates it, since that
+estimate includes the months without effect.
+
+## Calendar times of the analyses
+
+[`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md)
+gives the calendar time at which the mean number of events of the
+simulated trials reaches a target, and the distribution of the times at
+which the trials reach it. In scenario A with 500 patients enrolled at
+20 per month:
+
+``` r
+
+d_a <- simdata_fast(nsim = 2000, n = c(250, 250), a.time = c(0, 25), a.rate = 20,
+                    e.hazard = list(h0, 0.7 * h0), seed = 61)
+et <- d_a |> eventtime_fast(events = c(165, 330))
+et
+#>   events     time reached time.mean   time.sd  time.q5 time.q25 time.q50
+#> 1    165 21.62730       1  21.59787 0.7858293 20.30678 21.06525 21.60195
+#> 2    330 36.08634       1  36.03878 1.3071354 33.90970 35.18178 35.99308
+#>   time.q75 time.q95
+#> 1 22.14937 22.86482
+#> 2 36.88669 38.33974
+```
+
+`ms_event_time()` of DesignComplexSurvival solves for the time at which
+the expected number of events reaches the target:
+
+``` r
+
+scn_a <- DesignComplexSurvival::ms_scenario(
+  DesignComplexSurvival::ms_model(death = h0),
+  DesignComplexSurvival::ms_model(death = 0.7 * h0),
+  accrual = DesignComplexSurvival::ms_accrual(rate = 20))
+cbind(FastSurvival = et$time,
+      DesignComplexSurvival = DesignComplexSurvival::ms_event_time(scn_a, n = 500,
+                                                                   events = c(165, 330)))
+#>      FastSurvival DesignComplexSurvival
+#> [1,]     21.62730              21.63544
+#> [2,]     36.08634              36.11157
+```
+
+## Number of events and sample size
+
+[`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
+solves by simulation for the final number of events, the follow-up, the
+sample size, or the accrual duration that gives a target power. All the
+candidate designs use the same random numbers for the patient in each
+place of the enrollment order (common random numbers), so that the
+simulated power changes smoothly with the unknown, and the solution
+comes with an interval from the Monte Carlo error of the power. In
+scenario A, with looks at half and all of the events and O’Brien-Fleming
+type bounds, the number of events for a power of 0.9 with 500 patients
+is
+
+``` r
+
+gen_a <- function(nsim, n, seed) {
+  list(nsim = nsim, n = c(n / 2, n / 2), a.time = c(0, n / 20), a.rate = 20,
+       e.hazard = list(h0, 0.7 * h0), seed = seed)
+}
+sz_ev <- size_fast(gen_a(4000, 500, 71), looks = list(fraction = c(0.5, 1)),
+                   power = 0.9)
+sz_ev
+#> Design solved by simulation for the final number of events (4000 simulated trials)
+#> Solution: 335 (95% interval from the Monte Carlo error: 324 to 346)
+#> Power for H1: 0.9 (target 0.9, standard error 0.004743)
+#> Sample size: 250 + 250; end of accrual: 25; final number of events: 335; follow-up: -
+#> Looks:
+#>  look events time cutoff.mean reached n.event.H1
+#>     1    168   NA       21.83       1        168
+#>     2    335   NA       36.68       1        335
+#> Probabilities:
+#>  quantity probability       se
+#>        H1         0.9 0.004743
+#>       any         0.9 0.004743
+#>       all         0.9 0.004743
+#>  futility         0.0 0.000000
+```
+
+and the sample size with the final analysis 12 months after the end of
+accrual, with fewer simulated trials, is
+
+``` r
+
+sz_n <- size_fast(gen_a(1000, 500, 72), looks = list(fraction = c(0.5, 1)),
+                  power = 0.9, solve.for = "n", followup = 12)
+sz_n
+#> Design solved by simulation for the total sample size (1000 simulated trials)
+#> Solution: 480 (95% interval from the Monte Carlo error: 448 to 504)
+#> Power for H1: 0.901 (target 0.9, standard error 0.009445)
+#> Sample size: 240 + 240; end of accrual: 24; final number of events: 321; follow-up: 12
+#> Looks:
+#>  look events time cutoff.mean reached n.event.H1
+#>     1    161   NA       21.29       1        161
+#>     2    321   NA       36.04       1        321
+#> Probabilities:
+#>  quantity probability       se
+#>        H1       0.901 0.009445
+#>       any       0.901 0.009445
+#>       all       0.901 0.009445
+#>  futility       0.000 0.000000
+```
+
+`ms_size()` of DesignComplexSurvival solves the same problems with the
+normal approximation:
+
+``` r
+
+lk_a <- DesignComplexSurvival::ms_looks("os", fraction = c(0.5, 1))
+ts_a <- DesignComplexSurvival::ms_test()
+dcs_ev <- DesignComplexSurvival::ms_size(scn_a, looks = lk_a, test = ts_a, power = 0.9,
+                                         solve_for = "events", n = 500)$solution
+dcs_n <- DesignComplexSurvival::ms_size(scn_a, looks = lk_a, test = ts_a, power = 0.9,
+                                        solve_for = "n", followup = 12)$solution
+data.frame(unknown = c("events", "n"),
+           FastSurvival = c(sz_ev$solution, sz_n$solution),
+           lower = c(sz_ev$interval[["lower"]], sz_n$interval[["lower"]]),
+           upper = c(sz_ev$interval[["upper"]], sz_n$interval[["upper"]]),
+           DesignComplexSurvival = c(dcs_ev, dcs_n))
+#>   unknown FastSurvival lower upper DesignComplexSurvival
+#> 1  events          335   324   346              332.3169
+#> 2       n          480   448   504              494.2722
+```
+
+The solutions of `ms_size()` are inside the intervals of
+[`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md).
+
+The width of the interval is set by the Monte Carlo error of the power
+and by how fast the power changes with the unknown: its half-width is
+about the standard error of the power times `qnorm(0.975)`, divided by
+the slope of the power. The slope near the solution, from the evaluated
+candidates (`curve`), gives
+
+``` r
+
+half_width <- function(sz) {
+  cv <- sz$curve
+  w <- unname(diff(sz$interval))
+  near <- cv$value >= sz$interval[["lower"]] - w & cv$value <= sz$interval[["upper"]] + w
+  slope <- unname(stats::coef(stats::lm(power ~ value, data = cv[near, ]))[2])
+  c(slope = slope, se = sz$se, predicted = stats::qnorm(0.975) * sz$se / slope,
+    observed = unname(diff(sz$interval)) / 2)
+}
+rbind(events = half_width(sz_ev), n = half_width(sz_n))
+#>               slope          se predicted observed
+#> events 0.0008924321 0.004743416  10.41752       11
+#> n      0.0006469622 0.009444522  28.61206       28
+```
+
+With 1,000 simulated trials instead of 4,000, the standard error of the
+power is about twice as large, which widens the interval in the same
+proportion for a given slope; more trials narrow it. The evaluated
+candidates of the number of events show the power against the unknown,
+with intervals of plus or minus `qnorm(0.975)` standard errors:
+
+``` r
+
+cv <- sz_ev$curve
+cv <- cv[cv$value >= 0.5 * sz_ev$solution & cv$value <= 1.5 * sz_ev$solution, ]
+plot(cv$value, cv$power, pch = 16, xlab = "Final number of events", ylab = "Power")
+graphics::arrows(cv$value, cv$power - stats::qnorm(0.975) * cv$se, cv$value,
+                 cv$power + stats::qnorm(0.975) * cv$se, angle = 90, code = 3,
+                 length = 0.03)
+graphics::abline(h = 0.9, lty = 2)
+graphics::abline(v = c(sz_ev$solution, sz_ev$interval), lty = c(1, 3, 3))
+```
+
+![](design-calculations_files/figure-html/size-plot-1.png)
+
+## References
+
+Haybittle, J. L. (1971). Repeated assessment of results in clinical
+trials of cancer treatment. *British Journal of Radiology*, 44(526),
+793-797.
+
+Hwang, I. K., Shih, W. J., & DeCani, J. S. (1990). Group sequential
+designs using a family of type I error probability spending functions.
+*Statistics in Medicine*, 9(12), 1439-1445.
+
+Kim, K., & DeMets, D. L. (1987). Design and analysis of group sequential
+tests based on the type I error spending rate function. *Biometrika*,
+74(1), 149-154.
+
+Lan, K. K. G., & DeMets, D. L. (1983). Discrete sequential boundaries
+for clinical trials. *Biometrika*, 70(3), 659-663.
+
+Lin, R. S., Lin, J., Roychoudhury, S., et al. (2020). Alternative
+analysis methods for time to event endpoints under nonproportional
+hazards: a comparative analysis. *Statistics in Biopharmaceutical
+Research*, 12(2), 187-198.
+
+Ortega-Villa, A. M., Grieco, M. C., Rubenstein, K., Wang, J., &
+Proschan, M. A. (2025). Futility monitoring in clinical trials.
+*Statistics in Medicine*, 44, e70157.

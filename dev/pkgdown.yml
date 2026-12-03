@@ -2,10 +2,13 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  adaptive-designs: adaptive-designs.html
   compare-logrank-rmst: compare-logrank-rmst.html
   correlated-pfs-os-gsd: correlated-pfs-os-gsd.html
+  design-calculations: design-calculations.html
   external-data: external-data.html
   FastSurvival: FastSurvival.html
+  graphical-testing: graphical-testing.html
   group-sequential-design: group-sequential-design.html
   investigate-freidlin-and-korn: investigate-freidlin-and-korn.html
   mrct-regional-consistency: mrct-regional-consistency.html
@@ -14,7 +17,7 @@ articles:
   speed-comparison: speed-comparison.html
   treatment-switching: treatment-switching.html
   validation: validation.html
-last_built: 2026-12-03T02:51Z
+last_built: 2026-12-03T06:48Z
 urls:
   reference: https://gosukehommaEX.github.io/FastSurvival/reference
   article: https://gosukehommaEX.github.io/FastSurvival/articles

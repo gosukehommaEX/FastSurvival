@@ -39,6 +39,9 @@ distinct event times rather than the number of subjects."><meta property="og:ima
     <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
     <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
     <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
+    <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
     <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
     <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
     <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
@@ -392,12 +395,9 @@ Extending the Cox Model</em>. New York: Springer.</p>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Unit: microseconds</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        expr      min        lq       mean   median       uq        max neval</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  coxph_fast   56.082   71.5095   89.47434  101.471  106.459    156.598  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       coxph 1451.463 1492.9125 1701.32258 1508.001 1528.452 153215.643  1000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  cld</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   a </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    b</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        expr     min      lq      mean  median       uq      max neval cld</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  coxph_fast  33.160  38.658  53.31822  49.494  55.8590 4350.162  1000  a </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       coxph 700.205 746.434 821.65030 762.413 787.6655 7466.151  1000   b</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

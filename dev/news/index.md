@@ -216,6 +216,49 @@
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. The
   diagrams are drawn with base graphics, without new dependencies.
 
+### Documentation
+
+- New vignettes. “Graphical multiple testing” tests PFS and OS in a
+  two-group trial and in a trial with two experimental groups with
+  [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
+  and
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md),
+  compares the probabilities of rejection with DesignComplexSurvival,
+  and checks the familywise error rate under null hypotheses. “Adaptive
+  designs” re-estimates the number of events in the promising zone,
+  selects the best of three experimental groups, and enriches a subgroup
+  at an interim analysis with
+  [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md),
+  tests the trials with
+  [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md),
+  and checks the type I error rates by simulation. “Design calculations”
+  covers the spending functions and the bounds, bounds of the max-combo
+  test from simulated trials, the moments of the statistics and the
+  conditional power, the calendar times of the analyses, and
+  [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md),
+  with the values of DesignComplexSurvival alongside.
+- The group sequential design vignette computes the bounds with
+  [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+  and the crossing probabilities of the closed form with
+  [`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md),
+  and plots the bounds on the hazard ratio scale. The correlated PFS and
+  OS vignette computes the bounds with
+  [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
+  tests the fixed sequence with
+  [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
+  and
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md),
+  which give the decisions of the hand-written rule in every simulated
+  trial, and draws the graph and the states of the model. The multi-arm
+  vignette simulates three groups with the illness-death model and
+  compares the analyses at the cutoffs of the primary contrast and of
+  each contrast (`cutoff.by`). The treatment-switching vignette shows
+  `switch.start` and `d1.hazard` and draws the states of the model. The
+  introduction describes the design and testing functions and the
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods, and
+  the validation vignette tabulates the verdicts of the scripts of
+  `inst/validation/`.
+
 ### Other changes
 
 - DesignComplexSurvival is now on CRAN. It is a suggested package (the

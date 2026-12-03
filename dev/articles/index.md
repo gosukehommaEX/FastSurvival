@@ -12,6 +12,12 @@
   comparison](https://gosukehommaEX.github.io/FastSurvival/dev/articles/speed-comparison.md):
 - [Group sequential design with the simulation
   trio](https://gosukehommaEX.github.io/FastSurvival/dev/articles/group-sequential-design.md):
+- [Graphical multiple
+  testing](https://gosukehommaEX.github.io/FastSurvival/dev/articles/graphical-testing.md):
+- [Adaptive
+  designs](https://gosukehommaEX.github.io/FastSurvival/dev/articles/adaptive-designs.md):
+- [Design
+  calculations](https://gosukehommaEX.github.io/FastSurvival/dev/articles/design-calculations.md):
 - [Investigating the Freidlin and Korn strong null
   scenario](https://gosukehommaEX.github.io/FastSurvival/dev/articles/investigate-freidlin-and-korn.md):
 - [MRCT with complex survival analysis
