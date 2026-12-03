@@ -117,6 +117,9 @@ articles:
   - validation
   - speed-comparison
   - group-sequential-design
+  - graphical-testing
+  - adaptive-designs
+  - design-calculations
   - investigate-freidlin-and-korn
   - mrct-regional-consistency
   - compare-logrank-rmst

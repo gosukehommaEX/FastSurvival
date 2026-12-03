@@ -149,6 +149,36 @@
   `adapt_fast()`; it has `print()` and `plot()` methods. The diagrams are
   drawn with base graphics, without new dependencies.
 
+## Documentation
+
+* New vignettes. "Graphical multiple testing" tests PFS and OS in a
+  two-group trial and in a trial with two experimental groups with
+  `graph_fast()` and `graphtest_fast()`, compares the probabilities of
+  rejection with DesignComplexSurvival, and checks the familywise error rate
+  under null hypotheses. "Adaptive designs" re-estimates the number of events
+  in the promising zone, selects the best of three experimental groups, and
+  enriches a subgroup at an interim analysis with `adapt_fast()`, tests the
+  trials with `combtest_fast()`, and checks the type I error rates by
+  simulation. "Design calculations" covers the spending functions and the
+  bounds, bounds of the max-combo test from simulated trials, the moments of
+  the statistics and the conditional power, the calendar times of the
+  analyses, and `size_fast()`, with the values of DesignComplexSurvival
+  alongside.
+* The group sequential design vignette computes the bounds with
+  `gsbound_fast()` and the crossing probabilities of the closed form with
+  `gsprob_fast()`, and plots the bounds on the hazard ratio scale. The
+  correlated PFS and OS vignette computes the bounds with `gsbound_fast()`,
+  tests the fixed sequence with `graph_fast()` and `graphtest_fast()`, which
+  give the decisions of the hand-written rule in every simulated trial, and
+  draws the graph and the states of the model. The multi-arm vignette
+  simulates three groups with the illness-death model and compares the
+  analyses at the cutoffs of the primary contrast and of each contrast
+  (`cutoff.by`). The treatment-switching vignette shows `switch.start` and
+  `d1.hazard` and draws the states of the model. The introduction describes
+  the design and testing functions and the `plot()` methods, and the
+  validation vignette tabulates the verdicts of the scripts of
+  `inst/validation/`.
+
 ## Other changes
 
 * DesignComplexSurvival is now on CRAN. It is a suggested package (the tests
