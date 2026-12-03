@@ -122,25 +122,25 @@ Under the null hypothesis, with the same survival in both groups:
 
 ``` r
 
-nsim0 <- 10000
+nsim0 <- 5000
 ssr0 <- rule_table(run_rules(gen2(nsim0, hr = 1, seed = 11)))
 ssr0
 #>                 design changed conventional combination
-#> 1           As planned  0.0000       0.0248      0.0248
-#> 2       Promising zone  0.0787       0.0242      0.0250
-#> 3 Early final analysis  0.0667       0.0348      0.0260
+#> 1           As planned  0.0000       0.0214      0.0214
+#> 2       Promising zone  0.0766       0.0220      0.0224
+#> 3 Early final analysis  0.0646       0.0316      0.0234
 ```
 
 The column `changed` is the share of the trials that the rule changes,
 and the other two columns are the probabilities of rejecting the null
 hypothesis. With the planned numbers of events the combined statistic
 equals the cumulative log-rank statistic, so the two tests agree in the
-first row. With 10,000 trials the Monte Carlo standard error of a rate
-of 0.025 is about 0.0016. The early final analysis raises the type I
-error of the conventional test to 0.0348, while the combination test
-gives 0.0260. Raising the number of events only when the conditional
-power is promising gives 0.0242 for the conventional test, close to the
-level; Mehta and Pocock (2011) describe the promising zones in which the
+first row. With 5,000 trials the Monte Carlo standard error of a rate of
+0.025 is about 0.0022. The early final analysis raises the type I error
+of the conventional test to 0.0316, while the combination test gives
+0.0234. Raising the number of events only when the conditional power is
+promising gives 0.0220 for the conventional test, close to the level;
+Mehta and Pocock (2011) describe the promising zones in which the
 conventional test can be used. The combination test does not depend on
 the rule (Cui, Hung, and Wang, 1999).
 
@@ -150,14 +150,14 @@ trials that it changes:
 
 ``` r
 
-nsim1 <- 4000
+nsim1 <- 2000
 ssr1 <- run_rules(gen2(nsim1, hr = 0.75, seed = 12))
 power1 <- rule_table(ssr1)[1:2, ]
 power1$mean_n <- c(300, 300 + 150 * mean(ssr1$promising))
 power1
 #>           design changed conventional combination mean_n
-#> 1     As planned   0.000      0.53050     0.53050 300.00
-#> 2 Promising zone   0.233      0.57325     0.57625 334.95
+#> 1     As planned    0.00       0.5235      0.5235    300
+#> 2 Promising zone    0.24       0.5705      0.5725    336
 ```
 
 ## Selecting the best of three experimental groups
@@ -289,7 +289,7 @@ experimental group:
 
 ``` r
 
-nsim_sel0 <- 5000
+nsim_sel0 <- 3000
 d_sel0 <- gen4(nsim_sel0, hr = c(1, 1, 1), seed = 22)
 keep0 <- select_best(d_sel0, interim_cut(d_sel0))
 res_sel0 <- d_sel0 |>
@@ -305,13 +305,13 @@ fwer_sel <- c(
 )
 fwer_sel
 #>        dunnett selected_alone 
-#>         0.0236         0.0414
+#>     0.02466667     0.04466667
 ```
 
 Testing the selected group alone gives a familywise error rate of
-0.0414, well above 0.025, because the best of three groups is selected;
-the closed Dunnett test gives 0.0236, with a Monte Carlo standard error
-of about 0.0022.
+0.0447, well above 0.025, because the best of three groups is selected;
+the closed Dunnett test gives 0.0247, with a Monte Carlo standard error
+of about 0.0029.
 
 ## Enrichment
 

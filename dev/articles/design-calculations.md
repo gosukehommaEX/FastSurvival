@@ -339,23 +339,23 @@ gen_a <- function(nsim, n, seed) {
   list(nsim = nsim, n = c(n / 2, n / 2), a.time = c(0, n / 20), a.rate = 20,
        e.hazard = list(h0, 0.7 * h0), seed = seed)
 }
-sz_ev <- size_fast(gen_a(4000, 500, 71), looks = list(fraction = c(0.5, 1)),
+sz_ev <- size_fast(gen_a(2000, 500, 71), looks = list(fraction = c(0.5, 1)),
                    power = 0.9)
 sz_ev
-#> Design solved by simulation for the final number of events (4000 simulated trials)
-#> Solution: 335 (95% interval from the Monte Carlo error: 324 to 346)
-#> Power for H1: 0.9 (target 0.9, standard error 0.004743)
-#> Sample size: 250 + 250; end of accrual: 25; final number of events: 335; follow-up: -
+#> Design solved by simulation for the final number of events (2000 simulated trials)
+#> Solution: 340 (95% interval from the Monte Carlo error: 322 to 350)
+#> Power for H1: 0.9035 (target 0.9, standard error 0.006603)
+#> Sample size: 250 + 250; end of accrual: 25; final number of events: 340; follow-up: -
 #> Looks:
 #>  look events time cutoff.mean reached n.event.H1
-#>     1    168   NA       21.83       1        168
-#>     2    335   NA       36.68       1        335
+#>     1    170   NA       21.99       1        170
+#>     2    340   NA       37.34       1        340
 #> Probabilities:
 #>  quantity probability       se
-#>        H1         0.9 0.004743
-#>       any         0.9 0.004743
-#>       all         0.9 0.004743
-#>  futility         0.0 0.000000
+#>        H1      0.9035 0.006603
+#>       any      0.9035 0.006603
+#>       all      0.9035 0.006603
+#>  futility      0.0000 0.000000
 ```
 
 and the sample size with the final analysis 12 months after the end of
@@ -399,7 +399,7 @@ data.frame(unknown = c("events", "n"),
            upper = c(sz_ev$interval[["upper"]], sz_n$interval[["upper"]]),
            DesignComplexSurvival = c(dcs_ev, dcs_n))
 #>   unknown FastSurvival lower upper DesignComplexSurvival
-#> 1  events          335   324   346              332.3169
+#> 1  events          340   322   350              332.3169
 #> 2       n          480   448   504              494.2722
 ```
 
@@ -424,12 +424,12 @@ half_width <- function(sz) {
 }
 rbind(events = half_width(sz_ev), n = half_width(sz_n))
 #>               slope          se predicted observed
-#> events 0.0008924321 0.004743416  10.41752       11
+#> events 0.0008992396 0.006602566  14.39082       14
 #> n      0.0006469622 0.009444522  28.61206       28
 ```
 
-With 1,000 simulated trials instead of 4,000, the standard error of the
-power is about twice as large, which widens the interval in the same
+With 1,000 simulated trials instead of 2,000, the standard error of the
+power is about 1.4 times as large, which widens the interval in the same
 proportion for a given slope; more trials narrow it. The evaluated
 candidates of the number of events show the power against the unknown,
 with intervals of plus or minus `qnorm(0.975)` standard errors:

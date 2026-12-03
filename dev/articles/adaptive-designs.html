@@ -191,38 +191,37 @@ at 110 events. Changing only the numbers of events needs no new data:
 <span><span class="op">}</span></span></code></pre></div>
 <p>Under the null hypothesis, with the same survival in both groups:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nsim0</span> <span class="op">&lt;-</span> <span class="fl">10000</span></span>
+<code class="sourceCode R"><span><span class="va">nsim0</span> <span class="op">&lt;-</span> <span class="fl">5000</span></span>
 <span><span class="va">ssr0</span> <span class="op">&lt;-</span> <span class="fu">rule_table</span><span class="op">(</span><span class="fu">run_rules</span><span class="op">(</span><span class="fu">gen2</span><span class="op">(</span><span class="va">nsim0</span>, hr <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">11</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ssr0</span></span>
 <span><span class="co">#&gt;                 design changed conventional combination</span></span>
-<span><span class="co">#&gt; 1           As planned  0.0000       0.0248      0.0248</span></span>
-<span><span class="co">#&gt; 2       Promising zone  0.0787       0.0242      0.0250</span></span>
-<span><span class="co">#&gt; 3 Early final analysis  0.0667       0.0348      0.0260</span></span></code></pre></div>
+<span><span class="co">#&gt; 1           As planned  0.0000       0.0214      0.0214</span></span>
+<span><span class="co">#&gt; 2       Promising zone  0.0766       0.0220      0.0224</span></span>
+<span><span class="co">#&gt; 3 Early final analysis  0.0646       0.0316      0.0234</span></span></code></pre></div>
 <p>The column <code>changed</code> is the share of the trials that the
 rule changes, and the other two columns are the probabilities of
 rejecting the null hypothesis. With the planned numbers of events the
 combined statistic equals the cumulative log-rank statistic, so the two
-tests agree in the first row. With 10,000 trials the Monte Carlo
-standard error of a rate of 0.025 is about 0.0016. The early final
-analysis raises the type I error of the conventional test to 0.0348,
-while the combination test gives 0.0260. Raising the number of events
-only when the conditional power is promising gives 0.0242 for the
-conventional test, close to the level; Mehta and Pocock (2011) describe
-the promising zones in which the conventional test can be used. The
-combination test does not depend on the rule (Cui, Hung, and Wang,
-1999).</p>
+tests agree in the first row. With 5,000 trials the Monte Carlo standard
+error of a rate of 0.025 is about 0.0022. The early final analysis
+raises the type I error of the conventional test to 0.0316, while the
+combination test gives 0.0234. Raising the number of events only when
+the conditional power is promising gives 0.0220 for the conventional
+test, close to the level; Mehta and Pocock (2011) describe the promising
+zones in which the conventional test can be used. The combination test
+does not depend on the rule (Cui, Hung, and Wang, 1999).</p>
 <p>When the treatment effect is smaller than planned (hazard ratio
 0.75), the promising zone raises the power, at the cost of more patients
 in the trials that it changes:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nsim1</span> <span class="op">&lt;-</span> <span class="fl">4000</span></span>
+<code class="sourceCode R"><span><span class="va">nsim1</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span>
 <span><span class="va">ssr1</span> <span class="op">&lt;-</span> <span class="fu">run_rules</span><span class="op">(</span><span class="fu">gen2</span><span class="op">(</span><span class="va">nsim1</span>, hr <span class="op">=</span> <span class="fl">0.75</span>, seed <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">power1</span> <span class="op">&lt;-</span> <span class="fu">rule_table</span><span class="op">(</span><span class="va">ssr1</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, <span class="op">]</span></span>
 <span><span class="va">power1</span><span class="op">$</span><span class="va">mean_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">300</span>, <span class="fl">300</span> <span class="op">+</span> <span class="fl">150</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">ssr1</span><span class="op">$</span><span class="va">promising</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">power1</span></span>
 <span><span class="co">#&gt;           design changed conventional combination mean_n</span></span>
-<span><span class="co">#&gt; 1     As planned   0.000      0.53050     0.53050 300.00</span></span>
-<span><span class="co">#&gt; 2 Promising zone   0.233      0.57325     0.57625 334.95</span></span></code></pre></div>
+<span><span class="co">#&gt; 1     As planned    0.00       0.5235      0.5235    300</span></span>
+<span><span class="co">#&gt; 2 Promising zone    0.24       0.5705      0.5725    336</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="selecting-the-best-of-three-experimental-groups">Selecting the best of three experimental groups<a class="anchor" aria-label="anchor" href="#selecting-the-best-of-three-experimental-groups"></a>
@@ -331,7 +330,7 @@ closed Dunnett test is compared with that of testing the selected group
 alone with its cumulative log-rank statistic, as if it had been the only
 experimental group:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nsim_sel0</span> <span class="op">&lt;-</span> <span class="fl">5000</span></span>
+<code class="sourceCode R"><span><span class="va">nsim_sel0</span> <span class="op">&lt;-</span> <span class="fl">3000</span></span>
 <span><span class="va">d_sel0</span> <span class="op">&lt;-</span> <span class="fu">gen4</span><span class="op">(</span><span class="va">nsim_sel0</span>, hr <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">22</span><span class="op">)</span></span>
 <span><span class="va">keep0</span> <span class="op">&lt;-</span> <span class="fu">select_best</span><span class="op">(</span><span class="va">d_sel0</span>, <span class="fu">interim_cut</span><span class="op">(</span><span class="va">d_sel0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">res_sel0</span> <span class="op">&lt;-</span> <span class="va">d_sel0</span> <span class="op">|&gt;</span></span>
@@ -347,11 +346,11 @@ experimental group:</p>
 <span><span class="op">)</span></span>
 <span><span class="va">fwer_sel</span></span>
 <span><span class="co">#&gt;        dunnett selected_alone </span></span>
-<span><span class="co">#&gt;         0.0236         0.0414</span></span></code></pre></div>
+<span><span class="co">#&gt;     0.02466667     0.04466667</span></span></code></pre></div>
 <p>Testing the selected group alone gives a familywise error rate of
-0.0414, well above 0.025, because the best of three groups is selected;
-the closed Dunnett test gives 0.0236, with a Monte Carlo standard error
-of about 0.0022.</p>
+0.0447, well above 0.025, because the best of three groups is selected;
+the closed Dunnett test gives 0.0247, with a Monte Carlo standard error
+of about 0.0029.</p>
 </div>
 <div class="section level2">
 <h2 id="enrichment">Enrichment<a class="anchor" aria-label="anchor" href="#enrichment"></a>

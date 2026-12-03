@@ -210,7 +210,7 @@ system.time({
     os_final()
 })
 #>    user  system elapsed 
-#>   0.413   0.021   0.434
+#>   0.461   0.021   0.483
 ```
 
 ## A check with the rank-preserving structural failure time model
@@ -237,7 +237,7 @@ h02 <- log(2) / 30
 h12 <- log(2) / 12
 n_rep <- 10
 big <- simdata_fast(
-  nsim = n_rep, n = c(2000, 2000), a.time = c(0, 12), a.rate = 4000 / 12,
+  nsim = n_rep, n = c(1000, 1000), a.time = c(0, 12), a.rate = 2000 / 12,
   h01.hazard = list(h01, h01 / f), h02.hazard = list(h02, h02 / f),
   h12.hazard = list(h12, h12 / f), seed = 7
 ) |>
@@ -273,7 +273,7 @@ round(c(true_psi = -log(f), mean_estimate = mean(psi_hat, na.rm = TRUE),
         sd_estimate = sd(psi_hat, na.rm = TRUE),
         se_of_mean = sd(psi_hat, na.rm = TRUE) / sqrt(sum(!is.na(psi_hat)))), 4)
 #>      true_psi mean_estimate   sd_estimate    se_of_mean 
-#>       -0.4055       -0.3929        0.0326        0.0103
+#>       -0.4055       -0.4180        0.0544        0.0172
 ```
 
 The mean of the estimates is close to the true value relative to its
