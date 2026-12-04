@@ -559,3 +559,12 @@ test_that("combtest_fast takes the output of pairwise_fast() as one hypothesis p
   expect_identical(by_arm[["2"]] |> combtest_fast(weights = c(1, 1)),
                    combtest_fast(list(H1 = by_arm[["2"]]), weights = c(1, 1)))
 })
+
+test_that("combtest_fast asks for weights when the looks are at calendar times", {
+  d <- simdata_fast(nsim = 100, n = c(60, 60), a.time = c(0, 12), a.rate = 10,
+                    e.median = list(12, 12), seed = 3)
+  r <- analysis_fast(d, control = 1, time.looks = c(9, 30))
+  expect_error(combtest_fast(r), "looks are at calendar times")
+  x <- combtest_fast(r, weights = c(1, 1))
+  expect_equal(attr(x, "info.frac"), c(0.5, 1))
+})

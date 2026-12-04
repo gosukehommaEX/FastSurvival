@@ -21,9 +21,10 @@ and Bretz (2013) (Section 2 of Le, Yi and He 2026, arXiv:2611.27052).
 | `harness.cpp` | Compares `run_trial()` of `graphtest_algo.h` with the reference decisions, with the full table of sets and with the table filled as the trials need it (as in R); also compares the levels at the rejections |
 | `mutation_check.sh` | Self-check: three changed copies of `graphtest_algo.h` must give mismatches |
 | `test_expected.py` | Expected decisions of `tests/testthat/test-graphtest_fast.R` |
+| `test_expected_hp.py` | Expected bounds of the test of `sf.eff = "HP"` in `tests/testthat/test-graphtest_fast.R` (added on 2026-12-04), from the rule of `?graphtest_fast` with bivariate normal probabilities |
 | `make_validation_reference.py` | Designs, statistics of the shared set of simulated trials, and the decisions and bounds of the reference for `inst/validation/validate_graph.R`, written to `inst/validation/reference/graph_*` |
 | `lrstat_d1_emulation.py`, `lrstat_d1_mismatches_20261129.csv` | Check of the explanation of the differences between `graphtest_fast()` and `lrstat::fseqbon()` 0.3.4 for D1 of `validate_graph.R` (the rows of lrstat of `validate_graph_mismatches.csv` of the run of 2026-11-29) |
-| `*_output.txt` | Outputs of the runs (2026-11-27, and 2026-11-29 for `make_validation_reference_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ with -std=c++11) |
+| `*_output.txt` | Outputs of the runs (2026-11-27, 2026-11-29 for `make_validation_reference_output.txt`, and 2026-12-04 for `test_expected_hp_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ with -std=c++11) |
 
 Run from this folder:
 
@@ -35,6 +36,7 @@ for s in 1 2 3; do
 done
 sh mutation_check.sh
 python3 test_expected.py
+python3 -B test_expected_hp.py
 python3 -B make_validation_reference.py > make_validation_reference_output.txt
 ```
 

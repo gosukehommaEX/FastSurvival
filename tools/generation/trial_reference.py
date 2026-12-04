@@ -302,6 +302,8 @@ def trial(sp, sim):
                 pr = st["cell_prob"][g]
                 if sp["fixed_alloc"]:
                     mem_new = [k for k in new if grp[k] == g]
+                    if not mem_new:
+                        continue
                     pre = [k for k in range(kc) if grp[k] == g]
                     e_dis = sum(1 for k in pre if not ok[cell[k]])
                     m_fin = len(pre) + len(mem_new)

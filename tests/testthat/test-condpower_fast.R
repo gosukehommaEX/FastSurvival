@@ -129,3 +129,38 @@ test_that("condpower_fast checks its inputs", {
   expect_error(condpower_fast(cbind(cp_data, population = rep(c("A", "B"), 6)), 1,
                               cp_bounds), "one population")
 })
+
+test_that("condpower_fast matches the independent recursion with three later looks", {
+  # Expected values: tools/condpower/test_expected_three_later.py (recursion on
+  # the score scale with scipy.integrate.quad, independent of the grid of the
+  # C++ code)
+  cp4_data <- data.frame(
+    sim = rep(1:2, each = 4), look = rep(1:4, 2),
+    look.value = rep(c(100, 200, 300, 400), 2), n.event = rep(c(100, 200, 300, 400), 2),
+    logrank.z = c(-1.2, NA, NA, NA, -0.4, NA, NA, NA))
+  cp4_bounds <- data.frame(upper = c(3.5, 2.8, 2.4, 2.0), lower = c(-0.5, 0.2, 0.8, 2.0))
+  ex <- list(trend = list(c(0.6840704117603122, 0.08259375971585697),
+                          c(0.6879174034652143, 0.08607494181911925)),
+             hr = list(c(0.8126488309319841, 0.6498339307367568),
+                       c(0.816030162293508, 0.664781836465288)),
+             null = list(c(0.05825160171205758, 0.019162381562589044),
+                         c(0.058926996203305146, 0.020053042904064518)))
+  for (u in names(ex)) {
+    hr <- if (u == "hr") 0.75 else NULL
+    x <- condpower_fast(cp4_data, look = 1, bounds = cp4_bounds, under = u, hr = hr,
+                        r = 48L)
+    expect_lt(max(abs(x$cond.power - ex[[u]][[1]])), 1e-8, label = u)
+    expect_lt(max(abs(x$cond.power.nonbinding - ex[[u]][[2]])), 1e-8, label = u)
+    x18 <- condpower_fast(cp4_data, look = 1, bounds = cp4_bounds, under = u, hr = hr)
+    expect_lt(max(abs(x18$cond.power - ex[[u]][[1]])), 1e-6, label = u)
+    expect_lt(max(abs(x18$cond.power.nonbinding - ex[[u]][[2]])), 1e-6, label = u)
+  }
+})
+
+test_that("condpower_fast asks for events when the looks are at calendar times", {
+  d <- simdata_fast(nsim = 100, n = c(60, 60), a.time = c(0, 12), a.rate = 10,
+                    e.median = list(12, 12), seed = 3)
+  r <- analysis_fast(d, control = 1, time.looks = c(9, 30))
+  expect_error(condpower_fast(r, look = 1, bounds = gsbound_fast(c(0.3, 1))),
+               "'events' must be given: the looks of 'data' are at calendar times")
+})

@@ -268,3 +268,9 @@ test_that("pairwise_fast: cutoff.by = 'each' analyzes each contrast at its own e
   expect_error(pairwise_fast(dfk, control = 1, event.looks = 80,
                              cutoff.by = "first"))
 })
+
+test_that("pairwise_fast: cutoff.by follows '...'", {
+  # An abbreviated 'cutoff' then matches only 'cutoff.looks', as before 2.1.0
+  fm <- names(formals(pairwise_fast))
+  expect_gt(match("cutoff.by", fm), match("...", fm))
+})

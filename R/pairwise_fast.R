@@ -96,7 +96,8 @@
 #'   are determined: \code{"primary"} (default) analyzes every contrast at the
 #'   cutoffs of the primary contrast, and \code{"each"} analyzes each contrast
 #'   at the cutoffs given by the events of its own two arms. \code{"each"}
-#'   cannot be used with \code{time.looks} or \code{cutoff.looks}.
+#'   cannot be used with \code{time.looks} or \code{cutoff.looks}. It follows
+#'   \code{...} and is matched only by its full name.
 #' @param ... Further arguments passed to \code{\link{analysis_fast}}, such as
 #'   \code{side}, \code{conf.level}, \code{tau}, \code{rho}, and \code{gamma}.
 #'   The argument \code{by.subgroup} is not supported.
@@ -153,8 +154,8 @@ pairwise_fast <- function(data, control,
                           stat = "logrank",
                           adjust = c("none", "bonferroni"),
                           p.col = NULL, cutoff.looks = NULL,
-                          tte.col = "tte", event.col = "event",
-                          cutoff.by = c("primary", "each"), ...) {
+                          tte.col = "tte", event.col = "event", ...,
+                          cutoff.by = c("primary", "each")) {
   adjust <- match.arg(adjust)
   cutoff.by <- match.arg(cutoff.by)
   dots <- list(...)

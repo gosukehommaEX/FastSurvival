@@ -96,7 +96,8 @@
 #'   (strictly increasing and ending at 1): \code{NULL}, a numeric vector for
 #'   all hypotheses, or a list with one element per hypothesis. The default
 #'   for a hypothesis is its column \code{look.value} divided by its value at
-#'   the last look (event-driven looks), or for the output of
+#'   the last look (event-driven looks; for looks at calendar times it must
+#'   be given), or for the output of
 #'   \code{\link{combtest_fast}} its attribute \code{info.frac}.
 #' @param look.back Whether a hypothesis that receives a level is also
 #'   tested with its statistics at its earlier looks.
@@ -276,6 +277,11 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     if (is.null(info.frac[[i]])) {
       if (!("look.value" %in% names(d))) {
         stop(sprintf("'info.frac' must be given for %s (its data have no column 'look.value').",
+                     lab), call. = FALSE)
+      }
+      if (.calendar_looks(d)) {
+        stop(sprintf(paste0("'info.frac' must be given for %s: its looks are at calendar ",
+                            "times (its 'look.value' is the cutoff), not at numbers of events."),
                      lab), call. = FALSE)
       }
       lv <- as.numeric(d$look.value[match(looks, d$look)])

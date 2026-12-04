@@ -28,9 +28,9 @@ expected numbers of events of DesignComplexSurvival is in
 | `harness_trial.cpp` | Runs `trial_generate()` of `src/trial_algo.h` on the specifications (an error of a stage gives the line `error <trial> <stage> <code>`) |
 | `trial_compare.py` | Compares the rows of the harness with the reference (relative error 1e-12, and the error lines exactly) |
 | `trial_noop_check.py` | Checks that a stage that changes nothing gives the rows of the specification without it, character for character (all columns but the stage) |
-| `mutation_check_trial.sh` | Self-check: twelve changed copies of `src/trial_algo.h` and `src/trial_rng.h` must give mismatches (see the head of the script) |
+| `mutation_check_trial.sh` | Self-check: thirteen changed copies of `src/trial_algo.h` and `src/trial_rng.h` must give mismatches (see the head of the script) |
 | `test_expected.py` | Expected values of the tests of the generation in one enrollment stream in `tests/testthat/test-simdata_fast.R` and of the stages of `adapt_fast()` in `tests/testthat/test-adapt_fast.R` |
-| `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-30; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13.3 with -std=c++11) |
+| `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-30, and 2026-12-04 for `harness_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13.3 with -std=c++11) |
 
 Run from this folder (`trial_reference.py` needs scipy for the lognormal
 quantile):
@@ -60,14 +60,19 @@ cp -r tc1 tc && sh mutation_check_trial.sh   # needs tc
 python3 -B test_expected.py > test_expected_output.txt
 ```
 
-Result (2026-11-30, `harness_output.txt`): 60,000 subjects, no mismatch with
+Result (2026-12-04, `harness_output.txt`): 60,000 subjects, no mismatch with
 the reference, and no difference from `id_subject()` of 2.0.0 in the 39,121
-subjects without switching from a calendar time; 100,474 rows and 286 error
+subjects without switching from a calendar time; 104,430 rows and 231 error
 lines of 900 specifications (434 with stages), no mismatch (the lognormal
-times agree within 2e-15, with the normal quantile computed by bisection in
+times agree within 3e-15, with the normal quantile computed by bisection in
 the harness and by `scipy.special.ndtri_exp` in the reference); a stage that
 changes nothing gave the same rows in 466 specifications (59,445 rows, 19,127
 of patients enrolled after the cutoff); each changed copy gave mismatches.
+The run of 2026-11-30 gave 100,474 rows and 286 error lines: with
+`fixed.alloc`, a group without patients after the cutoff (a dropped group)
+was given the fixed counts of the cells of its patients enrolled by the
+cutoff and stopped with an error when they differed; such a group now keeps
+the cells of its patients (changed copy 13 restores the old rule).
 
 The Rcpp interfaces (`src/simdata_core_id.cpp`, `src/simdata_core_trial.cpp`,
 `src/idcell_rcpp.h`) cannot be compiled without R; they are checked by the

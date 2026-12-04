@@ -40,7 +40,8 @@ one row per look, on the benefit-positive scale, such as the result of
 all looks, on the benefit-positive scale, for \code{under = "mean"}.}
 
 \item{events}{The events of the looks after \code{look}: \code{NULL}
-(default) for the \code{look.value} of these looks in \code{data}, a
+(default) for the \code{look.value} of these looks in \code{data}
+(event-driven looks; for looks at calendar times it must be given), a
 numeric vector with one value per later look, or a matrix with one row
 per simulated trial (in increasing order of \code{sim}) and one column
 per later look. Not used with \code{under = "mean"}.}

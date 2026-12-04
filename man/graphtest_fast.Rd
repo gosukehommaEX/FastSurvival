@@ -58,7 +58,8 @@ for all hypotheses, or a list with one element per hypothesis.}
 (strictly increasing and ending at 1): \code{NULL}, a numeric vector for
 all hypotheses, or a list with one element per hypothesis. The default
 for a hypothesis is its column \code{look.value} divided by its value at
-the last look (event-driven looks), or for the output of
+the last look (event-driven looks; for looks at calendar times it must
+be given), or for the output of
 \code{\link{combtest_fast}} its attribute \code{info.frac}.}
 
 \item{look.back}{Whether a hypothesis that receives a level is also

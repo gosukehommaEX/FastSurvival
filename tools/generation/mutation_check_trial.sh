@@ -1,5 +1,5 @@
 #!/bin/sh
-# Self-check of harness_trial.cpp: twelve changed copies of src/trial_algo.h
+# Self-check of harness_trial.cpp: thirteen changed copies of src/trial_algo.h
 # and src/trial_rng.h must each give mismatches with the reference rows of the
 # specifications made by
 #   python3 -B trial_cases.py 1 300 tc
@@ -11,11 +11,12 @@
 # the stages (7) the accrual rate after the cutoff left out, (8) the largest
 # remainders taken in the wrong order, (9) the follow-up stopped in every
 # group, (10) the keys of the allocation after the cutoff taken from u_k2,
-# (11) the fixed counts over the allowed cells not normalized, and (12) the
-# accrual never started again at the cutoff.
+# (11) the fixed counts over the allowed cells not normalized, (12) the
+# accrual never started again at the cutoff, and (13) the fixed counts of
+# the cells applied also to a group without patients after the cutoff.
 set -u
 mkdir -p mut
-for k in 1 2 3 4 5 6 7 8 9 10 11 12; do
+for k in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
   cp ../../src/trial_algo.h ../../src/trial_rng.h ../../src/idsubject_algo.h mut/
   A=../../src/trial_algo.h
   case $k in
@@ -31,6 +32,7 @@ for k in 1 2 3 4 5 6 7 8 9 10 11 12; do
     10) sed 's/key\[k - kc\] = U(k, 1);/key[k - kc] = U(k, 2);/' $A > mut/trial_algo.h ;;
     11) sed 's/if (!all_ok) for (std::size_t j = 0; j < q.size(); ++j) q\[j\] \/= qt;/(void) qt;/' $A > mut/trial_algo.h ;;
     12) sed 's/const bool restart = c >= t_n;/const bool restart = false;/' $A > mut/trial_algo.h ;;
+    13) sed 's/            if (mem.empty()) continue;/            (void) 0;/' $A > mut/trial_algo.h ;;
   esac
   if cmp -s mut/trial_algo.h ../../src/trial_algo.h && cmp -s mut/trial_rng.h ../../src/trial_rng.h; then
     echo "mutant $k: not applied"; continue

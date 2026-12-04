@@ -82,7 +82,10 @@
 #' @param gen A named list of arguments of \code{\link{simdata_fast}} with
 #'   at least \code{nsim}, \code{n}, \code{seed} and the accrual
 #'   (\code{a.time} with \code{a.rate} or \code{a.prop}); \code{adaptable}
-#'   is set to \code{TRUE}.
+#'   is set to \code{TRUE}. With \code{e.fun}, whose survival times come from
+#'   R's generator, \code{solve.for} must be \code{"events"} or
+#'   \code{"followup"}: the candidate designs of \code{"n"} and
+#'   \code{"a.duration"} would not share their random numbers.
 #' @param looks \code{list(fraction = ...)} for event-driven looks
 #'   (strictly increasing, positive and ending at 1) or
 #'   \code{list(time = ...)} for calendar looks (strictly increasing).
@@ -186,6 +189,11 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
                      ""
                    }), call. = FALSE)
     }
+  }
+  if (!is.null(gen$e.fun) && solve.for %in% c("n", "a.duration")) {
+    stop(sprintf(paste0("solve.for = \"%s\" cannot be used with 'gen$e.fun': its survival ",
+                        "times come from R's generator, so that the candidate designs would ",
+                        "not share their random numbers."), solve.for), call. = FALSE)
   }
   if (!is.null(gen$adaptable) && !isTRUE(gen$adaptable)) {
     stop("'gen' must not set 'adaptable' to FALSE (size_fast() generates with adaptable = TRUE).",

@@ -44,7 +44,12 @@ test_that("simbound_fast reads the output of analysis_fast", {
   b_na <- simbound_fast(df, alpha = 0.3, sf.eff = "user", param.eff = c(1 / 3, 1))
   expect_equal(b_na$upper[1], 3.5)
   expect_error(simbound_fast(df, col = "cox.z"), "'col' must name")
-  expect_error(simbound_fast(cbind(df, population = "All")), "one population")
+  expect_error(simbound_fast(rbind(cbind(df, population = "All"),
+                                   cbind(df, population = "Sub"))), "one population")
+  # A column with one value is accepted, as by the other functions
+  expect_identical(simbound_fast(cbind(df, arm = 2), alpha = 0.3, sf.eff = "user",
+                                 param.eff = c(1 / 3, 1)),
+                   simbound_fast(df, alpha = 0.3, sf.eff = "user", param.eff = c(1 / 3, 1)))
   expect_error(simbound_fast(rbind(df, df)), "at most one row")
   expect_error(simbound_fast(sb_z), "'info.frac' must be given")
   expect_error(simbound_fast(sb_z, info.frac = 1), "one value per look")
@@ -78,4 +83,13 @@ test_that("simbound_fast warns when too few trials are simulated", {
                  "No simulated trial is left to cross the bound at look 1")
   expect_identical(b$upper[1], Inf)
   expect_true(is.finite(b$upper[2]))
+})
+
+test_that("simbound_fast asks for info.frac when the looks are at calendar times", {
+  d <- simdata_fast(nsim = 100, n = c(60, 60), a.time = c(0, 12), a.rate = 10,
+                    e.median = list(12, 12), seed = 3)
+  r <- analysis_fast(d, control = 1, time.looks = c(9, 30))
+  expect_error(simbound_fast(r), "looks of 'stat' are at calendar times")
+  b <- simbound_fast(r, alpha = 0.3, info.frac = c(0.3, 1))
+  expect_equal(b$info.frac, c(0.3, 1))
 })

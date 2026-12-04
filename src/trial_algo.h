@@ -511,6 +511,10 @@ static int trial_generate(const TrialSpec& sp, std::uint64_t seed,
                 key.push_back(U(k, 2));
               }
             }
+            // A group without patients after the cutoff (a group that does
+            // not continue) keeps the cells of its patients enrolled by the
+            // cutoff.
+            if (mem.empty()) continue;
             int n_pre = 0, e_dis = 0;
             std::vector<int> have(nc, 0);
             for (int k = 0; k < kc; ++k) {

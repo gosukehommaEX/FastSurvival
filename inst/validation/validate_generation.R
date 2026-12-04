@@ -383,8 +383,9 @@ self <- rbind(
           fs_all$G2, "self-test", "G2 generated without switch.start"),
   cmp_dcs(fs_means("G3", "id", g3_10, R = 2000L), fs_all$G3, "self-test",
           "G3 generated with switch.start = 10 instead of 20"),
-  ks_dist("weibull", "trial", swap = TRUE,
-          note = "Weibull times against the shapes of the groups exchanged"))
+  transform(ks_dist("weibull", "trial", swap = TRUE,
+                    note = "Weibull times against the shapes of the groups exchanged"),
+            source = "self-test"))
 
 judged_z  <- main$source != "ks" & main$verdict != "INFO"
 judged_ks <- main$source == "ks" & main$verdict != "INFO"

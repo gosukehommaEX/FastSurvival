@@ -38,7 +38,10 @@ such as the result of \code{\link{gsbound_fast}}, whose column
 
 \item{weights}{Positive weights of the stages, one per look, fixed in
 advance. Defaults to the weights from the information fractions of
-\code{bounds} or from the column \code{look.value}.}
+\code{bounds} or from the column \code{look.value} (the planned numbers
+of events of event-driven looks; for looks at calendar times,
+\code{weights} or the column \code{info.frac} of \code{bounds} must be
+given).}
 
 \item{selected}{\code{NULL} (default; all the hypotheses at all the looks),
 or the hypotheses selected after the first look: a logical vector with

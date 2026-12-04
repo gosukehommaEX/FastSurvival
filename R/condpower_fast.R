@@ -93,7 +93,8 @@
 #' @param mean,sigma Mean vector and covariance matrix of the statistics at
 #'   all looks, on the benefit-positive scale, for \code{under = "mean"}.
 #' @param events The events of the looks after \code{look}: \code{NULL}
-#'   (default) for the \code{look.value} of these looks in \code{data}, a
+#'   (default) for the \code{look.value} of these looks in \code{data}
+#'   (event-driven looks; for looks at calendar times it must be given), a
 #'   numeric vector with one value per later look, or a matrix with one row
 #'   per simulated trial (in increasing order of \code{sim}) and one column
 #'   per later look. Not used with \code{under = "mean"}.
@@ -249,6 +250,11 @@ condpower_fast <- function(data, look, bounds,
     if (is.null(events)) {
       if (!("look.value" %in% names(data))) {
         stop("'events' must be given, since 'data' has no column 'look.value'.",
+             call. = FALSE)
+      }
+      if (.calendar_looks(data)) {
+        stop(paste0("'events' must be given: the looks of 'data' are at calendar times ",
+                    "(its 'look.value' is the cutoff), not at numbers of events."),
              call. = FALSE)
       }
       lv <- as.numeric(data$look.value[match(fut, data$look)])

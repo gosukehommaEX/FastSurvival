@@ -735,6 +735,11 @@ test_that("simdata_fast: e.dist input validation", {
                                                   e.shape = list(1, -1),
                                                   e.scale = 10))),
                "single positive number")
+  # More than two arms need a list with one element per arm, as e.hazard
+  expect_error(simdata_fast(nsim = 2, n = c(10, 10, 10), a.time = c(0, 1),
+                            a.prop = 1, e.dist = "weibull", e.shape = 1.2,
+                            e.scale = 10),
+               "an 'e.shape' or 'e.scale' list")
 })
 
 test_that("simdata_fast: e.fun gives the survival times", {

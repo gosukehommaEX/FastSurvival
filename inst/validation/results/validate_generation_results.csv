@@ -445,5 +445,5 @@
 "self-test","G3","id","pfs",36,"dropouts","2",11.7175,0.07250155248,11.821947,0,-1.440617375,NA,"PASS","G3 generated with switch.start = 10 instead of 20"
 "self-test","G3","id","pfs",36,"events","1",174.8465,0.1024852208,174.9071238,0,-0.5915374166,NA,"PASS","G3 generated with switch.start = 10 instead of 20"
 "self-test","G3","id","pfs",36,"events","2",161.1295,0.1269721459,160.7784791,0,2.764550042,NA,"PASS","G3 generated with switch.start = 10 instead of 20"
-"ks","D","trial","weibull",NA,"distribution","1",13.58912092,NA,NA,NA,NA,1.649484994e-278,"FAIL","Weibull times against the shapes of the groups exchanged"
-"ks","D","trial","weibull",NA,"distribution","2",17.88666891,NA,NA,NA,NA,6.996992313e-281,"FAIL","Weibull times against the shapes of the groups exchanged"
+"self-test","D","trial","weibull",NA,"distribution","1",13.58912092,NA,NA,NA,NA,1.649484994e-278,"FAIL","Weibull times against the shapes of the groups exchanged"
+"self-test","D","trial","weibull",NA,"distribution","2",17.88666891,NA,NA,NA,NA,6.996992313e-281,"FAIL","Weibull times against the shapes of the groups exchanged"

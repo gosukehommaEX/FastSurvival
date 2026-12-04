@@ -111,7 +111,10 @@
 #'   \code{info.frac} then gives the default weights.
 #' @param weights Positive weights of the stages, one per look, fixed in
 #'   advance. Defaults to the weights from the information fractions of
-#'   \code{bounds} or from the column \code{look.value}.
+#'   \code{bounds} or from the column \code{look.value} (the planned numbers
+#'   of events of event-driven looks; for looks at calendar times,
+#'   \code{weights} or the column \code{info.frac} of \code{bounds} must be
+#'   given).
 #' @param selected \code{NULL} (default; all the hypotheses at all the looks),
 #'   or the hypotheses selected after the first look: a logical vector with
 #'   one value per hypothesis, or a logical matrix with one row per simulated
@@ -275,6 +278,7 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
   d <- vector("list", m)
   cut <- vector("list", m)
   lv <- vector("list", m)
+  cal <- logical(m)
   rows <- vector("list", m)
   for (i in seq_len(m)) {
     x <- data[[i]]
@@ -330,6 +334,7 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
     }
     if ("look.value" %in% names(x)) {
       lv[[i]] <- as.numeric(x$look.value[match(looks, x$look)])
+      cal[i] <- .calendar_looks(x)
     }
   }
   nsim <- length(sims)
@@ -373,6 +378,11 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
     .check_info_frac(bnd_frac)
     w <- sqrt(diff(c(0, bnd_frac)))
   } else {
+    if (any(cal)) {
+      stop(paste0("'weights' must be given when 'bounds' has no column 'info.frac' and the ",
+                  "looks are at calendar times (their 'look.value' is the cutoff)."),
+           call. = FALSE)
+    }
     l1 <- lv[[1L]]
     ok <- !is.null(l1) && all(vapply(lv, identical, logical(1), l1)) && !anyNA(l1) &&
       all(is.finite(l1)) && l1[1L] > 0 && all(diff(l1) > 0)

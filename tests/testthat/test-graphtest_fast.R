@@ -209,3 +209,38 @@ test_that("graphtest_fast takes the outputs of pairwise_fast() and combtest_fast
                                   info.frac = c(0.5, 1)),
                    graphtest_fast(by_arm, g, info.frac = c(0.5, 1)))
 })
+
+test_that("graphtest_fast keeps the proportions of the initial level with sf.eff = 'HP'", {
+  # Expected bounds: tools/graphtest/test_expected_hp.py (bivariate normal
+  # probabilities in Python). The initial level is 0.0125 and the interim
+  # nominal p-value 0.001, so that 0.08 of each level is spent at look 1.
+  hp1 <- c(3.090232306167813, 2.254993250672145)
+  hp2 <- c(2.878161739095483, 1.9723648290380649)
+  # Columns: H1 look 1, H1 look 2, H2 look 1, H2 look 2 (benefit-positive),
+  # at least 0.02 away from the bounds
+  z <- rbind(c(3.2, 0.0, 2.95, 0.0), c(2.95, 2.3, 2.0, 2.1),
+             c(2.95, 2.2, 3.0, 2.0), c(1.0, 2.0, 1.0, 2.3))
+  dat <- list(H1 = gt_data(z[, 1:2], look_value = c(50, 100)),
+              H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
+  g <- graph_fast(c(H1 = 0.5, H2 = 0.5), matrix(c(0, 1, 1, 0), 2))
+  r <- graphtest_fast(dat, g, sf.eff = "HP", param.eff = 0.001)
+  d <- r$decisions
+  expect_identical(matrix(d$rejected, 4, 2, byrow = TRUE),
+                   rbind(c(TRUE, TRUE), c(TRUE, TRUE), c(FALSE, FALSE), c(TRUE, TRUE)))
+  expect_identical(matrix(d$look, 4, 2, byrow = TRUE),
+                   rbind(c(1L, 1L), c(2L, 2L), c(NA, NA), c(2L, 2L)))
+  expect_equal(matrix(d$level, 4, 2, byrow = TRUE),
+               rbind(c(0.0125, 0.025), c(0.0125, 0.025), c(NA, NA), c(0.025, 0.0125)))
+  expect_lt(max(abs(d$bound[d$rejected] -
+                      c(hp1[1], hp2[1], hp1[2], hp2[2], hp2[2], hp1[2]))), 1e-5)
+})
+
+test_that("graphtest_fast asks for info.frac when the looks are at calendar times", {
+  d <- simdata_fast(nsim = 100, n = c(60, 60), a.time = c(0, 12), a.rate = 10,
+                    e.median = list(12, 12), seed = 3)
+  r <- analysis_fast(d, control = 1, time.looks = c(9, 30))
+  g1 <- graph_fast(c(H1 = 1))
+  expect_error(graphtest_fast(list(H1 = r), g1), "for H1: its looks are at calendar times")
+  x <- graphtest_fast(list(H1 = r), g1, info.frac = c(0.3, 1))
+  expect_equal(sort(unique(x$bounds$info.frac)), c(0.3, 1))
+})

@@ -589,7 +589,11 @@ random numbers); with accrual rates (\code{a.rate}) the entry times of the
 first patients do not depend on the total either. Without \code{seed} the
 seed is taken from the current state of the \code{dqrng} generator. The
 data are therefore not the same as those of the other paths for the same
-\code{seed}, but they follow the same model.
+\code{seed}. They follow the same model, except that the entry times are
+spread evenly along the expected accrual curve (one patient in each unit
+of the expected cumulative number) instead of independently within each
+accrual interval, so that the number enrolled by a calendar time varies
+less.
 }
 
 \section{Batches and parallel execution}{

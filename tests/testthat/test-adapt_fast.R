@@ -350,6 +350,37 @@ test_that("adapt_fast: enrichment, fixed subgroup counts and stopped follow-up",
   expect_true(all(h2$e2_calendar_time <= 4 + 1e-12))
 })
 
+test_that("adapt_fast: a dropped group with fixed subgroup counts", {
+  # With fixed.alloc = TRUE a group that does not continue keeps the subgroups
+  # of its patients enrolled by the cutoff, and a group that continues has the
+  # fixed counts of its final size (12 and 28 of 40).
+  d <- simdata_fast(nsim = 200, n = c(40, 40, 40), a.time = c(0, 12),
+                    a.rate = 10, e.hazard = list(0.05, 0.04, 0.03),
+                    prevalence = c(0.3, 0.7), fixed.alloc = TRUE, seed = 1,
+                    adaptable = TRUE)
+  pre <- function(x) {
+    x <- x[x$accrual_time <= 6, ]
+    x[order(x$sim, x$accrual_time), ]
+  }
+  b0 <- pre(d)
+  expect_identical(fixed_cell_counts(40L, c(0.3, 0.7)), c(12L, 28L))
+  for (arms in list(c(TRUE, FALSE, TRUE), c(TRUE, FALSE, FALSE))) {
+    a <- adapt_fast(d, cutoff = 6, arms = arms)
+    b1 <- pre(a)
+    for (nm in c("sim", "group", "subgroup", "accrual_time", "tte", "event")) {
+      expect_identical(b1[[nm]], b0[[nm]])
+    }
+    for (g in which(!arms)) {
+      expect_false(any(a$group == g & a$stage == 1L))
+    }
+    for (g in which(arms)) {
+      x <- a[a$group == g, ]
+      tab <- table(factor(x$sim, 1:200), factor(x$subgroup, 1:2))
+      expect_true(all(tab[, 1] == 12L) && all(tab[, 2] == 28L))
+    }
+  }
+})
+
 test_that("adapt_fast: cutoffs of cutoff_fast(), missing cutoffs and two stages", {
   d <- simdata_fast(nsim = 10, n = c(40, 40), a.time = c(0, 8), a.rate = 10,
                     e.median = list(8, 12), seed = 51, adaptable = TRUE)

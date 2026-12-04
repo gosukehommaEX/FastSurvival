@@ -17,8 +17,8 @@ pairwise_fast(
   cutoff.looks = NULL,
   tte.col = "tte",
   event.col = "event",
-  cutoff.by = c("primary", "each"),
-  ...
+  ...,
+  cutoff.by = c("primary", "each")
 )
 }
 \arguments{
@@ -68,15 +68,16 @@ with the observed time to event. Defaults to \code{"tte"}, as in
 \item{event.col}{A single character string naming the column of
 \code{data} with the event indicator. Defaults to \code{"event"}.}
 
+\item{...}{Further arguments passed to \code{\link{analysis_fast}}, such as
+\code{side}, \code{conf.level}, \code{tau}, \code{rho}, and \code{gamma}.
+The argument \code{by.subgroup} is not supported.}
+
 \item{cutoff.by}{With \code{event.looks}, how the cutoffs of the contrasts
 are determined: \code{"primary"} (default) analyzes every contrast at the
 cutoffs of the primary contrast, and \code{"each"} analyzes each contrast
 at the cutoffs given by the events of its own two arms. \code{"each"}
-cannot be used with \code{time.looks} or \code{cutoff.looks}.}
-
-\item{...}{Further arguments passed to \code{\link{analysis_fast}}, such as
-\code{side}, \code{conf.level}, \code{tau}, \code{rho}, and \code{gamma}.
-The argument \code{by.subgroup} is not supported.}
+cannot be used with \code{time.looks} or \code{cutoff.looks}. It follows
+\code{...} and is matched only by its full name.}
 }
 \value{
 A data frame with one row per contrast, look, and simulation. The

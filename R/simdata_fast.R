@@ -439,7 +439,11 @@
 #' first patients do not depend on the total either. Without \code{seed} the
 #' seed is taken from the current state of the \code{dqrng} generator. The
 #' data are therefore not the same as those of the other paths for the same
-#' \code{seed}, but they follow the same model.
+#' \code{seed}. They follow the same model, except that the entry times are
+#' spread evenly along the expected accrual curve (one patient in each unit
+#' of the expected cumulative number) instead of independently within each
+#' accrual interval, so that the number enrolled by a calendar time varies
+#' less.
 #'
 #' @section Batches and parallel execution:
 #' The output has \code{nsim * sum(n)} rows, so memory rather than time limits
@@ -1039,8 +1043,9 @@ simdata_fast <- function(nsim       = 1000,
   } else {
     stop("'n' must be a scalar (total N), a vector of length 2 (per-group), ",
          "or, for a multi-arm trial, a vector of length greater than 2 ",
-         "together with an 'e.hazard' or 'e.median' list with one element per ",
-         "arm")
+         "together with an 'e.hazard' or 'e.median' list (or, with an 'e.dist' ",
+         "other than \"exponential\", an 'e.shape' or 'e.scale' list) with one ",
+         "element per arm")
   }
 
   # Number of groups. A length-two 'n' always gives two groups. A scalar 'n'

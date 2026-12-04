@@ -147,6 +147,11 @@ test_that("size_fast stops with clear errors", {
                "'interval' must be two increasing positive numbers")
   expect_error(size_fast(gen, looks = lk, power = 0.999),
                "not reached in the search range")
+  g_fun <- gen
+  g_fun$e.median <- NULL
+  g_fun$e.fun <- function(group, subgroup, n) stats::rexp(n, 0.06)
+  expect_error(size_fast(g_fun, looks = lk, solve.for = "n", followup = 3),
+               "cannot be used with 'gen\\$e.fun'")
   expect_error(size_fast(gen, looks = lk, power = 0.7, interval = c(150, 160)),
                "already reached at the lower end")
 })

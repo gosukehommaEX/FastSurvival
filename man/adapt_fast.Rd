@@ -169,7 +169,12 @@ of the call of \code{simdata_fast()}. Whether there is a dropout
 also that of the call; a hazard of 0 gives no dropout after the cutoff.
 Data generated with \code{e.fun} cannot be changed. When a target of a
 group, a total, or a fixed subgroup count is below the patients enrolled
-by the cutoff, the error names the simulated trial and the stage.
+by the cutoff, the error names the simulated trial and the stage. With
+\code{fixed.alloc = TRUE}, the fixed subgroup counts of a group that
+continues are those of its final size, so that a smaller final size of
+the group (for example from a smaller total) can give such an error; a
+group that does not continue keeps the subgroups of its patients enrolled
+by the cutoff.
 
 The decisions of the interim analysis (which simulated trials drop which
 group, the re-estimated sample sizes) are given as vectors and matrices

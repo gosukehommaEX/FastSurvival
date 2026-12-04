@@ -30,7 +30,9 @@ look.}
 \item{info.frac}{Information fractions used for spending (strictly
 increasing and ending at 1). For a data frame with a \code{look.value}
 column (event-driven looks), the default is \code{look.value} divided by
-its value at the last look; for a matrix it must be given.}
+its value at the last look; for a matrix, and for looks at calendar
+times (\code{time.looks}, whose \code{look.value} is the calendar time),
+it must be given.}
 
 \item{col}{For a data frame, the name of the column of the statistic.
 Defaults to \code{"logrank.z"}.}

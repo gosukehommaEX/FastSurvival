@@ -47,7 +47,9 @@
 #' @param info.frac Information fractions used for spending (strictly
 #'   increasing and ending at 1). For a data frame with a \code{look.value}
 #'   column (event-driven looks), the default is \code{look.value} divided by
-#'   its value at the last look; for a matrix it must be given.
+#'   its value at the last look; for a matrix, and for looks at calendar
+#'   times (\code{time.looks}, whose \code{look.value} is the calendar time),
+#'   it must be given.
 #' @param col For a data frame, the name of the column of the statistic.
 #'   Defaults to \code{"logrank.z"}.
 #' @param direction For \code{scale = "z"}, \code{"lower"} (default, the
@@ -101,8 +103,10 @@ simbound_fast <- function(stat, alpha = 0.025, sf.eff = "OF", param.eff = NULL,
     if (!all(c("sim", "look") %in% names(stat))) {
       stop("'stat' must have the columns 'sim' and 'look'.", call. = FALSE)
     }
-    if (any(c("population", "arm") %in% names(stat))) {
-      stop("'stat' must hold one population and one comparison.", call. = FALSE)
+    for (v in intersect(c("population", "arm"), names(stat))) {
+      if (length(unique(stat[[v]])) > 1L) {
+        stop("'stat' must hold one population and one comparison.", call. = FALSE)
+      }
     }
     if (anyDuplicated(stat[, c("sim", "look")]) > 0L) {
       stop("'stat' must have at most one row per simulation and look.", call. = FALSE)
@@ -112,6 +116,11 @@ simbound_fast <- function(stat, alpha = 0.025, sf.eff = "OF", param.eff = NULL,
     z <- matrix(NA_real_, length(sims), length(looks))
     z[cbind(match(stat$sim, sims), match(stat$look, looks))] <- stat[[col]]
     if (is.null(info.frac) && "look.value" %in% names(stat)) {
+      if (.calendar_looks(stat)) {
+        stop(paste0("'info.frac' must be given: the looks of 'stat' are at calendar times ",
+                    "(its 'look.value' is the cutoff), not at numbers of events."),
+             call. = FALSE)
+      }
       lv <- stat$look.value[match(looks, stat$look)]
       info.frac <- as.numeric(lv) / as.numeric(lv[length(lv)])
     }

@@ -13,25 +13,26 @@ mutant 1: total mismatches: 6853
 mutant 2: total mismatches: 265
 mutant 3: total mismatches: 2564
 == harness_trial (3 seeds x 300 specifications)
-specifications 300 (with stages 133, no-op copies 167), rows 32796, trials with an error 82
-specifications 300, rows 32796, error lines 82, mismatches 0
+specifications 300 (with stages 133, no-op copies 167), rows 34103, trials with an error 61
+specifications 300, rows 34103, error lines 61, mismatches 0
 no-op specifications 167, rows 19811, rows after the cutoff 5858, differences 0
-specifications 300 (with stages 155, no-op copies 145), rows 33024, trials with an error 111
-specifications 300, rows 33024, error lines 111, mismatches 0
+specifications 300 (with stages 155, no-op copies 145), rows 34418, trials with an error 94
+specifications 300, rows 34418, error lines 94, mismatches 0
 no-op specifications 145, rows 19242, rows after the cutoff 6884, differences 0
-specifications 300 (with stages 146, no-op copies 154), rows 34654, trials with an error 93
-specifications 300, rows 34654, error lines 93, mismatches 0
+specifications 300 (with stages 146, no-op copies 154), rows 35909, trials with an error 76
+specifications 300, rows 35909, error lines 76, mismatches 0
 no-op specifications 154, rows 20392, rows after the cutoff 6385, differences 0
 == mutation_check_trial.sh
-mutant 1: specifications 300, rows 30205, error lines 70, mismatches 11108
-mutant 2: specifications 300, rows 31644, error lines 79, mismatches 26736
-mutant 3: specifications 300, rows 29503, error lines 54, mismatches 29529
-mutant 4: specifications 300, rows 32796, error lines 82, mismatches 984
-mutant 5: specifications 300, rows 32796, error lines 82, mismatches 1065
-mutant 6: specifications 300, rows 32796, error lines 82, mismatches 860
-mutant 7: specifications 300, rows 32456, error lines 79, mismatches 2822
-mutant 8: specifications 300, rows 32753, error lines 81, mismatches 347
-mutant 9: specifications 300, rows 32796, error lines 82, mismatches 1626
-mutant 10: specifications 300, rows 32628, error lines 81, mismatches 2056
-mutant 11: specifications 300, rows 32575, error lines 78, mismatches 54
-mutant 12: specifications 300, rows 32530, error lines 82, mismatches 562
+mutant 1: specifications 300, rows 30687, error lines 50, mismatches 10802
+mutant 2: specifications 300, rows 32745, error lines 60, mismatches 27267
+mutant 3: specifications 300, rows 30174, error lines 45, mismatches 30200
+mutant 4: specifications 300, rows 34103, error lines 61, mismatches 984
+mutant 5: specifications 300, rows 34103, error lines 61, mismatches 1111
+mutant 6: specifications 300, rows 34103, error lines 61, mismatches 890
+mutant 7: specifications 300, rows 33274, error lines 56, mismatches 3070
+mutant 8: specifications 300, rows 34103, error lines 61, mismatches 349
+mutant 9: specifications 300, rows 34103, error lines 61, mismatches 1810
+mutant 10: specifications 300, rows 34024, error lines 59, mismatches 2379
+mutant 11: specifications 300, rows 33594, error lines 57, mismatches 63
+mutant 12: specifications 300, rows 33837, error lines 61, mismatches 589
+mutant 13: specifications 300, rows 31575, error lines 54, mismatches 18
