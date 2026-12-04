@@ -1,4 +1,4 @@
-# FastSurvival (development version)
+# FastSurvival 2.1.0
 
 ## New features
 
@@ -66,6 +66,11 @@
   from the same random numbers as the exponential times, and `e.fun` takes
   the survival times of all subjects from a function of the user. Calls
   without these arguments give the same data as before.
+  `inst/validation/validate_switching.R` adds `d1.hazard` to its
+  scenario in which a switch before the intermediate event censors
+  PFS, as `dropout_pfs` of DesignComplexSurvival and of its Python
+  simulation, so that the comparisons of PFS in that scenario,
+  reported for information before, are judged.
 * Generation in one enrollment stream per simulated trial. With
   `adaptable = TRUE`, and for more than two groups with subgroups or the
   illness-death model (an error before), the patients of a trial are

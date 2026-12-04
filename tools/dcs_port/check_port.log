@@ -1,4 +1,4 @@
-DesignComplexSurvival 0.4.0, FastSurvival 2.0.0.9000
+DesignComplexSurvival 0.4.0, FastSurvival 2.1.0
 PASS  gs_spend (R/gs_spend.R, MD5 5d35c4f7423a64685b0af4c04935488c) -> gsspend_fast (R/gsspend_fast.R)
 PASS  gs_bounds (R/gs_bounds.R, MD5 55b7e4d631cea94695b888136594de75) -> .gs_bounds (R/dot-gs_bounds.R)
 PASS  gs_prob (R/gs_prob.R, MD5 19e46eca7f15062164783f48f4019870) -> gsprob_fast (R/gsprob_fast.R)

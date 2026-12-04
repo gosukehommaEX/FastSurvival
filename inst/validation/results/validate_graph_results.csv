@@ -212,4 +212,4 @@
 "FWER","D3","TRUE","H2+H3","familywise error rate",50000,NA,NA,0.02034,0.025,0.000698212002188447,"<= alpha + 4se","PASS","",""
 "FWER","D3","FALSE","H1+H2+H3","familywise error rate",50000,NA,NA,0.0223,0.025,0.000698212002188447,"<= alpha + 4se","PASS","",""
 "FWER","D3","TRUE","H1+H2+H3","familywise error rate",50000,NA,NA,0.0223,0.025,0.000698212002188447,"<= alpha + 4se","PASS","",""
-"speed","D4 with three looks","FALSE","","seconds for 10000 trials",10000,NA,NA,0.700000000000045,1,NA,"target 1 second","INFO","",""
+"speed","D4 with three looks","FALSE","","seconds for 10000 trials",10000,NA,NA,0.639999999999986,1,NA,"target 1 second","INFO","",""

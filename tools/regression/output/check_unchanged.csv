@@ -37,7 +37,7 @@
 "test-analysis_fast.R#011","analysis_fast milestone and ahsw p-values follow side as the wrappers do",22,"PASS","22 calls"
 "test-analysis_fast.R#012","analysis_fast validates group, control, event coding, and looks",1,"PASS","1 calls"
 "test-analysis_fast.R#013","analysis_fast handles factor and character subgroup columns",4,"PASS","4 calls"
-"test-analysis_fast.R#014","analysis_fast stratified coxph matches coxph_fast with strata",10,"EXPLAINED","E1: 2 of 10 calls (analysis_fast, coxph_fast) differ only beyond 10 significant digits"
+"test-analysis_fast.R#014","analysis_fast stratified coxph matches coxph_fast with strata",10,"PASS","10 calls"
 "test-analysis_fast.R#015","analysis_fast cutoff.looks matches per-cell wrappers at per-simulation cutoffs",42,"PASS","42 calls"
 "test-analysis_fast.R#016","analysis_fast cutoff.looks matches rows by name and validates input",4,"PASS","4 calls"
 "test-analysis_fast.R#017","analysis_fast max-combo with two or three weights matches maxcombo_fast on both sides",29,"PASS","29 calls"
