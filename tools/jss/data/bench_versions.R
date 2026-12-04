@@ -1,6 +1,6 @@
 # Speed of FastSurvival 1.2.0 and 2.0.0 on the same computer and the same
-# version of R, for the plan of FastSurvival 2.1.0 (release_2.1.0_plan.md,
-# Section 7.12). The time per simulated trial of 2.0.0 in
+# version of R, for the plan of FastSurvival 2.1.0. The time per simulated
+# trial of 2.0.0 in
 # tools/jss/output/bench_gsd.csv (0.20 ms, R 4.6.1) was about 10 per cent
 # above that of 1.2.0 in tools/paper/output/bench_gsd.csv (0.18 ms, R 4.6.0,
 # another day); this script measures both versions in one session.

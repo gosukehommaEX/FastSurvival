@@ -24,11 +24,12 @@ type and the class of the result.
 | `py/hp_expected.py` | Expected values of the bounds of Haybittle-Peto type |
 | `py/*_output.txt`, `py/versions.txt` | Outputs of the three scripts and the versions of Python, numpy and scipy |
 
-Run the check from the folder that holds both projects, for example:
+Run the check from the folder that holds the FastSurvival source folder,
+with the path of the DesignComplexSurvival source folder, for example:
 
 ```
 python3 -B FastSurvival/tools/dcs_port/check_port.py \
-  --dcs ../04_DesignComplexSurvival/Rpackage/DesignComplexSurvival \
+  --dcs path/to/DesignComplexSurvival \
   --fs FastSurvival --self-check
 ```
 

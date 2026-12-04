@@ -2,12 +2,12 @@
 is the same as in DCS, apart from the allowed changes.
 
 FastSurvival 2.1.0 takes the computation of the group sequential bounds (and,
-later, of the conditional power) from DCS, which has the same author
-(release_2.1.0_plan.md, Section 7.2). The function bodies and the algorithms
-are not changed. The only changes are the names of the exported functions
-that the code calls and the names of the options (PORT_RENAMES below), and
+later, of the conditional power) from DCS, which has the same author. The
+function bodies and the algorithms are not changed. The only changes are the
+names of the exported functions that the code calls and the names of the
+options (PORT_RENAMES below), and
 the names of arguments, columns and list elements, which FastSurvival writes
-with a dot in place of the underscore (NAME_RENAMES below; Section 7.9). For
+with a dot in place of the underscore (NAME_RENAMES below). For
 each ported function this script takes the code of the DCS file and of the
 FastSurvival file (the lines from the definition of the function to the end
 of the file, without the roxygen lines that start with #'), applies the
@@ -70,11 +70,9 @@ PORT_RENAMES = [
 ]
 
 # Names of arguments, columns and list elements that FastSurvival writes with
-# a dot in place of the underscore, as the other names of the package
-# (decided on 2026-12-02; release_2.1.0_plan.md, Section 7.9). A name is
-# renamed only as a whole word, not inside a longer name (.check_info_frac and
-# alpha_empirical_se keep their names), as in
-# Planning/release_2.1.0_edits/m6a_rename/rename_args.py.
+# a dot in place of the underscore, as the other names of the package. A
+# name is renamed only as a whole word, not inside a longer name
+# (.check_info_frac and alpha_empirical_se keep their names).
 NAME_RENAMES = ["info_frac", "sf_eff", "param_eff", "fut_bound", "sf_fut",
                 "param_fut", "sigma_alt", "alpha_spent", "beta_spent", "nominal_p",
                 "prob_upper", "prob_lower", "cum_upper", "cum_lower", "cond_power",

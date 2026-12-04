@@ -9,8 +9,8 @@
 #
 # Measured:
 # (a) simdata_fast(), 2000 trials of two groups of 200 patients in the
-#     illness-death model (the call of handover21 of the development
-#     folder), by the paths of FastSurvival 2.0.0 and with adaptable = TRUE;
+#     illness-death model, by the paths of FastSurvival 2.0.0 and with
+#     adaptable = TRUE;
 # (b) adapt_fast(), 2000 trials of two groups of 200 patients with a single
 #     endpoint and adaptable = TRUE, the total sample size raised from 400
 #     to 600 at the cutoff of the 150th event (cutoff_fast() is not timed);
