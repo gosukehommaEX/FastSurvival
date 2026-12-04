@@ -62,7 +62,9 @@ combtest_fast(
 
   Positive weights of the stages, one per look, fixed in advance.
   Defaults to the weights from the information fractions of `bounds` or
-  from the column `look.value`.
+  from the column `look.value` (the planned numbers of events of
+  event-driven looks; for looks at calendar times, `weights` or the
+  column `info.frac` of `bounds` must be given).
 
 - selected:
 

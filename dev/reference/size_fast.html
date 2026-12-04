@@ -95,7 +95,10 @@ the power and an interval for the solution.</p>
 <dd><p>A named list of arguments of <code><a href="simdata_fast.html">simdata_fast</a></code> with
 at least <code>nsim</code>, <code>n</code>, <code>seed</code> and the accrual
 (<code>a.time</code> with <code>a.rate</code> or <code>a.prop</code>); <code>adaptable</code>
-is set to <code>TRUE</code>.</p></dd>
+is set to <code>TRUE</code>. With <code>e.fun</code>, whose survival times come from
+R's generator, <code>solve.for</code> must be <code>"events"</code> or
+<code>"followup"</code>: the candidate designs of <code>"n"</code> and
+<code>"a.duration"</code> would not share their random numbers.</p></dd>
 
 
 <dt id="arg-looks">looks<a class="anchor" aria-label="anchor" href="#arg-looks"></a></dt>

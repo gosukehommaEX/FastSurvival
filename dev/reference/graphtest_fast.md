@@ -91,7 +91,8 @@ graphtest_fast(
   increasing and ending at 1): `NULL`, a numeric vector for all
   hypotheses, or a list with one element per hypothesis. The default for
   a hypothesis is its column `look.value` divided by its value at the
-  last look (event-driven looks), or for the output of
+  last look (event-driven looks; for looks at calendar times it must be
+  given), or for the output of
   [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
   its attribute `info.frac`.
 

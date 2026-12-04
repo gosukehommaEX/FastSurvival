@@ -68,7 +68,8 @@ condpower_fast(
 - events:
 
   The events of the looks after `look`: `NULL` (default) for the
-  `look.value` of these looks in `data`, a numeric vector with one value
+  `look.value` of these looks in `data` (event-driven looks; for looks
+  at calendar times it must be given), a numeric vector with one value
   per later look, or a matrix with one row per simulated trial (in
   increasing order of `sim`) and one column per later look. Not used
   with `under = "mean"`.

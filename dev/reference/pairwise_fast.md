@@ -26,8 +26,8 @@ pairwise_fast(
   cutoff.looks = NULL,
   tte.col = "tte",
   event.col = "event",
-  cutoff.by = c("primary", "each"),
-  ...
+  ...,
+  cutoff.by = c("primary", "each")
 )
 ```
 
@@ -108,20 +108,21 @@ pairwise_fast(
   A single character string naming the column of `data` with the event
   indicator. Defaults to `"event"`.
 
-- cutoff.by:
-
-  With `event.looks`, how the cutoffs of the contrasts are determined:
-  `"primary"` (default) analyzes every contrast at the cutoffs of the
-  primary contrast, and `"each"` analyzes each contrast at the cutoffs
-  given by the events of its own two arms. `"each"` cannot be used with
-  `time.looks` or `cutoff.looks`.
-
 - ...:
 
   Further arguments passed to
   [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md),
   such as `side`, `conf.level`, `tau`, `rho`, and `gamma`. The argument
   `by.subgroup` is not supported.
+
+- cutoff.by:
+
+  With `event.looks`, how the cutoffs of the contrasts are determined:
+  `"primary"` (default) analyzes every contrast at the cutoffs of the
+  primary contrast, and `"each"` analyzes each contrast at the cutoffs
+  given by the events of its own two arms. `"each"` cannot be used with
+  `time.looks` or `cutoff.looks`. It follows `...` and is matched only
+  by its full name.
 
 ## Value
 

@@ -84,8 +84,8 @@ a Bonferroni-adjusted p-value across the contrasts.</p>
 <span>  cutoff.looks <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  tte.col <span class="op">=</span> <span class="st">"tte"</span>,</span>
 <span>  event.col <span class="op">=</span> <span class="st">"event"</span>,</span>
-<span>  cutoff.by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"primary"</span>, <span class="st">"each"</span><span class="op">)</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  cutoff.by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"primary"</span>, <span class="st">"each"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -163,18 +163,19 @@ with the observed time to event. Defaults to <code>"tte"</code>, as in
 <code>data</code> with the event indicator. Defaults to <code>"event"</code>.</p></dd>
 
 
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Further arguments passed to <code><a href="analysis_fast.html">analysis_fast</a></code>, such as
+<code>side</code>, <code>conf.level</code>, <code>tau</code>, <code>rho</code>, and <code>gamma</code>.
+The argument <code>by.subgroup</code> is not supported.</p></dd>
+
+
 <dt id="arg-cutoff-by">cutoff.by<a class="anchor" aria-label="anchor" href="#arg-cutoff-by"></a></dt>
 <dd><p>With <code>event.looks</code>, how the cutoffs of the contrasts
 are determined: <code>"primary"</code> (default) analyzes every contrast at the
 cutoffs of the primary contrast, and <code>"each"</code> analyzes each contrast
 at the cutoffs given by the events of its own two arms. <code>"each"</code>
-cannot be used with <code>time.looks</code> or <code>cutoff.looks</code>.</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Further arguments passed to <code><a href="analysis_fast.html">analysis_fast</a></code>, such as
-<code>side</code>, <code>conf.level</code>, <code>tau</code>, <code>rho</code>, and <code>gamma</code>.
-The argument <code>by.subgroup</code> is not supported.</p></dd>
+cannot be used with <code>time.looks</code> or <code>cutoff.looks</code>. It follows
+<code>...</code> and is matched only by its full name.</p></dd>
 
 </dl></div>
     <div class="section level2">

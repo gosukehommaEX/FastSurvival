@@ -33,7 +33,10 @@ size_fast(
   A named list of arguments of
   [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
   with at least `nsim`, `n`, `seed` and the accrual (`a.time` with
-  `a.rate` or `a.prop`); `adaptable` is set to `TRUE`.
+  `a.rate` or `a.prop`); `adaptable` is set to `TRUE`. With `e.fun`,
+  whose survival times come from R's generator, `solve.for` must be
+  `"events"` or `"followup"`: the candidate designs of `"n"` and
+  `"a.duration"` would not share their random numbers.
 
 - looks:
 

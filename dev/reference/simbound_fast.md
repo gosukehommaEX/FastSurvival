@@ -53,7 +53,9 @@ simbound_fast(
   Information fractions used for spending (strictly increasing and
   ending at 1). For a data frame with a `look.value` column
   (event-driven looks), the default is `look.value` divided by its value
-  at the last look; for a matrix it must be given.
+  at the last look; for a matrix, and for looks at calendar times
+  (`time.looks`, whose `look.value` is the calendar time), it must be
+  given.
 
 - col:
 

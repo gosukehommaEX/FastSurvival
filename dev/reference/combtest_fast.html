@@ -126,7 +126,10 @@ such as the result of <code><a href="gsbound_fast.html">gsbound_fast</a></code>,
 <dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
 <dd><p>Positive weights of the stages, one per look, fixed in
 advance. Defaults to the weights from the information fractions of
-<code>bounds</code> or from the column <code>look.value</code>.</p></dd>
+<code>bounds</code> or from the column <code>look.value</code> (the planned numbers
+of events of event-driven looks; for looks at calendar times,
+<code>weights</code> or the column <code>info.frac</code> of <code>bounds</code> must be
+given).</p></dd>
 
 
 <dt id="arg-selected">selected<a class="anchor" aria-label="anchor" href="#arg-selected"></a></dt>
