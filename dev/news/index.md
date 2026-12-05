@@ -220,6 +220,35 @@
   it has [`print()`](https://rdrr.io/r/base/print.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods. The
   diagrams are drawn with base graphics, without new dependencies.
+- Parameters of the simulation models.
+  [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+  gives the constant transition hazards of the illness-death model of
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+  from the medians of PFS and OS: the model of Fleischer,
+  Gaschler-Markefski and Bluhmki (2009), in which the hazard of death
+  does not change at progression (`ms_fleischer()` of
+  DesignComplexSurvival), or the Markov model with a given hazard of
+  death after progression or a given Pearson correlation of PFS and OS,
+  computed by a closed formula (the counterpart of
+  `solveThreeStateModel()` of TrialSimulator, which uses Monte Carlo
+  correlations).
+  [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+  gives piecewise exponential hazards from survival probabilities at
+  given times (`solvePiecewiseConstantExponentialDistribution()` of
+  TrialSimulator), for the survival, the dropout or a transition of the
+  illness-death model, and
+  [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
+  gives the median of a mixture of exponential distributions or the
+  median of one component for a given median of the mixture
+  (`solveMixtureExponentialDistribution()` of TrialSimulator, for two or
+  more components).
+  [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+  and
+  [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+  return arguments of
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+  for one or more groups and subgroup cells, with a
+  [`print()`](https://rdrr.io/r/base/print.html) method.
 
 ### Documentation
 

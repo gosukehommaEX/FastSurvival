@@ -74,6 +74,14 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md) | Final number of events, follow-up, sample size, or accrual duration for a target power (of one hypothesis, of each, of at least one, or of all), solved by simulation with common random numbers, with the Monte Carlo standard error of the power and an interval for the solution; the counterpart of `ms_size()` of DesignComplexSurvival. |
 | [`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md) | Calendar time at which the mean number of events of the simulated trials reaches a target, and the distribution of the times at which the trials reach it; the counterpart of `ms_event_time()` of DesignComplexSurvival. |
 
+### Model parameters
+
+| Function | Description |
+|----|----|
+| [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md) | Constant transition hazards of the illness-death model of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) from the medians of PFS and OS, for the model of Fleischer et al. (2009) or the Markov model with a given hazard of death after progression or a given Pearson correlation of PFS and OS; the counterparts of `ms_fleischer()` of DesignComplexSurvival and `solveThreeStateModel()` of TrialSimulator. |
+| [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md) | Piecewise exponential hazards from survival probabilities at given times, as arguments of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) for the survival, the dropout, or a transition of the illness-death model. |
+| [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md) | Median of a mixture of exponential distributions, or the median of one component for a given median of the mixture, for the subgroup cells of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md). |
+
 ### Multiple testing
 
 | Function | Description |
@@ -597,6 +605,29 @@ or the data of `simdata_fast(adaptable = TRUE)` and each stage of
 Its [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
 draws one diagram per group; nothing is simulated.
 
+**pfsos_fast**, **pwexp_fast**, and **mixexp_fast** give the parameters
+of the simulation models from quantities that are easier to specify.
+With constant transition hazards,
+[`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+finds the hazards of the illness-death model from the medians of PFS and
+OS, either with the hazard of death unchanged at progression (Fleischer,
+Gaschler-Markefski, and Bluhmki, 2009) or with a given hazard of death
+after progression or a given Pearson correlation of PFS and OS, which
+has a closed form (OS is PFS plus an exponential time after a
+progression), so that the same input always gives the same hazards.
+[`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+turns survival probabilities at given times into piecewise exponential
+hazards, and
+[`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
+relates the medians of subgroups to the median of the population.
+[`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+and
+[`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+return lists of arguments of
+[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
+for one or more groups and subgroup cells, to be combined with the other
+arguments by [`c()`](https://rdrr.io/r/base/c.html).
+
 ## Using the functions together
 
 A typical simulation workflow combines the simulation and analysis
@@ -894,6 +925,18 @@ operating characteristics.
 - [`plot(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.simsummary_fast.md)
   : Plot Method for Sequential Analysis Summaries
 
+## Model parameters
+
+Parameters of the simulation models from medians, correlations, and
+survival probabilities.
+
+- [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+  : Illness-Death Model from the Medians of PFS and OS
+- [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+  : Piecewise Exponential Hazards from Survival Probabilities
+- [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
+  : Medians of a Mixture of Exponential Distributions
+
 ## Group sequential bounds
 
 Spending functions, efficacy and futility bounds, and stopping
@@ -1002,6 +1045,8 @@ Display methods for the returned S3 objects.
   : Print Method for rmw_fast Objects
 - [`print(`*`<scenario_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.scenario_fast.md)
   : Print Method for Scenario Sets
+- [`print(`*`<simargs_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.simargs_fast.md)
+  : Print Arguments of simdata_fast()
 - [`print(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.simsummary_fast.md)
   : Print Method for Sequential Analysis Summaries
 - [`print(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.size_fast.md)

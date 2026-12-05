@@ -154,6 +154,21 @@ Simulation and sequential analysis:
   [`print()`](https://rdrr.io/r/base/print.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
 
+Model parameters:
+
+- [`pfsos_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md):
+
+  Transition hazards of the illness-death model from the medians of PFS
+  and OS.
+
+- [`pwexp_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md):
+
+  Piecewise exponential hazards from survival probabilities.
+
+- [`mixexp_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md):
+
+  Medians of a mixture of exponential distributions.
+
 Group sequential bounds:
 
 - [`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md):

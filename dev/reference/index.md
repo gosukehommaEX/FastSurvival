@@ -61,6 +61,18 @@ operating characteristics.
 - [`plot(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.simsummary_fast.md)
   : Plot Method for Sequential Analysis Summaries
 
+## Model parameters
+
+Parameters of the simulation models from medians, correlations, and
+survival probabilities.
+
+- [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+  : Illness-Death Model from the Medians of PFS and OS
+- [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+  : Piecewise Exponential Hazards from Survival Probabilities
+- [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
+  : Medians of a Mixture of Exponential Distributions
+
 ## Group sequential bounds
 
 Spending functions, efficacy and futility bounds, and stopping
@@ -169,6 +181,8 @@ Display methods for the returned S3 objects.
   : Print Method for rmw_fast Objects
 - [`print(`*`<scenario_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.scenario_fast.md)
   : Print Method for Scenario Sets
+- [`print(`*`<simargs_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.simargs_fast.md)
+  : Print Arguments of simdata_fast()
 - [`print(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.simsummary_fast.md)
   : Print Method for Sequential Analysis Summaries
 - [`print(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/print.size_fast.md)
