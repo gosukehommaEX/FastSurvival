@@ -153,6 +153,23 @@
   the data of `simdata_fast(adaptable = TRUE)` and each stage of
   `adapt_fast()`; it has `print()` and `plot()` methods. The diagrams are
   drawn with base graphics, without new dependencies.
+* Parameters of the simulation models. `pfsos_fast()` gives the constant
+  transition hazards of the illness-death model of `simdata_fast()` from the
+  medians of PFS and OS: the model of Fleischer, Gaschler-Markefski and
+  Bluhmki (2009), in which the hazard of death does not change at
+  progression (`ms_fleischer()` of DesignComplexSurvival), or the Markov
+  model with a given hazard of death after progression or a given Pearson
+  correlation of PFS and OS, computed by a closed formula (the counterpart
+  of `solveThreeStateModel()` of TrialSimulator, which uses Monte Carlo
+  correlations). `pwexp_fast()` gives piecewise exponential hazards from
+  survival probabilities at given times (`solvePiecewiseConstantExponentialDistribution()`
+  of TrialSimulator), for the survival, the dropout or a transition of the
+  illness-death model, and `mixexp_fast()` gives the median of a mixture of
+  exponential distributions or the median of one component for a given
+  median of the mixture (`solveMixtureExponentialDistribution()` of
+  TrialSimulator, for two or more components). `pfsos_fast()` and
+  `pwexp_fast()` return arguments of `simdata_fast()` for one or more groups
+  and subgroup cells, with a `print()` method.
 
 ## Documentation
 

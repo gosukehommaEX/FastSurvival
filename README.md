@@ -80,6 +80,14 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | `size_fast()` | Final number of events, follow-up, sample size, or accrual duration for a target power (of one hypothesis, of each, of at least one, or of all), solved by simulation with common random numbers, with the Monte Carlo standard error of the power and an interval for the solution; the counterpart of `ms_size()` of DesignComplexSurvival. |
 | `eventtime_fast()` | Calendar time at which the mean number of events of the simulated trials reaches a target, and the distribution of the times at which the trials reach it; the counterpart of `ms_event_time()` of DesignComplexSurvival. |
 
+### Model parameters
+
+| Function | Description |
+|----------|-------------|
+| `pfsos_fast()` | Constant transition hazards of the illness-death model of `simdata_fast()` from the medians of PFS and OS, for the model of Fleischer et al. (2009) or the Markov model with a given hazard of death after progression or a given Pearson correlation of PFS and OS; the counterparts of `ms_fleischer()` of DesignComplexSurvival and `solveThreeStateModel()` of TrialSimulator. |
+| `pwexp_fast()` | Piecewise exponential hazards from survival probabilities at given times, as arguments of `simdata_fast()` for the survival, the dropout, or a transition of the illness-death model. |
+| `mixexp_fast()` | Median of a mixture of exponential distributions, or the median of one component for a given median of the mixture, for the subgroup cells of `simdata_fast()`. |
+
 ### Multiple testing
 
 | Function | Description |
@@ -532,6 +540,21 @@ from the arguments of `simdata_fast()`, a scenario of `gen_scenario_fast()`,
 or the data of `simdata_fast(adaptable = TRUE)` and each stage of
 `adapt_fast()`. Its `plot()` method draws one diagram per group; nothing is
 simulated.
+
+**pfsos_fast**, **pwexp_fast**, and **mixexp_fast** give the parameters of
+the simulation models from quantities that are easier to specify. With
+constant transition hazards, `pfsos_fast()` finds the hazards of the
+illness-death model from the medians of PFS and OS, either with the hazard
+of death unchanged at progression (Fleischer, Gaschler-Markefski, and
+Bluhmki, 2009) or with a given hazard of death after progression or a given
+Pearson correlation of PFS and OS, which has a closed form (OS is PFS plus
+an exponential time after a progression), so that the same input always
+gives the same hazards. `pwexp_fast()` turns survival probabilities at given
+times into piecewise exponential hazards, and `mixexp_fast()` relates the
+medians of subgroups to the median of the population. `pfsos_fast()` and
+`pwexp_fast()` return lists of arguments of `simdata_fast()`, for one or
+more groups and subgroup cells, to be combined with the other arguments by
+`c()`.
 
 ## Using the functions together
 

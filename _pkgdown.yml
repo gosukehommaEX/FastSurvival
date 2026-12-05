@@ -48,6 +48,15 @@ reference:
   - simsummary_fast
   - plot.simsummary_fast
 
+- title: Model parameters
+  desc: >
+    Parameters of the simulation models from medians, correlations,
+    and survival probabilities.
+  contents:
+  - pfsos_fast
+  - pwexp_fast
+  - mixexp_fast
+
 - title: Group sequential bounds
   desc: >
     Spending functions, efficacy and futility bounds, and stopping

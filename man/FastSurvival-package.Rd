@@ -104,6 +104,16 @@ Simulation and sequential analysis:
     boundaries, with \code{print()} and \code{plot()} methods.}
 }
 
+Model parameters:
+\describe{
+  \item{\code{\link{pfsos_fast}}}{Transition hazards of the illness-death
+    model from the medians of PFS and OS.}
+  \item{\code{\link{pwexp_fast}}}{Piecewise exponential hazards from
+    survival probabilities.}
+  \item{\code{\link{mixexp_fast}}}{Medians of a mixture of exponential
+    distributions.}
+}
+
 Group sequential bounds:
 \describe{
   \item{\code{\link{gsspend_fast}}}{Error spending functions.}
