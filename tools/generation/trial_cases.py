@@ -9,7 +9,9 @@ no subgroups or two to four cells (drawn from the prevalence or fixed
 counts, the prevalence differing between the groups in some), one to three
 accrual intervals, the single endpoint (piecewise exponential, Weibull,
 lognormal, log-logistic) or the illness-death model with the switching
-rules, with or without dropout, the censoring of the first endpoint only,
+rules, with or without dropout (piecewise exponential, or in about 60
+percent of the cells Weibull, lognormal or log-logistic, d.dist), the
+censoring of the first endpoint only,
 switching from a calendar time, negative seeds and positive streams; and, in
 about half of them, one or two stages that change the trials after an interim
 analysis (cutoffs per trial, some missing or not after the previous one,
@@ -91,6 +93,15 @@ def random_spec(rng):
     return sp
 
 
+def random_dropout(rng, cs):
+    # The distribution of the dropout (d.dist, added in 2.1.0): 0 the
+    # piecewise exponential cs["d"], 1 Weibull, 2 lognormal, 3 log-logistic
+    cs["d_dist"] = rng.choice([0, 0, 1, 2, 3])
+    cs["d_shape"] = rng.uniform(0.5, 2.5)
+    cs["d_scale"] = rng.uniform(10.0, 80.0)
+    return cs
+
+
 def random_cells(rng, G, n_cell, model, pre_ok):
     cells = []
     any_pre = False
@@ -99,9 +110,10 @@ def random_cells(rng, G, n_cell, model, pre_ok):
         for c in range(n_cell):
             if model == 0:
                 dist = rng.choice([0, 0, 1, 2, 3])
-                row.append({"e": rand_pw(rng), "dist": dist,
-                            "shape": rng.uniform(0.5, 2.5),
-                            "scale": rng.uniform(5.0, 30.0), "d": rand_pw(rng)})
+                row.append(random_dropout(rng, {"e": rand_pw(rng), "dist": dist,
+                                                "shape": rng.uniform(0.5, 2.5),
+                                                "scale": rng.uniform(5.0, 30.0),
+                                                "d": rand_pw(rng)}))
             else:
                 cs = {p: rand_pw(rng) for p in PIECES}
                 cs["pre"] = pre_ok and rng.random() < 0.2
@@ -115,7 +127,7 @@ def random_cells(rng, G, n_cell, model, pre_ok):
                 cs["d"] = rand_pw(rng)
                 cs["has_d1"] = rng.random() < 0.5
                 cs["d1"] = rand_pw(rng)
-                row.append(cs)
+                row.append(random_dropout(rng, cs))
         cells.append(row)
     return cells, any_pre
 
@@ -226,27 +238,35 @@ def num(x):
     return "nan" if x is None else repr(float(x))
 
 
+def dropout_tokens(cs):
+    return [str(cs["d_dist"]), repr(cs["d_shape"]), repr(cs["d_scale"])]
+
+
 def cells_text(model, cells):
     L = []
     for row in cells:
         for cs in row:
             if model == 0:
                 t = pw_tokens(cs["e"]) + [str(cs["dist"]), repr(cs["shape"]),
-                                          repr(cs["scale"])] + pw_tokens(cs["d"])
+                                          repr(cs["scale"])] + pw_tokens(cs["d"]) + \
+                    dropout_tokens(cs)
             else:
                 t = [str(int(cs["pre"])), str(int(cs["post"])), str(int(cs["forward"])),
                      str(int(cs["same"])), str(int(cs["censor"])), repr(cs["aft"]),
                      repr(cs["sw"])]
                 for p in PIECES:
                     t += pw_tokens(cs[p])
-                t += pw_tokens(cs["d"]) + [str(int(cs["has_d1"]))] + pw_tokens(cs["d1"])
+                t += pw_tokens(cs["d"]) + dropout_tokens(cs) + [str(int(cs["has_d1"]))] + \
+                    pw_tokens(cs["d1"])
             L.append(" ".join(t))
     return L
 
 
 def spec_text(sp):
     G = len(sp["n_grp"])
-    L = ["%d %d %d" % (sp["seed"] & M64, sp["stream"], sp["nsim"]),
+    # The fourth number of the first line (1) tells harness_trial.cpp that the
+    # cells have the distribution of the dropout after its piecewise hazard
+    L = ["%d %d %d 1" % (sp["seed"] & M64, sp["stream"], sp["nsim"]),
          " ".join([str(G)] + [str(x) for x in sp["n_grp"]]),
          " ".join([str(len(sp["a_time"]) - 1)] + [repr(x) for x in sp["a_time"]] +
                   [repr(x) for x in sp["acc_cum"]]),
@@ -295,7 +315,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     rng = random.Random(seed)
     n_rows = 0
-    n_stage = n_err = n_noop = 0
+    n_stage = n_err = n_noop = n_dd = 0
     for i in range(nspec):
         sp = random_spec(rng)
         open(os.path.join(out_dir, "spec%03d.txt" % i), "w").write(spec_text(sp))
@@ -304,14 +324,18 @@ def main():
         n_rows += sum(1 for x in lines if not x.startswith("error"))
         n_err += sum(1 for x in lines if x.startswith("error"))
         n_stage += 1 if sp.get("stages") else 0
+        all_cells = [cs for st in [sp] + sp.get("stages", [])
+                     for row in st.get("cells_spec", st.get("cells")) for cs in row]
+        n_dd += 1 if sp["has_dropout"] and any(cs["d_dist"] > 0 for cs in all_cells) else 0
         with open(os.path.join(out_dir, "ref%03d.txt" % i), "w") as f:
             f.write("".join(x + "\n" for x in lines))
         if not sp.get("stages"):
             sp2 = dict(sp, stages=[noop_stage(rng, sp)])
             open(os.path.join(out_dir, "noop%03d.txt" % i), "w").write(spec_text(sp2))
             n_noop += 1
-    print("specifications %d (with stages %d, no-op copies %d), rows %d, "
-          "trials with an error %d" % (nspec, n_stage, n_noop, n_rows, n_err))
+    print("specifications %d (with stages %d, no-op copies %d, with a dropout "
+          "distribution %d), rows %d, trials with an error %d" %
+          (nspec, n_stage, n_noop, n_dd, n_rows, n_err))
 
 
 if __name__ == "__main__":

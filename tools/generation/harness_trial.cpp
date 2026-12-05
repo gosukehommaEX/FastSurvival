@@ -6,7 +6,14 @@
 // writes the rows of all its simulated trials (the simulated trial, then the
 // columns of COLS_SINGLE or COLS_ID of trial_cases.py) with 17 significant
 // digits, or the line "error <trial> <stage> <code>" for a trial to which a
-// stage cannot be applied. The lognormal
+// stage cannot be applied. The first line of a specification has a fourth
+// number, 1, when every cell gives the distribution of the dropout (d_dist,
+// d_shape, d_scale; d.dist, added in 2.1.0) after its piecewise hazard; a
+// specification without it (written before 2.1.0 added d.dist) has the
+// piecewise exponential dropout (d_dist 0, d_shape 1, d_scale 1). Compiled
+// with -DFS_NO_DROPOUT_DIST and the header of 2.1.0 before d.dist (see
+// dropout_old_header_check.sh), it reads these numbers and stops with exit
+// status 3 when a cell has d_dist > 0. The lognormal
 // quantile fs_qnorm_upper_log() is computed here by bisection on the log of
 // the upper tail of the standard normal distribution (R::qnorm in the
 // package).
@@ -35,8 +42,29 @@ static double fs_qnorm_upper_log(double lp) {
 #include "../../src/trial_algo.h"
 
 static FILE* f;
+static bool has_dd = false;  // the cells give the distribution of the dropout
 static double rd() { double x; if (fscanf(f, "%lf", &x) != 1) exit(2); return x; }
 static int ri() { int x; if (fscanf(f, "%d", &x) != 1) exit(2); return x; }
+
+// The distribution of the dropout of a cell (d_dist, d_shape, d_scale).
+template <class Cell>
+static void read_dropout_dist(Cell& cs) {
+  int dd = 0;
+  double sh = 1.0, sc = 1.0;
+  if (has_dd) {
+    dd = ri();
+    sh = rd();
+    sc = rd();
+  }
+#ifdef FS_NO_DROPOUT_DIST
+  (void) cs; (void) sh; (void) sc;
+  if (dd != 0) exit(3);
+#else
+  cs.d_dist = dd;
+  cs.d_shape = sh;
+  cs.d_scale = sc;
+#endif
+}
 
 static void read_pw(std::vector<double>& haz, std::vector<double>& fin,
                     std::vector<double>& cum) {
@@ -62,6 +90,7 @@ static void read_single(TrialSingleCell& cs) {
   cs.shape = rd();
   cs.scale = rd();
   read_pw(cs.d_haz, cs.d_fin, cs.d_cum);
+  read_dropout_dist(cs);
 }
 
 static void read_id(IdCellSpec& cs) {
@@ -76,6 +105,7 @@ static void read_id(IdCellSpec& cs) {
   read_pw(cs.h02s_haz, cs.h02s_fin, cs.h02s_cum);
   read_pw(cs.h1s_haz, cs.h1s_fin, cs.h1s_cum);
   read_pw(cs.d_haz, cs.d_fin, cs.d_cum);
+  read_dropout_dist(cs);
   cs.has_d1 = ri() != 0;
   read_pw(cs.d1_haz, cs.d1_fin, cs.d1_cum);
 }
@@ -84,8 +114,12 @@ int main(int argc, char** argv) {
   if (argc < 2) return 1;
   f = fopen(argv[1], "r");
   unsigned long long seed;
-  int stream, nsim;
-  if (fscanf(f, "%llu %d %d", &seed, &stream, &nsim) != 3) return 2;
+  int stream, nsim, fmt = 0;
+  char line[256];
+  if (!fgets(line, sizeof line, f)) return 2;
+  const int n_first = sscanf(line, "%llu %d %d %d", &seed, &stream, &nsim, &fmt);
+  if (n_first < 3) return 2;
+  has_dd = n_first == 4 && fmt == 1;
   TrialSpec sp;
   sp.n_groups = ri();
   sp.n_total = 0;

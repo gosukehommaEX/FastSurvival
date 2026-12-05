@@ -89,7 +89,7 @@ def pw_case(t, p):
     logs = np.concatenate((np.zeros(1), np.log(s)))
     h = -np.diff(logs) / (t - start)
     cum = np.cumsum(h * (t - start))
-    check(f"piecewise {list(t)} {list(p)}: proportions",
+    check(f"piecewise {t.tolist()} {list(p)}: proportions",
           np.max(np.abs(1.0 - np.exp(-cum) - np.array(p))) < 1e-14, str(h))
     return h
 
@@ -250,7 +250,9 @@ t += (f'  expect_true(any(grepl("d.shape = list({p4(w1["shape"])}, {p4(w3["shape
 t += "})\n"
 
 for name, ok, detail in checks:
-    print(("PASS " if ok else "FAIL ") + name + ("  [" + detail + "]" if detail else ""))
+    # The details in parentheses: a numpy array in brackets would give two opening
+    # and two closing brackets, which check_pkg.py reads as a placeholder
+    print(("PASS " if ok else "FAIL ") + name + ("  (" + detail + ")" if detail else ""))
 n_fail = sum(1 for c in checks if not c[1])
 print(f"{len(checks)} checks, {n_fail} FAIL")
 if n_fail > 0:

@@ -2,8 +2,10 @@
 simulated trial (src/trial_rng.h, src/trial_algo.h; simdata_fast() with
 adaptable = TRUE, and adapt_fast()), written from the rules in the comments of
 those headers and in ?simdata_fast: the generator, the entry times, the
-permuted and the simple allocation, the subgroup cells, the event times, and
-the stages that change a trial after an interim analysis.
+permuted and the simple allocation, the subgroup cells, the event times and
+the dropout times (the piecewise exponential or, added in 2.1.0, the
+distribution of d.dist), and the stages that change a trial after an interim
+analysis.
 
 A specification is a dict (see random_spec() in trial_cases.py). trial() gives
 the rows of one simulated trial in the output order (groups, then the order
@@ -342,7 +344,14 @@ def trial(sp, sim):
             c = cell[k]
             row = {"group": g, "cell": c, "acc": acc[k], "stage": stage[k]}
             cs = spec_of[k][g][c]
-            dr = invcum(rexp(u[k][7]), *cs["d"]) if sp["has_dropout"] else math.inf
+            # Dropout from draw 7: the piecewise exponential, or the
+            # distribution d_dist (d.dist) with survival function exp(-e)
+            if not sp["has_dropout"]:
+                dr = math.inf
+            elif cs.get("d_dist", 0) == 0:
+                dr = invcum(rexp(u[k][7]), *cs["d"])
+            else:
+                dr = dist_time(rexp(u[k][7]), cs["d_dist"], cs["d_shape"], cs["d_scale"])
             a_stop = stop_at[k] - acc[k]
             if sp["model"] == 0:
                 e = rexp(u[k][3])

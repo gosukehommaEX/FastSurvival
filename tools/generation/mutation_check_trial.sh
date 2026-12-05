@@ -1,5 +1,5 @@
 #!/bin/sh
-# Self-check of harness_trial.cpp: thirteen changed copies of src/trial_algo.h
+# Self-check of harness_trial.cpp: fifteen changed copies of src/trial_algo.h
 # and src/trial_rng.h must each give mismatches with the reference rows of the
 # specifications made by
 #   python3 -B trial_cases.py 1 300 tc
@@ -12,12 +12,18 @@
 # remainders taken in the wrong order, (9) the follow-up stopped in every
 # group, (10) the keys of the allocation after the cutoff taken from u_k2,
 # (11) the fixed counts over the allowed cells not normalized, (12) the
-# accrual never started again at the cutoff, and (13) the fixed counts of
-# the cells applied also to a group without patients after the cutoff.
+# accrual never started again at the cutoff, (13) the fixed counts of
+# the cells applied also to a group without patients after the cutoff, and
+# for the distribution of the dropout (d.dist, added in 2.1.0) (14) the
+# dropout time taken from draw 6 instead of draw 7 when d_dist > 0 and
+# (15) its shape and scale exchanged. A copy that does not compile stops the
+# script, so that it cannot pass as giving mismatches.
 set -u
 mkdir -p mut
-for k in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
-  cp ../../src/trial_algo.h ../../src/trial_rng.h ../../src/idsubject_algo.h mut/
+for k in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+  cp ../../src/trial_algo.h ../../src/trial_rng.h ../../src/idsubject_algo.h \
+     ../../src/disttime_algo.h mut/
+  rm -f mut/harness_mut
   A=../../src/trial_algo.h
   case $k in
     1) sed 's/for (int k = 0; k < N; ++k) key\[k\] = U(k, 1);/for (int k = 0; k < N; ++k) key[k] = U(k, 2);/' $A > mut/trial_algo.h ;;
@@ -33,12 +39,16 @@ for k in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
     11) sed 's/if (!all_ok) for (std::size_t j = 0; j < q.size(); ++j) q\[j\] \/= qt;/(void) qt;/' $A > mut/trial_algo.h ;;
     12) sed 's/const bool restart = c >= t_n;/const bool restart = false;/' $A > mut/trial_algo.h ;;
     13) sed 's/            if (mem.empty()) continue;/            (void) 0;/' $A > mut/trial_algo.h ;;
+    14) sed 's/fs_dropout_time(fs_exp_of(U(k, 7)), cs.d_dist,/fs_dropout_time(fs_exp_of(U(k, cs.d_dist > 0 ? 6 : 7)), cs.d_dist,/' $A > mut/trial_algo.h ;;
+    15) sed 's/fs_dist_time(e, d_dist, d_shape, d_scale);/fs_dist_time(e, d_dist, d_scale, d_shape);/' $A > mut/trial_algo.h ;;
   esac
   if cmp -s mut/trial_algo.h ../../src/trial_algo.h && cmp -s mut/trial_rng.h ../../src/trial_rng.h; then
     echo "mutant $k: not applied"; continue
   fi
   sed 's#"../../src/trial_algo.h"#"trial_algo.h"#' harness_trial.cpp > mut/harness_mut.cpp
-  g++ -O2 -std=c++11 -o mut/harness_mut mut/harness_mut.cpp 2> /dev/null
+  if ! g++ -O2 -std=c++11 -o mut/harness_mut mut/harness_mut.cpp 2> mut/compile.txt; then
+    echo "mutant $k: does not compile"; cat mut/compile.txt; rm -rf mut; exit 1
+  fi
   mkdir -p mut/out
   for s in tc/spec*.txt; do
     i=$(basename $s .txt | sed 's/spec//')
