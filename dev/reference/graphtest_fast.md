@@ -104,8 +104,12 @@ graphtest_fast(
 - futility:
 
   `NULL`, or a list with the elements `hypothesis` (a name of `graph`)
-  and `bound` (futility bounds at its interim looks on the scale on
-  which a large value favors the treatment; `NA` for none at a look).
+  and `bound` (futility bounds at its interim looks; `NA` for none at a
+  look), and optionally `scale` (`"z"`, the default, for bounds on the
+  scale on which a large value favors the treatment, or `"hr"` for
+  hazard ratios; see Details) and `alloc` (allocation ratio of the
+  control and the treatment group for `scale = "hr"`; default
+  `c(1, 1)`).
 
 ## Value
 
@@ -191,7 +195,14 @@ The futility rule (`futility`) stops the trial at an interim look of the
 given hypothesis at which it has not been rejected and its statistic is
 below the futility bound, after the tests of that analysis; the
 rejections made before stay. The futility bounds are non-binding for the
-efficacy bounds, as in DesignComplexSurvival.
+efficacy bounds, as in DesignComplexSurvival. Futility bounds given as
+hazard ratios (`scale = "hr"`) are converted in each trial at each look
+with the observed number of events `d` of the hypothesis there (its
+column `n.event`), `z = -log(hr) sqrt(p0 p1 d)`, where `p0` and `p1` are
+the allocation proportions of `alloc`, since the rule is applied to the
+data of the trial; at a look driven by the events of the hypothesis this
+is the conversion of `ms_test(fut_scale = "hr")` of
+DesignComplexSurvival with the planned number of events.
 
 The arguments `sf.eff`, `param.eff` and `info.frac` are `sf_eff` and
 `param_eff` of `ms_test()` and `info_frac` of `gs_bounds()` of

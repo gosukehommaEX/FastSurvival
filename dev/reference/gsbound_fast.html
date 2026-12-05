@@ -90,7 +90,10 @@ analytically by <code><a href="gsprob_fast.html">gsprob_fast</a></code>.</p>
 <span>  binding <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  mean <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  corr <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  sigma.alt <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  sigma.alt <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  fut.scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"z"</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
+<span>  events <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  alloc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -118,8 +121,9 @@ one-sided p-value of the interim bounds in <code>param.eff</code>.</p></dd>
 
 
 <dt id="arg-fut-bound">fut.bound<a class="anchor" aria-label="anchor" href="#arg-fut-bound"></a></dt>
-<dd><p>Fixed futility bounds on the Z scale at looks 1 to K - 1
-(for <code>futility = "fixed"</code>).</p></dd>
+<dd><p>Fixed futility bounds at looks 1 to K - 1 (for
+<code>futility = "fixed"</code>), on the Z scale or, with
+<code>fut.scale = "hr"</code>, as hazard ratios.</p></dd>
 
 
 <dt id="arg-sf-fut-param-fut">sf.fut, param.fut<a class="anchor" aria-label="anchor" href="#arg-sf-fut-param-fut"></a></dt>
@@ -149,6 +153,22 @@ hypothesis. Defaults to <code>sqrt(t_j / t_k)</code> for j &lt;= k with
 <dd><p>Covariance matrix of the statistics under the
 alternative. Defaults to <code>corr</code>.</p></dd>
 
+
+<dt id="arg-fut-scale">fut.scale<a class="anchor" aria-label="anchor" href="#arg-fut-scale"></a></dt>
+<dd><p>Scale of <code>fut.bound</code>: <code>"z"</code> (default) or
+<code>"hr"</code> (hazard ratios, for <code>futility = "fixed"</code>; requires
+<code>events</code>).</p></dd>
+
+
+<dt id="arg-events">events<a class="anchor" aria-label="anchor" href="#arg-events"></a></dt>
+<dd><p>Optional numbers of events at the looks, used to convert
+hazard ratios and to add the bounds as hazard ratios to the result.</p></dd>
+
+
+<dt id="arg-alloc">alloc<a class="anchor" aria-label="anchor" href="#arg-alloc"></a></dt>
+<dd><p>Allocation ratio (control, treatment) for the hazard ratio
+scale.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -157,7 +177,10 @@ alternative. Defaults to <code>corr</code>.</p></dd>
   <code>alpha.spent</code> and <code>beta.spent</code>, the efficacy bound
   <code>upper</code>, the futility bound <code>lower</code> (<code>-Inf</code> when there is
   none) and the one-sided nominal p-value of the efficacy bound
-  <code>nominal.p</code>. The attribute <code>method</code> is <code>"normal"</code>.</p>
+  <code>nominal.p</code>. With <code>events</code>, the columns <code>events</code>,
+  <code>hr.upper</code> and <code>hr.lower</code> (the bounds as hazard ratios;
+  <code>NA</code> where there is no futility bound) follow. The attribute
+  <code>method</code> is <code>"normal"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -188,6 +211,16 @@ bounds are then obtained as with <code>sf.eff = "user"</code> and these
 proportions. In a graphical multiple testing procedure the same
 proportions are used at every level, as in the graphMTP application of Le,
 Yi and He (2026).</p>
+<p>Fixed futility bounds can be given as hazard ratios
+(<code>fut.scale = "hr"</code>). A hazard ratio <code>hr</code> at a look with
+<code>d</code> events (<code>events</code>) is converted to <code>z = -log(hr)
+sqrt(p0 p1 d)</code>, where <code>p0</code> and <code>p1</code> are the allocation
+proportions of the control and the treatment group (<code>alloc</code>; the
+Schoenfeld approximation, as <code>ms_test(fut_scale = "hr")</code> of
+DesignComplexSurvival with the expected numbers of events). With
+<code>events</code>, the result also gives the bounds as hazard ratios,
+<code>exp(-z / sqrt(p0 p1 d))</code>, so that the efficacy bound is the largest
+hazard ratio that crosses it.</p>
 <p>The statistics are on the scale on which a large value favors the
 treatment, as in gsDesign and rpact. The log-rank statistic
 <code>logrank.z</code> of <code><a href="analysis_fast.html">analysis_fast</a></code> is negative when the
@@ -251,6 +284,20 @@ multiple testing and interim monitoring. arXiv:2611.27052.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     1      0.50    0.001000         NA 3.090  -Inf   0.00100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     2      0.75    0.001714         NA 3.090  -Inf   0.00100</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     3      1.00    0.025000         NA 1.965 1.965   0.02468</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Futility bounds as hazard ratios (1 and 0.9) at 100 and 150 of 200</span></span></span>
+<span class="r-in"><span><span class="co"># events, allocation 1:1</span></span></span>
+<span class="r-in"><span><span class="fu">gsbound_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">1</span><span class="op">)</span>, futility <span class="op">=</span> <span class="st">"fixed"</span>, fut.bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0.9</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>             fut.scale <span class="op">=</span> <span class="st">"hr"</span>, events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">150</span>, <span class="fl">200</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Group sequential bounds with 3 looks, by the normal approximation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  look info.frac alpha.spent beta.spent upper  lower nominal.p events hr.upper</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1      0.50    0.001525         NA 2.963 0.0000  0.001525    100   0.5529</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2      0.75    0.009649         NA 2.359 0.6452  0.009162    150   0.6803</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     3      1.00    0.025000         NA 2.014 2.0141  0.022000    200   0.7521</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  hr.lower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    1.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    0.9000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    0.7521</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

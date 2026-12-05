@@ -26,7 +26,10 @@ gsbound_fast(
   binding = FALSE,
   mean = NULL,
   corr = NULL,
-  sigma.alt = NULL
+  sigma.alt = NULL,
+  fut.scale = c("z", "hr"),
+  events = NULL,
+  alloc = c(1, 1)
 )
 ```
 
@@ -54,8 +57,8 @@ gsbound_fast(
 
 - fut.bound:
 
-  Fixed futility bounds on the Z scale at looks 1 to K - 1 (for
-  `futility = "fixed"`).
+  Fixed futility bounds at looks 1 to K - 1 (for `futility = "fixed"`),
+  on the Z scale or, with `fut.scale = "hr"`, as hazard ratios.
 
 - sf.fut, param.fut:
 
@@ -84,13 +87,29 @@ gsbound_fast(
   Covariance matrix of the statistics under the alternative. Defaults to
   `corr`.
 
+- fut.scale:
+
+  Scale of `fut.bound`: `"z"` (default) or `"hr"` (hazard ratios, for
+  `futility = "fixed"`; requires `events`).
+
+- events:
+
+  Optional numbers of events at the looks, used to convert hazard ratios
+  and to add the bounds as hazard ratios to the result.
+
+- alloc:
+
+  Allocation ratio (control, treatment) for the hazard ratio scale.
+
 ## Value
 
 An object of class `c("gsbound_fast", "data.frame")` with one row per
 look: `look`, `info.frac`, cumulative `alpha.spent` and `beta.spent`,
 the efficacy bound `upper`, the futility bound `lower` (`-Inf` when
 there is none) and the one-sided nominal p-value of the efficacy bound
-`nominal.p`. The attribute `method` is `"normal"`.
+`nominal.p`. With `events`, the columns `events`, `hr.upper` and
+`hr.lower` (the bounds as hazard ratios; `NA` where there is no futility
+bound) follow. The attribute `method` is `"normal"`.
 
 ## Details
 
@@ -122,6 +141,16 @@ bounds (without futility bounds) are computed first, and the bounds are
 then obtained as with `sf.eff = "user"` and these proportions. In a
 graphical multiple testing procedure the same proportions are used at
 every level, as in the graphMTP application of Le, Yi and He (2026).
+
+Fixed futility bounds can be given as hazard ratios
+(`fut.scale = "hr"`). A hazard ratio `hr` at a look with `d` events
+(`events`) is converted to `z = -log(hr) sqrt(p0 p1 d)`, where `p0` and
+`p1` are the allocation proportions of the control and the treatment
+group (`alloc`; the Schoenfeld approximation, as
+`ms_test(fut_scale = "hr")` of DesignComplexSurvival with the expected
+numbers of events). With `events`, the result also gives the bounds as
+hazard ratios, `exp(-z / sqrt(p0 p1 d))`, so that the efficacy bound is
+the largest hazard ratio that crosses it.
 
 The statistics are on the scale on which a large value favors the
 treatment, as in gsDesign and rpact. The log-rank statistic `logrank.z`
@@ -194,4 +223,18 @@ gsbound_fast(c(0.5, 0.75, 1), sf.eff = "HP", param.eff = 0.001)
 #>     1      0.50    0.001000         NA 3.090  -Inf   0.00100
 #>     2      0.75    0.001714         NA 3.090  -Inf   0.00100
 #>     3      1.00    0.025000         NA 1.965 1.965   0.02468
+
+# Futility bounds as hazard ratios (1 and 0.9) at 100 and 150 of 200
+# events, allocation 1:1
+gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
+             fut.scale = "hr", events = c(100, 150, 200))
+#> Group sequential bounds with 3 looks, by the normal approximation
+#>  look info.frac alpha.spent beta.spent upper  lower nominal.p events hr.upper
+#>     1      0.50    0.001525         NA 2.963 0.0000  0.001525    100   0.5529
+#>     2      0.75    0.009649         NA 2.359 0.6452  0.009162    150   0.6803
+#>     3      1.00    0.025000         NA 2.014 2.0141  0.022000    200   0.7521
+#>  hr.lower
+#>    1.0000
+#>    0.9000
+#>    0.7521
 ```

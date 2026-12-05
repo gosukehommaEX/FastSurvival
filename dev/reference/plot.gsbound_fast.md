@@ -28,7 +28,8 @@ plot(x, scale = c("z", "p", "hr"), events = NULL, alloc = c(1, 1), ...)
 - events:
 
   Optional numbers of events at the looks, used for the horizontal axis
-  instead of the information fractions, and required for `scale = "hr"`.
+  instead of the information fractions, and required for `scale = "hr"`
+  unless `x` has the column `events`.
 
 - alloc:
 
@@ -53,7 +54,14 @@ events is shown as `exp(-z / sqrt(p0 p1 d))`, where `p0` and `p1` are
 the allocation proportions of the control and the treatment group (the
 Schoenfeld approximation, as in `ms_test(fut_scale = "hr")` of
 DesignComplexSurvival), so that the efficacy bound is the largest hazard
-ratio that crosses it.
+ratio that crosses it. When `x` has the columns `events`, `hr.upper` and
+`hr.lower`
+([`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+with `events`) and `events` is not given, its numbers of events are used
+for the horizontal axis and its hazard ratios, with the allocation given
+to
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
+for `scale = "hr"`.
 
 ## Examples
 
@@ -63,5 +71,11 @@ b <- gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf.fut = "HSD",
 plot(b)
 
 plot(b, scale = "hr", events = c(100, 150, 200))
+
+
+# Hazard ratios computed by gsbound_fast() with the events
+h <- gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
+                  fut.scale = "hr", events = c(100, 150, 200), alloc = c(1, 2))
+plot(h, scale = "hr")
 
 ```

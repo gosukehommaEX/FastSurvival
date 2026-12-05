@@ -177,9 +177,9 @@ Group sequential bounds:
 
 - [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md):
 
-  Efficacy bounds by alpha spending and fixed or beta-spending futility
-  bounds, and bounds of Haybittle-Peto type, with
-  [`print()`](https://rdrr.io/r/base/print.html) and
+  Efficacy bounds by alpha spending and fixed (Z or hazard ratio scale)
+  or beta-spending futility bounds, and bounds of Haybittle-Peto type,
+  with [`print()`](https://rdrr.io/r/base/print.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
 
 - [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md):
