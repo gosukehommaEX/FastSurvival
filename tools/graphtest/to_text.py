@@ -23,6 +23,7 @@ for cs in cases:
     for t in cs["trials"]:
         out.append(" ".join(f(v) for v in t["z"]))
         out.append(" ".join(f(v) for v in t["time"]))
+        out.append(" ".join(f(v) for v in t["fut_bound"]))
         out.append(" ".join(map(str, t["rej_col"])) + " " + " ".join(map(str, t["rej_at"])) + " " + str(t["fut_col"]))
         out.append(" ".join(f(v) for v in t["rej_level"]))
 open(sys.argv[2], "w").write("\n".join(out) + "\n")

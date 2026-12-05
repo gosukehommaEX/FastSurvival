@@ -15,7 +15,9 @@ using namespace Rcpp;
 //           hypotheses exactly; graphtest_fast() allows at most 30)
 // bounds    length(keys) x ncol matrix of the bounds of each set
 // fut_hyp   hypothesis with the futility rule (0-based), -1 for none
-// fut_bound futility bound at each look of fut_hyp (-Inf for none)
+// fut_bound nsim x nlook[fut_hyp] matrix of the futility bounds of each trial
+//           at the looks of fut_hyp (-Inf for none; rows as in z); not used
+//           when fut_hyp is -1 (then 0 x 0)
 //
 // Returns a list with, for each trial of 'rows': rej_col, rej_at (columns,
 // 0-based, -1 for none) and rej_set (set J before the rejection) as
@@ -27,7 +29,7 @@ List graphtest_core(const NumericMatrix& z, const NumericMatrix& time,
                     const IntegerVector& hyp, const IntegerVector& look,
                     const IntegerVector& nlook, const NumericVector& keys,
                     const NumericMatrix& bounds, const bool look_back,
-                    const int fut_hyp, const NumericVector& fut_bound,
+                    const int fut_hyp, const NumericMatrix& fut_bound,
                     const IntegerVector& rows) {
   graphtest::Design d;
   d.m = nlook.size();
@@ -37,7 +39,9 @@ List graphtest_core(const NumericMatrix& z, const NumericMatrix& time,
   d.nlook.assign(nlook.begin(), nlook.end());
   d.look_back = look_back;
   d.fut_hyp = fut_hyp;
-  d.fut_bound.assign(fut_bound.begin(), fut_bound.end());
+  if (fut_hyp >= 0 && (fut_bound.nrow() != z.nrow() || fut_bound.ncol() != d.nlook[fut_hyp])) {
+    stop("graphtest_core: 'fut_bound' must have one row per trial and one column per look.");
+  }
   const int nkeys = keys.size();
   d.bounds.resize(static_cast<size_t>(nkeys) * d.ncol);
   for (int r = 0; r < nkeys; ++r) {
@@ -50,10 +54,14 @@ List graphtest_core(const NumericMatrix& z, const NumericMatrix& time,
   IntegerVector fut_col(n);
   NumericVector missing(n);
   std::vector<double> zr(d.ncol), tr(d.ncol);
+  const int nf = fut_hyp >= 0 ? d.nlook[fut_hyp] : 0;
+  std::vector<double> fr(nf > 0 ? nf : 1);
   for (int q = 0; q < n; ++q) {
     const int s = rows[q];
     for (int c = 0; c < d.ncol; ++c) { zr[c] = z(s, c); tr[c] = time(s, c); }
-    graphtest::TrialResult res = graphtest::run_trial(d, zr.data(), tr.data());
+    for (int k = 0; k < nf; ++k) fr[k] = fut_bound(s, k);
+    graphtest::TrialResult res = graphtest::run_trial(d, zr.data(), tr.data(),
+                                                      nf > 0 ? fr.data() : 0);
     for (int i = 0; i < d.m; ++i) {
       rej_col(q, i) = res.rej_col[i];
       rej_at(q, i) = res.rej_at[i];

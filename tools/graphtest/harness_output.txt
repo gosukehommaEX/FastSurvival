@@ -1,3 +1,3 @@
-trials 12000, rejections 19211, futility stops 786, mismatches 0, lazy-table mismatches 0, level mismatches 0, sets added lazily 743
-trials 12000, rejections 20152, futility stops 453, mismatches 0, lazy-table mismatches 0, level mismatches 0, sets added lazily 824
-trials 12000, rejections 19446, futility stops 790, mismatches 0, lazy-table mismatches 0, level mismatches 0, sets added lazily 844
+trials 12000, rejections 19202, futility stops 798, mismatches 0, lazy-table mismatches 0, level mismatches 0, sets added lazily 743
+trials 12000, rejections 20113, futility stops 471, mismatches 0, lazy-table mismatches 0, level mismatches 0, sets added lazily 824
+trials 12000, rejections 19440, futility stops 800, mismatches 0, lazy-table mismatches 0, level mismatches 0, sets added lazily 845

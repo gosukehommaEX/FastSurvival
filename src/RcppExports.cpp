@@ -157,7 +157,7 @@ BEGIN_RCPP
 END_RCPP
 }
 // graphtest_core
-List graphtest_core(const NumericMatrix& z, const NumericMatrix& time, const IntegerVector& hyp, const IntegerVector& look, const IntegerVector& nlook, const NumericVector& keys, const NumericMatrix& bounds, const bool look_back, const int fut_hyp, const NumericVector& fut_bound, const IntegerVector& rows);
+List graphtest_core(const NumericMatrix& z, const NumericMatrix& time, const IntegerVector& hyp, const IntegerVector& look, const IntegerVector& nlook, const NumericVector& keys, const NumericMatrix& bounds, const bool look_back, const int fut_hyp, const NumericMatrix& fut_bound, const IntegerVector& rows);
 RcppExport SEXP _FastSurvival_graphtest_core(SEXP zSEXP, SEXP timeSEXP, SEXP hypSEXP, SEXP lookSEXP, SEXP nlookSEXP, SEXP keysSEXP, SEXP boundsSEXP, SEXP look_backSEXP, SEXP fut_hypSEXP, SEXP fut_boundSEXP, SEXP rowsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
@@ -171,7 +171,7 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const NumericMatrix& >::type bounds(boundsSEXP);
     Rcpp::traits::input_parameter< const bool >::type look_back(look_backSEXP);
     Rcpp::traits::input_parameter< const int >::type fut_hyp(fut_hypSEXP);
-    Rcpp::traits::input_parameter< const NumericVector& >::type fut_bound(fut_boundSEXP);
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type fut_bound(fut_boundSEXP);
     Rcpp::traits::input_parameter< const IntegerVector& >::type rows(rowsSEXP);
     rcpp_result_gen = Rcpp::wrap(graphtest_core(z, time, hyp, look, nlook, keys, bounds, look_back, fut_hyp, fut_bound, rows));
     return rcpp_result_gen;

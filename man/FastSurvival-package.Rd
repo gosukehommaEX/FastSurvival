@@ -118,8 +118,9 @@ Group sequential bounds:
 \describe{
   \item{\code{\link{gsspend_fast}}}{Error spending functions.}
   \item{\code{\link{gsbound_fast}}}{Efficacy bounds by alpha spending and
-    fixed or beta-spending futility bounds, and bounds of Haybittle-Peto
-    type, with \code{print()} and \code{plot()} methods.}
+    fixed (Z or hazard ratio scale) or beta-spending futility bounds, and
+    bounds of Haybittle-Peto type, with \code{print()} and \code{plot()}
+    methods.}
   \item{\code{\link{gsprob_fast}}}{Probabilities of stopping at each look.}
   \item{\code{\link{simbound_fast}}}{Efficacy bounds from trials
     simulated under the null hypothesis.}

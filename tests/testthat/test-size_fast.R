@@ -155,3 +155,27 @@ test_that("size_fast stops with clear errors", {
   expect_error(size_fast(gen, looks = lk, power = 0.7, interval = c(150, 160)),
                "already reached at the lower end")
 })
+
+test_that("size_fast passes futility hazard ratios to graphtest_fast", {
+  gen <- sz_gen()
+  fut <- list(hypothesis = "H1", bound = 0.95, scale = "hr")
+  r <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7,
+                 test = list(futility = fut))
+  d <- do.call(simdata_fast, c(gen, list(adaptable = TRUE)))
+  D <- r$solution
+  cut <- cutoff_fast(d, event.looks = ceiling(c(0.5, 1) * D))
+  a <- analysis_fast(d, control = 1, cutoff.looks = cut)
+  ok <- !is.na(a$cutoff)
+  m <- as.numeric(tapply(a$n.event[ok], a$look[ok], mean))
+  g <- graphtest_fast(list(H1 = a), graph_fast(c(H1 = 1)), info.frac = list(m / m[2L]),
+                      futility = fut)
+  expect_equal(r$summary, g$summary)
+  expect_gt(g$summary$probability[g$summary$quantity == "futility"], 0)
+  # the trials that stop are those below the bound converted with their own
+  # numbers of events at look 1 (z = -log(0.95) sqrt(n.event / 4))
+  a1 <- a[a$look == 1L, ]
+  z1 <- -a1$logrank.z
+  zb <- -log(0.95) * sqrt(0.25 * a1$n.event)
+  stop1 <- !is.na(z1) & !is.na(zb) & z1 < zb
+  expect_identical(g$trials$stop.futility, stop1[match(g$trials$sim, a1$sim)])
+})

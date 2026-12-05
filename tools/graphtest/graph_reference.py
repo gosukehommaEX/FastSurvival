@@ -15,7 +15,8 @@ is updated, and the remaining hypotheses are tested again at the same
 analysis (retest), until there is no rejection. With look_back, the earlier
 looks of the remaining hypotheses are also compared with the bounds at the
 current levels. A futility rule on one hypothesis stops the trial at its
-interim look when it is not rejected and its statistic is below the bound.
+interim look when it is not rejected and its statistic is below the bound;
+the bounds can be given for each trial (fut_bound of run_trial()).
 
 The function canonical_weights() computes w(J) by removing the hypotheses
 outside J in increasing order; the C++ code uses the bounds of w(J) for the
@@ -57,10 +58,13 @@ def canonical_weights(w0, G0, J):
     return w
 
 
-def run_trial(design, z, time, bound):
+def run_trial(design, z, time, bound, fut_bound=None):
     """design: dict with m, hyp, look, nlook, w0, G0, alpha, look_back,
     fut_hyp, fut_bound. bound(i, level) -> list of bounds at the looks of i.
+    fut_bound: the futility bounds of this trial at the looks of fut_hyp
+    (None: design["fut_bound"], the same for all trials).
     Returns rej_col, rej_at, rej_level (lists of length m) and fut_col."""
+    fb = design["fut_bound"] if fut_bound is None else fut_bound
     m = design["m"]; hyp = design["hyp"]; look = design["look"]
     alpha = design["alpha"]
     w = np.array(design["w0"], float); G = np.array(design["G0"], float)
@@ -95,7 +99,7 @@ def run_trial(design, z, time, bound):
         if f >= 0 and active[f]:
             for c in sorted(cols):
                 if hyp[c] == f and look[c] < design["nlook"][f] - 1 and \
-                        not math.isnan(z[c]) and z[c] < design["fut_bound"][look[c]]:
+                        not math.isnan(z[c]) and z[c] < fb[look[c]]:
                     return rej_col, rej_at, rej_level, c
         if not any(active):
             break

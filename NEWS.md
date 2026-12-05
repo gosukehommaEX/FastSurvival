@@ -170,6 +170,16 @@
   TrialSimulator, for two or more components). `pfsos_fast()` and
   `pwexp_fast()` return arguments of `simdata_fast()` for one or more groups
   and subgroup cells, with a `print()` method.
+* Futility bounds on the hazard ratio scale. `gsbound_fast()` gets
+  `fut.scale = "hr"`, `events` and `alloc`: fixed futility bounds given as
+  hazard ratios are converted with `z = -log(hr) sqrt(p0 p1 d)`
+  (`ms_test(fut_scale = "hr")` of DesignComplexSurvival), and with `events`
+  the result has the bounds as hazard ratios (`hr.upper`, `hr.lower`), which
+  `plot()` uses. The futility rule of `graphtest_fast()`, and of
+  `size_fast()`, takes `scale = "hr"` and `alloc`, and converts the hazard
+  ratio in each simulated trial with the observed number of events of the
+  hypothesis at the look. `inst/validation/validate_bounds.R` compares the
+  bounds with `ms_power()` of DesignComplexSurvival.
 
 ## Documentation
 

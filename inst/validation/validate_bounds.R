@@ -27,6 +27,12 @@
 # by beta spending (binding and non-binding) for gsDesign and gsDesign2. The
 # efficacy bounds with binding futility bounds are also compared with rpact,
 # given the futility bounds of gsbound_fast() (bindingFutility = TRUE).
+# Fixed futility bounds given as hazard ratios (fut.scale = "hr") are
+# compared with ms_power() of DesignComplexSurvival with
+# ms_test(futility = "fixed", fut_scale = "hr"), with the expected numbers of
+# events of ms_power(): the bounds on the Z scale and as hazard ratios, PASS
+# when the absolute difference is at most 1e-10 (the two packages compute
+# the allocation proportions in a different order).
 #
 # The column bound_id names the bound of gsbound_fast() that a row compares:
 # a non-binding efficacy bound is the bound of the efficacy-only design, and
@@ -197,6 +203,47 @@ for (tt in info_sets) {
   }
 }
 
+# Fixed futility bounds on the hazard ratio scale against ms_power() of
+# DesignComplexSurvival (three looks at 50, 75 and 100 percent of 300 OS
+# events, allocation 1:1 or 2:1 of treatment to control, non-binding or
+# binding). Without DesignComplexSurvival the rows are INFO.
+hr_designs <- list(
+  list(name = "HR_1to1_nonbinding", allocation = 1, fut = c(1, 0.9), binding = FALSE),
+  list(name = "HR_2to1_binding", allocation = 2, fut = c(1.1, 0.95), binding = TRUE))
+for (h in hr_designs) {
+  design <- paste0("K3_alpha0.025_OF_", h$name)
+  ev <- c(150, 225, 300)
+  dcs <- NULL
+  if (has("DesignComplexSurvival")) {
+    ctl <- DesignComplexSurvival::ms_model(death = log(2) / 12)
+    trt <- DesignComplexSurvival::ms_model(death = 0.7 * log(2) / 12)
+    scn <- DesignComplexSurvival::ms_scenario(
+      ctl, trt, allocation = h$allocation,
+      accrual = DesignComplexSurvival::ms_accrual(rate = 20))
+    dcs <- DesignComplexSurvival::ms_power(
+      scn, n = 450, looks = DesignComplexSurvival::ms_looks("os", fraction = c(0.5, 0.75, 1)),
+      test = DesignComplexSurvival::ms_test(futility = "fixed", fut_bound = h$fut,
+                                            fut_scale = "hr", binding = h$binding),
+      events = 300)$looks
+    ev <- dcs$events
+  }
+  b <- gsbound_fast(ev / ev[3L], futility = "fixed", fut.bound = h$fut, fut.scale = "hr",
+                    binding = h$binding, events = ev, alloc = c(1, h$allocation),
+                    corr = sqrt(outer(ev, ev, pmin) / outer(ev, ev, pmax)))
+  for (k in 1:3) {
+    add(paste0(design, "_upper"), "DesignComplexSurvival", k, b$upper[k],
+        dcs$z_upper[k], "abs:1e-10")
+    add(paste0(design, "_hr_upper"), "DesignComplexSurvival", k, b$hr.upper[k],
+        dcs$hr_upper[k], "abs:1e-10")
+    add(paste0(design, "_hr_lower"), "DesignComplexSurvival", k, b$hr.lower[k],
+        dcs$hr_lower[k], "abs:1e-10")
+    if (k < 3L) {
+      add(paste0(design, "_lower"), "DesignComplexSurvival", k, b$lower[k],
+          dcs$z_lower[k], "abs:1e-10")
+    }
+  }
+}
+
 res <- do.call(rbind, rows)
 
 # The rows of one bound_id must hold the same bound of gsbound_fast()
@@ -213,10 +260,11 @@ if (any(spread > 1e-12)) {
 verdict <- function(d, shift = 0) {
   fs <- d$fastsurvival + shift
   ad <- abs(fs - d$reference_value)
+  tol_row <- suppressWarnings(as.numeric(sub("^abs:", "", d$criterion)))
   v <- ifelse(is.na(d$reference_value), "INFO",
               ifelse(d$criterion == "identical",
                      ifelse(fs == d$reference_value, "PASS", "FAIL"),
-                     ifelse(ad <= tol, "PASS", "FAIL")))
+                     ifelse(ad <= tol_row, "PASS", "FAIL")))
   rpact_pass <- tapply(v == "PASS" & d$reference == "rpact", d$bound_id, any)
   ex <- v == "FAIL" & d$reference %in% c("gsDesign", "gsDesign2") &
     ad <= tol_explained & as.vector(rpact_pass[d$bound_id])
@@ -267,6 +315,9 @@ md <- c(
     sprintf("Largest absolute difference against %s: %.2e.", p,
             suppressWarnings(max(res$abs_diff[res$reference == p], na.rm = TRUE)))
   }, character(1))),
+  sprintf(paste("Largest absolute difference against ms_power() of DesignComplexSurvival",
+                "(futility bounds on the hazard ratio scale): %.2e."),
+          suppressWarnings(max(res$abs_diff[grepl("_HR_", res$design)], na.rm = TRUE))),
   "",
   if (any(res$verdict == "EXPLAINED")) {
     ex <- res[res$verdict == "EXPLAINED", ]

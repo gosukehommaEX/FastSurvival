@@ -1,3 +1,5 @@
-mutant 1: trials 12000, rejections 18490, futility stops 787, mismatches 792, lazy-table mismatches 0, level mismatches 494, sets added lazily 733
-mutant 2: trials 12000, rejections 18388, futility stops 786, mismatches 833, lazy-table mismatches 0, level mismatches 206, sets added lazily 726
-mutant 3: trials 12000, rejections 19285, futility stops 711, mismatches 82, lazy-table mismatches 0, level mismatches 74, sets added lazily 743
+mutant 1: trials 12000, rejections 18481, futility stops 799, mismatches 791, lazy-table mismatches 0, level mismatches 494, sets added lazily 733
+mutant 2: trials 12000, rejections 18381, futility stops 798, mismatches 831, lazy-table mismatches 0, level mismatches 206, sets added lazily 726
+mutant 3: trials 12000, rejections 19280, futility stops 726, mismatches 81, lazy-table mismatches 0, level mismatches 78, sets added lazily 743
+mutant 4: trials 12000, rejections 19204, futility stops 742, mismatches 146, lazy-table mismatches 0, level mismatches 36, sets added lazily 743
+mutant 5: trials 12000, rejections 19211, futility stops 786, mismatches 128, lazy-table mismatches 0, level mismatches 47, sets added lazily 743

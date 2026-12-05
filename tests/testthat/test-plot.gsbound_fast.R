@@ -38,3 +38,20 @@ test_that("plot.gsbound_fast checks its input", {
   expect_error(plot(b, events = 100), "one positive value per look")
   expect_error(plot(b, alloc = 1), "two positive numbers")
 })
+
+test_that("plot.gsbound_fast uses the hazard ratios of gsbound_fast() with events", {
+  ev <- c(100, 150, 200)
+  b <- gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
+                    fut.scale = "hr", events = ev, alloc = c(1, 2))
+  grDevices::pdf(tempfile(fileext = ".pdf"))
+  on.exit(grDevices::dev.off(), add = TRUE)
+  dh <- plot(b, scale = "hr")
+  expect_equal(dh$x, ev)
+  expect_identical(dh$upper, b$hr.upper)
+  expect_identical(dh$lower, b$hr.lower)
+  expect_lt(max(abs(dh$lower[1:2] - c(1, 0.9))), 1e-12)
+  # events given to plot() are used with the allocation of plot()
+  d11 <- plot(b, scale = "hr", events = ev)
+  expect_equal(d11$upper, exp(-b$upper / sqrt(0.25 * ev)))
+  expect_equal(plot(b)$x, ev)
+})

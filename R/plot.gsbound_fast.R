@@ -13,13 +13,18 @@
 #' \code{p0} and \code{p1} are the allocation proportions of the control and
 #' the treatment group (the Schoenfeld approximation, as in
 #' \code{ms_test(fut_scale = "hr")} of DesignComplexSurvival), so that the
-#' efficacy bound is the largest hazard ratio that crosses it.
+#' efficacy bound is the largest hazard ratio that crosses it. When
+#' \code{x} has the columns \code{events}, \code{hr.upper} and
+#' \code{hr.lower} (\code{\link{gsbound_fast}} with \code{events}) and
+#' \code{events} is not given, its numbers of events are used for the
+#' horizontal axis and its hazard ratios, with the allocation given to
+#' \code{gsbound_fast()}, for \code{scale = "hr"}.
 #'
 #' @param x An object of class \code{"gsbound_fast"}.
 #' @param scale \code{"z"} (default), \code{"p"} or \code{"hr"}.
 #' @param events Optional numbers of events at the looks, used for the
 #'   horizontal axis instead of the information fractions, and required for
-#'   \code{scale = "hr"}.
+#'   \code{scale = "hr"} unless \code{x} has the column \code{events}.
 #' @param alloc Allocation ratio (control, treatment) for \code{scale = "hr"}.
 #' @param ... Further arguments of \code{plot()}, such as \code{main} or
 #'   \code{ylim}.
@@ -33,11 +38,20 @@
 #' plot(b)
 #' plot(b, scale = "hr", events = c(100, 150, 200))
 #'
+#' # Hazard ratios computed by gsbound_fast() with the events
+#' h <- gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
+#'                   fut.scale = "hr", events = c(100, 150, 200), alloc = c(1, 2))
+#' plot(h, scale = "hr")
+#'
 #' @export
 plot.gsbound_fast <- function(x, scale = c("z", "p", "hr"), events = NULL,
                               alloc = c(1, 1), ...) {
   scale <- match.arg(scale)
   k <- nrow(x)
+  stored <- is.null(events) && all(c("events", "hr.upper", "hr.lower") %in% names(x))
+  if (stored) {
+    events <- x$events
+  }
   if (!is.null(events) && (!is.numeric(events) || length(events) != k ||
                            anyNA(events) || any(events <= 0))) {
     stop("'events' must have one positive value per look.", call. = FALSE)
@@ -60,8 +74,13 @@ plot.gsbound_fast <- function(x, scale = c("z", "p", "hr"), events = NULL,
               p = data.frame(look = x$look, x = xv,
                              upper = stats::pnorm(x$upper, lower.tail = FALSE),
                              lower = stats::pnorm(z_lower, lower.tail = FALSE)),
-              hr = data.frame(look = x$look, x = xv, upper = to_hr(x$upper),
-                              lower = to_hr(z_lower)))
+              hr = if (stored) {
+                data.frame(look = x$look, x = xv, upper = x$hr.upper,
+                           lower = x$hr.lower)
+              } else {
+                data.frame(look = x$look, x = xv, upper = to_hr(x$upper),
+                           lower = to_hr(z_lower))
+              })
   d$upper[!is.finite(d$upper)] <- NA_real_
   fut <- any(!is.na(d$lower[-k]))
   col <- .plot_colors()

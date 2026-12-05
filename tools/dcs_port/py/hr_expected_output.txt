@@ -1,0 +1,12 @@
+A z of the futility bounds [-0.0, 0.6082992207700378]
+A upper non-binding [2.962588042727565, 2.359017707240968, 2.014083668244561]
+A upper binding [2.962588042727565, 2.3589611905434054, 2.00733655912293]
+A hr.upper non-binding [0.5334127157524258, 0.6645840966924591, 0.7392548568979663]
+A hr.upper binding [0.5334127157524258, 0.664590602324177, 0.7400034106053164]
+check A back-conversion: max abs difference 0.000e+00 (tolerance 1e-14) OK
+check A non-binding = reference: max abs difference 4.046e-12 (tolerance 1e-06) OK
+B z of the futility bound [-0.5836532695337858]
+B upper binding (Pocock) [2.1569992183446822, 2.2007118202614486]
+B hr.upper binding [0.7031138177442476, 0.7756015847434435]
+C hr.upper 1:1 [0.5529334609130425, 0.6802968863890498, 0.7521387651439501]
+self-check: the allocation changes the converted bound: OK

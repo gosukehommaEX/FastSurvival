@@ -62,7 +62,7 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | Function | Description |
 |----------|-------------|
 | `gsspend_fast()` | Error spending functions: Lan-DeMets O'Brien-Fleming and Pocock type, Hwang-Shih-DeCani, Kim-DeMets power, and user-defined cumulative proportions. |
-| `gsbound_fast()` | Efficacy bounds by alpha spending and fixed or beta-spending futility bounds (binding or non-binding), and bounds of Haybittle-Peto type, with `print()` and `plot()` methods; the same computation as `gs_bounds()` of DesignComplexSurvival. |
+| `gsbound_fast()` | Efficacy bounds by alpha spending and fixed (Z or hazard ratio scale) or beta-spending futility bounds (binding or non-binding), and bounds of Haybittle-Peto type, with `print()` and `plot()` methods; the same computation as `gs_bounds()` of DesignComplexSurvival. |
 | `gsprob_fast()` | Probabilities of stopping for efficacy and for futility at each look for statistics with a multivariate normal distribution. |
 | `simbound_fast()` | Efficacy bounds by alpha spending determined from trials simulated under the null hypothesis, for statistics that are not jointly normal, such as the max-combo test. |
 
@@ -476,8 +476,9 @@ the data and the cutoff in a chain with `|>`.
 give group sequential bounds. `gsspend_fast()` gives the Lan-DeMets spending
 functions of O'Brien-Fleming and Pocock type, the Hwang-Shih-DeCani and
 Kim-DeMets power families, and user-defined cumulative proportions.
-`gsbound_fast()` computes efficacy bounds by alpha spending and fixed or
-beta-spending futility bounds, binding or non-binding, for standardized
+`gsbound_fast()` computes efficacy bounds by alpha spending and fixed (on
+the Z or the hazard ratio scale) or beta-spending futility bounds, binding
+or non-binding, for standardized
 statistics with a multivariate normal distribution whose mean may take any
 value at each look, so that non-proportional hazards are allowed, and bounds
 of Haybittle-Peto type (`sf.eff = "HP"`). `gsprob_fast()` gives the

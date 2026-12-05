@@ -30,7 +30,10 @@
 // statistics at their earlier looks (at analyses up to the current one) and
 // the bounds of the current set at those looks. A futility rule on one
 // hypothesis stops the trial at an interim look of that hypothesis at which
-// it is in J and its statistic is below the futility bound.
+// it is in J and its statistic is below the futility bound. The futility
+// bounds are given for each trial, so that they can depend on the data of the
+// trial (for example a hazard ratio converted with the observed number of
+// events).
 #ifndef FASTSURVIVAL_GRAPHTEST_ALGO_H
 #define FASTSURVIVAL_GRAPHTEST_ALGO_H
 
@@ -49,8 +52,6 @@ struct Design {
   std::vector<int> nlook;      // number of looks of each hypothesis
   bool look_back;
   int fut_hyp;                 // hypothesis with the futility rule, -1 for none
-  std::vector<double> fut_bound;  // futility bound at each look of fut_hyp
-                                  // (-Inf for none)
   // computed sets: key J -> row of 'bounds' (ncol values per row)
   std::unordered_map<long long, int> row_of;
   std::vector<double> bounds;  // nkeys x ncol, row-major
@@ -70,8 +71,11 @@ inline const double* lookup(const Design& d, long long J) {
   return &d.bounds[static_cast<size_t>(it->second) * d.ncol];
 }
 
-// z, time: the ncol values of one trial.
-inline TrialResult run_trial(const Design& d, const double* z, const double* time) {
+// z, time: the ncol values of one trial. fut: the futility bounds of the
+// trial at the looks of fut_hyp (nlook[fut_hyp] values, -Inf for none; NaN
+// never stops); not used when fut_hyp is -1, and may then be 0.
+inline TrialResult run_trial(const Design& d, const double* z, const double* time,
+                             const double* fut) {
   TrialResult r;
   r.rej_col.assign(d.m, -1);
   r.rej_at.assign(d.m, -1);
@@ -122,12 +126,12 @@ inline TrialResult run_trial(const Design& d, const double* z, const double* tim
         }
       }
     }
-    if (d.fut_hyp >= 0 && ((J >> d.fut_hyp) & 1LL)) {
+    if (d.fut_hyp >= 0 && fut != 0 && ((J >> d.fut_hyp) & 1LL)) {
       for (int q = pos; q < end; ++q) {
         const int c = ord[q];
         if (d.hyp[c] != d.fut_hyp) continue;
         const int k = d.look[c];
-        if (k < d.nlook[d.fut_hyp] - 1 && !std::isnan(z[c]) && z[c] < d.fut_bound[k]) {
+        if (k < d.nlook[d.fut_hyp] - 1 && !std::isnan(z[c]) && z[c] < fut[k]) {
           r.fut_col = c;
           return r;
         }

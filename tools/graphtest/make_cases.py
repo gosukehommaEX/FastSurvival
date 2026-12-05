@@ -5,6 +5,10 @@ import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from graph_reference import run_trial, canonical_weights
 from scipy import stats
 rng = np.random.default_rng(int(sys.argv[1]) if len(sys.argv) > 1 else 1)
+# Futility bounds of each trial (2026-12-05, M7b): drawn from a separate
+# generator, so that the graphs, statistics and times are those of the cases
+# of the run of 2026-11-27
+rng_f = np.random.default_rng(10007 + (int(sys.argv[1]) if len(sys.argv) > 1 else 1))
 
 def random_graph(m):
     w = rng.dirichlet(np.ones(m))
@@ -46,6 +50,10 @@ def make_case(idx):
                   look_back=bool(rng.random() < 0.5),
                   fut_hyp=int(rng.integers(-1, m)) if rng.random() < 0.5 else -1)
     design["fut_bound"] = [float(rng.normal(0, 0.5)) for _ in range(nlook[max(design["fut_hyp"], 0)])]
+    # In about half of the cases the futility bounds differ between the
+    # trials (a bound of the design plus a normal deviation per trial and
+    # look, sometimes -Inf for none); otherwise they are those of the design
+    per_trial = bool(rng_f.random() < 0.5)
     ntrial = 300
     trials = []
     for s in range(ntrial):
@@ -58,10 +66,14 @@ def make_case(idx):
             time.extend(tt)
         z = rng.normal(1.5, 1.5, len(hyp))
         if rng.random() < 0.1: z[rng.integers(0, len(hyp))] = float("nan")
-        rc, ra, rl, fc = run_trial(design, z.tolist(), time, bound)
+        fb = list(design["fut_bound"])
+        if per_trial:
+            fb = [v + float(rng_f.normal(0, 0.7)) for v in fb]
+            fb = [-math.inf if rng_f.random() < 0.1 else v for v in fb]
+        rc, ra, rl, fc = run_trial(design, z.tolist(), time, bound, fb)
         trials.append(dict(z=[None if math.isnan(v) else v for v in z.tolist()], time=time,
                            rej_col=rc, rej_at=ra, rej_level=[None if math.isnan(v) else v for v in rl],
-                           fut_col=fc))
+                           fut_col=fc, fut_bound=fb))
     # full table of the bounds of every set J with canonical weights
     table = []
     for J in range(1, 2 ** m):

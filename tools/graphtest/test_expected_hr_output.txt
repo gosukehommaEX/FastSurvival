@@ -1,0 +1,10 @@
+Pocock 0.0125 [2.4204136051575347, 2.480918688516894] Pocock 0.025 [2.1569992183446822, 2.2009769671580295]
+alloc [1, 1] events 100: futility bound 0.5268025782891315 (margin 0.0932), futility stop False, rejected [True, False], levels [np.float64(0.0125), nan]
+alloc [1, 1] events 144: futility bound 0.6321630939469577 (margin 0.0122), futility stop True, rejected [False, False], levels [nan, nan]
+alloc [1, 1] events 196: futility bound 0.7375236096047839 (margin 0.1175), futility stop True, rejected [False, False], levels [nan, nan]
+alloc [1, 1] events 64: futility bound 0.4214420626313051 (margin 0.1986), futility stop False, rejected [True, False], levels [np.float64(0.0125), nan]
+alloc [1, 2] events 100: futility bound 0.4966742339397359 (margin 0.1233), futility stop False, rejected [True, False], levels [np.float64(0.0125), nan]
+alloc [1, 2] events 144: futility bound 0.5960090807276831 (margin 0.0240), futility stop False, rejected [True, False], levels [np.float64(0.0125), nan]
+alloc [1, 2] events 196: futility bound 0.6953439275156302 (margin 0.0753), futility stop True, rejected [False, False], levels [nan, nan]
+alloc [1, 2] events 64: futility bound 0.3973393871517887 (margin 0.2227), futility stop False, rejected [True, False], levels [np.float64(0.0125), nan]
+self-check: one bound for all trials gives the same decision in every trial: OK

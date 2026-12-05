@@ -67,8 +67,11 @@ tested with its statistics at its earlier looks.}
 
 \item{futility}{\code{NULL}, or a list with the elements \code{hypothesis}
 (a name of \code{graph}) and \code{bound} (futility bounds at its interim
-looks on the scale on which a large value favors the treatment;
-\code{NA} for none at a look).}
+looks; \code{NA} for none at a look), and optionally \code{scale}
+(\code{"z"}, the default, for bounds on the scale on which a large value
+favors the treatment, or \code{"hr"} for hazard ratios; see Details)
+and \code{alloc} (allocation ratio of the control and the treatment
+group for \code{scale = "hr"}; default \code{c(1, 1)}).}
 }
 \value{
 An object of class \code{"graphtest_fast"}: a list with
@@ -150,7 +153,15 @@ The futility rule (\code{futility}) stops the trial at an interim look of
 the given hypothesis at which it has not been rejected and its statistic
 is below the futility bound, after the tests of that analysis; the
 rejections made before stay. The futility bounds are non-binding for the
-efficacy bounds, as in DesignComplexSurvival.
+efficacy bounds, as in DesignComplexSurvival. Futility bounds given as
+hazard ratios (\code{scale = "hr"}) are converted in each trial at each
+look with the observed number of events \code{d} of the hypothesis there
+(its column \code{n.event}), \code{z = -log(hr) sqrt(p0 p1 d)}, where
+\code{p0} and \code{p1} are the allocation proportions of \code{alloc},
+since the rule is applied to the data of the trial; at a look driven by
+the events of the hypothesis this is the conversion of
+\code{ms_test(fut_scale = "hr")} of DesignComplexSurvival with the
+planned number of events.
 
 The arguments \code{sf.eff}, \code{param.eff} and \code{info.frac} are
 \code{sf_eff} and \code{param_eff} of \code{ms_test()} and

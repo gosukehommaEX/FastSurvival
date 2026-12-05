@@ -14,7 +14,9 @@ the underscore as its other names (`info_frac` to `info.frac`, `alpha_spent`
 to `alpha.spent`, `cond_power` to `cond.power`; the list is `NAME_RENAMES` of
 `check_port.py`, decided on 2026-12-02), are changed. The exported
 `gsbound_fast()` calls `.gs_bounds()` and adds the bounds of Haybittle-Peto
-type and the class of the result.
+type, the conversion of futility bounds given as hazard ratios
+(`fut.scale = "hr"`, 2026-12-05) and the bounds as hazard ratios, and the
+class of the result.
 
 | File | Content |
 |------|---------|
@@ -22,7 +24,8 @@ type and the class of the result.
 | `py/gsref.py` | Independent reference: spending functions and first-crossing probabilities by the recursion of Armitage, McPherson and Rowe on a fine grid, and bounds by root finding |
 | `py/verify_dcs_values.py` | Checks the expected values of the ported tests of DCS (statistics with independent increments) with `gsref.py` |
 | `py/hp_expected.py` | Expected values of the bounds of Haybittle-Peto type |
-| `py/*_output.txt`, `py/versions.txt` | Outputs of the three scripts and the versions of Python, numpy and scipy |
+| `py/hr_expected.py` | Expected values of the futility bounds on the hazard ratio scale (`fut.scale = "hr"`, 2026-12-05): the conversion `z = -log(hr) sqrt(p0 p1 d)`, the efficacy bounds with the converted bounds binding, and the bounds as hazard ratios; run with `python3 -I -B hr_expected.py` from `py/` |
+| `py/*_output.txt`, `py/versions.txt` | Outputs of the scripts and the versions of Python, numpy and scipy |
 
 Run the check from the folder that holds the FastSurvival source folder,
 with the path of the DesignComplexSurvival source folder, for example:

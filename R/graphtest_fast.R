@@ -58,7 +58,15 @@
 #' the given hypothesis at which it has not been rejected and its statistic
 #' is below the futility bound, after the tests of that analysis; the
 #' rejections made before stay. The futility bounds are non-binding for the
-#' efficacy bounds, as in DesignComplexSurvival.
+#' efficacy bounds, as in DesignComplexSurvival. Futility bounds given as
+#' hazard ratios (\code{scale = "hr"}) are converted in each trial at each
+#' look with the observed number of events \code{d} of the hypothesis there
+#' (its column \code{n.event}), \code{z = -log(hr) sqrt(p0 p1 d)}, where
+#' \code{p0} and \code{p1} are the allocation proportions of \code{alloc},
+#' since the rule is applied to the data of the trial; at a look driven by
+#' the events of the hypothesis this is the conversion of
+#' \code{ms_test(fut_scale = "hr")} of DesignComplexSurvival with the
+#' planned number of events.
 #'
 #' The arguments \code{sf.eff}, \code{param.eff} and \code{info.frac} are
 #' \code{sf_eff} and \code{param_eff} of \code{ms_test()} and
@@ -103,8 +111,11 @@
 #'   tested with its statistics at its earlier looks.
 #' @param futility \code{NULL}, or a list with the elements \code{hypothesis}
 #'   (a name of \code{graph}) and \code{bound} (futility bounds at its interim
-#'   looks on the scale on which a large value favors the treatment;
-#'   \code{NA} for none at a look).
+#'   looks; \code{NA} for none at a look), and optionally \code{scale}
+#'   (\code{"z"}, the default, for bounds on the scale on which a large value
+#'   favors the treatment, or \code{"hr"} for hazard ratios; see Details)
+#'   and \code{alloc} (allocation ratio of the control and the treatment
+#'   group for \code{scale = "hr"}; default \code{c(1, 1)}).
 #'
 #' @return An object of class \code{"graphtest_fast"}: a list with
 #' \describe{
@@ -299,14 +310,19 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
   tm <- do.call(cbind, t_list)
   nsim <- length(sims)
 
-  # Futility rule
+  # Futility rule: the bounds of each trial at the looks of the hypothesis
   fut_hyp <- -1L
-  fut.bound <- numeric(0)
+  fut.bound <- matrix(numeric(0), 0L, 0L)
   if (!is.null(futility)) {
     if (!is.list(futility) || !all(c("hypothesis", "bound") %in% names(futility)) ||
         !is.character(futility$hypothesis) || length(futility$hypothesis) != 1L ||
         !(futility$hypothesis %in% hyp_names)) {
       stop("'futility' must be a list with a hypothesis of 'graph' and its bounds.",
+           call. = FALSE)
+    }
+    extra <- setdiff(names(futility), c("hypothesis", "bound", "scale", "alloc"))
+    if (length(extra) > 0L) {
+      stop(sprintf("Unknown elements of 'futility': %s.", paste(extra, collapse = ", ")),
            call. = FALSE)
     }
     f <- match(futility$hypothesis, hyp_names)
@@ -318,10 +334,44 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
       stop(sprintf("'futility$bound' must have one value per interim look of %s (%d).",
                    hyp_names[f], nlook[f] - 1L), call. = FALSE)
     }
+    fscale <- if (is.null(futility[["scale"]])) "z" else futility[["scale"]]
+    if (!is.character(fscale) || length(fscale) != 1L || is.na(fscale) ||
+        !(fscale %in% c("z", "hr"))) {
+      stop("'futility$scale' must be \"z\" or \"hr\".", call. = FALSE)
+    }
+    falloc <- if (is.null(futility[["alloc"]])) c(1, 1) else futility[["alloc"]]
+    if (!is.numeric(falloc) || length(falloc) != 2L || anyNA(falloc) || any(falloc <= 0)) {
+      stop("'futility$alloc' must be two positive numbers.", call. = FALSE)
+    }
     fb <- as.numeric(fb)
-    fb[is.na(fb)] <- -Inf
     fut_hyp <- f - 1L
-    fut.bound <- c(fb, -Inf)
+    fut.bound <- matrix(-Inf, nsim, nlook[f])
+    if (fscale == "z") {
+      fb[is.na(fb)] <- -Inf
+      fut.bound[, seq_len(nlook[f] - 1L)] <- rep(fb, each = nsim)
+    } else {
+      if (any(fb <= 0, na.rm = TRUE)) {
+        stop("The futility bounds must be positive on the hazard ratio scale.",
+             call. = FALSE)
+      }
+      d_fut <- data[[f]]
+      if (!("n.event" %in% names(d_fut))) {
+        stop(sprintf(paste0("The data of %s must have the column 'n.event' for ",
+                            "futility$scale = \"hr\"."), hyp_names[f]), call. = FALSE)
+      }
+      lk_fut <- sort(unique(d_fut$look))
+      ev_fut <- matrix(NA_real_, nsim, nlook[f])
+      ev_fut[cbind(match(d_fut$sim, sims), match(d_fut$look, lk_fut))] <-
+        as.numeric(d_fut$n.event)
+      p_fut <- falloc / sum(falloc)
+      for (k in seq_len(nlook[f] - 1L)) {
+        if (!is.na(fb[k])) {
+          zb <- -log(fb[k]) * sqrt(p_fut[1L] * p_fut[2L] * ev_fut[, k])
+          zb[is.na(zb)] <- -Inf
+          fut.bound[, k] <- zb
+        }
+      }
+    }
   }
 
   # Bounds of a hypothesis at a level, computed once

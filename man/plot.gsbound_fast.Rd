@@ -13,7 +13,7 @@
 
 \item{events}{Optional numbers of events at the looks, used for the
 horizontal axis instead of the information fractions, and required for
-\code{scale = "hr"}.}
+\code{scale = "hr"} unless \code{x} has the column \code{events}.}
 
 \item{alloc}{Allocation ratio (control, treatment) for \code{scale = "hr"}.}
 
@@ -37,12 +37,22 @@ treatment. On the hazard ratio scale a bound \code{z} at a look with
 \code{p0} and \code{p1} are the allocation proportions of the control and
 the treatment group (the Schoenfeld approximation, as in
 \code{ms_test(fut_scale = "hr")} of DesignComplexSurvival), so that the
-efficacy bound is the largest hazard ratio that crosses it.
+efficacy bound is the largest hazard ratio that crosses it. When
+\code{x} has the columns \code{events}, \code{hr.upper} and
+\code{hr.lower} (\code{\link{gsbound_fast}} with \code{events}) and
+\code{events} is not given, its numbers of events are used for the
+horizontal axis and its hazard ratios, with the allocation given to
+\code{gsbound_fast()}, for \code{scale = "hr"}.
 }
 \examples{
 b <- gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf.fut = "HSD",
                   param.fut = -2, mean = c(0.8, 1.9, 2.8))
 plot(b)
 plot(b, scale = "hr", events = c(100, 150, 200))
+
+# Hazard ratios computed by gsbound_fast() with the events
+h <- gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
+                  fut.scale = "hr", events = c(100, 150, 200), alloc = c(1, 2))
+plot(h, scale = "hr")
 
 }

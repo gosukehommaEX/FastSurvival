@@ -1,7 +1,7 @@
 // Check of graphtest_algo.h against the decisions of graph_reference.py.
 // Mode 1: full table of sets. Mode 2: start with the full set only and add
 // the sets reported as missing, as graphtest_fast() does in R; the results
-// must be the same.
+// must be the same. The futility bounds are read for each trial.
 #include "../../src/graphtest_algo.h"
 #include <cstdio>
 #include <cstdlib>
@@ -24,7 +24,7 @@ int main(int argc, char** argv) {
     for (int c = 0; c < d.ncol; ++c) d.hyp[c] = ri();
     for (int c = 0; c < d.ncol; ++c) d.look[c] = ri();
     for (int i = 0; i < d.m; ++i) d.nlook[i] = ri();
-    int nf = ri(); d.fut_bound.resize(nf); for (int k = 0; k < nf; ++k) d.fut_bound[k] = rd();
+    int nf = ri(); std::vector<double> fut_design(nf); for (int k = 0; k < nf; ++k) fut_design[k] = rd();
     int nt = ri();
     std::map<long long, std::vector<double> > full_b, full_w;
     for (int r = 0; r < nt; ++r) {
@@ -43,10 +43,12 @@ int main(int argc, char** argv) {
       std::vector<double> z(d.ncol), t(d.ncol);
       for (int c = 0; c < d.ncol; ++c) z[c] = rd();
       for (int c = 0; c < d.ncol; ++c) t[c] = rd();
+      std::vector<double> fb(nf > 0 ? nf : 1); for (int k = 0; k < nf; ++k) fb[k] = rd();
+      const double* fut = d.fut_hyp >= 0 ? fb.data() : 0;
       std::vector<int> ec(d.m), ea(d.m); for (int i = 0; i < d.m; ++i) ec[i] = ri(); for (int i = 0; i < d.m; ++i) ea[i] = ri();
       int ef = ri(); std::vector<double> el(d.m); for (int i = 0; i < d.m; ++i) el[i] = rd();
       ++n_trial;
-      graphtest::TrialResult r = graphtest::run_trial(d, z.data(), t.data());
+      graphtest::TrialResult r = graphtest::run_trial(d, z.data(), t.data(), fut);
       bool ok = r.missing == -1 && r.fut_col == ef;
       for (int i = 0; i < d.m; ++i) {
         ok = ok && r.rej_col[i] == ec[i] && r.rej_at[i] == ea[i];
@@ -61,7 +63,7 @@ int main(int argc, char** argv) {
       // mode 2: lazy table
       graphtest::TrialResult r2;
       while (true) {
-        r2 = graphtest::run_trial(d2, z.data(), t.data());
+        r2 = graphtest::run_trial(d2, z.data(), t.data(), fut);
         if (r2.missing == -1) break;
         ++n_missing_rounds;
         int nr = (int)d2.row_of.size();

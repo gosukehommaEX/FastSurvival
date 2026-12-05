@@ -244,3 +244,66 @@ test_that("graphtest_fast asks for info.frac when the looks are at calendar time
   x <- graphtest_fast(list(H1 = r), g1, info.frac = c(0.3, 1))
   expect_equal(sort(unique(x$bounds$info.frac)), c(0.3, 1))
 })
+
+test_that("graphtest_fast converts futility hazard ratios with the events of each trial", {
+  # Expected decisions: tools/graphtest/test_expected_hr.py. H1 has 100, 144,
+  # 196 and 64 events at look 1 in the four trials and the same statistics;
+  # the bound of hazard ratio 0.9 is 0.527, 0.632, 0.738 and 0.421 with
+  # allocation 1:1, and 0.497, 0.596, 0.695 and 0.397 with 1:2.
+  z <- matrix(c(0.62, 3.0, 1.0, 1.0), 4, 4, byrow = TRUE)
+  h1 <- gt_data(z[, 1:2], look_value = c(50, 100))
+  h1$n.event <- as.vector(rbind(c(100, 144, 196, 64), 200))
+  dat <- list(H1 = h1, H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
+  g <- graph_fast(c(0.5, 0.5), matrix(c(0, 1, 1, 0), 2))
+  r <- graphtest_fast(dat, g, sf.eff = "Pocock",
+                      futility = list(hypothesis = "H1", bound = 0.9, scale = "hr"))
+  expect_identical(r$trials$stop.futility, c(FALSE, TRUE, TRUE, FALSE))
+  expect_equal(r$trials$stop.cutoff, c(NA, 1, 1, NA))
+  expect_identical(r$trials$n.rejected, c(1, 0, 0, 1))
+  expect_equal(r$decisions$level[r$decisions$rejected], c(0.0125, 0.0125))
+  r12 <- graphtest_fast(dat, g, sf.eff = "Pocock",
+                        futility = list(hypothesis = "H1", bound = 0.9, scale = "hr",
+                                        alloc = c(1, 2)))
+  expect_identical(r12$trials$stop.futility, c(FALSE, FALSE, TRUE, FALSE))
+  expect_identical(r12$trials$n.rejected, c(1, 1, 0, 1))
+  # With the same number of events in every trial, the rule is that of the
+  # converted bound on the Z scale (0.632 for 144 events)
+  h1c <- h1
+  h1c$n.event <- 144
+  dc <- list(H1 = h1c, H2 = dat$H2)
+  rc <- graphtest_fast(dc, g, sf.eff = "Pocock",
+                       futility = list(hypothesis = "H1", bound = 0.9, scale = "hr"))
+  rz <- graphtest_fast(dc, g, sf.eff = "Pocock",
+                       futility = list(hypothesis = "H1", bound = 0.6321630939469577))
+  expect_identical(rc$trials$stop.futility, rep(TRUE, 4))
+  expect_identical(rc[c("decisions", "trials", "summary", "bounds")],
+                   rz[c("decisions", "trials", "summary", "bounds")])
+  # NA: no futility bound at the look
+  rn <- graphtest_fast(dat, g, sf.eff = "Pocock",
+                       futility = list(hypothesis = "H1", bound = NA, scale = "hr"))
+  expect_false(any(rn$trials$stop.futility))
+})
+
+test_that("graphtest_fast checks the futility rule on the hazard ratio scale", {
+  z <- matrix(c(0.62, 3.0, 1.0, 1.0), 4, 4, byrow = TRUE)
+  h1 <- gt_data(z[, 1:2], look_value = c(50, 100))
+  h1$n.event <- as.vector(rbind(c(100, 144, 196, 64), 200))
+  dat <- list(H1 = h1, H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
+  g <- graph_fast(c(0.5, 0.5), matrix(c(0, 1, 1, 0), 2))
+  expect_error(graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0.9,
+                                                      scale = "or")),
+               "must be \"z\" or \"hr\"")
+  expect_error(graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0.9,
+                                                      scale = "hr", alloc = 1)),
+               "two positive numbers")
+  expect_error(graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0,
+                                                      scale = "hr")),
+               "positive on the hazard ratio scale")
+  expect_error(graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0.9,
+                                                      sacle = "hr")),
+               "Unknown elements of 'futility': sacle")
+  dat_ne <- list(H1 = gt_data(z[, 1:2], look_value = c(50, 100)), H2 = dat$H2)
+  expect_error(graphtest_fast(dat_ne, g, futility = list(hypothesis = "H1", bound = 0.9,
+                                                         scale = "hr")),
+               "column 'n.event'")
+})

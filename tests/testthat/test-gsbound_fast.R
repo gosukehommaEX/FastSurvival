@@ -162,3 +162,76 @@ test_that("bounds of Haybittle-Peto type check their parameter", {
   expect_error(gsbound_fast(c(0.1, 0.2, 1), alpha = 0.01, sf.eff = "HP",
                             param.eff = 0.009), "spend all of 'alpha'")
 })
+
+test_that("futility bounds on the hazard ratio scale are converted with the events", {
+  # Expected values: tools/dcs_port/py/hr_expected.py (z = -log(hr) sqrt(p0 p1 d)
+  # and the recursion of gsref.py)
+  ev <- c(100, 150, 200)
+  a <- gsbound_fast(tf3, futility = "fixed", fut.bound = c(1, 0.9), fut.scale = "hr",
+                    events = ev, alloc = c(1, 2))
+  expect_lt(max(abs(a$lower[1:2] - c(0, 0.6082992207700378))), 1e-12)
+  expect_lt(max(abs(a$upper - c(2.962588042727565, 2.359017707240968,
+                                2.014083668244561))), 1e-5)
+  expect_identical(names(a), c("look", "info.frac", "alpha.spent", "beta.spent", "upper",
+                               "lower", "nominal.p", "events", "hr.upper", "hr.lower"))
+  expect_equal(a$events, ev)
+  expect_lt(max(abs(a$hr.upper - c(0.5334127157524258, 0.6645840966924591,
+                                   0.7392548568979663))), 1e-5)
+  expect_lt(max(abs(a$hr.lower[1:2] - c(1, 0.9))), 1e-12)
+  expect_identical(a$hr.lower[3], a$hr.upper[3])
+  # the same bounds as with the converted bounds on the Z scale
+  z <- gsbound_fast(tf3, futility = "fixed", fut.bound = a$lower[1:2])
+  for (v in names(z)) {
+    expect_identical(a[[v]], z[[v]])
+  }
+  # binding futility bounds lower the later efficacy bounds
+  b <- gsbound_fast(tf3, futility = "fixed", fut.bound = c(1, 0.9), fut.scale = "hr",
+                    binding = TRUE, events = ev, alloc = c(1, 2))
+  expect_lt(max(abs(b$upper - c(2.962588042727565, 2.3589611905434054,
+                                2.00733655912293))), 1e-5)
+  expect_lt(max(abs(b$hr.upper - c(0.5334127157524258, 0.664590602324177,
+                                   0.7400034106053164))), 1e-5)
+  # a hazard ratio above 1 gives a negative bound (allocation 1:1)
+  p2 <- gsbound_fast(c(0.5, 1), sf.eff = "Pocock", futility = "fixed", fut.bound = 1.1,
+                     fut.scale = "hr", binding = TRUE, events = c(150, 300))
+  expect_lt(abs(p2$lower[1] - (-0.5836532695337858)), 1e-12)
+  expect_lt(max(abs(p2$upper - c(2.1569992183446822, 2.2007118202614486))), 1e-5)
+  expect_lt(max(abs(p2$hr.upper - c(0.7031138177442476, 0.7756015847434435))), 1e-5)
+})
+
+test_that("gsbound_fast adds the hazard ratios only when the events are given", {
+  expect_identical(names(gsbound_fast(tf3)),
+                   c("look", "info.frac", "alpha.spent", "beta.spent", "upper", "lower",
+                     "nominal.p"))
+  a <- gsbound_fast(tf3, events = c(100, 150, 200))
+  expect_identical(is.na(a$hr.lower), c(TRUE, TRUE, FALSE))
+  # tools/dcs_port/py/hr_expected.py, case C
+  expect_lt(max(abs(a$hr.upper - c(0.5529334609130425, 0.6802968863890498,
+                                   0.7521387651439501))), 1e-5)
+  for (v in names(gsbound_fast(tf3))) {
+    expect_identical(a[[v]], gsbound_fast(tf3)[[v]])
+  }
+  # beta-spending futility bounds are also given as hazard ratios
+  mu <- c(0.8, 1.9, 2.8)
+  bb <- gsbound_fast(tf3, futility = "beta", sf.fut = "HSD", param.fut = -2, mean = mu,
+                     events = c(100, 150, 200), alloc = c(1, 2))
+  expect_equal(bb$hr.lower, exp(-bb$lower / sqrt((1 / 3) * (2 / 3) * c(100, 150, 200))))
+})
+
+test_that("gsbound_fast checks the arguments of the hazard ratio scale", {
+  ev <- c(100, 150, 200)
+  expect_error(gsbound_fast(tf3, futility = "fixed", fut.bound = c(1, 0.9),
+                            fut.scale = "hr"),
+               "'events' must be given")
+  expect_error(gsbound_fast(tf3, fut.scale = "hr", events = ev),
+               "applies to futility = \"fixed\"")
+  expect_error(gsbound_fast(tf3, futility = "fixed", fut.bound = c(1, 0), fut.scale = "hr",
+                            events = ev),
+               "positive on the hazard ratio scale")
+  expect_error(gsbound_fast(tf3, futility = "fixed", fut.bound = 1, fut.scale = "hr",
+                            events = ev),
+               "one value per interim look")
+  expect_error(gsbound_fast(tf3, events = c(100, 150)), "one positive value per look")
+  expect_error(gsbound_fast(tf3, events = ev, alloc = c(1, 0)), "two positive numbers")
+  expect_error(gsbound_fast(tf3, fut.scale = "or"), "should be one of")
+})
