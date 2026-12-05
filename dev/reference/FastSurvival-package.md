@@ -169,6 +169,11 @@ Model parameters:
 
   Medians of a mixture of exponential distributions.
 
+- [`dropout_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md):
+
+  Weibull, exponential, or piecewise exponential dropout from
+  proportions of dropout.
+
 Group sequential bounds:
 
 - [`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md):

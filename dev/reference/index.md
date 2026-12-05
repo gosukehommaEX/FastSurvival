@@ -72,6 +72,8 @@ survival probabilities.
   : Piecewise Exponential Hazards from Survival Probabilities
 - [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
   : Medians of a Mixture of Exponential Distributions
+- [`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
+  : Dropout Distribution from Proportions of Dropout
 
 ## Group sequential bounds
 

@@ -43,7 +43,7 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 
 | Function | Description |
 |----|----|
-| [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) | Individual patient data simulator for one-, two-, or multi-arm trials, with piecewise-uniform accrual, piecewise-exponential, Weibull, lognormal, log-logistic, or user-supplied survival times, piecewise-exponential dropout, optional subgroups, and two correlated endpoints from an illness-death model with treatment switching before, at, or after the intermediate event, which can also be combined with subgroups; with `adaptable = TRUE`, the trials can be changed after an interim analysis by [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md). |
+| [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) | Individual patient data simulator for one-, two-, or multi-arm trials, with piecewise-uniform accrual, piecewise-exponential, Weibull, lognormal, log-logistic, or user-supplied survival times, piecewise-exponential, Weibull, lognormal, or log-logistic dropout, optional subgroups, and two correlated endpoints from an illness-death model with treatment switching before, at, or after the intermediate event, which can also be combined with subgroups; with `adaptable = TRUE`, the trials can be changed after an interim analysis by [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md). |
 | [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md) | Per-simulation calendar cutoffs of the analysis looks from combined trigger rules (target events, planned and maximum calendar times, minimum time after the previous look, minimum follow-up after a number of enrolled subjects). |
 | [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md) | Modification of the simulated trials after an interim analysis at per-simulation cutoffs (dropping or adding groups, sample size, allocation ratios, accrual rate, enrichment of subgroups, stopped follow-up, new hazards), with the same random numbers for every patient. |
 | [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md) | Interim or sequential analysis of simulated data at one or more looks, defined by target event counts, calendar times, or per-simulation cutoffs from [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md). |
@@ -81,6 +81,7 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md) | Constant transition hazards of the illness-death model of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) from the medians of PFS and OS, for the model of Fleischer et al. (2009) or the Markov model with a given hazard of death after progression or a given Pearson correlation of PFS and OS; the counterparts of `ms_fleischer()` of DesignComplexSurvival and `solveThreeStateModel()` of TrialSimulator. |
 | [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md) | Piecewise exponential hazards from survival probabilities at given times, as arguments of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) for the survival, the dropout, or a transition of the illness-death model. |
 | [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md) | Median of a mixture of exponential distributions, or the median of one component for a given median of the mixture, for the subgroup cells of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md). |
+| [`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md) | Weibull, exponential, or piecewise exponential dropout of [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md) from the cumulative proportions of dropout at given times; the Weibull distribution is that of `weibullDropout()` of TrialSimulator. |
 
 ### Multiple testing
 
@@ -388,10 +389,11 @@ endpoint can also be censored on its own (`d1.hazard`, for example at
 the end of tumor assessments). For a single endpoint, Weibull,
 lognormal, and log-logistic survival times (`e.dist`) are made from the
 same random numbers as the exponential times, and `e.fun` takes the
-survival times from a function of the user. With `adaptable = TRUE`, the
-patients of each trial are enrolled in one stream and then allocated to
-the groups, and every patient receives the same random numbers whatever
-the sample size and the rules, so that
+survival times from a function of the user. The dropout times can follow
+the same distributions (`d.dist`), also in the illness-death model. With
+`adaptable = TRUE`, the patients of each trial are enrolled in one
+stream and then allocated to the groups, and every patient receives the
+same random numbers whatever the sample size and the rules, so that
 [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md)
 can change the trials after an interim analysis and
 [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
@@ -606,9 +608,9 @@ or the data of `simdata_fast(adaptable = TRUE)` and each stage of
 Its [`plot()`](https://rdrr.io/r/graphics/plot.default.html) method
 draws one diagram per group; nothing is simulated.
 
-**pfsos_fast**, **pwexp_fast**, and **mixexp_fast** give the parameters
-of the simulation models from quantities that are easier to specify.
-With constant transition hazards,
+**pfsos_fast**, **pwexp_fast**, **mixexp_fast**, and **dropout_fast**
+give the parameters of the simulation models from quantities that are
+easier to specify. With constant transition hazards,
 [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
 finds the hazards of the illness-death model from the medians of PFS and
 OS, either with the hazard of death unchanged at progression (Fleischer,
@@ -621,9 +623,13 @@ turns survival probabilities at given times into piecewise exponential
 hazards, and
 [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
 relates the medians of subgroups to the median of the population.
-[`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+[`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
+turns the proportions of dropout at given times into a Weibull,
+exponential, or piecewise exponential dropout.
+[`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md),
+[`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md),
 and
-[`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+[`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
 return lists of arguments of
 [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
 for one or more groups and subgroup cells, to be combined with the other
@@ -937,6 +943,8 @@ survival probabilities.
   : Piecewise Exponential Hazards from Survival Probabilities
 - [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
   : Medians of a Mixture of Exponential Distributions
+- [`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
+  : Dropout Distribution from Proportions of Dropout
 
 ## Group sequential bounds
 

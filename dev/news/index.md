@@ -265,6 +265,25 @@
   each simulated trial with the observed number of events of the
   hypothesis at the look. `inst/validation/validate_bounds.R` compares
   the bounds with `ms_power()` of DesignComplexSurvival.
+- Weibull, lognormal and log-logistic dropout.
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+  gets `d.dist`, `d.shape` and `d.scale`, which give the dropout times
+  by the distributions of `e.dist`, made from the same random numbers as
+  the exponential dropout times, in all the paths (one, two or more
+  groups, subgroups, the illness-death model and the generation in one
+  enrollment stream) and in the stages of
+  [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md).
+  Calls without these arguments give the same data as before.
+  [`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
+  gives the dropout arguments of
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+  from the cumulative proportions of dropout at given times: a Weibull
+  distribution through two times (`weibullDropout()` of TrialSimulator),
+  an exponential distribution through one time, or piecewise exponential
+  hazards through any number of times. In
+  [`gen_scenario_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gen_scenario_fast.md),
+  a dropout distribution of a scenario replaces the shared dropout
+  hazards, and the reverse.
 
 ### Documentation
 

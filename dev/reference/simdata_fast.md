@@ -68,7 +68,10 @@ simdata_fast(
   e.scale = NULL,
   e.fun = NULL,
   adaptable = FALSE,
-  alloc.method = "permuted"
+  alloc.method = "permuted",
+  d.dist = "exponential",
+  d.shape = NULL,
+  d.scale = NULL
 )
 ```
 
@@ -135,7 +138,7 @@ simdata_fast(
 
 - d.hazard:
 
-  Dropout hazard(s), same structure as `e.hazard`.
+  Dropout hazard(s), same structure as `e.hazard`. See also `d.dist`.
 
 - d.median:
 
@@ -447,6 +450,22 @@ simdata_fast(
   probabilities proportional to the group sizes, so that the group sizes
   vary between the simulated trials).
 
+- d.dist:
+
+  Distribution of the dropout time: `"exponential"` (default; piecewise
+  exponential with `d.hazard` or `d.median`), `"weibull"`,
+  `"lognormal"`, or `"loglogistic"` (with `d.shape` and `d.scale`, as
+  the distributions of `e.dist`; see Details). A single value shared by
+  all groups.
+  [`dropout_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
+  gives these arguments from the proportions of dropout at given times.
+
+- d.shape, d.scale:
+
+  Shape and scale of the distribution given by `d.dist`, with the
+  structure of `d.hazard`: shared, a list with one element per group, or
+  per subgroup cell.
+
 ## Value
 
 A `data.frame` with `nsim * sum(n)` rows. The columns are `sim`,
@@ -521,6 +540,16 @@ cell), and `e.dist` applies to all groups. With `e.fun` the survival
 times are instead returned by a function of the user (see the argument),
 and the accrual, the groups, the subgroups, and the dropout are
 generated as with an exponential survival time with hazard 1.
+
+With `d.dist` the dropout time can follow the same Weibull, lognormal,
+or log-logistic distributions, with `d.shape` and `d.scale` in the roles
+of `e.shape` and `e.scale`. The time is obtained from the same unit
+exponential variable as the exponential dropout time, so a call with
+`d.dist` draws the same random numbers as the call with `d.hazard` (only
+the dropout times differ). `d.dist` is used by all the paths (one, two
+or more groups, subgroups, the illness-death model, and the generation
+in one enrollment stream) and applies to all groups; the censoring of
+the first endpoint only (`d1.*`) remains piecewise exponential.
 
 When `prevalence` is supplied the trial has subgroups. A numeric vector
 defines a single factor; a list of numeric vectors defines several
@@ -720,7 +749,8 @@ and overall survival. *Statistics in Medicine*, *28*(21), 2669-2686.
 [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md),
 [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md),
 [`switch_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/switch_fast.md),
-[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)
+[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md),
+[`dropout_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
 
 ## Examples
 
@@ -1077,6 +1107,16 @@ dfw <- simdata_fast(nsim = 20, n = c(100, 100), a.time = c(0, 12),
 tapply(dfw$surv_time, dfw$group, median)
 #>        1        2 
 #>  8.95785 13.43055 
+
+# Weibull dropout with 5 percent of dropout by month 12 and 15 percent by
+# month 24 (dropout_fast() gives d.dist, d.shape, and d.scale)
+dw <- dropout_fast(time = c(12, 24), prob = c(0.05, 0.15))
+dfdw <- do.call(simdata_fast, c(list(nsim = 20, n = c(100, 100),
+                                     a.time = c(0, 12), a.rate = 200 / 12,
+                                     e.median = list(12, 16), seed = 14),
+                                dw))
+mean(dfdw$dropout_time <= 12)
+#> [1] 0.048
 
 # Survival times from a function of the user (a cure fraction of 20 percent
 # in group 2)

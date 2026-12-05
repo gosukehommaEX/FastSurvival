@@ -186,11 +186,12 @@ the random numbers of their places in the order of enrollment:
   for all the groups of the stage, the added groups included. A
   specification given replaces its family (for example `e.median`
   replaces `e.hazard`, `e.median`, `e.time`, `e.dist`, `e.shape`, and
-  `e.scale`, and `h01.median` replaces `h01.hazard`, `h01.median`, and
-  `h01.time`), and the families not given are those of the stage before.
-  A shared specification applies to the added groups too, and a list
-  with one element per group of the stage before is given again when
-  groups are added.
+  `e.scale`, `d.median` replaces `d.hazard`, `d.median`, `d.time`,
+  `d.dist`, `d.shape`, and `d.scale`, and `h01.median` replaces
+  `h01.hazard`, `h01.median`, and `h01.time`), and the families not
+  given are those of the stage before. A shared specification applies to
+  the added groups too, and a list with one element per group of the
+  stage before is given again when groups are added.
 
 The cutoff of a simulated trial must be later than its cutoff of the
 stage before. The accrual up to the cutoff, the seed, the model (a

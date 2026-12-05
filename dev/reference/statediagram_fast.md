@@ -108,10 +108,11 @@ A transition whose hazard is 0 in every piece is left out, and the
 switching rules are included only in the groups and subgroup cells in
 which a switch can occur. The values are shown as they were given (a
 median or a hazard); a piecewise exponential hazard has one row per
-piece. The dropout (`d.*`, which censors all the endpoints), the
-censoring of the first endpoint only (`d1.*`), `e1.censor.switch`,
-`switch.start`, and the clocks of piecewise hazards after the
-intermediate event are given as notes.
+piece. The dropout (`d.*`, which censors all the endpoints; with
+`d.dist`, its distribution, shape, and scale), the censoring of the
+first endpoint only (`d1.*`), `e1.censor.switch`, `switch.start`, and
+the clocks of piecewise hazards after the intermediate event are given
+as notes.
 
 The input can be the arguments of
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
