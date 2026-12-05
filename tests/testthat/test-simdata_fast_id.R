@@ -712,3 +712,54 @@ test_that("simdata_fast (illness-death): the switching rules are checked", {
                  e.hazard = 0.1, h1s.hazard = 0.02),
     "used only with the illness-death model")
 })
+
+test_that("simdata_fast (illness-death): d.dist gives the distribution functions of R", {
+  base <- list(nsim = 10, n = c(100, 100), a.time = c(0, 6), a.rate = 200 / 6,
+               h01.hazard = list(0.10, 0.07), h02.hazard = list(0.03, 0.02),
+               h12.hazard = list(0.08, 0.06), seed = 81)
+  # The unit exponential draws E of the dropout (the path without the rules
+  # of 2.1.0): the dropout times with hazard 1
+  d_e <- do.call(simdata_fast, c(base, list(d.hazard = 1)))
+  a <- ifelse(d_e$group == 1, 0.8, 1.5)
+  b <- ifelse(d_e$group == 1, 30, 50)
+  keep <- c("sim", "group", "accrual_time", "e1_surv_time", "e2_surv_time")
+  for (dist in c("weibull", "lognormal", "loglogistic")) {
+    d <- do.call(simdata_fast, c(base, list(d.dist = dist,
+                                            d.shape = list(0.8, 1.5),
+                                            d.scale = list(30, 50))))
+    expect_identical(names(d), id_cols)
+    s <- switch(dist,
+      weibull = stats::pweibull(d$dropout_time, a, b, lower.tail = FALSE),
+      lognormal = stats::plnorm(d$dropout_time, log(b), a, lower.tail = FALSE),
+      loglogistic = 1 / (1 + (d$dropout_time / b)^a))
+    expect_equal(s, exp(-d_e$dropout_time), tolerance = 1e-10)
+    expect_identical(d[keep], d_e[keep])
+    expect_true(all(d$e1_tte == pmin(d$e1_surv_time, d$dropout_time)))
+    expect_true(all(d$e2_tte == pmin(d$e2_surv_time, d$dropout_time)))
+  }
+  # Shape 1 and scale b give the exponential dropout with hazard 1 / b
+  d_w <- do.call(simdata_fast, c(base, list(d.dist = "weibull", d.shape = 1,
+                                            d.scale = list(16, 32))))
+  d_x <- do.call(simdata_fast, c(base, list(d.hazard = list(1 / 16, 1 / 32))))
+  expect_identical(d_w[keep], d_x[keep])
+  expect_equal(d_w, d_x, tolerance = 1e-14)
+})
+
+test_that("simdata_fast (illness-death): d.dist with subgroups, switching and d1.*", {
+  base <- list(nsim = 10, n = c(100, 100), a.time = c(0, 6), a.rate = 200 / 6,
+               h01.hazard = list(list(0.10, 0.05), 0.07), h02.hazard = 0.03,
+               switch.prop = list(0.4, 0), h12.switch.hazard = 0.04,
+               d1.hazard = 0.02, prevalence = c(0.4, 0.6), seed = 82)
+  d_e <- do.call(simdata_fast, c(base, list(d.hazard = 1)))
+  d <- do.call(simdata_fast, c(base, list(d.dist = "loglogistic",
+                                          d.shape = list(list(1.2, 2), 1.5),
+                                          d.scale = 40)))
+  a <- ifelse(d$group == 1, c(1.2, 2)[d$subgroup], 1.5)
+  expect_equal(1 / (1 + (d$dropout_time / 40)^a), exp(-d_e$dropout_time),
+               tolerance = 1e-10)
+  # The draws before and after the dropout are those of the call with the
+  # exponential dropout
+  keep <- c("sim", "group", "subgroup", "accrual_time", "e1_dropout_time")
+  expect_identical(d[keep], d_e[keep])
+  expect_true(all(d$e2_tte == pmin(d$e2_surv_time, d$dropout_time)))
+})

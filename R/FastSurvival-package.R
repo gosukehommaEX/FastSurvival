@@ -105,6 +105,8 @@
 #'     survival probabilities.}
 #'   \item{\code{\link{mixexp_fast}}}{Medians of a mixture of exponential
 #'     distributions.}
+#'   \item{\code{\link{dropout_fast}}}{Weibull, exponential, or piecewise
+#'     exponential dropout from proportions of dropout.}
 #' }
 #'
 #' Group sequential bounds:

@@ -153,7 +153,9 @@ with the random numbers of their places in the order of enrollment:
     groups of the stage, the added groups included. A specification given
     replaces its family (for example \code{e.median} replaces
     \code{e.hazard}, \code{e.median}, \code{e.time}, \code{e.dist},
-    \code{e.shape}, and \code{e.scale}, and \code{h01.median} replaces
+    \code{e.shape}, and \code{e.scale}, \code{d.median} replaces
+    \code{d.hazard}, \code{d.median}, \code{d.time}, \code{d.dist},
+    \code{d.shape}, and \code{d.scale}, and \code{h01.median} replaces
     \code{h01.hazard}, \code{h01.median}, and \code{h01.time}), and the
     families not given are those of the stage before. A shared
     specification applies to the added groups too, and a list with one

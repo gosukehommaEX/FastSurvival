@@ -40,7 +40,8 @@
 #' switching rules are included only in the groups and subgroup cells in
 #' which a switch can occur. The values are shown as they were given (a
 #' median or a hazard); a piecewise exponential hazard has one row per piece.
-#' The dropout (\code{d.*}, which censors all the endpoints), the censoring
+#' The dropout (\code{d.*}, which censors all the endpoints; with
+#' \code{d.dist}, its distribution, shape, and scale), the censoring
 #' of the first endpoint only (\code{d1.*}), \code{e1.censor.switch},
 #' \code{switch.start}, and the clocks of piecewise hazards after the
 #' intermediate event are given as notes.
@@ -148,7 +149,9 @@ statediagram_fast <- function(x, stage = 0, scenario = 1) {
     } else if (given == "factor") {
       paste0("AFT factor ", fmt(r$value))
     } else if (given %in% c("shape", "scale")) {
-      sprintf("%s\n(shape %s, scale %s)", dist_name[[args$e.dist]],
+      # The survival times (e.dist) or the dropout (d.dist)
+      dn <- if (identical(r$part[1L], "d")) args$d.dist else args$e.dist
+      sprintf("%s\n(shape %s, scale %s)", dist_name[[dn]],
               fmt(r$value[r$given == "shape"]), fmt(r$value[r$given == "scale"]))
     } else if (nrow(r) > 1L) {
       sprintf("piecewise,\n%d intervals", nrow(r))

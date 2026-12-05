@@ -10,6 +10,8 @@
 #' \code{h01.switch.*} and \code{h02.switch.*} are \code{h01.*} and
 #' \code{h02.*}, a transition whose hazard is 0 in every piece is left out,
 #' and the switching rules are used only in the cells where they can occur.
+#' A dropout of \code{d.dist} other than \code{"exponential"} gives two rows,
+#' its shape and scale (part \code{"d"}).
 #'
 #' @param args The arguments of \code{trial_model()} (\code{.diagram_input()}).
 #' @param G Number of groups.
@@ -124,7 +126,17 @@
         add(g, cc, "0", "1", sh, "randomization")
         add(g, cc, "0", "1", sc, "randomization")
       }
-      add(g, cc, NA_character_, NA_character_, fam("d", g, cc), "randomization")
+      if (is.null(args$d.dist) || identical(args$d.dist, "exponential")) {
+        add(g, cc, NA_character_, NA_character_, fam("d", g, cc), "randomization")
+      } else {
+        # A dropout distribution other than the exponential (d.dist)
+        dsh <- one("d", "shape", as.numeric(pick(args$d.shape, g, cc)))
+        dsh$argument <- "d.shape"
+        dsc <- one("d", "scale", as.numeric(pick(args$d.scale, g, cc)))
+        dsc$argument <- "d.scale"
+        add(g, cc, NA_character_, NA_character_, dsh, "randomization")
+        add(g, cc, NA_character_, NA_character_, dsc, "randomization")
+      }
     }
   }
   out <- if (length(rows) > 0L) do.call(rbind, rows) else

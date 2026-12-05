@@ -69,6 +69,14 @@ static std::vector<IdCellSpec> unpack_cells(const List& spec) {
     out[c].d1_fin    = list_vec_opt(x, "d1_fin");
     out[c].d1_cum    = list_vec_opt(x, "d1_cum");
     out[c].has_d1    = list_flag(x, "has_d1");
+    // Distribution of the dropout (d.dist); without it the piecewise
+    // exponential dropout of d_haz.
+    out[c].d_dist    = x.containsElementNamed("d_dist") ?
+      as<int>(x["d_dist"]) : 0;
+    out[c].d_shape   = x.containsElementNamed("d_shape") ?
+      as<double>(x["d_shape"]) : 1.0;
+    out[c].d_scale   = x.containsElementNamed("d_scale") ?
+      as<double>(x["d_scale"]) : 1.0;
   }
   return out;
 }

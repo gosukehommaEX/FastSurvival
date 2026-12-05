@@ -19,6 +19,8 @@
 #' @param code Distribution of a single endpoint (0 exponential, 1 Weibull, 2
 #'   lognormal, 3 log-logistic).
 #' @param has_dropout \code{TRUE} when a dropout hazard is given.
+#' @param d_dist Code of \code{d.dist} (0 exponential, 1 Weibull, 2
+#'   lognormal, 3 log-logistic), with \code{d.shape} and \code{d.scale}.
 #' @return A list with one element per group, each a list with one
 #'   specification (a list) per cell.
 #' @noRd
@@ -35,7 +37,8 @@ trial_cells <- function(G, n_cell, idm, code, has_dropout,
                         h02.switch.hazard = NULL, h02.switch.time = NULL,
                         switch.aft.factor = NULL, switch.clock = "reset",
                         h12.switch.clock = "switch", e1.censor.switch = FALSE,
-                        d1.hazard = NULL, d1.time = NULL, switch.start = 0) {
+                        d1.hazard = NULL, d1.time = NULL, switch.start = 0,
+                        d_dist = 0L, d.shape = NULL, d.scale = NULL) {
   pick_g <- function(x, g, nm) {
     if (G >= 2L && is.list(x)) {
       if (length(x) != G) {
@@ -76,12 +79,16 @@ trial_cells <- function(G, n_cell, idm, code, has_dropout,
         switch.aft.factor = switch.aft.factor, switch.clock = switch.clock,
         h12.switch.clock = h12.switch.clock,
         e1.censor.switch = e1.censor.switch, d1.hazard = d1.hazard,
-        d1.time = d1.time, switch.start = switch.start)
+        d1.time = d1.time, switch.start = switch.start, d_dist = d_dist,
+        d.shape = d.shape, d.scale = d.scale)
     })
   } else {
     cells <- lapply(seq_len(G), function(g) {
       par <- dist_cell_par(pick_g(e.shape, g, "e.shape"),
                            pick_g(e.scale, g, "e.scale"), n_cell, code)
+      d_par <- dist_cell_par(pick_g(d.shape, g, "d.shape"),
+                             pick_g(d.scale, g, "d.scale"), n_cell, d_dist,
+                             "d")
       lapply(seq_len(n_cell), function(cc) {
         e <- if (code == 0L) {
           piecewise_precompute(cell_spec(e.hazard, g, cc, "e.hazard"),
@@ -98,7 +105,9 @@ trial_cells <- function(G, n_cell, idm, code, has_dropout,
         list(e_haz = e$hazard, e_fin = e$fin_time, e_cum = e$cum_haz,
              dist = as.integer(code), shape = par[[cc]][1L],
              scale = par[[cc]][2L],
-             d_haz = d$hazard, d_fin = d$fin_time, d_cum = d$cum_haz)
+             d_haz = d$hazard, d_fin = d$fin_time, d_cum = d$cum_haz,
+             d_dist = as.integer(d_dist), d_shape = d_par[[cc]][1L],
+             d_scale = d_par[[cc]][2L])
       })
     })
   }

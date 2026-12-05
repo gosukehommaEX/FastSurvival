@@ -1,6 +1,6 @@
-# Validation of the helper functions pfsos_fast(), pwexp_fast() and
-# mixexp_fast() (FastSurvival 2.1.0) against DesignComplexSurvival,
-# TrialSimulator, and data simulated by simdata_fast().
+# Validation of the helper functions pfsos_fast(), pwexp_fast(),
+# mixexp_fast() and dropout_fast() (FastSurvival 2.1.0) against
+# DesignComplexSurvival, TrialSimulator, and data simulated by simdata_fast().
 #
 # Run from the package root with the version to be validated installed (for
 # example after devtools::install()) or loaded with devtools::load_all():
@@ -29,6 +29,8 @@
 #    c. pfsos_fast(model = "markov", corr = ) against solveThreeStateModel(),
 #       which takes the grid point of h12 whose Monte Carlo correlation is
 #       closest (INFO: the differences of h01, h02 and h12).
+#    d. dropout_fast(dist = "weibull") against weibullDropout(): the shape
+#       and scale (PASS within 1e-12 relative to the value).
 # 3. Simulation (source "simulation"): 200 trials of 2000 patients of one
 #    group without dropout from simdata_fast() with the hazards of
 #    pfsos_fast(), for (4, 12) with model "fleischer", (4.6, 9.6) with
@@ -38,6 +40,13 @@
 #    over the trials of the Pearson correlation of PFS and OS (standard
 #    error from the trials). PASS when |z| <= qnorm(1 - 0.01 / (2 K)), K the
 #    number of these comparisons.
+#    Dropout of dropout_fast(): 50 trials of 2000 patients of one group
+#    with the dropout arguments of dropout_fast() (Weibull through two times
+#    with shapes above and below 1, exponential, and piecewise exponential
+#    through three times): the proportion of the dropout times
+#    (dropout_time) at or before each time of dropout_fast() against the
+#    given proportion (binomial standard error), with the same critical
+#    value (K includes these comparisons).
 # A package that is not installed is reported as INFO.
 #
 # Self-check: (1) at least one comparison is PASS; (2) with the values of
@@ -155,6 +164,24 @@ for (i in which(vapply(mk, function(a) names(a)[3] == "corr", logical(1)))) {
     add("TrialSimulator", mk_lab[i], "markov h12 (grid and Monte Carlo)", x$h12.hazard, NULL)
   }
 }
+wd_cases <- list(list(time = c(12, 24), prob = c(0.05, 0.15)),
+                 list(time = c(6, 24), prob = c(0.08, 0.15)),
+                 list(time = c(3, 36), prob = c(0.01, 0.3)))
+for (k in seq_along(wd_cases)) {
+  wc <- wd_cases[[k]]
+  x <- dropout_fast(wc$time, wc$prob)
+  lab <- sprintf("dropout weibull (%g, %g; %g, %g)", wc$time[1], wc$time[2],
+                 wc$prob[1], wc$prob[2])
+  if (has("TrialSimulator")) {
+    ts <- TrialSimulator::weibullDropout(time = wc$time, dropout_rate = wc$prob)
+    add("TrialSimulator", lab, "shape", x$d.shape, unname(ts[["shape"]]),
+        tol = 1e-12 * x$d.shape)
+    add("TrialSimulator", lab, "scale", x$d.scale, unname(ts[["scale"]]),
+        tol = 1e-12 * x$d.scale)
+  } else {
+    add("TrialSimulator", lab, "shape", x$d.shape, NULL)
+  }
+}
 
 # 3. Simulation
 sim_cases <- list(list(lab = "fleischer (4, 12)", x = pfsos_fast(4, 12), mp = 4, mo = 12),
@@ -175,7 +202,29 @@ for (k in seq_along(sim_cases)) {
               numeric(1))
   sim_rows[[k]] <- list(sc = sc, p1 = p1, p2 = p2, r = r)
 }
-n_sim_cmp <- 3L * length(sim_cases)
+# Dropout of dropout_fast(): the proportion of the dropout times at or before
+# the times (the column dropout_time does not depend on the events)
+dr_cases <- list(
+  list(lab = "dropout weibull (12, 24; 0.05, 0.15)", time = c(12, 24),
+       prob = c(0.05, 0.15), dist = "weibull"),
+  list(lab = "dropout weibull (6, 24; 0.08, 0.15)", time = c(6, 24),
+       prob = c(0.08, 0.15), dist = "weibull"),
+  list(lab = "dropout exponential (12; 0.1)", time = 12, prob = 0.1,
+       dist = "exponential"),
+  list(lab = "dropout piecewise (6, 12, 24; 0.02, 0.05, 0.15)",
+       time = c(6, 12, 24), prob = c(0.02, 0.05, 0.15), dist = "piecewise"))
+nsim_d <- 50
+dr_rows <- list()
+for (k in seq_along(dr_cases)) {
+  dc <- dr_cases[[k]]
+  x <- dropout_fast(dc$time, dc$prob, dist = dc$dist)
+  d <- do.call(simdata_fast, c(list(nsim = nsim_d, n = n, a.time = c(0, 10),
+                                    a.rate = n / 10, e.hazard = 0.01,
+                                    seed = 7100 + k), x))
+  dr_rows[[k]] <- list(dc = dc, p = vapply(dc$time, function(tt) mean(d$dropout_time <= tt),
+                                           numeric(1)))
+}
+n_sim_cmp <- 3L * length(sim_cases) + sum(lengths(lapply(dr_cases, `[[`, "time")))
 z_crit <- stats::qnorm(1 - 0.01 / (2 * n_sim_cmp))
 for (k in seq_along(sim_rows)) {
   s <- sim_rows[[k]]
@@ -185,6 +234,14 @@ for (k in seq_along(sim_rows)) {
       se = sqrt(0.25 / (nsim * n)), tol = z_crit)
   add("simulation", s$sc$lab, "mean Pearson correlation", mean(s$r),
       attr(s$sc$x, "details")$corr, se = stats::sd(s$r) / sqrt(nsim), tol = z_crit)
+}
+for (k in seq_along(dr_rows)) {
+  s <- dr_rows[[k]]
+  for (j in seq_along(s$dc$time)) {
+    pj <- s$dc$prob[j]
+    add("simulation", s$dc$lab, sprintf("P(dropout time <= %g)", s$dc$time[j]), s$p[j], pj,
+        se = sqrt(pj * (1 - pj) / (nsim_d * n)), tol = z_crit)
+  }
 }
 
 res <- do.call(rbind, rows)
@@ -212,7 +269,7 @@ ver <- function(p) {
 }
 tab <- table(res$source, res$verdict)
 md <- c(
-  "# Validation of pfsos_fast(), pwexp_fast() and mixexp_fast()",
+  "# Validation of pfsos_fast(), pwexp_fast(), mixexp_fast() and dropout_fast()",
   "",
   sprintf("Generated by inst/validation/validate_helpers.R on %s with %s.",
           format(Sys.time(), "%Y-%m-%d %H:%M %Z"), R.version.string),

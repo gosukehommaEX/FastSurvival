@@ -13,12 +13,16 @@
 #' only of 2.1.0 (d1) are passed to the kernel as elements of the cell
 #' specifications, and switching from a calendar time (switch.start) as one
 #' value; simdata_fast_id() also calls this function, with one cell per
-#' group, when they are used without subgroups.
+#' group, when they are used without subgroups. The same holds for the
+#' dropout of d.dist other than "exponential" (added in 2.1.0), whose shape
+#' and scale follow the rules of the hazards.
 #'
 #' @inheritParams simdata_fast
 #' @param alloc_given \code{TRUE} when \code{alloc} was given in the call of
 #'   \code{simdata_fast()}.
 #' @param has_dropout \code{TRUE} when a dropout hazard is given.
+#' @param d_dist Code of \code{d.dist} (0 exponential, 1 Weibull, 2
+#'   lognormal, 3 log-logistic).
 #' @return The data frame returned by \code{simdata_fast()} for the
 #'   illness-death model.
 #' @noRd
@@ -42,7 +46,8 @@ simdata_fast_id_sub <- function(nsim, n, alloc, alloc_given,
                                 h12.switch.clock = "switch",
                                 e1.censor.switch = FALSE,
                                 d1.hazard = NULL, d1.time = NULL,
-                                switch.start = 0) {
+                                switch.start = 0, d_dist = 0L,
+                                d.shape = NULL, d.scale = NULL) {
   group_specific_prev <- is_group_specific_prev(prevalence)
   if (group_specific_prev) {
     spec_ctrl <- build_prevalence_spec(prevalence[["control"]])
@@ -71,7 +76,8 @@ simdata_fast_id_sub <- function(nsim, n, alloc, alloc_given,
                     h01.switch.hazard = h01.switch.hazard,
                     h02.switch.hazard = h02.switch.hazard,
                     switch.aft.factor = switch.aft.factor,
-                    d1.hazard = d1.hazard)
+                    d1.hazard = d1.hazard, d.shape = d.shape,
+                    d.scale = d.scale)
   any_nested <- any(vapply(spec_args, function(x) {
     is.list(x) && length(x) == 2L && any(vapply(x, is.list, logical(1L)))
   }, logical(1L)))
@@ -129,7 +135,8 @@ simdata_fast_id_sub <- function(nsim, n, alloc, alloc_given,
       switch.aft.factor = switch.aft.factor, switch.clock = switch.clock,
       h12.switch.clock = h12.switch.clock,
       e1.censor.switch = e1.censor.switch, d1.hazard = d1.hazard,
-      d1.time = d1.time, switch.start = switch.start)
+      d1.time = d1.time, switch.start = switch.start, d_dist = d_dist,
+      d.shape = d.shape, d.scale = d.scale)
   }
   spec_c <- build_group(1L)
   spec_t <- if (two) build_group(2L) else list()

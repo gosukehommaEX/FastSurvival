@@ -562,3 +562,83 @@ test_that("adapt_fast: functions of the data in a chain with the native pipe", {
   expect_error(adapt_fast(d, cutoff = function(x) "a"),
                "the function given as 'cutoff' must return a numeric")
 })
+
+test_that("adapt_fast: d.dist in the generation in one stream and in the stages", {
+  strip <- function(x) {
+    attr(x, "generator") <- NULL
+    x
+  }
+  base <- list(nsim = 10, n = c(40, 40), a.time = c(0, 6), a.rate = c(5, 10),
+               e.median = list(12, 18), seed = 91, adaptable = TRUE)
+  # The unit exponential draws E of the dropout (draw 7 of each patient)
+  d_e <- do.call(simdata_fast, c(base, list(d.hazard = 1)))
+  a <- ifelse(d_e$group == 1, 0.8, 1.5)
+  b <- ifelse(d_e$group == 1, 30, 50)
+  keep <- c("sim", "group", "accrual_time", "surv_time")
+  for (dist in c("weibull", "lognormal", "loglogistic")) {
+    d <- do.call(simdata_fast, c(base, list(d.dist = dist,
+                                            d.shape = list(0.8, 1.5),
+                                            d.scale = list(30, 50))))
+    s <- switch(dist,
+      weibull = stats::pweibull(d$dropout_time, a, b, lower.tail = FALSE),
+      lognormal = stats::plnorm(d$dropout_time, log(b), a, lower.tail = FALSE),
+      loglogistic = 1 / (1 + (d$dropout_time / b)^a))
+    expect_equal(s, exp(-d_e$dropout_time), tolerance = 1e-10)
+    expect_identical(d[keep], d_e[keep])
+  }
+  # Shape 1 and scale b give the exponential dropout with hazard 1 / b
+  d_w <- do.call(simdata_fast, c(base, list(d.dist = "weibull", d.shape = 1,
+                                            d.scale = list(16, 32))))
+  d_x <- do.call(simdata_fast, c(base, list(d.hazard = list(1 / 16, 1 / 32))))
+  expect_identical(d_w[keep], d_x[keep])
+  expect_equal(strip(d_w), strip(d_x), tolerance = 1e-14)
+  # Three arms of the illness-death model with subgroups (generated only in
+  # one stream): a shape per arm and per cell in arm 3
+  b3 <- list(nsim = 10, n = c(30, 30, 30), a.time = c(0, 6), a.rate = 15,
+             h01.median = list(8, 10, list(10, 14)), h02.median = 30,
+             prevalence = c(0.3, 0.7), seed = 92, adaptable = TRUE)
+  d3_e <- do.call(simdata_fast, c(b3, list(d.hazard = 1)))
+  d3 <- do.call(simdata_fast, c(b3, list(d.dist = "weibull",
+                                         d.shape = list(0.8, 1.2, list(1.5, 2)),
+                                         d.scale = 40)))
+  a3 <- ifelse(d3$group == 3L, c(1.5, 2)[d3$subgroup], c(0.8, 1.2, NA)[d3$group])
+  expect_equal(stats::pweibull(d3$dropout_time, a3, 40, lower.tail = FALSE),
+               exp(-d3_e$dropout_time), tolerance = 1e-10)
+  k3 <- c("sim", "group", "subgroup", "accrual_time", "e1_surv_time",
+          "e2_surv_time")
+  expect_identical(d3[k3], d3_e[k3])
+
+  # A stage that changes only the dropout: the patients after the cutoff get
+  # the dropout of the stage from the same random numbers, and the patients
+  # enrolled by the cutoff keep theirs.
+  cut <- seq(1, 8, length.out = 10)
+  aw <- adapt_fast(d_e, cutoff = cut, d.dist = "weibull", d.shape = 1.5,
+                   d.scale = 40)
+  after <- aw$accrual_time > cut[aw$sim]
+  expect_true(any(after) && any(!after))
+  expect_identical(aw$stage, as.integer(after))
+  expect_identical(aw[keep], d_e[keep])
+  expect_identical(aw$dropout_time[!after], d_e$dropout_time[!after])
+  expect_equal(stats::pweibull(aw$dropout_time[after], 1.5, 40, lower.tail = FALSE),
+               exp(-d_e$dropout_time[after]), tolerance = 1e-10)
+  expect_identical(statediagram_fast(aw, stage = 1)$notes$note,
+                   rep("Dropout (censors all the endpoints): Weibull (shape 1.5, scale 40)", 2))
+  # And back to the exponential dropout
+  dw <- do.call(simdata_fast, c(base, list(d.dist = "weibull", d.shape = 1.5,
+                                           d.scale = 40)))
+  ax <- adapt_fast(dw, cutoff = cut, d.hazard = 1)
+  expect_identical(ax$dropout_time[after], d_e$dropout_time[after])
+  expect_identical(ax$dropout_time[!after], dw$dropout_time[!after])
+  expect_identical(attr(ax, "generator")$stages[[1]]$args$d.dist, "exponential")
+  # Errors
+  d0 <- do.call(simdata_fast, base)
+  expect_error(adapt_fast(d0, cutoff = 2, d.dist = "weibull", d.shape = 1,
+                          d.scale = 10),
+               "only when the call of simdata_fast\\(\\) had a dropout")
+  expect_error(adapt_fast(d_e, cutoff = 2, d.dist = "weibull", d.shape = 1),
+               "'d.shape' and 'd.scale' must be supplied")
+  expect_error(adapt_fast(d_e, cutoff = 2, d.dist = "gamma"),
+               "'d.dist' must be")
+  expect_error(adapt_fast(dw, cutoff = 2, d.dist = "exponential"),
+               "cannot be removed by adapt_fast")
+})

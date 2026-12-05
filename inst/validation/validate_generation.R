@@ -2,8 +2,8 @@
 # simdata_fast(): the censoring of the first endpoint only (d1.*), switching
 # from a calendar time (switch.start), the generation in one enrollment stream
 # per simulated trial (adaptable = TRUE, and three arms with the illness-death
-# model or subgroups), and the Weibull, lognormal and log-logistic survival
-# times (e.dist).
+# model or subgroups), the Weibull, lognormal and log-logistic survival
+# times (e.dist), and the dropout times of these distributions (d.dist).
 #
 # Run from the package root with the version to be validated loaded with
 # devtools::load_all() (or installed), with DesignComplexSurvival installed:
@@ -27,9 +27,12 @@
 #   (b) The same means of the two paths of G1 to G4 against each other, with
 #       z = (m1 - m2) / sqrt(se1^2 + se2^2).
 #   (c) Kolmogorov-Smirnov tests of the survival times of e.dist (two
-#       groups, 10 000 subjects each, both paths) and of the censoring times
-#       of the first endpoint only of G1 against their distribution
-#       functions.
+#       groups, 10 000 subjects each, both paths), of the censoring times
+#       of the first endpoint only of G1, and of the dropout times of d.dist
+#       (scenario "Dd": two groups, 10 000 subjects each, one endpoint and
+#       the illness-death model, both paths; the path "id" of the
+#       illness-death model with d.dist is that of the rules of 2.1.0,
+#       simdata_core_id_sub()) against their distribution functions.
 # Scenarios (control and treatment as in DesignComplexSurvival::ms_model()):
 #   G1  censoring of PFS only, piecewise (dropout_pfs 0.01 then 0.03 after
 #       month 6)
@@ -52,11 +55,12 @@
 # Self-tests check that the comparisons are not vacuous: data generated with
 # one rule changed must give at least one FAIL: G1 without d1.*, G2 without
 # switch.start, G3 with switch.start = 10 instead of 20, and Weibull times
-# tested against the distribution with the shapes of the two groups
-# exchanged.
+# and Weibull dropout times of the illness-death model tested against the
+# distribution with the shapes of the two groups exchanged.
 
 if (!"FastSurvival" %in% loadedNamespaces()) library(FastSurvival)
-stopifnot("switch.start" %in% names(formals(FastSurvival::simdata_fast)))
+stopifnot("switch.start" %in% names(formals(FastSurvival::simdata_fast)),
+          "d.dist" %in% names(formals(FastSurvival::simdata_fast)))
 if (!requireNamespace("DesignComplexSurvival", quietly = TRUE)) {
   stop("validate_generation.R needs DesignComplexSurvival")
 }
@@ -345,6 +349,28 @@ ks_d1 <- function(path) {
   cdf <- function(x) 1 - exp(-(0.01 * pmin(x, 6) + 0.03 * pmax(x - 6, 0)))
   ks_row("G1", path, "e1_dropout_time", "all", d$e1_dropout_time, cdf)
 }
+# The dropout times of d.dist, with the shapes and scales of dist_cases, with
+# one endpoint or the illness-death model
+ks_ddist <- function(dist, path, model, swap = FALSE, note = "") {
+  dc <- dist_cases[[dist]]
+  ev <- if (model == "single") {
+    list(e.median = list(12, 18))
+  } else {
+    list(h01.median = list(6, 9), h02.median = 30)
+  }
+  d <- do.call(simdata_fast, c(list(nsim = 10, n = c(1000, 1000), a.time = c(0, 12),
+                                    a.rate = 2000 / 12, d.dist = dist,
+                                    d.shape = as.list(dc$shape),
+                                    d.scale = as.list(dc$scale),
+                                    seed = seed0 + 200L + match(dist, names(dist_cases)) +
+                                      10L * (model == "idm"),
+                                    adaptable = identical(path, "trial")), ev))
+  sh <- if (swap) rev(dc$shape) else dc$shape
+  do.call(rbind, lapply(1:2, function(g) {
+    ks_row("Dd", path, sprintf("dropout_time (%s, %s)", dist, model), as.character(g),
+           d$dropout_time[d$group == g], dc$cdf(sh[g], dc$scale[g]), note)
+  }))
+}
 
 # ---- Run --------------------------------------------------------------------
 res <- list()
@@ -366,7 +392,12 @@ ks_rows <- rbind(
   do.call(rbind, lapply(names(dist_cases), function(ds) {
     rbind(ks_dist(ds, "id"), ks_dist(ds, "trial"))
   })),
-  ks_d1("id"), ks_d1("trial"))
+  ks_d1("id"), ks_d1("trial"),
+  do.call(rbind, lapply(names(dist_cases), function(ds) {
+    do.call(rbind, lapply(c("single", "idm"), function(md) {
+      rbind(ks_ddist(ds, "id", md), ks_ddist(ds, "trial", md))
+    }))
+  })))
 message(sprintf("  Kolmogorov-Smirnov tests (%s)", elapsed()))
 main <- rbind(do.call(rbind, res), ks_rows)
 
@@ -385,6 +416,10 @@ self <- rbind(
           "G3 generated with switch.start = 10 instead of 20"),
   transform(ks_dist("weibull", "trial", swap = TRUE,
                     note = "Weibull times against the shapes of the groups exchanged"),
+            source = "self-test"),
+  transform(ks_ddist("weibull", "id", "idm", swap = TRUE,
+                     note = paste("Weibull dropout times of the illness-death model",
+                                  "against the shapes of the groups exchanged")),
             source = "self-test"))
 
 judged_z  <- main$source != "ks" & main$verdict != "INFO"

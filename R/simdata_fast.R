@@ -57,6 +57,17 @@
 #' accrual, the groups, the subgroups, and the dropout are generated as with
 #' an exponential survival time with hazard 1.
 #'
+#' With \code{d.dist} the dropout time can follow the same Weibull,
+#' lognormal, or log-logistic distributions, with \code{d.shape} and
+#' \code{d.scale} in the roles of \code{e.shape} and \code{e.scale}. The time
+#' is obtained from the same unit exponential variable as the exponential
+#' dropout time, so a call with \code{d.dist} draws the same random numbers
+#' as the call with \code{d.hazard} (only the dropout times differ).
+#' \code{d.dist} is used by all the paths (one, two or more groups,
+#' subgroups, the illness-death model, and the generation in one enrollment
+#' stream) and applies to all groups; the censoring of the first endpoint
+#' only (\code{d1.*}) remains piecewise exponential.
+#'
 #' When \code{prevalence} is supplied the trial has subgroups. A numeric vector
 #' defines a single factor; a list of numeric vectors defines several
 #' independent factors; a multi-dimensional array defines the joint
@@ -157,7 +168,8 @@
 #' @param e.median Survival median(s); an alternative to \code{e.hazard}.
 #' @param e.time Survival breakpoints for piecewise hazards (last element
 #'   \code{Inf}).
-#' @param d.hazard Dropout hazard(s), same structure as \code{e.hazard}.
+#' @param d.hazard Dropout hazard(s), same structure as \code{e.hazard}. See
+#'   also \code{d.dist}.
 #' @param d.median Dropout median(s); an alternative to \code{d.hazard}.
 #' @param d.time Dropout breakpoints for piecewise hazards.
 #' @param seed Optional integer seed for the \code{dqrng} generator. If
@@ -349,6 +361,16 @@
 #'   a random order in every simulated trial) or \code{"simple"}
 #'   (simple randomization with probabilities proportional to the group
 #'   sizes, so that the group sizes vary between the simulated trials).
+#' @param d.dist Distribution of the dropout time: \code{"exponential"}
+#'   (default; piecewise exponential with \code{d.hazard} or
+#'   \code{d.median}), \code{"weibull"}, \code{"lognormal"}, or
+#'   \code{"loglogistic"} (with \code{d.shape} and \code{d.scale}, as the
+#'   distributions of \code{e.dist}; see Details). A single value shared by
+#'   all groups. \code{\link{dropout_fast}} gives these arguments from the
+#'   proportions of dropout at given times.
+#' @param d.shape,d.scale Shape and scale of the distribution given by
+#'   \code{d.dist}, with the structure of \code{d.hazard}: shared, a list
+#'   with one element per group, or per subgroup cell.
 #'
 #' @section Switching rules in the illness-death model:
 #' A subject can switch treatment before, at, or after the intermediate
@@ -707,6 +729,15 @@
 #'                     e.scale = list(15, 20), seed = 11)
 #' tapply(dfw$surv_time, dfw$group, median)
 #'
+#' # Weibull dropout with 5 percent of dropout by month 12 and 15 percent by
+#' # month 24 (dropout_fast() gives d.dist, d.shape, and d.scale)
+#' dw <- dropout_fast(time = c(12, 24), prob = c(0.05, 0.15))
+#' dfdw <- do.call(simdata_fast, c(list(nsim = 20, n = c(100, 100),
+#'                                      a.time = c(0, 12), a.rate = 200 / 12,
+#'                                      e.median = list(12, 16), seed = 14),
+#'                                 dw))
+#' mean(dfdw$dropout_time <= 12)
+#'
 #' # Survival times from a function of the user (a cure fraction of 20 percent
 #' # in group 2)
 #' set.seed(12)
@@ -743,7 +774,8 @@
 #' survival. \emph{Statistics in Medicine}, \emph{28}(21), 2669-2686.
 #'
 #' @seealso \code{\link{analysis_fast}}, \code{\link{cutoff_fast}},
-#'   \code{\link{switch_fast}}, \code{\link{pairwise_fast}}
+#'   \code{\link{switch_fast}}, \code{\link{pairwise_fast}},
+#'   \code{\link{dropout_fast}}
 #'
 #' @export
 simdata_fast <- function(nsim       = 1000,
@@ -800,7 +832,10 @@ simdata_fast <- function(nsim       = 1000,
                          e.scale    = NULL,
                          e.fun      = NULL,
                          adaptable  = FALSE,
-                         alloc.method = "permuted") {
+                         alloc.method = "permuted",
+                         d.dist     = "exponential",
+                         d.shape    = NULL,
+                         d.scale    = NULL) {
 
   if (missing(n) || !is.numeric(n) || length(n) < 1L || anyNA(n) ||
       any(!is.finite(n)) || any(n < 1) || any(abs(n - round(n)) > 1e-8)) {
@@ -837,6 +872,10 @@ simdata_fast <- function(nsim       = 1000,
     stop("'e.dist' must be \"exponential\", \"weibull\", \"lognormal\", ",
          "or \"loglogistic\"")
   }
+  # The distribution of the dropout (d.dist, added in 2.1.0) is checked here
+  # for every path.
+  d_dist_code <- dropout_dist_code(d.dist, d.shape, d.scale, d.hazard,
+                                   d.median, d.time)
   idm <- !is.null(h01.hazard) || !is.null(h01.median) ||
     !is.null(h02.hazard) || !is.null(h02.median)
   if (!is.null(seed)) dqrng::dqset.seed(seed, stream = stream)
@@ -862,7 +901,8 @@ simdata_fast <- function(nsim       = 1000,
                  d.hazard = d.hazard, d.median = d.median, d.time = d.time,
                  seed = seed, stream = stream, prevalence = prevalence,
                  fixed.alloc = fixed.alloc, adaptable = adaptable,
-                 alloc.method = alloc.method)
+                 alloc.method = alloc.method, d.dist = d.dist,
+                 d.shape = d.shape, d.scale = d.scale)
     if (!missing(alloc)) args$alloc <- alloc
     out <- simdata_fast_efun(do.call(simdata_fast, args), e.fun, prevalence)
     # adapt_fast() cannot generate the survival times of e.fun again.
@@ -907,7 +947,8 @@ simdata_fast <- function(nsim       = 1000,
       e1.censor.switch = e1.censor.switch,
       d1.hazard = d1.hazard, d1.median = d1.median, d1.time = d1.time,
       switch.start = switch.start, alloc.method = alloc.method,
-      adaptable = adaptable))
+      adaptable = adaptable, d.dist = d.dist, d.shape = d.shape,
+      d.scale = d.scale))
   }
   if (!identical(alloc.method, "permuted")) {
     stop("'alloc.method' is used by the generation with 'adaptable = TRUE' ",
@@ -951,7 +992,8 @@ simdata_fast <- function(nsim       = 1000,
       h02.switch.time = h02.switch.time,
       e1.censor.switch = e1.censor.switch,
       d1.hazard = d1.hazard, d1.median = d1.median, d1.time = d1.time,
-      switch.start = switch.start))
+      switch.start = switch.start, d.dist = d.dist, d.shape = d.shape,
+      d.scale = d.scale))
   }
 
   # The switching rules belong to the illness-death model.
@@ -1010,7 +1052,8 @@ simdata_fast <- function(nsim       = 1000,
         prevalence = prevalence,
         h01.hazard = h01.hazard, h01.median = h01.median,
         h02.hazard = h02.hazard, h02.median = h02.median,
-        e.dist = e.dist, e.shape = e.shape, e.scale = e.scale))
+        e.dist = e.dist, e.shape = e.shape, e.scale = e.scale,
+        d.dist = d.dist, d.shape = d.shape, d.scale = d.scale))
     }
   }
 
@@ -1058,7 +1101,8 @@ simdata_fast <- function(nsim       = 1000,
   alloc_given <- !missing(alloc)
   spec_args   <- list(e.hazard = e.hazard, e.median = e.median,
                       d.hazard = d.hazard, d.median = d.median,
-                      e.shape = e.shape, e.scale = e.scale)
+                      e.shape = e.shape, e.scale = e.scale,
+                      d.shape = d.shape, d.scale = d.scale)
   any_list    <- any(vapply(spec_args, is.list, logical(1L)))
   any_nested  <- any(vapply(spec_args, function(x) {
     is.list(x) && length(x) == 2L && any(vapply(x, is.list, logical(1L)))
@@ -1101,6 +1145,9 @@ simdata_fast <- function(nsim       = 1000,
   }
   if (!is.null(e.median)) e.hazard <- convert_median_to_hazard(e.median)
 
+  # The dropout times of another distribution are made from the unit
+  # exponential draws (hazard 1) of the dropout.
+  if (d_dist_code > 0L) d.hazard <- 1
   has_dropout <- !is.null(d.hazard) || !is.null(d.median)
   if (!is.null(d.hazard) && !is.null(d.median)) {
     stop("Specify exactly one of 'd.hazard' and 'd.median', not both")
@@ -1230,6 +1277,12 @@ simdata_fast <- function(nsim       = 1000,
     list(haz = list(numeric(0)), fin = list(numeric(0)), cum = list(numeric(0)))
   d_t <- if (has_dropout) build_exp_specs(d_haz_t, d.time_t, n_cell_trt, "d") else
     list(haz = list(numeric(0)), fin = list(numeric(0)), cum = list(numeric(0)))
+  # Shape and scale of the dropout per cell (c(1, 1), unused, for the
+  # exponential).
+  d_par_c <- dist_cell_par(pick_group(d.shape, 1L), pick_group(d.scale, 1L),
+                           n_cell_ctrl, d_dist_code, "d")
+  d_par_t <- dist_cell_par(pick_group(d.shape, 2L), pick_group(d.scale, 2L),
+                           n_cell_trt, d_dist_code, "d")
 
   # Subgroup descriptors.
   if (use_subgroup) {
@@ -1280,6 +1333,7 @@ simdata_fast <- function(nsim       = 1000,
     as.character(sub_names),
     fixed.alloc,
     as.integer(fixed_c), as.integer(fixed_t),
-    as.integer(e_dist_code), e_par_c, e_par_t
+    as.integer(e_dist_code), e_par_c, e_par_t,
+    as.integer(d_dist_code), d_par_c, d_par_t
   )
 }

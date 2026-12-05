@@ -19,8 +19,14 @@ print.simargs_fast <- function(x, digits = 4, ...) {
   cat(sprintf("Arguments of simdata_fast() from %s\n", attr(x, "from")))
   for (nm in names(x)) {
     v <- x[[nm]]
-    v <- if (is.list(v)) rapply(v, function(e) signif(e, digits), how = "replace") else
+    # Numbers are rounded; a name such as d.dist = "weibull" is printed as is.
+    v <- if (is.list(v)) {
+      rapply(v, function(e) signif(e, digits), classes = "numeric", how = "replace")
+    } else if (is.numeric(v)) {
       signif(v, digits)
+    } else {
+      v
+    }
     cat(sprintf("  %s = %s\n", nm, paste(deparse(v), collapse = "")))
   }
   d <- attr(x, "details")

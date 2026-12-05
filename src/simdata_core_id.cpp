@@ -15,6 +15,12 @@ using namespace Rcpp;
 #define FS_NA_REAL NA_REAL
 #include "idsubject_algo.h"
 #include "idcell_rcpp.h"
+// Standard normal quantile z with log P(Z > z) = lp, for the lognormal
+// dropout of d.dist (disttime_algo.h).
+static inline double fs_qnorm_upper_log(double lp) {
+  return R::qnorm(lp, 0.0, 1.0, 0, 1);
+}
+#include "disttime_algo.h"
 
 // ------------------------------------------------------------------ //
 //  Illness-death (three-state) simulator for two correlated
@@ -51,8 +57,9 @@ using namespace Rcpp;
 // used only by simdata_core_id_sub(). Without subgroups, simdata_fast() calls
 // it with one cell per group, which draws the same random numbers as
 // simdata_core_id(). The same holds for switching from a calendar time
-// (switch.start) and the censoring of the first endpoint only (d1.*), which
-// were added in 2.1.0.
+// (switch.start), the censoring of the first endpoint only (d1.*), and the
+// Weibull, lognormal, and log-logistic dropout (d.dist), which were added in
+// 2.1.0.
 
 // Per-group dqrng consumption order (drawn contiguously over all simulations):
 //   1. accrual (one dqrunif per subject, within-interval position)
@@ -467,9 +474,13 @@ static void simulate_group_id_sub(
     NumericVector e_osp = dqrng::dqrexp(m, 1.0);
     std::vector<double> drv(m, R_PosInf);
     if (has_dropout) {
+      // The dropout of d.dist (added in 2.1.0) is made from the same unit
+      // exponential draws as the piecewise exponential dropout.
       NumericVector e_dro = dqrng::dqrexp(m, 1.0);
       for (int r = 0; r < m; ++r)
-        drv[r] = inv_cum_hazard(e_dro[r], sp.d_haz, sp.d_fin, sp.d_cum);
+        drv[r] = (sp.d_dist == 0) ?
+          inv_cum_hazard(e_dro[r], sp.d_haz, sp.d_fin, sp.d_cum) :
+          fs_dist_time(e_dro[r], sp.d_dist, sp.d_shape, sp.d_scale);
     }
 
     // Draws of the switching rules added in 2.0.0: after the draws above, and

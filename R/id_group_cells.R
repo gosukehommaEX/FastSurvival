@@ -17,6 +17,9 @@
 #'   \code{nm}) giving the element of the argument \code{x} (named
 #'   \code{nm}) for group \code{g} and cell \code{cc}.
 #' @param has_dropout \code{TRUE} when a dropout hazard is given.
+#' @param d_dist Code of \code{d.dist} (0 exponential, 1 Weibull, 2
+#'   lognormal, 3 log-logistic); \code{d.shape} and \code{d.scale} are picked
+#'   for the cell with \code{cell_spec} as the hazards.
 #' @return A list with one specification (a list) per cell.
 #' @noRd
 id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
@@ -27,7 +30,8 @@ id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
                            h01.switch.time, h02.switch.hazard,
                            h02.switch.time, switch.aft.factor, switch.clock,
                            h12.switch.clock, e1.censor.switch, d1.hazard,
-                           d1.time, switch.start) {
+                           d1.time, switch.start, d_dist = 0L,
+                           d.shape = NULL, d.scale = NULL) {
   empty_spec <- list(hazard = 1, fin_time = numeric(0), cum_haz = numeric(0))
   lapply(seq_len(n_cell), function(cc) {
     h01 <- piecewise_precompute(cell_spec(h01.hazard, g, cc, "h01.hazard"),
@@ -125,6 +129,11 @@ id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
                            "d1")
     has_d1 <- !is.null(d1) && any(d1$hazard > 0)
     d1_s   <- if (has_d1) d1 else empty_spec
+    # Shape and scale of the dropout of d.dist (c(1, 1), unused, for the
+    # exponential).
+    d_par <- dist_cell_par(cell_spec(d.shape, g, cc, "d.shape"),
+                           cell_spec(d.scale, g, cc, "d.scale"), 1L,
+                           d_dist, "d")[[1L]]
     list(h01_haz = h01$hazard, h01_fin = h01$fin_time, h01_cum = h01$cum_haz,
          h02_haz = h02$hazard, h02_fin = h02$fin_time, h02_cum = h02$cum_haz,
          h12_haz = h12$hazard, h12_fin = h12$fin_time, h12_cum = h12$cum_haz,
@@ -146,6 +155,7 @@ id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
          h12s_same = identical(h12.switch.clock, "same"),
          censor_e1 = isTRUE(e1.censor.switch),
          d1_haz = d1_s$hazard, d1_fin = d1_s$fin_time, d1_cum = d1_s$cum_haz,
-         has_d1 = has_d1)
+         has_d1 = has_d1, d_dist = as.integer(d_dist),
+         d_shape = d_par[1L], d_scale = d_par[2L])
   })
 }

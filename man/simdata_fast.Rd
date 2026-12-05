@@ -59,7 +59,10 @@ simdata_fast(
   e.scale = NULL,
   e.fun = NULL,
   adaptable = FALSE,
-  alloc.method = "permuted"
+  alloc.method = "permuted",
+  d.dist = "exponential",
+  d.shape = NULL,
+  d.scale = NULL
 )
 }
 \arguments{
@@ -106,7 +109,8 @@ groups is determined.}
 \item{e.time}{Survival breakpoints for piecewise hazards (last element
 \code{Inf}).}
 
-\item{d.hazard}{Dropout hazard(s), same structure as \code{e.hazard}.}
+\item{d.hazard}{Dropout hazard(s), same structure as \code{e.hazard}. See
+also \code{d.dist}.}
 
 \item{d.median}{Dropout median(s); an alternative to \code{d.hazard}.}
 
@@ -342,6 +346,18 @@ and given to the patients in the order of a random key of each patient,
 a random order in every simulated trial) or \code{"simple"}
 (simple randomization with probabilities proportional to the group
 sizes, so that the group sizes vary between the simulated trials).}
+
+\item{d.dist}{Distribution of the dropout time: \code{"exponential"}
+(default; piecewise exponential with \code{d.hazard} or
+\code{d.median}), \code{"weibull"}, \code{"lognormal"}, or
+\code{"loglogistic"} (with \code{d.shape} and \code{d.scale}, as the
+distributions of \code{e.dist}; see Details). A single value shared by
+all groups. \code{\link{dropout_fast}} gives these arguments from the
+proportions of dropout at given times.}
+
+\item{d.shape, d.scale}{Shape and scale of the distribution given by
+\code{d.dist}, with the structure of \code{d.hazard}: shared, a list
+with one element per group, or per subgroup cell.}
 }
 \value{
 A \code{data.frame} with \code{nsim * sum(n)} rows. The columns are
@@ -430,6 +446,17 @@ way. \code{e.shape} and \code{e.scale} follow the structure of
 are instead returned by a function of the user (see the argument), and the
 accrual, the groups, the subgroups, and the dropout are generated as with
 an exponential survival time with hazard 1.
+
+With \code{d.dist} the dropout time can follow the same Weibull,
+lognormal, or log-logistic distributions, with \code{d.shape} and
+\code{d.scale} in the roles of \code{e.shape} and \code{e.scale}. The time
+is obtained from the same unit exponential variable as the exponential
+dropout time, so a call with \code{d.dist} draws the same random numbers
+as the call with \code{d.hazard} (only the dropout times differ).
+\code{d.dist} is used by all the paths (one, two or more groups,
+subgroups, the illness-death model, and the generation in one enrollment
+stream) and applies to all groups; the censoring of the first endpoint
+only (\code{d1.*}) remains piecewise exponential.
 
 When \code{prevalence} is supplied the trial has subgroups. A numeric vector
 defines a single factor; a list of numeric vectors defines several
@@ -830,6 +857,15 @@ dfw <- simdata_fast(nsim = 20, n = c(100, 100), a.time = c(0, 12),
                     e.scale = list(15, 20), seed = 11)
 tapply(dfw$surv_time, dfw$group, median)
 
+# Weibull dropout with 5 percent of dropout by month 12 and 15 percent by
+# month 24 (dropout_fast() gives d.dist, d.shape, and d.scale)
+dw <- dropout_fast(time = c(12, 24), prob = c(0.05, 0.15))
+dfdw <- do.call(simdata_fast, c(list(nsim = 20, n = c(100, 100),
+                                     a.time = c(0, 12), a.rate = 200 / 12,
+                                     e.median = list(12, 16), seed = 14),
+                                dw))
+mean(dfdw$dropout_time <= 12)
+
 # Survival times from a function of the user (a cure fraction of 20 percent
 # in group 2)
 set.seed(12)
@@ -868,5 +904,6 @@ survival. \emph{Statistics in Medicine}, \emph{28}(21), 2669-2686.
 }
 \seealso{
 \code{\link{analysis_fast}}, \code{\link{cutoff_fast}},
-  \code{\link{switch_fast}}, \code{\link{pairwise_fast}}
+  \code{\link{switch_fast}}, \code{\link{pairwise_fast}},
+  \code{\link{dropout_fast}}
 }

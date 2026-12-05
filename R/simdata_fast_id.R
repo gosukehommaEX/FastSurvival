@@ -38,7 +38,9 @@ simdata_fast_id <- function(nsim, n, alloc, a.time, a.rate, a.prop,
                             h02.switch.time = NULL,
                             e1.censor.switch = FALSE,
                             d1.hazard = NULL, d1.median = NULL,
-                            d1.time = NULL, switch.start = 0) {
+                            d1.time = NULL, switch.start = 0,
+                            d.dist = "exponential", d.shape = NULL,
+                            d.scale = NULL) {
 
   a <- id_hazard_args(
     h01.hazard = h01.hazard, h01.median = h01.median,
@@ -55,7 +57,8 @@ simdata_fast_id <- function(nsim, n, alloc, a.time, a.rate, a.prop,
     h02.switch.median = h02.switch.median,
     switch.aft.factor = switch.aft.factor, d.hazard = d.hazard,
     d.median = d.median, d1.hazard = d1.hazard, d1.median = d1.median,
-    d1.time = d1.time, switch.start = switch.start)
+    d1.time = d1.time, switch.start = switch.start, d.dist = d.dist,
+    d.shape = d.shape, d.scale = d.scale, d.time = d.time)
   h01.hazard <- a$h01.hazard
   h02.hazard <- a$h02.hazard
   h12.hazard <- a$h12.hazard
@@ -82,7 +85,8 @@ simdata_fast_id <- function(nsim, n, alloc, a.time, a.rate, a.prop,
       is.list(h12.switch.hazard) || is.list(switch.prop) ||
       is.list(d.hazard) || is.list(h1s.hazard) || is.list(h0s.hazard) ||
       is.list(h01.switch.hazard) || is.list(h02.switch.hazard) ||
-      is.list(switch.aft.factor) || is.list(d1.hazard)
+      is.list(switch.aft.factor) || is.list(d1.hazard) ||
+      is.list(d.shape) || is.list(d.scale)
     if (length(n) == 1L && two) sub_n <- split_total(n, alloc)
     sub_prev  <- 1
     sub_alloc <- FALSE
@@ -109,7 +113,8 @@ simdata_fast_id <- function(nsim, n, alloc, a.time, a.rate, a.prop,
       h12.switch.clock = h12.switch.clock,
       e1.censor.switch = e1.censor.switch,
       d1.hazard = d1.hazard, d1.time = d1.time,
-      switch.start = switch.start)
+      switch.start = switch.start, d_dist = a$d_dist, d.shape = d.shape,
+      d.scale = d.scale)
     if (is.null(prevalence)) out <- out[names(out) != "subgroup"]
     return(out)
   }

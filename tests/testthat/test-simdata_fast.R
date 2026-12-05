@@ -742,6 +742,134 @@ test_that("simdata_fast: e.dist input validation", {
                "an 'e.shape' or 'e.scale' list")
 })
 
+test_that("simdata_fast: d.dist gives the distribution functions of R", {
+  base <- list(nsim = 20, n = c(100, 100), a.time = c(0, 12),
+               a.rate = 200 / 12, e.median = list(12, 18), seed = 71)
+  # The unit exponential draws E of the dropout: the dropout times with
+  # hazard 1
+  d_e <- do.call(simdata_fast, c(base, list(d.hazard = 1)))
+  e <- d_e$dropout_time
+  a <- ifelse(d_e$group == 1, 0.8, 1.5)
+  b <- ifelse(d_e$group == 1, 30, 50)
+  keep <- c("sim", "group", "accrual_time", "surv_time")
+  for (dist in c("weibull", "lognormal", "loglogistic")) {
+    d <- do.call(simdata_fast, c(base, list(d.dist = dist,
+                                            d.shape = list(0.8, 1.5),
+                                            d.scale = list(30, 50))))
+    s <- switch(dist,
+      weibull = stats::pweibull(d$dropout_time, a, b, lower.tail = FALSE),
+      lognormal = stats::plnorm(d$dropout_time, log(b), a, lower.tail = FALSE),
+      loglogistic = 1 / (1 + (d$dropout_time / b)^a))
+    # S(D) = exp(-E), with the same random numbers as the exponential dropout
+    expect_equal(s, exp(-e), tolerance = 1e-10)
+    expect_identical(d[keep], d_e[keep])
+    expect_equal(d$tte, pmin(d$surv_time, d$dropout_time))
+    expect_true(all(d$event == as.integer(d$surv_time <= d$dropout_time)))
+  }
+  # A Weibull dropout with shape 1 and scale b is the exponential dropout
+  # with hazard 1 / b (b a power of 2, so that the two times are equal up to
+  # the rounding of pow())
+  d_w <- do.call(simdata_fast, c(base, list(d.dist = "weibull", d.shape = 1,
+                                            d.scale = list(16, 32))))
+  d_x <- do.call(simdata_fast, c(base, list(d.hazard = list(1 / 16, 1 / 32))))
+  expect_identical(d_w[keep], d_x[keep])
+  expect_equal(d_w, d_x, tolerance = 1e-14)
+})
+
+test_that("simdata_fast: d.dist with subgroups, more than two arms and e.fun", {
+  # One group with two subgroup cells: a shape per cell
+  sub <- list(nsim = 10, n = 300, a.time = c(0, 12), a.rate = 300 / 12,
+              e.median = 12, prevalence = c(0.4, 0.6), seed = 72)
+  ds_e <- do.call(simdata_fast, c(sub, list(d.hazard = 1)))
+  ds <- do.call(simdata_fast, c(sub, list(d.dist = "loglogistic",
+                                          d.shape = list(0.8, 1.5),
+                                          d.scale = 30)))
+  a <- c(0.8, 1.5)[ds$subgroup]
+  expect_equal(1 / (1 + (ds$dropout_time / 30)^a), exp(-ds_e$dropout_time),
+               tolerance = 1e-10)
+  keep <- c("sim", "group", "subgroup", "accrual_time", "surv_time")
+  expect_identical(ds[keep], ds_e[keep])
+  # Two groups with subgroups: per group, and per cell in the first group
+  sub2 <- list(nsim = 10, n = c(150, 150), a.time = c(0, 12),
+               a.rate = 300 / 12, e.median = list(12, 18),
+               prevalence = c(0.5, 0.5), seed = 73)
+  d2_e <- do.call(simdata_fast, c(sub2, list(d.hazard = 1)))
+  d2 <- do.call(simdata_fast, c(sub2, list(d.dist = "weibull",
+                                           d.shape = list(list(0.8, 1.2), 1.5),
+                                           d.scale = list(30, 50))))
+  a2 <- ifelse(d2$group == 1, c(0.8, 1.2)[d2$subgroup], 1.5)
+  b2 <- ifelse(d2$group == 1, 30, 50)
+  expect_equal(stats::pweibull(d2$dropout_time, a2, b2, lower.tail = FALSE),
+               exp(-d2_e$dropout_time), tolerance = 1e-10)
+  expect_identical(d2[keep], d2_e[keep])
+  # Three arms: a shape per arm, a shared scale
+  karm <- list(nsim = 10, n = c(50, 50, 50), a.time = c(0, 12),
+               a.rate = 150 / 12, e.median = list(10, 15, 20), seed = 74)
+  dk_e <- do.call(simdata_fast, c(karm, list(d.hazard = 1)))
+  dk <- do.call(simdata_fast, c(karm, list(d.dist = "lognormal",
+                                           d.shape = list(0.6, 0.9, 1.2),
+                                           d.scale = 40)))
+  ak <- c(0.6, 0.9, 1.2)[dk$group]
+  expect_equal(stats::plnorm(dk$dropout_time, log(40), ak, lower.tail = FALSE),
+               exp(-dk_e$dropout_time), tolerance = 1e-10)
+  expect_identical(dk[c("sim", "group", "accrual_time", "surv_time")],
+                   dk_e[c("sim", "group", "accrual_time", "surv_time")])
+  # e.fun: the dropout times are those of the call with hazards
+  f <- function(group, subgroup, n) ifelse(group == 1, 10, 20)
+  ef <- list(nsim = 5, n = c(20, 30), a.time = c(0, 12), a.rate = 50 / 12,
+             d.dist = "weibull", d.shape = 1.5, d.scale = 40, seed = 75)
+  d_f <- do.call(simdata_fast, c(ef, list(e.fun = f)))
+  d_1 <- do.call(simdata_fast, c(ef, list(e.hazard = list(1, 1))))
+  expect_identical(d_f$dropout_time, d_1$dropout_time)
+  expect_identical(d_f$surv_time, ifelse(d_f$group == 1, 10, 20))
+})
+
+test_that("simdata_fast: d.dist input validation", {
+  base <- list(nsim = 2, n = c(10, 10), a.time = c(0, 1), a.prop = 1,
+               e.median = list(12, 18))
+  err <- function(extra, msg, ...) {
+    expect_error(do.call(simdata_fast, c(base, extra)), msg, ...)
+  }
+  err(list(d.dist = "gamma", d.shape = 1, d.scale = 10), "'d.dist' must be")
+  err(list(d.dist = c("weibull", "lognormal"), d.shape = 1, d.scale = 10),
+      "'d.dist' must be")
+  err(list(d.dist = "weibull", d.shape = 1, d.scale = 10, d.hazard = 0.01),
+      "give 'd.shape' and 'd.scale' instead")
+  err(list(d.dist = "weibull", d.shape = 1, d.scale = 10, d.median = 60),
+      "give 'd.shape' and 'd.scale' instead")
+  err(list(d.dist = "weibull", d.shape = 1, d.scale = 10, d.time = c(0, 6, Inf)),
+      "give 'd.shape' and 'd.scale' instead")
+  err(list(d.dist = "lognormal", d.shape = 1),
+      "'d.shape' and 'd.scale' must be supplied")
+  err(list(d.hazard = 0.01, d.shape = 1.5),
+      "'d.shape' and 'd.scale' are used with 'd.dist' other than")
+  err(list(d.dist = "weibull", d.shape = list(1, -1), d.scale = 10),
+      "Each 'd.shape' value must be a single positive number")
+  err(list(d.dist = "weibull", d.shape = 1, d.scale = list(10, Inf)),
+      "Each 'd.scale' value must be a single positive number")
+  # A list is per group, or per subgroup cell of one group
+  err(list(d.dist = "weibull", d.shape = list(1, 2, 3), d.scale = 10),
+      "'d.shape' must be a single (shared) specification or a list of length 2",
+      fixed = TRUE)
+  expect_error(simdata_fast(nsim = 2, n = 20, a.time = c(0, 1), a.prop = 1,
+                            e.median = 12, prevalence = c(0.5, 0.5),
+                            d.dist = "weibull", d.shape = 1,
+                            d.scale = list(10, 20, 30)),
+               "A per-cell list for 'd.scale' must have one element per subgroup cell (2 here)",
+               fixed = TRUE)
+  # More than two arms need a list with one element per arm
+  expect_error(simdata_fast(nsim = 2, n = c(10, 10, 10), a.time = c(0, 1),
+                            a.prop = 1, e.median = list(12, 15, 18),
+                            d.dist = "weibull", d.shape = list(1, 2),
+                            d.scale = 10),
+               "a list 'd.shape' must have one element per arm")
+  # The illness-death model checks d.dist in the same way
+  expect_error(simdata_fast(nsim = 2, n = c(10, 10), a.time = c(0, 1),
+                            a.prop = 1, h01.median = 6, h02.median = 24,
+                            d.dist = "weibull", d.shape = 1, d.median = 60),
+               "give 'd.shape' and 'd.scale' instead")
+})
+
 test_that("simdata_fast: e.fun gives the survival times", {
   calls <- 0L
   f <- function(group, subgroup, n) {

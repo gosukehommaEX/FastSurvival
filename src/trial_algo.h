@@ -54,7 +54,9 @@
 // cumulative hazard or of the distribution with dist > 0 (Weibull 1,
 // lognormal 2, log-logistic 3; as draw_exp() of simdata_core_full.cpp), and
 // the illness-death model (model 1) by id_subject() of idsubject_algo.h,
-// with dropout and the censoring of the first endpoint only.
+// with dropout and the censoring of the first endpoint only. The dropout
+// time is made from draw 7 in the same way: by the inverse of the cumulative
+// hazard, or of the distribution with d_dist > 0 (d.dist, added in 2.1.0).
 //
 // Stages (adapt_fast()). Stage s (1, 2, ...) changes a trial whose cutoff c_s
 // is not missing; the cutoffs of a trial must increase over its stages. The
@@ -99,6 +101,7 @@
 #include <utility>
 #include "idsubject_algo.h"
 #include "trial_rng.h"
+#include "disttime_algo.h"
 
 #define FS_TRIAL_DRAWS 16
 
@@ -109,6 +112,8 @@ struct TrialSingleCell {
                          // 3 log-logistic
   double shape, scale;
   std::vector<double> d_haz, d_fin, d_cum;
+  int d_dist;            // distribution of the dropout, coded as dist
+  double d_shape, d_scale;
 };
 
 // A stage of adapt_fast(); the vectors per trial are in the order of the
@@ -160,12 +165,16 @@ struct TrialOut {
   int err_stage;                                // stage of an error
 };
 
-// Time with survival function exp(-e) (as dist_time() of simdata_core_full).
-static inline double fs_dist_time(double e, int dist, double shape,
-                                  double scale) {
-  if (dist == 1) return scale * std::pow(e, 1.0 / shape);
-  if (dist == 2) return scale * std::exp(shape * fs_qnorm_upper_log(-e));
-  return scale * std::pow(std::expm1(e), 1.0 / shape);
+// Dropout time from the unit exponential e: the inverse of the cumulative
+// hazard (d_dist 0) or the time of the distribution d_dist with survival
+// function exp(-e) (fs_dist_time() of disttime_algo.h).
+static inline double fs_dropout_time(double e, int d_dist, double d_shape,
+                                     double d_scale,
+                                     const std::vector<double>& d_haz,
+                                     const std::vector<double>& d_fin,
+                                     const std::vector<double>& d_cum) {
+  return (d_dist == 0) ? inv_cum_hazard(e, d_haz, d_fin, d_cum) :
+    fs_dist_time(e, d_dist, d_shape, d_scale);
 }
 
 // fixed_cell_counts() of R.
@@ -607,7 +616,8 @@ static int trial_generate(const TrialSpec& sp, std::uint64_t seed,
           inv_cum_hazard(e, cs.e_haz, cs.e_fin, cs.e_cum) :
           fs_dist_time(e, cs.dist, cs.shape, cs.scale);
         const double dr = sp.has_dropout ?
-          inv_cum_hazard(fs_exp_of(U(k, 7)), cs.d_haz, cs.d_fin, cs.d_cum) :
+          fs_dropout_time(fs_exp_of(U(k, 7)), cs.d_dist, cs.d_shape,
+                          cs.d_scale, cs.d_haz, cs.d_fin, cs.d_cum) :
           FS_POS_INF;
         double tt = (sv <= dr) ? sv : dr;
         int ev = event_first(sv, dr);
@@ -629,7 +639,8 @@ static int trial_generate(const TrialSpec& sp, std::uint64_t seed,
         x.u_sw  = U(k, 5);
         x.e_osp = fs_exp_of(U(k, 6));
         x.dr    = sp.has_dropout ?
-          inv_cum_hazard(fs_exp_of(U(k, 7)), cs.d_haz, cs.d_fin, cs.d_cum) :
+          fs_dropout_time(fs_exp_of(U(k, 7)), cs.d_dist, cs.d_shape,
+                          cs.d_scale, cs.d_haz, cs.d_fin, cs.d_cum) :
           FS_POS_INF;
         // The draws of the switching rules are read by id_subject() only in
         // the cells that use the rules (cs.pre, cs.post), so that their

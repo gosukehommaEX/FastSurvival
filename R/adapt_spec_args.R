@@ -5,7 +5,9 @@
 #' model in the call of \code{simdata_fast()} for the first stage). The
 #' arguments form families, such as \code{e.hazard}, \code{e.median},
 #' \code{e.time}, \code{e.dist}, \code{e.shape}, and \code{e.scale} for the
-#' survival times of a single endpoint, or \code{h01.hazard},
+#' survival times of a single endpoint, \code{d.hazard}, \code{d.median},
+#' \code{d.time}, \code{d.dist}, \code{d.shape}, and \code{d.scale} for the
+#' dropout, or \code{h01.hazard},
 #' \code{h01.median}, and \code{h01.time}: an argument given in \code{...}
 #' replaces its whole family, whose other members take their defaults unless
 #' they are given too, and the families not given are kept.
@@ -31,10 +33,13 @@ adapt_spec_args <- function(prev, extra, idm, G_prev, Gs) {
     stop("'", dup[1L], "' is given more than once in '...'")
   }
   piece <- function(p) paste0(p, c(".hazard", ".median", ".time"))
+  # The dropout family includes its distribution (d.dist, added in 2.1.0).
+  fam_d <- c(piece("d"), "d.dist", "d.shape", "d.scale")
   fam_single <- list(c("e.hazard", "e.median", "e.time", "e.dist", "e.shape",
-                       "e.scale"), piece("d"))
+                       "e.scale"), fam_d)
   fam_idm <- c(lapply(c("h01", "h02", "h12", "h12.switch", "h1s", "h0s",
-                        "h01.switch", "h02.switch", "d", "d1"), piece),
+                        "h01.switch", "h02.switch"), piece),
+               list(fam_d, piece("d1")),
                as.list(c("switch.prop", "switch.clock", "h12.switch.clock",
                          "switch.aft.factor", "e1.censor.switch")))
   fams <- if (idm) fam_idm else fam_single
@@ -72,7 +77,8 @@ adapt_spec_args <- function(prev, extra, idm, G_prev, Gs) {
   }
 
   # A family given in '...' replaces the family of the stage before.
-  defaults <- list(e.dist = "exponential", switch.clock = "reset",
+  defaults <- list(e.dist = "exponential", d.dist = "exponential",
+                   switch.clock = "reset",
                    h12.switch.clock = "switch", e1.censor.switch = FALSE)
   out <- prev
   touched <- character(0)

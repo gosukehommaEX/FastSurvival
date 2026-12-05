@@ -22,7 +22,7 @@ using namespace Rcpp;
 #define FS_POS_INF R_PosInf
 #define FS_NA_REAL NA_REAL
 // Standard normal quantile z with log P(Z > z) = lp, for the lognormal
-// distribution of trial_algo.h.
+// distribution of disttime_algo.h (included by trial_algo.h).
 static inline double fs_qnorm_upper_log(double lp) {
   return R::qnorm(lp, 0.0, 1.0, 0, 1);
 }
@@ -56,6 +56,12 @@ static void read_cells(const List& cells, int model, int n_cell,
         cs.d_haz = list_vec(x, "d_haz");
         cs.d_fin = list_vec(x, "d_fin");
         cs.d_cum = list_vec(x, "d_cum");
+        cs.d_dist  = x.containsElementNamed("d_dist") ?
+          as<int>(x["d_dist"]) : 0;
+        cs.d_shape = x.containsElementNamed("d_shape") ?
+          as<double>(x["d_shape"]) : 1.0;
+        cs.d_scale = x.containsElementNamed("d_scale") ?
+          as<double>(x["d_scale"]) : 1.0;
         single[g].push_back(cs);
       }
     } else {

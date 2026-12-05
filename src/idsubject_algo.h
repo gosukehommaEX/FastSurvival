@@ -77,6 +77,11 @@ struct IdCellSpec {
   // Added in 2.1.0: censoring of the first endpoint only (d1.*).
   std::vector<double> d1_haz, d1_fin, d1_cum;
   bool has_d1;     // d1 is positive in some piece
+  // Added in 2.1.0: distribution of the dropout (d.dist; 0 piecewise
+  // exponential with d_haz, 1 Weibull, 2 lognormal, 3 log-logistic). The
+  // dropout time is computed by the caller and passed in IdDraws::dr.
+  int d_dist;
+  double d_shape, d_scale;
 };
 
 // ---- Switching rules of one subject ---------------------------------- //

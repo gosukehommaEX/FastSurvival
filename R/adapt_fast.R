@@ -59,7 +59,9 @@
 #'     groups of the stage, the added groups included. A specification given
 #'     replaces its family (for example \code{e.median} replaces
 #'     \code{e.hazard}, \code{e.median}, \code{e.time}, \code{e.dist},
-#'     \code{e.shape}, and \code{e.scale}, and \code{h01.median} replaces
+#'     \code{e.shape}, and \code{e.scale}, \code{d.median} replaces
+#'     \code{d.hazard}, \code{d.median}, \code{d.time}, \code{d.dist},
+#'     \code{d.shape}, and \code{d.scale}, and \code{h01.median} replaces
 #'     \code{h01.hazard}, \code{h01.median}, and \code{h01.time}), and the
 #'     families not given are those of the stage before. A shared
 #'     specification applies to the added groups too, and a list with one
@@ -292,12 +294,12 @@ adapt_fast <- function(data, cutoff, arms = NULL, n = NULL, alloc = NULL,
   m <- do.call(trial_model, st$args)
   if (!identical(m$has_dropout, sp$model$has_dropout)) {
     if (sp$model$has_dropout) {
-      stop("The dropout ('d.hazard' or 'd.median') of the call of ",
-           "simdata_fast() cannot be removed by adapt_fast(); give a hazard ",
-           "of 0 for no dropout after the cutoff")
+      stop("The dropout ('d.hazard', 'd.median', or 'd.dist') of the call ",
+           "of simdata_fast() cannot be removed by adapt_fast(); give a ",
+           "hazard of 0 for no dropout after the cutoff")
     }
-    stop("'d.hazard' and 'd.median' can be given to adapt_fast() only when ",
-         "the call of simdata_fast() had a dropout")
+    stop("'d.hazard', 'd.median', and 'd.dist' can be given to adapt_fast() ",
+         "only when the call of simdata_fast() had a dropout")
   }
   if (m$has_d1 && !sp$model$has_d1) {
     stop("'d1.hazard' and 'd1.median' can be given to adapt_fast() only when ",

@@ -4,15 +4,19 @@
 #' of \code{simdata_fast()}, converts the medians to hazards, and tells
 #' whether the switching rules of 2.0.0, the censoring of the first endpoint
 #' only, or switching from a calendar time are used (\code{new_rules}) and
-#' whether there is dropout. Used by \code{simdata_fast_id()} and
+#' whether there is dropout. The dropout of \code{d.dist} other than
+#' \code{"exponential"} is given the hazard 1 (its times are made from the
+#' unit exponential draws of the dropout) and counts as a rule of
+#' \code{new_rules}. Used by \code{simdata_fast_id()} and
 #' \code{simdata_fast_trial()}.
 #'
 #' @inheritParams simdata_fast
 #' @return A list with the hazards (\code{h01.hazard}, \code{h02.hazard},
 #'   \code{h12.hazard}, \code{h12.switch.hazard}, \code{h1s.hazard},
 #'   \code{h0s.hazard}, \code{h01.switch.hazard}, \code{h02.switch.hazard},
-#'   \code{d.hazard}, \code{d1.hazard}), \code{new_rules}, and
-#'   \code{has_dropout}.
+#'   \code{d.hazard}, \code{d1.hazard}), \code{new_rules},
+#'   \code{has_dropout}, and \code{d_dist} (the code of \code{d.dist}: 0
+#'   exponential, 1 Weibull, 2 lognormal, 3 log-logistic).
 #' @noRd
 id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
                            h12.hazard, h12.median, h12.switch.hazard,
@@ -22,7 +26,8 @@ id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
                            h01.switch.median, h02.switch.hazard,
                            h02.switch.median, switch.aft.factor, d.hazard,
                            d.median, d1.hazard, d1.median, d1.time,
-                           switch.start) {
+                           switch.start, d.dist = "exponential",
+                           d.shape = NULL, d.scale = NULL, d.time = NULL) {
   if (!(identical(switch.clock, "reset") ||
         identical(switch.clock, "forward"))) {
     stop("'switch.clock' must be \"reset\" or \"forward\"")
@@ -97,10 +102,16 @@ id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
     stop("Specify at most one of 'switch.aft.factor' and ",
          "'h12.switch.hazard' (or 'h12.switch.median')")
   }
+  # A dropout distribution other than the exponential (d.dist, added in
+  # 2.1.0) is generated from the unit exponential draws (hazard 1) of the
+  # dropout by the kernel of the subgroups, as d1.*.
+  d_dist <- dropout_dist_code(d.dist, d.shape, d.scale, d.hazard, d.median,
+                              d.time)
+  if (d_dist > 0L) d.hazard <- 1
   new_rules <- !is.null(h1s.hazard) || !is.null(h0s.hazard) ||
     !is.null(switch.aft.factor) || identical(switch.clock, "forward") ||
     identical(h12.switch.clock, "same") || isTRUE(e1.censor.switch) ||
-    !is.null(d1.hazard) || switch.start > 0
+    !is.null(d1.hazard) || switch.start > 0 || d_dist > 0L
 
   has_dropout <- !is.null(d.hazard) || !is.null(d.median)
   if (!is.null(d.hazard) && !is.null(d.median)) {
@@ -114,5 +125,5 @@ id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
        h01.switch.hazard = h01.switch.hazard,
        h02.switch.hazard = h02.switch.hazard, d.hazard = d.hazard,
        d1.hazard = d1.hazard, new_rules = new_rules,
-       has_dropout = has_dropout)
+       has_dropout = has_dropout, d_dist = d_dist)
 }

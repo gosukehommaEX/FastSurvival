@@ -146,6 +146,28 @@ test_that("statediagram_fast describes a single endpoint", {
   expect_identical(unique(sf$transitions$label), "function of the user")
 })
 
+test_that("statediagram_fast notes the distribution of the dropout (d.dist)", {
+  sd <- statediagram_fast(list(n = c(100, 100), e.median = list(12, 18),
+                               d.dist = "weibull", d.shape = 1.5, d.scale = 40))
+  expect_identical(sd$notes$note,
+                   rep("Dropout (censors all the endpoints): Weibull (shape 1.5, scale 40)", 2))
+  # The transitions are those of the survival times only
+  expect_identical(sd$transitions$argument, rep("e.median", 2))
+  si <- statediagram_fast(list(n = c(100, 100), h01.median = list(6, 9),
+                               h02.median = 24, d.dist = "loglogistic",
+                               d.shape = list(1.2, 2), d.scale = 60))
+  expect_identical(si$notes$note[si$notes$group == 2],
+                   "Dropout (censors all the endpoints): Log-logistic (shape 2, scale 60)")
+  # Shapes that differ by subgroup
+  ss <- statediagram_fast(list(n = 200, e.median = 12, prevalence = c(0.4, 0.6),
+                               d.dist = "lognormal", d.shape = list(0.8, 1.1),
+                               d.scale = 50))
+  expect_identical(ss$notes$note, "Dropout (censors all the endpoints): by subgroup")
+  expect_error(statediagram_fast(list(n = 100, e.median = 12, d.dist = "gamma",
+                                      d.shape = 1, d.scale = 10)),
+               "'d.dist' must be")
+})
+
 test_that("statediagram_fast gives the same tables for the three forms of input", {
   args <- list(n = c(100, 100), h01.median = list(6, 9), h02.median = list(20, 24),
                d.median = 50)
