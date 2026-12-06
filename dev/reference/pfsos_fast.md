@@ -4,8 +4,9 @@ Gives the transition hazards of the illness-death model of
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
 (`h01.hazard`, `h02.hazard` and `h12.hazard`) that are constant and give
 PFS (the first endpoint) and OS (the terminal endpoint) the given
-medians, for one or more groups and subgroup cells. The value is a list
-of arguments of
+medians, for one or more groups and subgroup cells, or the parameters of
+a Gumbel copula of PFS and OS (`h01.hazard`, `h02.hazard`, and
+`gumbel.theta`). The value is a list of arguments of
 [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
 that can be combined with its other arguments.
 
@@ -15,9 +16,10 @@ that can be combined with its other arguments.
 pfsos_fast(
   median.pfs,
   median.os,
-  model = c("fleischer", "markov"),
+  model = c("fleischer", "markov", "gumbel"),
   corr = NULL,
-  h12 = NULL
+  h12 = NULL,
+  tau = NULL
 )
 ```
 
@@ -25,11 +27,12 @@ pfsos_fast(
 
 - median.pfs, median.os:
 
-  Medians of PFS and OS (`median.os` not smaller than `median.pfs`).
+  Medians of PFS and OS (`median.os` not smaller than `median.pfs`, and
+  larger for `"gumbel"`).
 
 - model:
 
-  `"fleischer"` (default) or `"markov"`.
+  `"fleischer"` (default), `"markov"`, or `"gumbel"`.
 
 - corr:
 
@@ -41,15 +44,22 @@ pfsos_fast(
   Hazard of death after progression, for `model = "markov"` (give `corr`
   or `h12`).
 
+- tau:
+
+  Kendall's tau of PFS and OS, for `model = "gumbel"`, in
+  `[median.pfs / median.os, 1)`.
+
 ## Value
 
 An object of class `"simargs_fast"`: a named list of arguments of
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
-(`h01.hazard`, `h02.hazard`, and `h12.hazard` for `"markov"`), with the
-attribute `"details"`, a data frame with one row per group (and subgroup
-cell): `group` and `cell` (when there are groups or cells), the medians,
-`h01`, `h02`, `h12`, the Pearson correlation `corr` of PFS and OS, and
-the probability `prob.progression` that progression comes before death.
+(`h01.hazard`, `h02.hazard`, and `h12.hazard` for `"markov"` or
+`gumbel.theta` for `"gumbel"`), with the attribute `"details"`, a data
+frame with one row per group (and subgroup cell): `group` and `cell`
+(when there are groups or cells), the medians, `h01`, `h02`, `h12`, the
+Pearson correlation `corr` of PFS and OS, and the probability
+`prob.progression` that progression comes before death (for `"gumbel"`:
+the medians, `tau`, `theta`, `h01`, `h02`, and `prob.progression`).
 Combine it with the other arguments by
 [`c()`](https://rdrr.io/r/base/c.html) (which drops the class), as in
 the examples.
@@ -89,6 +99,27 @@ before progression (`h02 = 0`), and `h12` is found by
 TrialSimulator package finds the hazards for a correlation by a grid of
 `h12` and Monte Carlo correlations; here the correlation is computed by
 the formula, so that the same input gives the same hazards.
+
+With `model = "gumbel"` the latent times of progression and death are
+joined by the Gumbel copula of
+[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+(its argument `gumbel.theta`; see the section on the Gumbel copula of
+[`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)),
+and OS is the latent time of death whether or not progression comes
+first. The latent times are exponential with the hazards `h01` and
+`h02 = log(2) / median.os` (the hazard of OS), and PFS is exponential
+with the hazard
+`(h01^theta + h02^theta)^(1/theta) = log(2) / median.pfs`, so that
+`h01 = log(2) / median.pfs * (1 - r^theta)^(1/theta)` with
+`r = median.pfs / median.os`. Kendall's tau of PFS and OS is
+`1 - (1 - r^theta) / theta`, which increases with `theta` from `r`
+(`theta = 1`, independent latent times, the same distribution as
+`"fleischer"`) towards 1, and `theta` is found from `tau` by
+[`uniroot()`](https://rdrr.io/r/stats/uniroot.html). The probability
+that progression comes before death is `1 - r^theta`. The function
+`CorrelatedPfsAndOs2()` of the TrialSimulator package generates PFS and
+OS from the same copula with exponential latent times, given the medians
+and Kendall's tau.
 
 The medians and `corr` or `h12` are given as numbers (one per group), or
 as a list with one element per group, in which an element can be a list
@@ -140,4 +171,14 @@ pfsos_fast(c(4, 6), c(12, 16), model = "markov", corr = 0.5)
 #>  group median.pfs median.os     h01     h02     h12 corr prob.progression
 #>      1          4        12 0.15546 0.01783 0.09952  0.5           0.8971
 #>      2          6        16 0.08815 0.02738 0.06480  0.5           0.7630
+# A Gumbel copula with a Kendall's tau of 0.6 between PFS and OS
+pfsos_fast(c(4, 6), c(12, 16), model = "gumbel", tau = 0.6)
+#> Arguments of simdata_fast() from pfsos_fast(model = "gumbel")
+#>   h01.hazard = list(0.1671, 0.1094)
+#>   h02.hazard = list(0.05776, 0.04332)
+#>   gumbel.theta = list(2.3, 2.215)
+#> 
+#>  group median.pfs median.os tau theta    h01     h02 prob.progression
+#>      1          4        12 0.6 2.300 0.1671 0.05776           0.9201
+#>      2          6        16 0.6 2.215 0.1094 0.04332           0.8862
 ```

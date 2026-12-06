@@ -135,7 +135,8 @@ reference implementation, so results are reproducible from <code>seed</code>.</p
 <span>  alloc.method <span class="op">=</span> <span class="st">"permuted"</span>,</span>
 <span>  d.dist <span class="op">=</span> <span class="st">"exponential"</span>,</span>
 <span>  d.shape <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  d.scale <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  d.scale <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  gumbel.theta <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -547,6 +548,18 @@ proportions of dropout at given times.</p></dd>
 <code>d.dist</code>, with the structure of <code>d.hazard</code>: shared, a list
 with one element per group, or per subgroup cell.</p></dd>
 
+
+<dt id="arg-gumbel-theta">gumbel.theta<a class="anchor" aria-label="anchor" href="#arg-gumbel-theta"></a></dt>
+<dd><p>Optional parameter \(\theta \ge 1\) of a Gumbel
+copula of the latent times of the illness-death model (see the section
+on the Gumbel copula), with the structure of <code>switch.prop</code>: shared,
+a list with one element per group, or per subgroup cell. With it,
+<code>h01.*</code> and <code>h02.*</code> are the marginal hazards of the latent
+times, and <code>h12.*</code> and the switching rules cannot be given.
+<code><a href="pfsos_fast.html">pfsos_fast</a></code> with <code>model = "gumbel"</code> gives
+<code>h01.hazard</code>, <code>h02.hazard</code>, and <code>gumbel.theta</code> from the
+medians of PFS and OS and Kendall's tau.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -695,6 +708,45 @@ illness-death models without generating the subgroups separately and
 adjusting their accrual rates. With a single cell (for example
 <code>prevalence = 1</code>) the data equal those without <code>prevalence</code>, with
 the subgroup column added.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="gumbel-copula-of-the-latent-times">Gumbel copula of the latent times<a class="anchor" aria-label="anchor" href="#gumbel-copula-of-the-latent-times"></a></h2>
+
+
+<p>In the illness-death model the latent time \(T_{01}\) of the
+intermediate event and the latent time \(T_{02}\) of the terminal event
+are independent, and after the intermediate event the terminal event
+follows <code>h12.*</code>. With <code>gumbel.theta</code> they are instead dependent,
+with the joint survival function
+$$P(T_{01} &gt; s, T_{02} &gt; t) = \exp[-\{H_{01}(s)^\theta + H_{02}(t)^\theta\}^{1/\theta}],$$
+where \(H_{01}\) and \(H_{02}\) are the cumulative hazards of
+<code>h01.*</code> and <code>h02.*</code> (piecewise exponential), the marginal
+hazards of the latent times. The first endpoint (for example PFS) is
+\(\min(T_{01}, T_{02})\), the terminal endpoint (for example OS) is
+\(T_{02}\) whether or not the intermediate event occurs, and the
+intermediate event occurs when \(T_{01} &lt; T_{02}\), so that PFS is never
+longer than OS. With \(\theta = 1\) the latent times are independent and
+the data equal those of the model without <code>gumbel.theta</code> and without
+<code>h12.*</code> (\(h_{12} = h_{02}\)) in distribution, and the first
+endpoint, the intermediate event, and the terminal event of the subjects
+without an intermediate event are the same numbers. A larger \(\theta\)
+gives a stronger dependence. With constant hazards, PFS is exponential
+with hazard \((h_{01}^\theta + h_{02}^\theta)^{1/\theta}\), and
+Kendall's tau of PFS and OS is \(1 - (1 - r^\theta)/\theta\), where
+\(r\) is the ratio of the medians of PFS and OS.</p>
+<p>The times are made from \(V\), a positive stable variable with the
+Laplace transform \(\exp(-s^{1/\theta})\): \(H_{01}(T_{01}) =
+(E_1/V)^{1/\theta}\) and \(H_{02}(T_{02}) = (E_2/V)^{1/\theta}\), where
+\(E_1\) and \(E_2\) are the unit exponential variables of the latent
+times without the copula, and \(V\) is made from the uniform variable of
+the switch at the intermediate event and the unit exponential variable of
+the time after it, which are drawn for every subject. So the call draws
+the same random numbers as the call without <code>gumbel.theta</code>, and the
+accrual, the groups, the subgroups, and the dropout are the same. The
+copula cannot be combined with <code>h12.*</code> and the switching rules, and
+can be combined with the dropout (<code>d.*</code> and <code>d.dist</code>),
+<code>d1.*</code>, subgroups, more than two groups, <code>adaptable = TRUE</code>, and
+<code><a href="adapt_fast.html">adapt_fast</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="switching-rules-in-the-illness-death-model">Switching rules in the illness-death model<a class="anchor" aria-label="anchor" href="#switching-rules-in-the-illness-death-model"></a></h2>
@@ -1127,6 +1179,16 @@ survival. <em>Statistics in Medicine</em>, <em>28</em>(21), 2669-2686.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         1     2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   1 59.63 90.37</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   2 60.12 89.88</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># PFS and OS from a Gumbel copula with medians of 6 and 18 months and a</span></span></span>
+<span class="r-in"><span><span class="co"># Kendall's tau of 0.6 (pfsos_fast() gives h01.hazard, h02.hazard, and</span></span></span>
+<span class="r-in"><span><span class="co"># gumbel.theta)</span></span></span>
+<span class="r-in"><span><span class="va">gb</span> <span class="op">&lt;-</span> <span class="fu"><a href="pfsos_fast.html">pfsos_fast</a></span><span class="op">(</span>median.pfs <span class="op">=</span> <span class="fl">6</span>, median.os <span class="op">=</span> <span class="fl">18</span>, model <span class="op">=</span> <span class="st">"gumbel"</span>, tau <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">dfgb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">simdata_fast</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">20</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">150</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                                     a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>, a.rate <span class="op">=</span> <span class="fl">300</span> <span class="op">/</span> <span class="fl">12</span>,</span></span>
+<span class="r-in"><span>                                     seed <span class="op">=</span> <span class="fl">15</span><span class="op">)</span>, <span class="va">gb</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">dfgb</span><span class="op">$</span><span class="va">e1_surv_time</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/median.html" class="external-link">median</a></span><span class="op">(</span><span class="va">dfgb</span><span class="op">$</span><span class="va">e2_surv_time</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1]  6.020822 17.871271</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Three-arm trial (one control and two treatment arms) analyzed as pairwise</span></span></span>
 <span class="r-in"><span><span class="co"># contrasts against the shared control.</span></span></span>

@@ -71,7 +71,8 @@ simdata_fast(
   alloc.method = "permuted",
   d.dist = "exponential",
   d.shape = NULL,
-  d.scale = NULL
+  d.scale = NULL,
+  gumbel.theta = NULL
 )
 ```
 
@@ -466,6 +467,18 @@ simdata_fast(
   structure of `d.hazard`: shared, a list with one element per group, or
   per subgroup cell.
 
+- gumbel.theta:
+
+  Optional parameter \\\theta \ge 1\\ of a Gumbel copula of the latent
+  times of the illness-death model (see the section on the Gumbel
+  copula), with the structure of `switch.prop`: shared, a list with one
+  element per group, or per subgroup cell. With it, `h01.*` and `h02.*`
+  are the marginal hazards of the latent times, and `h12.*` and the
+  switching rules cannot be given.
+  [`pfsos_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+  with `model = "gumbel"` gives `h01.hazard`, `h02.hazard`, and
+  `gumbel.theta` from the medians of PFS and OS and Kendall's tau.
+
 ## Value
 
 A `data.frame` with `nsim * sum(n)` rows. The columns are `sim`,
@@ -616,6 +629,45 @@ prevalence. This gives a mixture of illness-death models without
 generating the subgroups separately and adjusting their accrual rates.
 With a single cell (for example `prevalence = 1`) the data equal those
 without `prevalence`, with the subgroup column added.
+
+## Gumbel copula of the latent times
+
+In the illness-death model the latent time \\T\_{01}\\ of the
+intermediate event and the latent time \\T\_{02}\\ of the terminal event
+are independent, and after the intermediate event the terminal event
+follows `h12.*`. With `gumbel.theta` they are instead dependent, with
+the joint survival function \$\$P(T\_{01} \> s, T\_{02} \> t) =
+\exp\[-\\H\_{01}(s)^\theta + H\_{02}(t)^\theta\\^{1/\theta}\],\$\$ where
+\\H\_{01}\\ and \\H\_{02}\\ are the cumulative hazards of `h01.*` and
+`h02.*` (piecewise exponential), the marginal hazards of the latent
+times. The first endpoint (for example PFS) is \\\min(T\_{01},
+T\_{02})\\, the terminal endpoint (for example OS) is \\T\_{02}\\
+whether or not the intermediate event occurs, and the intermediate event
+occurs when \\T\_{01} \< T\_{02}\\, so that PFS is never longer than OS.
+With \\\theta = 1\\ the latent times are independent and the data equal
+those of the model without `gumbel.theta` and without `h12.*` (\\h\_{12}
+= h\_{02}\\) in distribution, and the first endpoint, the intermediate
+event, and the terminal event of the subjects without an intermediate
+event are the same numbers. A larger \\\theta\\ gives a stronger
+dependence. With constant hazards, PFS is exponential with hazard
+\\(h\_{01}^\theta + h\_{02}^\theta)^{1/\theta}\\, and Kendall's tau of
+PFS and OS is \\1 - (1 - r^\theta)/\theta\\, where \\r\\ is the ratio of
+the medians of PFS and OS.
+
+The times are made from \\V\\, a positive stable variable with the
+Laplace transform \\\exp(-s^{1/\theta})\\: \\H\_{01}(T\_{01}) =
+(E_1/V)^{1/\theta}\\ and \\H\_{02}(T\_{02}) = (E_2/V)^{1/\theta}\\,
+where \\E_1\\ and \\E_2\\ are the unit exponential variables of the
+latent times without the copula, and \\V\\ is made from the uniform
+variable of the switch at the intermediate event and the unit
+exponential variable of the time after it, which are drawn for every
+subject. So the call draws the same random numbers as the call without
+`gumbel.theta`, and the accrual, the groups, the subgroups, and the
+dropout are the same. The copula cannot be combined with `h12.*` and the
+switching rules, and can be combined with the dropout (`d.*` and
+`d.dist`), `d1.*`, subgroups, more than two groups, `adaptable = TRUE`,
+and
+[`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md).
 
 ## Switching rules in the illness-death model
 
@@ -1050,6 +1102,16 @@ table(dfsg$group, dfsg$subgroup) / 100
 #>         1     2
 #>   1 59.63 90.37
 #>   2 60.12 89.88
+
+# PFS and OS from a Gumbel copula with medians of 6 and 18 months and a
+# Kendall's tau of 0.6 (pfsos_fast() gives h01.hazard, h02.hazard, and
+# gumbel.theta)
+gb <- pfsos_fast(median.pfs = 6, median.os = 18, model = "gumbel", tau = 0.6)
+dfgb <- do.call(simdata_fast, c(list(nsim = 20, n = c(150, 150),
+                                     a.time = c(0, 12), a.rate = 300 / 12,
+                                     seed = 15), gb))
+c(median(dfgb$e1_surv_time), median(dfgb$e2_surv_time))
+#> [1]  6.020822 17.871271
 
 # Three-arm trial (one control and two treatment arms) analyzed as pairwise
 # contrasts against the shared control.

@@ -118,8 +118,8 @@ adapt_fast(
   `d.*` for a single endpoint, and `h01.*`, `h02.*`, `h12.*`,
   `switch.prop`, `h12.switch.*`, `switch.clock`, `h1s.*`,
   `h12.switch.clock`, `switch.aft.factor`, `h0s.*`, `h01.switch.*`,
-  `h02.switch.*`, `e1.censor.switch`, `d.*`, and `d1.*` for the
-  illness-death model.
+  `h02.switch.*`, `e1.censor.switch`, `gumbel.theta`, `d.*`, and `d1.*`
+  for the illness-death model.
 
 ## Value
 

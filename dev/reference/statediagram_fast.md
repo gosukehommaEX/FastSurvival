@@ -67,12 +67,13 @@ An object of class `"statediagram_fast"`: a list with
   parameter and piece: `group`, `cell`, `from`, `to`, `argument` (the
   argument that gives the value, for example `"h02.median"` for the
   transition from 1 to 2 without `h12.*`), `given` (`"median"`,
-  `"hazard"`, `"probability"`, `"factor"`, `"shape"`, `"scale"` or
-  `"function"`), `value`, `start` and `end` (the piece, on its clock;
-  `NA` for values that are not hazards), `clock` (`"randomization"`,
-  `"intermediate event"` or `"switch"`) and `label` (the text of the
-  arrow in the group: the value, `"piecewise"` with the number of
-  intervals, or `"by subgroup"` when the subgroup cells differ).
+  `"hazard"`, `"probability"`, `"factor"`, `"shape"`, `"scale"`,
+  `"theta"` or `"function"`), `value`, `start` and `end` (the piece, on
+  its clock; `NA` for values that are not hazards), `clock`
+  (`"randomization"`, `"intermediate event"` or `"switch"`) and `label`
+  (the text of the arrow in the group: the value, `"piecewise"` with the
+  number of intervals, or `"by subgroup"` when the subgroup cells
+  differ).
 
 - `notes`:
 
@@ -97,6 +98,7 @@ section on switching rules of
 | 0 to 1 | `h01.*` | time since randomization |
 | 0 to 2 | `h02.*` | time since randomization |
 | 1 to 2 | `h12.*` (default `h02.*`) | `switch.clock` |
+| 1 to 2 (Gumbel copula) | `gumbel.theta` | none |
 | 1 to 1s | `switch.prop` (at the intermediate event) and `h1s.*` (after it) | `switch.clock` |
 | 1s to 2 | `h12.switch.*` or `switch.aft.factor` | `h12.switch.clock` (`switch.clock` after state 0s) |
 | 0 to 0s | `h0s.*` | time since randomization |
@@ -112,7 +114,9 @@ piece. The dropout (`d.*`, which censors all the endpoints; with
 `d.dist`, its distribution, shape, and scale), the censoring of the
 first endpoint only (`d1.*`), `e1.censor.switch`, `switch.start`, and
 the clocks of piecewise hazards after the intermediate event are given
-as notes.
+as notes. With the Gumbel copula of the latent times (`gumbel.theta`),
+the arrow from state 1 to state 2 shows `gumbel.theta`, and a note tells
+that `h01.*` and `h02.*` are the marginal hazards of the latent times.
 
 The input can be the arguments of
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)

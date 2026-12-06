@@ -4,9 +4,10 @@ Draws, for each group of a
 [`statediagram_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/statediagram_fast.md)
 object, the states as boxes and the transitions as arrows labeled with
 their values (a median or a hazard, a probability, an acceleration
-factor, the number of intervals of a piecewise hazard, or
-`"by subgroup"`), with the notes (dropout, censoring of the first
-endpoint only, start of switching, clocks) under the diagram.
+factor, the parameter of a Gumbel copula, the number of intervals of a
+piecewise hazard, or `"by subgroup"`), with the notes (dropout,
+censoring of the first endpoint only, start of switching, clocks) under
+the diagram.
 
 ## Usage
 

@@ -118,8 +118,9 @@ number or the label of the scenario.</p></dd>
     <code>from</code>, <code>to</code>, <code>argument</code> (the argument that gives the
     value, for example <code>"h02.median"</code> for the transition from 1 to 2
     without <code>h12.*</code>), <code>given</code> (<code>"median"</code>, <code>"hazard"</code>,
-    <code>"probability"</code>, <code>"factor"</code>, <code>"shape"</code>, <code>"scale"</code>
-    or <code>"function"</code>), <code>value</code>, <code>start</code> and <code>end</code> (the
+    <code>"probability"</code>, <code>"factor"</code>, <code>"shape"</code>, <code>"scale"</code>,
+    <code>"theta"</code> or <code>"function"</code>), <code>value</code>, <code>start</code> and
+    <code>end</code> (the
     piece, on its clock; <code>NA</code> for values that are not hazards),
     <code>clock</code> (<code>"randomization"</code>, <code>"intermediate event"</code> or
     <code>"switch"</code>) and <code>label</code> (the text of the arrow in the group:
@@ -142,7 +143,7 @@ when <code>h0s.*</code> is given) and 1s (switched, after the intermediate event
 when <code>switch.prop</code>, <code>h1s.*</code> or <code>h0s.*</code> is given). A single
 endpoint has the states 0 (before the event) and 1 (after it). The
 transitions and the arguments that give them are, in the order of the
-generation (the section on switching rules of <code><a href="simdata_fast.html">simdata_fast</a></code>):</p><table class="table table"><tr><td>Transition</td><td>Arguments</td><td>Clock of the pieces</td></tr><tr><td>0 to 1</td><td><code>h01.*</code></td><td>time since randomization</td></tr><tr><td>0 to 2</td><td><code>h02.*</code></td><td>time since randomization</td></tr><tr><td>1 to 2</td><td><code>h12.*</code> (default <code>h02.*</code>)</td><td><code>switch.clock</code></td></tr><tr><td>1 to 1s</td><td><code>switch.prop</code> (at the intermediate event) and
+generation (the section on switching rules of <code><a href="simdata_fast.html">simdata_fast</a></code>):</p><table class="table table"><tr><td>Transition</td><td>Arguments</td><td>Clock of the pieces</td></tr><tr><td>0 to 1</td><td><code>h01.*</code></td><td>time since randomization</td></tr><tr><td>0 to 2</td><td><code>h02.*</code></td><td>time since randomization</td></tr><tr><td>1 to 2</td><td><code>h12.*</code> (default <code>h02.*</code>)</td><td><code>switch.clock</code></td></tr><tr><td>1 to 2 (Gumbel copula)</td><td><code>gumbel.theta</code></td><td>none</td></tr><tr><td>1 to 1s</td><td><code>switch.prop</code> (at the intermediate event) and
     <code>h1s.*</code> (after it)</td><td><code>switch.clock</code></td></tr><tr><td>1s to 2</td><td><code>h12.switch.*</code> or <code>switch.aft.factor</code></td><td><code>h12.switch.clock</code> (<code>switch.clock</code> after state 0s)</td></tr><tr><td>0 to 0s</td><td><code>h0s.*</code></td><td>time since randomization</td></tr><tr><td>0s to 1s</td><td><code>h01.switch.*</code> (default <code>h01.*</code>)</td><td>time since
     randomization</td></tr><tr><td>0s to 2</td><td><code>h02.switch.*</code> (default <code>h02.*</code>)</td><td>time since
     randomization</td></tr><tr><td>0 to 1 (single endpoint)</td><td><code>e.*</code>, <code>e.dist</code>, <code>e.shape</code>,
@@ -154,7 +155,10 @@ The dropout (<code>d.*</code>, which censors all the endpoints; with
 <code>d.dist</code>, its distribution, shape, and scale), the censoring
 of the first endpoint only (<code>d1.*</code>), <code>e1.censor.switch</code>,
 <code>switch.start</code>, and the clocks of piecewise hazards after the
-intermediate event are given as notes.</p>
+intermediate event are given as notes. With the Gumbel copula of the
+latent times (<code>gumbel.theta</code>), the arrow from state 1 to state 2
+shows <code>gumbel.theta</code>, and a note tells that <code>h01.*</code> and
+<code>h02.*</code> are the marginal hazards of the latent times.</p>
 <p>The input can be the arguments of <code><a href="simdata_fast.html">simdata_fast</a></code> (only the
 arguments of the model are read; the accrual is not needed), a scenario of
 <code><a href="gen_scenario_fast.html">gen_scenario_fast</a></code>, or data of <code><a href="simdata_fast.html">simdata_fast</a></code>
