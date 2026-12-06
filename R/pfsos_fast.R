@@ -5,7 +5,8 @@
 #' \code{\link{simdata_fast}} (\code{h01.hazard}, \code{h02.hazard} and
 #' \code{h12.hazard}) that are constant and give PFS (the first endpoint) and
 #' OS (the terminal endpoint) the given medians, for one or more groups and
-#' subgroup cells. The value is a list of arguments of
+#' subgroup cells, or the parameters of a Gumbel copula of PFS and OS
+#' (\code{h01.hazard}, \code{h02.hazard}, and \code{gumbel.theta}). The value is a list of arguments of
 #' \code{simdata_fast()} that can be combined with its other arguments.
 #'
 #' @details
@@ -43,6 +44,25 @@
 #' Carlo correlations; here the correlation is computed by the formula, so
 #' that the same input gives the same hazards.
 #'
+#' With \code{model = "gumbel"} the latent times of progression and death
+#' are joined by the Gumbel copula of \code{simdata_fast()} (its argument
+#' \code{gumbel.theta}; see the section on the Gumbel copula of
+#' \code{\link{simdata_fast}}), and OS is the latent time of death whether or
+#' not progression comes first. The latent times are exponential with the
+#' hazards \code{h01} and \code{h02 = log(2) / median.os} (the hazard of OS),
+#' and PFS is exponential with the hazard
+#' \code{(h01^theta + h02^theta)^(1/theta) = log(2) / median.pfs}, so that
+#' \code{h01 = log(2) / median.pfs * (1 - r^theta)^(1/theta)} with
+#' \code{r = median.pfs / median.os}. Kendall's tau of PFS and OS is
+#' \code{1 - (1 - r^theta) / theta}, which increases with \code{theta} from
+#' \code{r} (\code{theta = 1}, independent latent times, the same distribution
+#' as \code{"fleischer"}) towards 1, and \code{theta} is found from
+#' \code{tau} by \code{uniroot()}. The probability that progression comes
+#' before death is \code{1 - r^theta}. The function
+#' \code{CorrelatedPfsAndOs2()} of the TrialSimulator package generates PFS
+#' and OS from the same copula with exponential latent times, given the
+#' medians and Kendall's tau.
+#'
 #' The medians and \code{corr} or \code{h12} are given as numbers (one per
 #' group), or as a list with one element per group, in which an element can
 #' be a list with one number per subgroup cell, as the hazards of
@@ -52,21 +72,27 @@
 #' per group (and cell).
 #'
 #' @param median.pfs,median.os Medians of PFS and OS (\code{median.os} not
-#'   smaller than \code{median.pfs}).
-#' @param model \code{"fleischer"} (default) or \code{"markov"}.
+#'   smaller than \code{median.pfs}, and larger for \code{"gumbel"}).
+#' @param model \code{"fleischer"} (default), \code{"markov"}, or
+#'   \code{"gumbel"}.
 #' @param corr Pearson correlation of PFS and OS, for
 #'   \code{model = "markov"} (give \code{corr} or \code{h12}).
 #' @param h12 Hazard of death after progression, for
 #'   \code{model = "markov"} (give \code{corr} or \code{h12}).
+#' @param tau Kendall's tau of PFS and OS, for \code{model = "gumbel"}, in
+#'   \code{[median.pfs / median.os, 1)}.
 #'
 #' @return An object of class \code{"simargs_fast"}: a named list of
 #' arguments of \code{\link{simdata_fast}} (\code{h01.hazard},
-#' \code{h02.hazard}, and \code{h12.hazard} for \code{"markov"}), with the
+#' \code{h02.hazard}, and \code{h12.hazard} for \code{"markov"} or
+#' \code{gumbel.theta} for \code{"gumbel"}), with the
 #' attribute \code{"details"}, a data frame with one row per group (and
 #' subgroup cell): \code{group} and \code{cell} (when there are groups or
 #' cells), the medians, \code{h01}, \code{h02}, \code{h12}, the Pearson
 #' correlation \code{corr} of PFS and OS, and the probability
-#' \code{prob.progression} that progression comes before death. Combine it
+#' \code{prob.progression} that progression comes before death (for
+#' \code{"gumbel"}: the medians, \code{tau}, \code{theta}, \code{h01},
+#' \code{h02}, and \code{prob.progression}). Combine it
 #' with the other arguments by \code{c()} (which drops the class), as in the
 #' examples.
 #'
@@ -90,16 +116,25 @@
 #'                                   a.rate = 20, seed = 1), x))
 #' # The same medians with a correlation of 0.5 between PFS and OS
 #' pfsos_fast(c(4, 6), c(12, 16), model = "markov", corr = 0.5)
+#' # A Gumbel copula with a Kendall's tau of 0.6 between PFS and OS
+#' pfsos_fast(c(4, 6), c(12, 16), model = "gumbel", tau = 0.6)
 #'
 #' @export
-pfsos_fast <- function(median.pfs, median.os, model = c("fleischer", "markov"),
-                       corr = NULL, h12 = NULL) {
+pfsos_fast <- function(median.pfs, median.os,
+                       model = c("fleischer", "markov", "gumbel"),
+                       corr = NULL, h12 = NULL, tau = NULL) {
   model <- match.arg(model)
-  if (model == "fleischer" && (!is.null(corr) || !is.null(h12))) {
+  if (model != "markov" && (!is.null(corr) || !is.null(h12))) {
     stop("'corr' and 'h12' are used only with model = \"markov\".", call. = FALSE)
   }
   if (model == "markov" && is.null(corr) == is.null(h12)) {
     stop("Give one of 'corr' and 'h12' with model = \"markov\".", call. = FALSE)
+  }
+  if (model != "gumbel" && !is.null(tau)) {
+    stop("'tau' is used only with model = \"gumbel\".", call. = FALSE)
+  }
+  if (model == "gumbel" && is.null(tau)) {
+    stop("Give 'tau' with model = \"gumbel\".", call. = FALSE)
   }
   args <- list(median.pfs = .tree_numbers(median.pfs, "median.pfs"),
                median.os = .tree_numbers(median.os, "median.os"))
@@ -109,11 +144,18 @@ pfsos_fast <- function(median.pfs, median.os, model = c("fleischer", "markov"),
   if (!is.null(h12)) {
     args$h12 <- .tree_numbers(h12, "h12")
   }
-  leaf <- if (model == "fleischer") .pfsos_fleischer else .pfsos_markov
+  if (!is.null(tau)) {
+    args$tau <- .tree_numbers(tau, "tau")
+  }
+  leaf <- switch(model, fleischer = .pfsos_fleischer, markov = .pfsos_markov,
+                 gumbel = .pfsos_gumbel)
   tree <- .tree_map(leaf, args)
   out <- list(h01.hazard = .tree_pick(tree, "h01"), h02.hazard = .tree_pick(tree, "h02"))
   if (model == "markov") {
     out$h12.hazard <- .tree_pick(tree, "h12")
+  }
+  if (model == "gumbel") {
+    out$gumbel.theta <- .tree_pick(tree, "theta")
   }
   .simargs(out, .tree_rows(tree, function(v) as.data.frame(as.list(v))),
            sprintf("pfsos_fast(model = \"%s\")", model))

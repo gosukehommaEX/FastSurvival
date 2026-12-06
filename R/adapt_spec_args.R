@@ -10,7 +10,8 @@
 #' dropout, or \code{h01.hazard},
 #' \code{h01.median}, and \code{h01.time}: an argument given in \code{...}
 #' replaces its whole family, whose other members take their defaults unless
-#' they are given too, and the families not given are kept.
+#' they are given too, and the families not given are kept. The Gumbel
+#' copula (\code{gumbel.theta}, added in 2.1.0) is a family of its own.
 #'
 #' @param prev A named list of the arguments of \code{trial_model()} of the
 #'   stage before.
@@ -41,7 +42,8 @@ adapt_spec_args <- function(prev, extra, idm, G_prev, Gs) {
                         "h01.switch", "h02.switch"), piece),
                list(fam_d, piece("d1")),
                as.list(c("switch.prop", "switch.clock", "h12.switch.clock",
-                         "switch.aft.factor", "e1.censor.switch")))
+                         "switch.aft.factor", "e1.censor.switch",
+                         "gumbel.theta")))
   fams <- if (idm) fam_idm else fam_single
   ok <- unlist(fams)
   other <- setdiff(unlist(c(fam_single, fam_idm)), ok)

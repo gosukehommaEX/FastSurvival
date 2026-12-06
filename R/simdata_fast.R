@@ -371,6 +371,52 @@
 #' @param d.shape,d.scale Shape and scale of the distribution given by
 #'   \code{d.dist}, with the structure of \code{d.hazard}: shared, a list
 #'   with one element per group, or per subgroup cell.
+#' @param gumbel.theta Optional parameter \eqn{\theta \ge 1} of a Gumbel
+#'   copula of the latent times of the illness-death model (see the section
+#'   on the Gumbel copula), with the structure of \code{switch.prop}: shared,
+#'   a list with one element per group, or per subgroup cell. With it,
+#'   \code{h01.*} and \code{h02.*} are the marginal hazards of the latent
+#'   times, and \code{h12.*} and the switching rules cannot be given.
+#'   \code{\link{pfsos_fast}} with \code{model = "gumbel"} gives
+#'   \code{h01.hazard}, \code{h02.hazard}, and \code{gumbel.theta} from the
+#'   medians of PFS and OS and Kendall's tau.
+#'
+#' @section Gumbel copula of the latent times:
+#' In the illness-death model the latent time \eqn{T_{01}} of the
+#' intermediate event and the latent time \eqn{T_{02}} of the terminal event
+#' are independent, and after the intermediate event the terminal event
+#' follows \code{h12.*}. With \code{gumbel.theta} they are instead dependent,
+#' with the joint survival function
+#' \deqn{P(T_{01} > s, T_{02} > t) = \exp[-\{H_{01}(s)^\theta + H_{02}(t)^\theta\}^{1/\theta}],}
+#' where \eqn{H_{01}} and \eqn{H_{02}} are the cumulative hazards of
+#' \code{h01.*} and \code{h02.*} (piecewise exponential), the marginal
+#' hazards of the latent times. The first endpoint (for example PFS) is
+#' \eqn{\min(T_{01}, T_{02})}, the terminal endpoint (for example OS) is
+#' \eqn{T_{02}} whether or not the intermediate event occurs, and the
+#' intermediate event occurs when \eqn{T_{01} < T_{02}}, so that PFS is never
+#' longer than OS. With \eqn{\theta = 1} the latent times are independent and
+#' the data equal those of the model without \code{gumbel.theta} and without
+#' \code{h12.*} (\eqn{h_{12} = h_{02}}) in distribution, and the first
+#' endpoint, the intermediate event, and the terminal event of the subjects
+#' without an intermediate event are the same numbers. A larger \eqn{\theta}
+#' gives a stronger dependence. With constant hazards, PFS is exponential
+#' with hazard \eqn{(h_{01}^\theta + h_{02}^\theta)^{1/\theta}}, and
+#' Kendall's tau of PFS and OS is \eqn{1 - (1 - r^\theta)/\theta}, where
+#' \eqn{r} is the ratio of the medians of PFS and OS.
+#'
+#' The times are made from \eqn{V}, a positive stable variable with the
+#' Laplace transform \eqn{\exp(-s^{1/\theta})}: \eqn{H_{01}(T_{01}) =
+#' (E_1/V)^{1/\theta}} and \eqn{H_{02}(T_{02}) = (E_2/V)^{1/\theta}}, where
+#' \eqn{E_1} and \eqn{E_2} are the unit exponential variables of the latent
+#' times without the copula, and \eqn{V} is made from the uniform variable of
+#' the switch at the intermediate event and the unit exponential variable of
+#' the time after it, which are drawn for every subject. So the call draws
+#' the same random numbers as the call without \code{gumbel.theta}, and the
+#' accrual, the groups, the subgroups, and the dropout are the same. The
+#' copula cannot be combined with \code{h12.*} and the switching rules, and
+#' can be combined with the dropout (\code{d.*} and \code{d.dist}),
+#' \code{d1.*}, subgroups, more than two groups, \code{adaptable = TRUE}, and
+#' \code{\link{adapt_fast}}.
 #'
 #' @section Switching rules in the illness-death model:
 #' A subject can switch treatment before, at, or after the intermediate
@@ -690,6 +736,15 @@
 #' )
 #' table(dfsg$group, dfsg$subgroup) / 100
 #'
+#' # PFS and OS from a Gumbel copula with medians of 6 and 18 months and a
+#' # Kendall's tau of 0.6 (pfsos_fast() gives h01.hazard, h02.hazard, and
+#' # gumbel.theta)
+#' gb <- pfsos_fast(median.pfs = 6, median.os = 18, model = "gumbel", tau = 0.6)
+#' dfgb <- do.call(simdata_fast, c(list(nsim = 20, n = c(150, 150),
+#'                                      a.time = c(0, 12), a.rate = 300 / 12,
+#'                                      seed = 15), gb))
+#' c(median(dfgb$e1_surv_time), median(dfgb$e2_surv_time))
+#'
 #' # Three-arm trial (one control and two treatment arms) analyzed as pairwise
 #' # contrasts against the shared control.
 #' dfk <- simdata_fast(
@@ -835,7 +890,8 @@ simdata_fast <- function(nsim       = 1000,
                          alloc.method = "permuted",
                          d.dist     = "exponential",
                          d.shape    = NULL,
-                         d.scale    = NULL) {
+                         d.scale    = NULL,
+                         gumbel.theta = NULL) {
 
   if (missing(n) || !is.numeric(n) || length(n) < 1L || anyNA(n) ||
       any(!is.finite(n)) || any(n < 1) || any(abs(n - round(n)) > 1e-8)) {
@@ -878,6 +934,12 @@ simdata_fast <- function(nsim       = 1000,
                                    d.median, d.time)
   idm <- !is.null(h01.hazard) || !is.null(h01.median) ||
     !is.null(h02.hazard) || !is.null(h02.median)
+  # The Gumbel copula (gumbel.theta, added in 2.1.0) joins the latent times
+  # of the illness-death model.
+  if (!idm && !is.null(gumbel.theta)) {
+    stop("'gumbel.theta' is used only with the illness-death model ",
+         "('h01.*' / 'h02.*')")
+  }
   if (!is.null(seed)) dqrng::dqset.seed(seed, stream = stream)
 
   # A survival function of the user (e.fun) replaces the survival times of a
@@ -948,7 +1010,7 @@ simdata_fast <- function(nsim       = 1000,
       d1.hazard = d1.hazard, d1.median = d1.median, d1.time = d1.time,
       switch.start = switch.start, alloc.method = alloc.method,
       adaptable = adaptable, d.dist = d.dist, d.shape = d.shape,
-      d.scale = d.scale))
+      d.scale = d.scale, gumbel.theta = gumbel.theta))
   }
   if (!identical(alloc.method, "permuted")) {
     stop("'alloc.method' is used by the generation with 'adaptable = TRUE' ",
@@ -993,7 +1055,7 @@ simdata_fast <- function(nsim       = 1000,
       e1.censor.switch = e1.censor.switch,
       d1.hazard = d1.hazard, d1.median = d1.median, d1.time = d1.time,
       switch.start = switch.start, d.dist = d.dist, d.shape = d.shape,
-      d.scale = d.scale))
+      d.scale = d.scale, gumbel.theta = gumbel.theta))
   }
 
   # The switching rules belong to the illness-death model.

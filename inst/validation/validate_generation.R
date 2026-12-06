@@ -3,7 +3,8 @@
 # from a calendar time (switch.start), the generation in one enrollment stream
 # per simulated trial (adaptable = TRUE, and three arms with the illness-death
 # model or subgroups), the Weibull, lognormal and log-logistic survival
-# times (e.dist), and the dropout times of these distributions (d.dist).
+# times (e.dist), the dropout times of these distributions (d.dist), and the
+# Gumbel copula of the latent times of the illness-death model (gumbel.theta).
 #
 # Run from the package root with the version to be validated loaded with
 # devtools::load_all() (or installed), with DesignComplexSurvival installed:
@@ -33,6 +34,18 @@
 #       the illness-death model, both paths; the path "id" of the
 #       illness-death model with d.dist is that of the rules of 2.1.0,
 #       simdata_core_id_sub()) against their distribution functions.
+#   (d) The Gumbel copula (gumbel.theta), both paths, 200 simulated trials
+#       of 500 subjects per group: with constant hazards (GB1), the mean over
+#       the trials of Kendall's tau of PFS and OS (e1_surv_time and
+#       e2_surv_time) against 1 - p / theta and the proportion of the
+#       intermediate event first against p (z with the standard error of
+#       the trials and the binomial standard error); with piecewise hazards
+#       (GB2), the proportions of PFS > s and OS > t against the joint
+#       survival function of the copula (binomial z). Kolmogorov-Smirnov
+#       tests, counted in (c): PFS and OS of GB1 against the exponential
+#       distributions, OS of GB2 against its piecewise exponential
+#       distribution, and (GB3) PFS and OS with theta = 1 against the model
+#       without the copula with h12 = h02 (two-sample).
 # Scenarios (control and treatment as in DesignComplexSurvival::ms_model()):
 #   G1  censoring of PFS only, piecewise (dropout_pfs 0.01 then 0.03 after
 #       month 6)
@@ -46,21 +59,28 @@
 #       censoring of PFS only
 #   G6  three arms with two subgroups (prevalence 0.4 and 0.6); progression
 #       in arm 3 depends on the subgroup
+#   GB1 two groups, h01 0.10 and 0.07, h02 0.03 and 0.04, theta 1.5 and 3
+#   GB2 two groups, h01 piecewise (0.10, 0.05 and 0.07, 0.04, change at
+#       month 6), h02 piecewise (0.02, 0.04 and 0.02, 0.03, change at month
+#       12), theta 2 and 1.2
+#   GB3 the hazards of GB1 with theta = 1
 #
 # Verdicts: PASS when |z| <= z_crit, the 1 - 0.01 / (2 m) quantile of the
-# standard normal distribution for the m comparisons of (a) and (b), and when
-# the p-value of (c) is at least 0.01 / k for the k tests of (c); EXPLAINED
+# standard normal distribution for the m comparisons of (a), (b) and (d), and
+# when the p-value of (c) is at least 0.01 / k for the k tests of (c); EXPLAINED
 # when a reason registered for this script in inst/validation/explained.csv
 # applies (none is registered); FAIL otherwise; INFO for rows not judged.
 # Self-tests check that the comparisons are not vacuous: data generated with
 # one rule changed must give at least one FAIL: G1 without d1.*, G2 without
-# switch.start, G3 with switch.start = 10 instead of 20, and Weibull times
-# and Weibull dropout times of the illness-death model tested against the
-# distribution with the shapes of the two groups exchanged.
+# switch.start, G3 with switch.start = 10 instead of 20, Weibull times and
+# Weibull dropout times of the illness-death model tested against the
+# distribution with the shapes of the two groups exchanged, and GB1 generated
+# with the theta of the two groups exchanged.
 
 if (!"FastSurvival" %in% loadedNamespaces()) library(FastSurvival)
 stopifnot("switch.start" %in% names(formals(FastSurvival::simdata_fast)),
-          "d.dist" %in% names(formals(FastSurvival::simdata_fast)))
+          "d.dist" %in% names(formals(FastSurvival::simdata_fast)),
+          "gumbel.theta" %in% names(formals(FastSurvival::simdata_fast)))
 if (!requireNamespace("DesignComplexSurvival", quietly = TRUE)) {
   stop("validate_generation.R needs DesignComplexSurvival")
 }
@@ -372,6 +392,114 @@ ks_ddist <- function(dist, path, model, swap = FALSE, note = "") {
   }))
 }
 
+# ---- Gumbel copula of the latent times (gumbel.theta) ---------------------
+# PFS = min(T01, T02) and OS = T02 with the joint survival function
+# P(T01 > s, T02 > t) = exp(-(H01(s)^theta + H02(t)^theta)^(1 / theta)), so
+# P(PFS > s, OS > t) = exp(-(H01(s)^theta + H02(t)^theta)^(1 / theta)) for
+# s <= t. With constant hazards h01 and h02, PFS is exponential with the rate
+# lambda = (h01^theta + h02^theta)^(1 / theta), the probability of the
+# intermediate event first is p = h01^theta / lambda^theta, and Kendall's tau
+# of PFS and OS is 1 - p / theta.
+gb_base <- list(n = c(500, 500), a.time = c(0, 6), a.rate = 1000 / 6)
+gb_nsim <- 200L
+gb_cases <- list(
+  GB1 = list(h01 = list(0.10, 0.07), h02 = list(0.03, 0.04),
+             theta = list(1.5, 3)),
+  GB2 = list(h01 = list(c(0.10, 0.05), c(0.07, 0.04)), h01.time = c(0, 6, Inf),
+             h02 = list(c(0.02, 0.04), c(0.02, 0.03)), h02.time = c(0, 12, Inf),
+             theta = list(2, 1.2)))
+gb_args <- function(cs, theta = cs$theta) {
+  a <- c(gb_base, list(h01.hazard = cs$h01, h02.hazard = cs$h02,
+                       gumbel.theta = theta))
+  a$h01.time <- cs$h01.time
+  a$h02.time <- cs$h02.time
+  a
+}
+gb_data <- function(nm, path, theta = gb_cases[[nm]]$theta) {
+  do.call(simdata_fast, c(list(nsim = gb_nsim, seed = seed0 + 300L +
+                                 10L * match(nm, names(gb_cases)),
+                               adaptable = identical(path, "trial")),
+                          gb_args(gb_cases[[nm]], theta)))
+}
+cum_hz <- function(h, tm) {
+  if (is.null(tm)) return(function(x) h * x)
+  function(x) {
+    vapply(x, function(xi) sum(h * pmax(pmin(xi, tm[-1L]) - tm[-length(tm)], 0)),
+           numeric(1L))
+  }
+}
+z_row <- function(nm, path, what, group, est, se, ref, note = "") {
+  data.frame(source = "gumbel", scenario = nm, path = path, endpoint = what,
+             time = NA_real_, quantity = "probability", group = group,
+             fs_mean = est, fs_se = se, ref_mean = ref, ref_se = 0,
+             z = (est - ref) / se, p = NA_real_, verdict = "", note = note,
+             stringsAsFactors = FALSE)
+}
+gb_rows <- function(nm, path, d = gb_data(nm, path), note = "") {
+  cs <- gb_cases[[nm]]
+  out <- list()
+  for (g in 1:2) {
+    dg <- d[d$group == g, ]
+    th <- cs$theta[[g]]
+    H01 <- cum_hz(cs$h01[[g]], cs$h01.time)
+    H02 <- cum_hz(cs$h02[[g]], cs$h02.time)
+    S <- function(s, t) exp(-(H01(s)^th + H02(t)^th)^(1 / th))
+    pfs <- dg$e1_surv_time
+    os <- dg$e2_surv_time
+    N <- length(os)
+    if (is.null(cs$h01.time)) {
+      lam <- (cs$h01[[g]]^th + cs$h02[[g]]^th)^(1 / th)
+      p0 <- cs$h01[[g]]^th / lam^th
+      tau <- vapply(split(seq_len(N), dg$sim), function(ii) {
+        stats::cor(pfs[ii], os[ii], method = "kendall")
+      }, numeric(1L))
+      r <- z_row(nm, path, "Kendall's tau of PFS and OS", as.character(g),
+                 mean(tau), stats::sd(tau) / sqrt(length(tau)), 1 - p0 / th, note)
+      r$quantity <- "mean over the trials"
+      out[[length(out) + 1L]] <- r
+      out[[length(out) + 1L]] <- z_row(nm, path, "P(intermediate event first)",
+                                       as.character(g), mean(dg$intermediate == 1L),
+                                       sqrt(p0 * (1 - p0) / N), p0, note)
+      if (!nzchar(note)) {
+        out[[length(out) + 1L]] <- ks_row(nm, path, "PFS (e1_surv_time)", as.character(g),
+                                          pfs, function(x) stats::pexp(x, lam))
+        out[[length(out) + 1L]] <- ks_row(nm, path, "OS (e2_surv_time)", as.character(g),
+                                          os, function(x) stats::pexp(x, cs$h02[[g]]))
+      }
+    } else {
+      st <- rbind(c(3, 3), c(6, 6), c(12, 12), c(3, 12), c(6, 12), c(6, 24),
+                  c(12, 24))
+      for (k in seq_len(nrow(st))) {
+        p0 <- S(st[k, 1L], st[k, 2L])
+        r <- z_row(nm, path, sprintf("P(PFS > %g, OS > %g)", st[k, 1L], st[k, 2L]),
+                   as.character(g), mean(pfs > st[k, 1L] & os > st[k, 2L]),
+                   sqrt(p0 * (1 - p0) / N), p0, note)
+        r$time <- st[k, 2L]
+        out[[length(out) + 1L]] <- r
+      }
+      if (!nzchar(note)) {
+        out[[length(out) + 1L]] <- ks_row(nm, path, "OS (e2_surv_time)", as.character(g),
+                                          os, function(x) 1 - exp(-H02(x)))
+      }
+    }
+  }
+  do.call(rbind, out)
+}
+# theta = 1: the times of the illness-death model with h12 = h02 (constant
+# hazards), against which two-sample Kolmogorov-Smirnov tests of PFS and OS
+gb_theta1 <- function() {
+  cs <- gb_cases$GB1
+  base <- c(gb_base, list(nsim = 40L, h01.hazard = cs$h01, h02.hazard = cs$h02))
+  d1 <- do.call(simdata_fast, c(base, list(seed = seed0 + 341L, gumbel.theta = 1)))
+  d0 <- do.call(simdata_fast, c(base, list(seed = seed0 + 342L, h12.hazard = cs$h02)))
+  do.call(rbind, lapply(1:2, function(g) {
+    rbind(ks_row("GB3", "id", "PFS, theta = 1 against h12 = h02", as.character(g),
+                 d1$e1_surv_time[d1$group == g], d0$e1_surv_time[d0$group == g]),
+          ks_row("GB3", "id", "OS, theta = 1 against h12 = h02", as.character(g),
+                 d1$e2_surv_time[d1$group == g], d0$e2_surv_time[d0$group == g]))
+  }))
+}
+
 # ---- Run --------------------------------------------------------------------
 res <- list()
 fs_all <- list()
@@ -399,7 +527,13 @@ ks_rows <- rbind(
     }))
   })))
 message(sprintf("  Kolmogorov-Smirnov tests (%s)", elapsed()))
-main <- rbind(do.call(rbind, res), ks_rows)
+gb_all <- rbind(
+  do.call(rbind, lapply(names(gb_cases), function(nm) {
+    rbind(gb_rows(nm, "id"), gb_rows(nm, "trial"))
+  })),
+  gb_theta1())
+message(sprintf("  Gumbel copula (%s)", elapsed()))
+main <- rbind(do.call(rbind, res), ks_rows, gb_all)
 
 # Self-tests: one rule changed
 without <- function(args, nms) args[setdiff(names(args), nms)]
@@ -420,6 +554,9 @@ self <- rbind(
   transform(ks_ddist("weibull", "id", "idm", swap = TRUE,
                      note = paste("Weibull dropout times of the illness-death model",
                                   "against the shapes of the groups exchanged")),
+            source = "self-test"),
+  transform(gb_rows("GB1", "trial", gb_data("GB1", "trial", list(3, 1.5)),
+                    note = "GB1 generated with the theta of the groups exchanged"),
             source = "self-test"))
 
 judged_z  <- main$source != "ks" & main$verdict != "INFO"
@@ -445,14 +582,15 @@ utils::write.csv(out, file.path(res_dir, "validate_generation_results.csv"),
 minutes <- as.numeric(difftime(Sys.time(), t_start, units = "mins"))
 src_lab <- c(dcs = "(a) events and dropouts, expected numbers of DesignComplexSurvival",
              paths = "(b) the two paths against each other",
-             ks = "(c) Kolmogorov-Smirnov tests")
+             ks = "(c) Kolmogorov-Smirnov tests",
+             gumbel = "(d) Gumbel copula of the latent times")
 tab <- vapply(names(src_lab), function(s) {
   v <- main$verdict[main$source == s]
   sprintf("| %s | %d | %d | %d | %d | %d |", src_lab[[s]], length(v),
           sum(v == "PASS"), sum(v == "EXPLAINED"), sum(v == "FAIL"),
           sum(v == "INFO"))
 }, character(1L))
-max_z <- vapply(c("dcs", "paths"), function(s) {
+max_z <- vapply(c("dcs", "paths", "gumbel"), function(s) {
   z <- main$z[main$source == s & main$verdict == "PASS"]
   sprintf("%s %.2f", s, if (length(z)) max(abs(z)) else NA_real_)
 }, character(1L))
@@ -486,9 +624,11 @@ md <- c(
   "",
   paste0("Scenarios G1 to G6 (see the head of the script). Simulated trials ",
          "per scenario and path: ", n_trials, ". Paths: \"id\" (the paths of ",
-         "2.0.0) and \"trial\" (one enrollment stream, adaptable = TRUE)."),
+         "2.0.0) and \"trial\" (one enrollment stream, adaptable = TRUE). ",
+         "Gumbel copula: GB1 to GB3, ", gb_nsim, " simulated trials of 500 ",
+         "subjects per group and path."),
   "",
-  sprintf(paste0("Judged comparisons of (a) and (b): %d; critical value ",
+  sprintf(paste0("Judged comparisons of (a), (b) and (d): %d; critical value ",
                  "z_crit = %.3f (the 1 - 0.01 / (2 m) quantile). Largest |z| ",
                  "among the PASS rows: %s. Tests of (c): %d; critical ",
                  "p-value %.2g; smallest p-value %.3g."),

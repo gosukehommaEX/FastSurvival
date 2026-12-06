@@ -642,3 +642,80 @@ test_that("adapt_fast: d.dist in the generation in one stream and in the stages"
   expect_error(adapt_fast(dw, cutoff = 2, d.dist = "exponential"),
                "cannot be removed by adapt_fast")
 })
+
+test_that("adapt_fast: gumbel.theta in the generation in one stream and in the stages", {
+  base <- list(nsim = 10, n = c(40, 40), a.time = c(0, 6), a.rate = c(5, 10),
+               d.hazard = 0.01, seed = 93, adaptable = TRUE)
+  run <- function(...) do.call(simdata_fast, c(base, list(...)))
+  # The unit exponential draws E1 and E2 of the latent times (draws 3 and 4)
+  e01 <- run(h01.hazard = 1, h02.hazard = 1e-300, gumbel.theta = 1)$e1_surv_time
+  e02 <- run(h01.hazard = 1, h02.hazard = 1, gumbel.theta = 1)$e2_surv_time
+  hz <- list(h01.hazard = list(0.10, 0.07), h02.hazard = list(0.03, 0.04))
+  d0 <- do.call(run, hz)
+  d1 <- do.call(run, c(hz, list(gumbel.theta = 1)))
+  k1 <- c("sim", "group", "accrual_time", "dropout_time", "e1_surv_time",
+          "intermediate")
+  expect_identical(d1[k1], d0[k1])
+  p0 <- d0$intermediate == 0L
+  expect_identical(d1$e2_surv_time[p0], d0$e2_surv_time[p0])
+  d <- do.call(run, c(hz, list(gumbel.theta = list(1.5, 3))))
+  a <- ifelse(d$group == 1, 0.10, 0.07)
+  b <- ifelse(d$group == 1, 0.03, 0.04)
+  th <- ifelse(d$group == 1, 1.5, 3)
+  expect_identical(d[k1[1:4]], d0[k1[1:4]])
+  expect_equal(as.integer(d$intermediate),
+               as.integer(e01^(1 / th) / a < e02^(1 / th) / b))
+  p <- d$intermediate == 1L
+  expect_true(any(p) && any(!p))
+  expect_equal(th[p] * (log(a[p] * d$e1_surv_time[p]) - log(b[p] * d$e2_surv_time[p])),
+               log(e01[p]) - log(e02[p]), tolerance = 1e-10)
+  expect_identical(d$e1_surv_time[!p], d$e2_surv_time[!p])
+  expect_true(all(d$switched == 0L))
+
+  # Three arms with subgroups (generated only in one stream): theta per arm
+  # and per cell in arm 3
+  b3 <- list(nsim = 10, n = c(30, 30, 30), a.time = c(0, 6), a.rate = 15,
+             prevalence = c(0.3, 0.7), seed = 94, adaptable = TRUE)
+  run3 <- function(...) do.call(simdata_fast, c(b3, list(...)))
+  f01 <- run3(h01.hazard = 1, h02.hazard = 1e-300, gumbel.theta = 1)$e1_surv_time
+  f02 <- run3(h01.hazard = 1, h02.hazard = 1, gumbel.theta = 1)$e2_surv_time
+  d3 <- run3(h01.hazard = list(0.10, 0.08, list(0.08, 0.05)), h02.hazard = 0.03,
+             gumbel.theta = list(2, 1, list(1.5, 4)))
+  th3 <- ifelse(d3$group == 3L, c(1.5, 4)[d3$subgroup], c(2, 1, NA)[d3$group])
+  a3 <- ifelse(d3$group == 3L, c(0.08, 0.05)[d3$subgroup],
+               c(0.10, 0.08, NA)[d3$group])
+  expect_equal(as.integer(d3$intermediate),
+               as.integer(f01^(1 / th3) / a3 < f02^(1 / th3) / 0.03))
+  q <- d3$intermediate == 1L
+  expect_equal(th3[q] * (log(a3[q] * d3$e1_surv_time[q]) - log(0.03 * d3$e2_surv_time[q])),
+               log(f01[q]) - log(f02[q]), tolerance = 1e-10)
+
+  # A stage that changes theta: the patients after the cutoff get the copula
+  # of the stage from the same random numbers, and the patients enrolled by
+  # the cutoff keep their times.
+  cut <- seq(1, 8, length.out = 10)
+  ad <- adapt_fast(d, cutoff = cut, gumbel.theta = 2)
+  after <- ad$accrual_time > cut[ad$sim]
+  expect_true(any(after) && any(!after))
+  expect_identical(ad$stage, as.integer(after))
+  expect_identical(ad[k1[1:4]], d[k1[1:4]])
+  expect_identical(ad$e1_surv_time[!after], d$e1_surv_time[!after])
+  expect_identical(ad$e2_surv_time[!after], d$e2_surv_time[!after])
+  r <- after & ad$intermediate == 1L
+  expect_true(any(r))
+  expect_equal(2 * (log(a[r] * ad$e1_surv_time[r]) - log(b[r] * ad$e2_surv_time[r])),
+               log(e01[r]) - log(e02[r]), tolerance = 1e-10)
+  expect_identical(attr(ad, "generator")$stages[[1]]$args$gumbel.theta, 2)
+  # Back to the hazard after the intermediate event: gumbel.theta is removed
+  # with NULL
+  expect_error(adapt_fast(d, cutoff = cut, h12.hazard = 0.05),
+               "'gumbel.theta' cannot be combined", fixed = TRUE)
+  ah <- adapt_fast(d, cutoff = cut, h12.hazard = 0.05, gumbel.theta = NULL)
+  expect_identical(ah$e1_surv_time[after], d0$e1_surv_time[after])
+  expect_identical(ah$intermediate[after], d0$intermediate[after])
+  expect_identical(ah$e1_surv_time[!after], d$e1_surv_time[!after])
+  # gumbel.theta is not used with a single endpoint
+  ds <- run(e.median = list(12, 18))
+  expect_error(adapt_fast(ds, cutoff = 2, gumbel.theta = 2),
+               "used only with the illness-death model")
+})

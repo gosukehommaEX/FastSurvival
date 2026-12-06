@@ -80,8 +80,8 @@ as the arguments of \code{\link{simdata_fast}}: \code{e.hazard},
 \code{h02.*}, \code{h12.*}, \code{switch.prop}, \code{h12.switch.*},
 \code{switch.clock}, \code{h1s.*}, \code{h12.switch.clock},
 \code{switch.aft.factor}, \code{h0s.*}, \code{h01.switch.*},
-\code{h02.switch.*}, \code{e1.censor.switch}, \code{d.*}, and
-\code{d1.*} for the illness-death model.}
+\code{h02.switch.*}, \code{e1.censor.switch}, \code{gumbel.theta},
+\code{d.*}, and \code{d1.*} for the illness-death model.}
 }
 \value{
 A data frame with the columns of \code{simdata_fast()} and the

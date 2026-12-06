@@ -193,6 +193,20 @@
   through one time, or piecewise exponential hazards through any number of
   times. In `gen_scenario_fast()`, a dropout distribution of a scenario
   replaces the shared dropout hazards, and the reverse.
+* Gumbel copula of PFS and OS. `simdata_fast()` gets `gumbel.theta`, which
+  joins the latent times of progression and death of the illness-death
+  model by a Gumbel copula: OS is the latent time of death whether or not
+  progression comes first, PFS is the earlier of the two times, and
+  `h01.*` and `h02.*` (piecewise exponential) are the marginal hazards of
+  the latent times (the model of `CorrelatedPfsAndOs2()` of TrialSimulator,
+  which has exponential latent times). The copula uses random numbers that
+  every patient of the illness-death model already draws, and it can be
+  combined with the dropout, subgroups, more than two groups,
+  `adaptable = TRUE` and `adapt_fast()`, but not with `h12.*` and the
+  switching rules. `pfsos_fast(model = "gumbel")` gives `h01.hazard`,
+  `h02.hazard` and `gumbel.theta` from the medians of PFS and OS and
+  Kendall's tau of PFS and OS, which has a closed form.
+  `statediagram_fast()` shows the copula.
 
 ## Documentation
 

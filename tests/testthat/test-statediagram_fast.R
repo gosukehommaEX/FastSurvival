@@ -223,3 +223,33 @@ test_that("statediagram_fast checks its input", {
   expect_error(statediagram_fast(list(n = 100, e.median = 12, e.dist = "gamma")),
                "'e.dist' must be")
 })
+
+test_that("statediagram_fast shows the Gumbel copula of the latent times", {
+  sd <- statediagram_fast(list(n = c(100, 100), h01.median = list(6, 9),
+                               h02.median = 24, gumbel.theta = list(1.5, 2),
+                               d.median = 60))
+  expect_identical(sd$states$state, c("0", "1", "2"))
+  tr <- sd$transitions
+  t12 <- tr[tr$from == "1" & tr$to == "2", , drop = FALSE]
+  expect_identical(t12$group, 1:2)
+  expect_identical(t12$argument, rep("gumbel.theta", 2))
+  expect_identical(t12$given, rep("theta", 2))
+  expect_identical(t12$value, c(1.5, 2))
+  expect_identical(t12$label, c("Gumbel copula\ntheta = 1.5", "Gumbel copula\ntheta = 2"))
+  expect_false(any(grepl("^h12", tr$argument)))
+  n2 <- sd$notes$note[sd$notes$group == 2]
+  expect_true(any(grepl("joined by a Gumbel copula (theta = 2)", n2, fixed = TRUE)))
+  expect_true(any(grepl("Dropout (censors all the endpoints)", n2, fixed = TRUE)))
+  # Different values in the subgroup cells of one group
+  sg <- statediagram_fast(list(n = 100, h01.median = 6, h02.median = 24,
+                               gumbel.theta = list(1.5, 2), prevalence = c(0.5, 0.5)))
+  s12 <- sg$transitions[sg$transitions$from == "1", , drop = FALSE]
+  expect_identical(s12$cell, 1:2)
+  expect_identical(unique(s12$label), "by subgroup")
+  expect_true(any(grepl("joined by a Gumbel copula (by subgroup)", sg$notes$note,
+                        fixed = TRUE)))
+  # The checks of simdata_fast()
+  expect_error(statediagram_fast(list(n = 100, h01.median = 6, h02.median = 24,
+                                      h12.median = 10, gumbel.theta = 2)),
+               "'gumbel.theta' cannot be combined", fixed = TRUE)
+})

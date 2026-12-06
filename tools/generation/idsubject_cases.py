@@ -13,6 +13,13 @@ time of the first endpoint only (infinite in half of the cases). The rules of
 simdata_fast() exclude some combinations, and the cases follow them: no
 switching from a calendar time and no acceleration factor with a switch
 before the intermediate event.
+
+After the N cases, N / 4 cases of the Gumbel copula of the latent times
+(gumbel.theta, added in 2.1.0) follow, drawn after the others so that the N
+cases are those of the earlier runs: theta 1, 10, or uniform in (1, 10), no
+switching (which R does not allow with the copula), the uniform number u_sw
+set to 0 in some (the limit of the stable variable). The last number of a line
+is gumbel_theta (0 without the copula).
 """
 import random
 import sys
@@ -34,9 +41,12 @@ def rand_pw(rng):
 def main():
     seed, n, f_cases, f_ref = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]
     rng = random.Random(seed)
-    lines, refs = [str(n)], []
+    n_gumbel = n // 4
+    lines, refs = [str(n + n_gumbel)], []
     n_before_o = n_post_before_o = n_d1 = 0
-    for _ in range(n):
+    n_g_inter = n_g_u0 = 0
+    for i in range(n + n_gumbel):
+        gum = i >= n
         c = {p: rand_pw(rng) for p in PIECES}
         c["pre"] = rng.random() < 0.3
         c["post"] = rng.random() < 0.5
@@ -51,6 +61,15 @@ def main():
         d["dr"] = float("inf") if rng.random() < 0.3 else rng.expovariate(0.03)
         d["o"] = 0.0 if (c["pre"] or rng.random() < 0.5) else rng.uniform(0.0, 30.0)
         dr1 = float("inf") if rng.random() < 0.5 else rng.expovariate(0.05)
+        c["gumbel_theta"] = 0.0
+        if gum:
+            c.update(pre=False, post=False, censor=False, aft=0.0, sw=0.0)
+            d["o"] = 0.0
+            x = rng.random()
+            c["gumbel_theta"] = 1.0 if x < 0.15 else (10.0 if x < 0.25 else
+                                                      rng.uniform(1.0, 10.0))
+            if rng.random() < 0.05:
+                d["u_sw"] = 0.0
         head = [int(c["pre"]), int(c["post"]), int(c["forward"]), int(c["same"]),
                 int(c["censor"]), repr(c["aft"]), repr(c["sw"])]
         toks = [str(x) for x in head]
@@ -61,10 +80,15 @@ def main():
                   "e_e", "e_f", "o"]:
             toks.append(repr(d[k]))
         toks.append(repr(dr1))
+        toks.append(repr(c["gumbel_theta"]))
         lines.append(" ".join(toks))
         out = subject(c, d)
         obs = observe(out, d["dr"], dr1)
         refs.append(out + obs)
+        if gum:
+            n_g_inter += out[3]
+            n_g_u0 += d["u_sw"] == 0.0
+            continue
         # Cases that use the new rules: an intermediate event before o, with
         # switching after it, and a first endpoint censored by dr1.
         if out[3] == 1 and not c["pre"] and out[0] < d["o"]:
@@ -76,6 +100,8 @@ def main():
     print("cases %d; intermediate event before o: %d (with switching after it: %d); "
           "first endpoint censored by its own censoring: %d"
           % (n, n_before_o, n_post_before_o, n_d1))
+    print("Gumbel copula cases %d; intermediate event first: %d; u_sw = 0: %d"
+          % (n_gumbel, n_g_inter, n_g_u0))
     open(f_cases, "w").write("\n".join(lines) + "\n")
     with open(f_ref, "w") as g:
         for r in refs:

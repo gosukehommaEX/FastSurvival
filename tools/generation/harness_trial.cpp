@@ -8,12 +8,16 @@
 // digits, or the line "error <trial> <stage> <code>" for a trial to which a
 // stage cannot be applied. The first line of a specification has a fourth
 // number, 1, when every cell gives the distribution of the dropout (d_dist,
-// d_shape, d_scale; d.dist, added in 2.1.0) after its piecewise hazard; a
-// specification without it (written before 2.1.0 added d.dist) has the
-// piecewise exponential dropout (d_dist 0, d_shape 1, d_scale 1). Compiled
-// with -DFS_NO_DROPOUT_DIST and the header of 2.1.0 before d.dist (see
-// dropout_old_header_check.sh), it reads these numbers and stops with exit
-// status 3 when a cell has d_dist > 0. The lognormal
+// d_shape, d_scale; d.dist, added in 2.1.0) after its piecewise hazard, and 2
+// when in addition every cell of the illness-death model ends with
+// gumbel_theta (the Gumbel copula of the latent times, added in 2.1.0); a
+// specification without them (written before 2.1.0 added d.dist or
+// gumbel.theta) has the piecewise exponential dropout (d_dist 0, d_shape 1,
+// d_scale 1) and no copula (gumbel_theta 0). Compiled with
+// -DFS_NO_DROPOUT_DIST or -DFS_NO_GUMBEL and the headers of 2.1.0 before
+// d.dist or gumbel.theta (see dropout_old_header_check.sh and
+// gumbel_old_header_check.sh), it reads these numbers and stops with exit
+// status 3 when a cell has d_dist > 0 or gumbel_theta > 0. The lognormal
 // quantile fs_qnorm_upper_log() is computed here by bisection on the log of
 // the upper tail of the standard normal distribution (R::qnorm in the
 // package).
@@ -43,6 +47,7 @@ static double fs_qnorm_upper_log(double lp) {
 
 static FILE* f;
 static bool has_dd = false;  // the cells give the distribution of the dropout
+static bool has_gt = false;  // the cells of the illness-death model give gumbel_theta
 static double rd() { double x; if (fscanf(f, "%lf", &x) != 1) exit(2); return x; }
 static int ri() { int x; if (fscanf(f, "%d", &x) != 1) exit(2); return x; }
 
@@ -108,6 +113,12 @@ static void read_id(IdCellSpec& cs) {
   read_dropout_dist(cs);
   cs.has_d1 = ri() != 0;
   read_pw(cs.d1_haz, cs.d1_fin, cs.d1_cum);
+  const double gt = has_gt ? rd() : 0.0;
+#ifdef FS_NO_GUMBEL
+  if (gt != 0.0) exit(3);
+#else
+  cs.gumbel_theta = gt;
+#endif
 }
 
 int main(int argc, char** argv) {
@@ -119,7 +130,8 @@ int main(int argc, char** argv) {
   if (!fgets(line, sizeof line, f)) return 2;
   const int n_first = sscanf(line, "%llu %d %d %d", &seed, &stream, &nsim, &fmt);
   if (n_first < 3) return 2;
-  has_dd = n_first == 4 && fmt == 1;
+  has_dd = n_first == 4 && (fmt == 1 || fmt == 2);
+  has_gt = n_first == 4 && fmt == 2;
   TrialSpec sp;
   sp.n_groups = ri();
   sp.n_total = 0;

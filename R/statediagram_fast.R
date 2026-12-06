@@ -24,6 +24,7 @@
 #'   0 to 1 \tab \code{h01.*} \tab time since randomization\cr
 #'   0 to 2 \tab \code{h02.*} \tab time since randomization\cr
 #'   1 to 2 \tab \code{h12.*} (default \code{h02.*}) \tab \code{switch.clock}\cr
+#'   1 to 2 (Gumbel copula) \tab \code{gumbel.theta} \tab none\cr
 #'   1 to 1s \tab \code{switch.prop} (at the intermediate event) and
 #'     \code{h1s.*} (after it) \tab \code{switch.clock}\cr
 #'   1s to 2 \tab \code{h12.switch.*} or \code{switch.aft.factor} \tab
@@ -44,7 +45,10 @@
 #' \code{d.dist}, its distribution, shape, and scale), the censoring
 #' of the first endpoint only (\code{d1.*}), \code{e1.censor.switch},
 #' \code{switch.start}, and the clocks of piecewise hazards after the
-#' intermediate event are given as notes.
+#' intermediate event are given as notes. With the Gumbel copula of the
+#' latent times (\code{gumbel.theta}), the arrow from state 1 to state 2
+#' shows \code{gumbel.theta}, and a note tells that \code{h01.*} and
+#' \code{h02.*} are the marginal hazards of the latent times.
 #'
 #' The input can be the arguments of \code{\link{simdata_fast}} (only the
 #' arguments of the model are read; the accrual is not needed), a scenario of
@@ -77,8 +81,9 @@
 #'     \code{from}, \code{to}, \code{argument} (the argument that gives the
 #'     value, for example \code{"h02.median"} for the transition from 1 to 2
 #'     without \code{h12.*}), \code{given} (\code{"median"}, \code{"hazard"},
-#'     \code{"probability"}, \code{"factor"}, \code{"shape"}, \code{"scale"}
-#'     or \code{"function"}), \code{value}, \code{start} and \code{end} (the
+#'     \code{"probability"}, \code{"factor"}, \code{"shape"}, \code{"scale"},
+#'     \code{"theta"} or \code{"function"}), \code{value}, \code{start} and
+#'     \code{end} (the
 #'     piece, on its clock; \code{NA} for values that are not hazards),
 #'     \code{clock} (\code{"randomization"}, \code{"intermediate event"} or
 #'     \code{"switch"}) and \code{label} (the text of the arrow in the group:
@@ -148,6 +153,8 @@ statediagram_fast <- function(x, stage = 0, scenario = 1) {
       paste0("p = ", fmt(r$value))
     } else if (given == "factor") {
       paste0("AFT factor ", fmt(r$value))
+    } else if (given == "theta") {
+      paste0("Gumbel copula\ntheta = ", fmt(r$value))
     } else if (given %in% c("shape", "scale")) {
       # The survival times (e.dist) or the dropout (d.dist)
       dn <- if (identical(r$part[1L], "d")) args$d.dist else args$e.dist
@@ -196,6 +203,14 @@ statediagram_fast <- function(x, stage = 0, scenario = 1) {
     if (nrow(dr) > 0L) {
       nt <- c(nt, paste0("Dropout (censors all the endpoints): ",
                          gsub("\n", " ", label_of(dr))))
+    }
+    gb <- rg[rg$part %in% "gumbel.theta", , drop = FALSE]
+    if (nrow(gb) > 0L) {
+      nt <- c(nt, paste0("h01.* and h02.* are the marginal hazards of the latent times of ",
+                         "the intermediate and the terminal event, joined by a Gumbel ",
+                         "copula (", sub("^Gumbel copula\n", "", label_of(gb)),
+                         "); the terminal ",
+                         "event is at its latent time also after the intermediate event."))
     }
     d1 <- rg[is.na(rg$from) & rg$part == "d1", , drop = FALSE]
     if (nrow(d1) > 0L) {

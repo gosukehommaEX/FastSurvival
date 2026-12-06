@@ -11,12 +11,15 @@ scipy), independently of the R code, and writes the test files.
 | `make_tests_m7a_output.txt` | Output of the run (2026-12-05): the checks and the values of the example of `solveThreeStateModel()` of TrialSimulator |
 | `make_tests_m7c.py` | Expected values and the test file `test-dropout_fast.R` of `dropout_fast()` (M7c): the shape and scale of the Weibull distribution through two times by the closed form (the formula of `weibullDropout()` of TrialSimulator) and by `scipy.optimize.brentq`, checked by `scipy.stats.weibull_min` at the times and at the median; the exponential hazard checked by `scipy.stats.expon`; the piecewise exponential hazards checked by the cumulative hazard at the times. The script stops when a check fails |
 | `make_tests_m7c_output.txt` | Output of the run (2026-12-05): the checks |
+| `make_tests_m7d.py` | Expected values and the test file `test-pfsos_fast_gumbel.R` of `pfsos_fast(model = "gumbel")` (M7d): `theta` from Kendall's tau by `scipy.optimize.brentq` on the closed form, checked by Kendall's tau of PFS and OS computed from the joint survival function of the Gumbel copula by numerical integration (`scipy.integrate.dblquad` and `quad`: the absolutely continuous and the singular part); the medians of PFS and OS and the probability that progression comes first checked in the same way. The script stops when a check fails |
+| `make_tests_m7d_output.txt` | Output of the run (2026-12-06): the checks |
 
 Run from the package root, with the folder of the tests as the argument:
 
 ```
 python3 -I tools/helpers/make_tests_m7a.py tests/testthat
 python3 -I tools/helpers/make_tests_m7c.py tests/testthat > tools/helpers/make_tests_m7c_output.txt
+python3 -I tools/helpers/make_tests_m7d.py tests/testthat > tools/helpers/make_tests_m7d_output.txt
 ```
 
 The comparisons with DesignComplexSurvival, TrialSimulator and simulated

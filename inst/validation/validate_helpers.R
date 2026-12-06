@@ -47,6 +47,16 @@
 #    (dropout_time) at or before each time of dropout_fast() against the
 #    given proportion (binomial standard error), with the same critical
 #    value (K includes these comparisons).
+#    Gumbel copula of pfsos_fast(model = "gumbel") for (6, 16) with tau =
+#    0.6 and (4, 12) with tau = 0.45: 200 trials of 500 patients of one
+#    group with its arguments: the proportions above the medians, the mean
+#    over the trials of Kendall's tau of PFS and OS against tau, and the
+#    proportion of progression first (intermediate) against
+#    prob.progression; and (source "TrialSimulator simulation", if
+#    installed) the mean Kendall's tau and the proportion of progression
+#    first against those of the same number of patients of
+#    CorrelatedPfsAndOs2() of TrialSimulator with the same medians and tau
+#    (z with the standard errors of both), with the same critical value.
 # A package that is not installed is reported as INFO.
 #
 # Self-check: (1) at least one comparison is PASS; (2) with the values of
@@ -224,7 +234,40 @@ for (k in seq_along(dr_cases)) {
   dr_rows[[k]] <- list(dc = dc, p = vapply(dc$time, function(tt) mean(d$dropout_time <= tt),
                                            numeric(1)))
 }
-n_sim_cmp <- 3L * length(sim_cases) + sum(lengths(lapply(dr_cases, `[[`, "time")))
+# Gumbel copula of pfsos_fast(model = "gumbel"): simdata_fast() with its
+# arguments, and CorrelatedPfsAndOs2() of TrialSimulator (if installed) with
+# the same medians and Kendall's tau
+gb_cases <- list(c(mp = 6, mo = 16, tau = 0.6), c(mp = 4, mo = 12, tau = 0.45))
+nsim_g <- 200
+n_g <- 500
+gb_stats <- function(pfs, os, prog, sim) {
+  tau <- vapply(split(seq_along(pfs), sim), function(ii) {
+    stats::cor(pfs[ii], os[ii], method = "kendall")
+  }, numeric(1))
+  list(tau = mean(tau), tau_se = stats::sd(tau) / sqrt(length(tau)), prog = mean(prog))
+}
+gb_rows <- list()
+for (k in seq_along(gb_cases)) {
+  gc <- gb_cases[[k]]
+  x <- pfsos_fast(gc[["mp"]], gc[["mo"]], model = "gumbel", tau = gc[["tau"]])
+  d <- do.call(simdata_fast, c(list(nsim = nsim_g, n = n_g, a.time = c(0, 10),
+                                    a.rate = n_g / 10, seed = 7200 + k), x))
+  fs <- gb_stats(d$e1_surv_time, d$e2_surv_time, d$intermediate == 1L, d$sim)
+  fs$p1 <- mean(d$e1_surv_time > gc[["mp"]])
+  fs$p2 <- mean(d$e2_surv_time > gc[["mo"]])
+  ts <- NULL
+  if (has("TrialSimulator")) {
+    set.seed(7300 + k)
+    td <- TrialSimulator::CorrelatedPfsAndOs2(nsim_g * n_g, median_pfs = gc[["mp"]],
+                                              median_os = gc[["mo"]], kendall = gc[["tau"]])
+    ts <- gb_stats(td$pfs, td$os, td$pfs < td$os, rep(seq_len(nsim_g), each = n_g))
+  }
+  gb_rows[[k]] <- list(gc = gc, x = x, fs = fs, ts = ts,
+                       lab = sprintf("gumbel (%g, %g, tau = %g)", gc[["mp"]], gc[["mo"]],
+                                     gc[["tau"]]))
+}
+n_sim_cmp <- 3L * length(sim_cases) + sum(lengths(lapply(dr_cases, `[[`, "time"))) +
+  6L * length(gb_cases)
 z_crit <- stats::qnorm(1 - 0.01 / (2 * n_sim_cmp))
 for (k in seq_along(sim_rows)) {
   s <- sim_rows[[k]]
@@ -241,6 +284,28 @@ for (k in seq_along(dr_rows)) {
     pj <- s$dc$prob[j]
     add("simulation", s$dc$lab, sprintf("P(dropout time <= %g)", s$dc$time[j]), s$p[j], pj,
         se = sqrt(pj * (1 - pj) / (nsim_d * n)), tol = z_crit)
+  }
+}
+for (k in seq_along(gb_rows)) {
+  s <- gb_rows[[k]]
+  N <- nsim_g * n_g
+  p0 <- attr(s$x, "details")$prob.progression
+  add("simulation", s$lab, "P(PFS > median.pfs)", s$fs$p1, 0.5, se = sqrt(0.25 / N),
+      tol = z_crit)
+  add("simulation", s$lab, "P(OS > median.os)", s$fs$p2, 0.5, se = sqrt(0.25 / N),
+      tol = z_crit)
+  add("simulation", s$lab, "mean Kendall's tau", s$fs$tau, s$gc[["tau"]],
+      se = s$fs$tau_se, tol = z_crit)
+  add("simulation", s$lab, "P(progression first)", s$fs$prog, p0,
+      se = sqrt(p0 * (1 - p0) / N), tol = z_crit)
+  if (!is.null(s$ts)) {
+    add("TrialSimulator simulation", s$lab, "mean Kendall's tau (CorrelatedPfsAndOs2)",
+        s$fs$tau, s$ts$tau, se = sqrt(s$fs$tau_se^2 + s$ts$tau_se^2), tol = z_crit)
+    add("TrialSimulator simulation", s$lab, "P(progression first) (CorrelatedPfsAndOs2)",
+        s$fs$prog, s$ts$prog, se = sqrt(2 * p0 * (1 - p0) / N), tol = z_crit)
+  } else {
+    add("TrialSimulator simulation", s$lab, "mean Kendall's tau (CorrelatedPfsAndOs2)",
+        s$fs$tau, NULL)
   }
 }
 

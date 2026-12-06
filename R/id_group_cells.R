@@ -20,6 +20,9 @@
 #' @param d_dist Code of \code{d.dist} (0 exponential, 1 Weibull, 2
 #'   lognormal, 3 log-logistic); \code{d.shape} and \code{d.scale} are picked
 #'   for the cell with \code{cell_spec} as the hazards.
+#' @param gumbel.theta Parameter of the Gumbel copula of the latent times
+#'   (added in 2.1.0), picked for the cell with \code{cell_spec}; \code{NULL}
+#'   without the copula (element \code{gumbel_theta} 0).
 #' @return A list with one specification (a list) per cell.
 #' @noRd
 id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
@@ -31,7 +34,8 @@ id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
                            h02.switch.time, switch.aft.factor, switch.clock,
                            h12.switch.clock, e1.censor.switch, d1.hazard,
                            d1.time, switch.start, d_dist = 0L,
-                           d.shape = NULL, d.scale = NULL) {
+                           d.shape = NULL, d.scale = NULL,
+                           gumbel.theta = NULL) {
   empty_spec <- list(hazard = 1, fin_time = numeric(0), cum_haz = numeric(0))
   lapply(seq_len(n_cell), function(cc) {
     h01 <- piecewise_precompute(cell_spec(h01.hazard, g, cc, "h01.hazard"),
@@ -134,6 +138,15 @@ id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
     d_par <- dist_cell_par(cell_spec(d.shape, g, cc, "d.shape"),
                            cell_spec(d.scale, g, cc, "d.scale"), 1L,
                            d_dist, "d")[[1L]]
+    # Gumbel copula of the latent times (gumbel.theta), in every cell when
+    # it is given.
+    th <- 0
+    if (!is.null(gumbel.theta)) {
+      th <- cell_spec(gumbel.theta, g, cc, "gumbel.theta")
+      if (!is.numeric(th) || length(th) != 1L || !is.finite(th) || th < 1) {
+        stop("Each 'gumbel.theta' value must be a single number of at least 1")
+      }
+    }
     list(h01_haz = h01$hazard, h01_fin = h01$fin_time, h01_cum = h01$cum_haz,
          h02_haz = h02$hazard, h02_fin = h02$fin_time, h02_cum = h02$cum_haz,
          h12_haz = h12$hazard, h12_fin = h12$fin_time, h12_cum = h12$cum_haz,
@@ -156,6 +169,7 @@ id_group_cells <- function(g, n_cell, cell_spec, h01.hazard, h01.time,
          censor_e1 = isTRUE(e1.censor.switch),
          d1_haz = d1_s$hazard, d1_fin = d1_s$fin_time, d1_cum = d1_s$cum_haz,
          has_d1 = has_d1, d_dist = as.integer(d_dist),
-         d_shape = d_par[1L], d_scale = d_par[2L])
+         d_shape = d_par[1L], d_scale = d_par[2L],
+         gumbel_theta = as.numeric(th))
   })
 }

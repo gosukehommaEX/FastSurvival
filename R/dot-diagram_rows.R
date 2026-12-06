@@ -11,7 +11,9 @@
 #' \code{h02.*}, a transition whose hazard is 0 in every piece is left out,
 #' and the switching rules are used only in the cells where they can occur.
 #' A dropout of \code{d.dist} other than \code{"exponential"} gives two rows,
-#' its shape and scale (part \code{"d"}).
+#' its shape and scale (part \code{"d"}). With the Gumbel copula
+#' (\code{gumbel.theta}) the transition from state 1 to state 2 is given by
+#' \code{gumbel.theta} (\code{given = "theta"}) instead of \code{h12.*}.
 #'
 #' @param args The arguments of \code{trial_model()} (\code{.diagram_input()}).
 #' @param G Number of groups.
@@ -23,8 +25,8 @@
 #'   states, \code{NA} for the censoring), \code{part} (the family of the
 #'   arguments), \code{argument}, \code{given} (\code{"median"},
 #'   \code{"hazard"}, \code{"probability"}, \code{"factor"}, \code{"shape"},
-#'   \code{"scale"} or \code{"function"}), \code{value}, \code{start} and
-#'   \code{end} (the piece on its clock), and \code{clock}.
+#'   \code{"scale"}, \code{"theta"} or \code{"function"}), \code{value},
+#'   \code{start} and \code{end} (the piece on its clock), and \code{clock}.
 #' @noRd
 .diagram_rows <- function(args, G, n_cell, idm, efun) {
   pick <- function(x, g, cc) {
@@ -91,7 +93,16 @@
         aft <- pick(args$switch.aft.factor, g, cc)
         add(g, cc, "0", "1", h01, "randomization")
         add(g, cc, "0", "2", h02, "randomization")
-        add(g, cc, "1", "2", h12, ck_post)
+        th <- pick(args$gumbel.theta, g, cc)
+        if (is.null(th)) {
+          add(g, cc, "1", "2", h12, ck_post)
+        } else {
+          # The Gumbel copula of the latent times (gumbel.theta): the terminal
+          # event after the intermediate event is at the latent time of h02
+          # (the switching rules are not allowed with it).
+          add(g, cc, "1", "2", one("gumbel.theta", "theta", as.numeric(th)),
+              NA_character_)
+        }
         if (sw > 0) {
           add(g, cc, "1", "1s", one("switch.prop", "probability", sw), NA_character_)
         }

@@ -7,8 +7,16 @@ after it starts at o).
 
 The cumulative hazards are computed here from the hazards and the breakpoints
 of the pieces, not from the precomputed tables of the C++ code.
+
+The Gumbel copula of the latent times (gumbel.theta, added in 2.1.0) follows
+the construction of Marshall and Olkin with the positive stable variable V
+written in the form of Chambers, Mallows and Stuck with Theta = pi u - pi / 2
+(the header uses the form of Kanter in u = pi u), computed with mpmath at 40
+digits.
 """
 import math
+
+import mpmath
 
 INF = math.inf
 
@@ -53,6 +61,44 @@ def after(start, e, pw):
     return invcum(cumhaz(start, haz, br) + e, haz, br)
 
 
+def gumbel_v(alpha, u01, es):
+    """Positive stable V with E exp(-s V) = exp(-s^alpha), 0 < alpha < 1, from
+    the uniform u01 and the unit exponential es: with Theta = pi u01 - pi / 2,
+    V = sin(alpha (Theta + pi/2)) / cos(Theta)^(1/alpha)
+        * (cos(Theta - alpha (Theta + pi/2)) / es)^((1 - alpha) / alpha);
+    at u01 = 0 its limit alpha ((1 - alpha) / es)^((1 - alpha) / alpha)."""
+    with mpmath.workdps(40):
+        a = mpmath.mpf(alpha)
+        b = (1 - a) / a
+        e = mpmath.mpf(es)
+        if u01 == 0.0:
+            return a * ((1 - a) / e) ** b
+        th = mpmath.pi * mpmath.mpf(u01) - mpmath.pi / 2
+        return (mpmath.sin(a * (th + mpmath.pi / 2)) / mpmath.cos(th) ** (1 / a) *
+                (mpmath.cos(th - a * (th + mpmath.pi / 2)) / e) ** b)
+
+
+def gumbel(c, d):
+    """Latent times with the Gumbel copula of parameter theta = c["gumbel_theta"]
+    >= 1: H01(T01) = (e01 / V)^(1/theta), H02(T02) = (e02 / V)^(1/theta), with V
+    from u_sw and e_osp (V = 1 for theta = 1). The first endpoint is
+    min(T01, T02), the terminal endpoint T02; no switching."""
+    th = c["gumbel_theta"]
+    if th == 1.0:
+        g01, g02 = d["e01"], d["e02"]
+    else:
+        alpha = 1.0 / th
+        v = gumbel_v(alpha, d["u_sw"], d["e_osp"])
+        with mpmath.workdps(40):
+            g01 = float((mpmath.mpf(d["e01"]) / v) ** mpmath.mpf(alpha))
+            g02 = float((mpmath.mpf(d["e02"]) / v) ** mpmath.mpf(alpha))
+    t01 = after(0.0, g01, c["h01"])
+    t02 = after(0.0, g02, c["h02"])
+    if t02 <= t01:
+        return (t02, t02, math.nan, 0, 0, False)
+    return (t01, t02, math.nan, 1, 0, False)
+
+
 def subject(c, d):
     """Latent times of one subject.
 
@@ -62,7 +108,10 @@ def subject(c, d):
     d: dict with the unit exponential draws e01, e02, e_osp, e_a, ..., e_f,
        the uniform u_sw, the dropout time dr, and o.
     Returns (e1, e2, switch_time, intermediate, switched, e1_censored).
+    With c["gumbel_theta"] > 0 (the Gumbel copula), gumbel() gives the times.
     """
+    if c.get("gumbel_theta", 0.0) > 0.0:
+        return gumbel(c, d)
     t01 = after(0.0, d["e01"], c["h01"])
     t02 = after(0.0, d["e02"], c["h02"])
     dr = d["dr"]

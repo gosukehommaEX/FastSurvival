@@ -17,6 +17,10 @@
 #'   \code{d.hazard}, \code{d1.hazard}), \code{new_rules},
 #'   \code{has_dropout}, and \code{d_dist} (the code of \code{d.dist}: 0
 #'   exponential, 1 Weibull, 2 lognormal, 3 log-logistic).
+#' @param gumbel.theta,switch.prop,h12.time As in \code{simdata_fast()}: the
+#'   Gumbel copula (\code{gumbel.theta}, added in 2.1.0) cannot be combined
+#'   with \code{h12.*} and the switching rules, and counts as a rule of
+#'   \code{new_rules}.
 #' @noRd
 id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
                            h12.hazard, h12.median, h12.switch.hazard,
@@ -27,7 +31,9 @@ id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
                            h02.switch.median, switch.aft.factor, d.hazard,
                            d.median, d1.hazard, d1.median, d1.time,
                            switch.start, d.dist = "exponential",
-                           d.shape = NULL, d.scale = NULL, d.time = NULL) {
+                           d.shape = NULL, d.scale = NULL, d.time = NULL,
+                           gumbel.theta = NULL, switch.prop = NULL,
+                           h12.time = NULL) {
   if (!(identical(switch.clock, "reset") ||
         identical(switch.clock, "forward"))) {
     stop("'switch.clock' must be \"reset\" or \"forward\"")
@@ -39,6 +45,28 @@ id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
   if (!is.logical(e1.censor.switch) || length(e1.censor.switch) != 1L ||
       is.na(e1.censor.switch)) {
     stop("'e1.censor.switch' must be TRUE or FALSE")
+  }
+  # The Gumbel copula of the latent times (gumbel.theta, added in 2.1.0)
+  # gives the time of the terminal event also after the intermediate event,
+  # so that the hazards after it and the switching rules are not used.
+  if (!is.null(gumbel.theta)) {
+    with_copula <- list(h12.hazard, h12.median, h12.time, switch.prop,
+                        h12.switch.hazard, h12.switch.median, h1s.hazard,
+                        h1s.median, h0s.hazard, h0s.median,
+                        h01.switch.hazard, h01.switch.median,
+                        h02.switch.hazard, h02.switch.median,
+                        switch.aft.factor)
+    if (!all(vapply(with_copula, is.null, logical(1L))) ||
+        !identical(switch.clock, "reset") ||
+        !identical(h12.switch.clock, "switch") ||
+        isTRUE(e1.censor.switch) || switch.start > 0) {
+      stop("'gumbel.theta' cannot be combined with 'h12.*' or the switching ",
+           "rules ('switch.prop', 'h12.switch.*', 'h1s.*', 'h0s.*', ",
+           "'h01.switch.*', 'h02.switch.*', 'switch.aft.factor', ",
+           "'switch.clock', 'h12.switch.clock', 'e1.censor.switch', ",
+           "'switch.start'): with the copula the terminal event after the ",
+           "intermediate event is at the latent time of 'h02.*'")
+    }
   }
 
   # Resolve transition hazards (exactly one of hazard or median per quantity).
@@ -111,7 +139,8 @@ id_hazard_args <- function(h01.hazard, h01.median, h02.hazard, h02.median,
   new_rules <- !is.null(h1s.hazard) || !is.null(h0s.hazard) ||
     !is.null(switch.aft.factor) || identical(switch.clock, "forward") ||
     identical(h12.switch.clock, "same") || isTRUE(e1.censor.switch) ||
-    !is.null(d1.hazard) || switch.start > 0 || d_dist > 0L
+    !is.null(d1.hazard) || switch.start > 0 || d_dist > 0L ||
+    !is.null(gumbel.theta)
 
   has_dropout <- !is.null(d.hazard) || !is.null(d.median)
   if (!is.null(d.hazard) && !is.null(d.median)) {

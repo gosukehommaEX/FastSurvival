@@ -77,6 +77,8 @@ static std::vector<IdCellSpec> unpack_cells(const List& spec) {
       as<double>(x["d_shape"]) : 1.0;
     out[c].d_scale   = x.containsElementNamed("d_scale") ?
       as<double>(x["d_scale"]) : 1.0;
+    // Gumbel copula of the latent times (gumbel.theta); 0 without it.
+    out[c].gumbel_theta = list_num_opt(x, "gumbel_theta");
   }
   return out;
 }

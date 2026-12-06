@@ -9,7 +9,9 @@
 // 2.0.0 (idsubject_2.0.0.inc, the code removed from src/simdata_core_id.cpp
 // at commit b3f65d3) and reports any difference from the new code in a case
 // without switching from a calendar time (o = 0), where the two must agree
-// bit for bit.
+// bit for bit. The last number of a case is gumbel_theta (the Gumbel copula of
+// the latent times, added in 2.1.0; 0 without it); the cases with the copula
+// are not compared with 2.0.0.
 #include <cstdio>
 #include <cstring>
 #include <cmath>
@@ -79,10 +81,13 @@ int main(int argc, char** argv) {
     for (int k = 0; k < 8; ++k) w[k] = read_pw(f);
     double d[13];
     for (int k = 0; k < 13; ++k) fscanf(f, "%lf", &d[k]);
+    double gumbel_theta;
+    if (fscanf(f, "%lf", &gumbel_theta) != 1) { fprintf(stderr, "bad input\n"); exit(1); }
     IdCellSpec sp;
     set_spec(sp, w);
     sp.sw = sw; sp.aft = aft; sp.pre = pre; sp.post = post; sp.forward = fwd;
     sp.h12s_same = same_clock; sp.censor_e1 = cens; sp.has_d1 = false;
+    sp.gumbel_theta = gumbel_theta;
     IdDraws x;
     x.e01 = d[0]; x.e02 = d[1]; x.u_sw = d[2]; x.e_osp = d[3]; x.dr = d[4];
     x.e_a = d[5]; x.e_b = d[6]; x.e_c = d[7]; x.e_d = d[8]; x.e_e = d[9];
@@ -93,7 +98,7 @@ int main(int argc, char** argv) {
     printf("%.17g %.17g %.17g %d %d %d %.17g %d %.17g %d\n", s.e1_t, s.e2_t,
            s.sw_time, s.intermediate, s.switched, (int) s.e1_censored,
            ob.e1_tt, ob.e1_evt, ob.e2_tt, ob.e2_evt);
-    if (x.o == 0.0) {
+    if (x.o == 0.0 && gumbel_theta == 0.0) {
       oldv::IdCellSpec so;
       set_spec(so, w);
       so.sw = sw; so.aft = aft; so.pre = pre; so.post = post; so.forward = fwd;

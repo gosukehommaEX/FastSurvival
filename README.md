@@ -49,7 +49,7 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 
 | Function | Description |
 |----------|-------------|
-| `simdata_fast()` | Individual patient data simulator for one-, two-, or multi-arm trials, with piecewise-uniform accrual, piecewise-exponential, Weibull, lognormal, log-logistic, or user-supplied survival times, piecewise-exponential, Weibull, lognormal, or log-logistic dropout, optional subgroups, and two correlated endpoints from an illness-death model with treatment switching before, at, or after the intermediate event, which can also be combined with subgroups; with `adaptable = TRUE`, the trials can be changed after an interim analysis by `adapt_fast()`. |
+| `simdata_fast()` | Individual patient data simulator for one-, two-, or multi-arm trials, with piecewise-uniform accrual, piecewise-exponential, Weibull, lognormal, log-logistic, or user-supplied survival times, piecewise-exponential, Weibull, lognormal, or log-logistic dropout, optional subgroups, and two correlated endpoints from an illness-death model with treatment switching before, at, or after the intermediate event or with a Gumbel copula of the latent times, which can also be combined with subgroups; with `adaptable = TRUE`, the trials can be changed after an interim analysis by `adapt_fast()`. |
 | `cutoff_fast()` | Per-simulation calendar cutoffs of the analysis looks from combined trigger rules (target events, planned and maximum calendar times, minimum time after the previous look, minimum follow-up after a number of enrolled subjects). |
 | `adapt_fast()` | Modification of the simulated trials after an interim analysis at per-simulation cutoffs (dropping or adding groups, sample size, allocation ratios, accrual rate, enrichment of subgroups, stopped follow-up, new hazards), with the same random numbers for every patient. |
 | `analysis_fast()` | Interim or sequential analysis of simulated data at one or more looks, defined by target event counts, calendar times, or per-simulation cutoffs from `cutoff_fast()`. |
@@ -84,7 +84,7 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 
 | Function | Description |
 |----------|-------------|
-| `pfsos_fast()` | Constant transition hazards of the illness-death model of `simdata_fast()` from the medians of PFS and OS, for the model of Fleischer et al. (2009) or the Markov model with a given hazard of death after progression or a given Pearson correlation of PFS and OS; the counterparts of `ms_fleischer()` of DesignComplexSurvival and `solveThreeStateModel()` of TrialSimulator. |
+| `pfsos_fast()` | Constant transition hazards of the illness-death model of `simdata_fast()` from the medians of PFS and OS, for the model of Fleischer et al. (2009) or the Markov model with a given hazard of death after progression or a given Pearson correlation of PFS and OS, or the parameters of a Gumbel copula of PFS and OS with a given Kendall's tau; the counterparts of `ms_fleischer()` of DesignComplexSurvival and `solveThreeStateModel()` and `CorrelatedPfsAndOs2()` of TrialSimulator. |
 | `pwexp_fast()` | Piecewise exponential hazards from survival probabilities at given times, as arguments of `simdata_fast()` for the survival, the dropout, or a transition of the illness-death model. |
 | `mixexp_fast()` | Median of a mixture of exponential distributions, or the median of one component for a given median of the mixture, for the subgroup cells of `simdata_fast()`. |
 | `dropout_fast()` | Weibull, exponential, or piecewise exponential dropout of `simdata_fast()` from the cumulative proportions of dropout at given times; the Weibull distribution is that of `weibullDropout()` of TrialSimulator. |
@@ -367,7 +367,10 @@ intermediate event, with hazards of its own or an accelerated-failure-time
 effect after the switch, and switching after the intermediate event can be
 allowed only from a calendar time on (`switch.start`); the first endpoint
 can also be censored on its own (`d1.hazard`, for example at the end of
-tumor assessments). For a single endpoint, Weibull, lognormal, and
+tumor assessments). Instead of the hazard after the intermediate event, the
+latent times of the intermediate and the terminal event can be joined by a
+Gumbel copula (`gumbel.theta`), so that OS is the latent time of death and
+PFS is never longer than OS. For a single endpoint, Weibull, lognormal, and
 log-logistic survival times (`e.dist`) are made from the same random
 numbers as the exponential times, and `e.fun` takes the survival times from
 a function of the user. The dropout times can follow the same distributions
@@ -553,7 +556,9 @@ of death unchanged at progression (Fleischer, Gaschler-Markefski, and
 Bluhmki, 2009) or with a given hazard of death after progression or a given
 Pearson correlation of PFS and OS, which has a closed form (OS is PFS plus
 an exponential time after a progression), so that the same input always
-gives the same hazards. `pwexp_fast()` turns survival probabilities at given
+gives the same hazards; it also gives the parameters of a Gumbel copula of
+PFS and OS from the medians and Kendall's tau of PFS and OS, which also has
+a closed form. `pwexp_fast()` turns survival probabilities at given
 times into piecewise exponential hazards, and `mixexp_fast()` relates the
 medians of subgroups to the median of the population. `dropout_fast()`
 turns the proportions of dropout at given times into a Weibull, exponential,

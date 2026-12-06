@@ -11,6 +11,9 @@ accrual intervals, the single endpoint (piecewise exponential, Weibull,
 lognormal, log-logistic) or the illness-death model with the switching
 rules, with or without dropout (piecewise exponential, or in about 60
 percent of the cells Weibull, lognormal or log-logistic, d.dist), the
+Gumbel copula of the latent times of the illness-death model in about a third
+of those specifications (gumbel.theta: 1, 10, or uniform in (1, 10) per cell,
+in all the cells of the specification and its stages, without switching), the
 censoring of the first endpoint only,
 switching from a calendar time, negative seeds and positive streams; and, in
 about half of them, one or two stages that change the trials after an interim
@@ -71,6 +74,9 @@ def random_spec(rng):
         cell_prob.append(q)
         cum_prev.append(cp)
     model = rng.choice([0, 1])
+    # The Gumbel copula (gumbel.theta, added in 2.1.0): R allows it with no
+    # switching rule, so it is drawn for the whole specification
+    gumbel = model == 1 and rng.random() < 0.35
     sp = {
         "seed": rng.choice([rng.randrange(0, 1 << 52), -rng.randrange(1, 1 << 31)]),
         "stream": rng.choice([0, 0, rng.randrange(1, 1000)]),
@@ -80,11 +86,13 @@ def random_spec(rng):
         "cum_alloc": [sum(n_grp[:g + 1]) / N for g in range(G)],
         "n_cell": n_cell, "fixed_alloc": rng.random() < 0.5,
         "cum_prev": cum_prev, "cell_prob": cell_prob,
-        "model": model, "has_dropout": rng.random() < 0.6,
+        "model": model, "gumbel": gumbel, "has_dropout": rng.random() < 0.6,
         "switch_start": 0.0 if rng.random() < 0.5 else rng.uniform(0.0, 30.0),
     }
     sp["cum_alloc"][-1] = 1.0
-    cells, any_pre = random_cells(rng, G, n_cell, model, True)
+    if gumbel:
+        sp["switch_start"] = 0.0       # not combined with the copula (as in R)
+    cells, any_pre = random_cells(rng, G, n_cell, model, True, gumbel)
     if any_pre:
         sp["switch_start"] = 0.0       # not combined with h0s (as in R)
     sp["cells"] = cells
@@ -102,7 +110,16 @@ def random_dropout(rng, cs):
     return cs
 
 
-def random_cells(rng, G, n_cell, model, pre_ok):
+def random_gumbel(rng, cs):
+    # gumbel.theta >= 1 in every cell, and no switching rule
+    cs.update(pre=False, post=False, censor=False, aft=0.0, sw=0.0)
+    x = rng.random()
+    cs["gumbel_theta"] = 1.0 if x < 0.15 else (10.0 if x < 0.25 else
+                                               rng.uniform(1.0, 10.0))
+    return cs
+
+
+def random_cells(rng, G, n_cell, model, pre_ok, gumbel=False):
     cells = []
     any_pre = False
     for g in range(G):
@@ -127,6 +144,10 @@ def random_cells(rng, G, n_cell, model, pre_ok):
                 cs["d"] = rand_pw(rng)
                 cs["has_d1"] = rng.random() < 0.5
                 cs["d1"] = rand_pw(rng)
+                cs["gumbel_theta"] = 0.0
+                if gumbel:
+                    random_gumbel(rng, cs)
+                    any_pre = False
                 row.append(random_dropout(rng, cs))
         cells.append(row)
     return cells, any_pre
@@ -200,7 +221,7 @@ def random_stages(rng, sp):
         else:
             new, _ = random_cells(rng, Gs, nc, sp["model"],
                                   sp["switch_start"] == 0.0 and
-                                  rng.random() < 0.5)
+                                  rng.random() < 0.5, sp["gumbel"])
             st["cells_spec"] = new
         st["cum_prev"], st["cell_prob"] = list(prev_cp), list(prev_pr)
         for g in range(len(prev_cp), Gs):
@@ -257,16 +278,18 @@ def cells_text(model, cells):
                 for p in PIECES:
                     t += pw_tokens(cs[p])
                 t += pw_tokens(cs["d"]) + dropout_tokens(cs) + [str(int(cs["has_d1"]))] + \
-                    pw_tokens(cs["d1"])
+                    pw_tokens(cs["d1"]) + [repr(cs["gumbel_theta"])]
             L.append(" ".join(t))
     return L
 
 
 def spec_text(sp):
     G = len(sp["n_grp"])
-    # The fourth number of the first line (1) tells harness_trial.cpp that the
+    # The fourth number of the first line (2) tells harness_trial.cpp that the
     # cells have the distribution of the dropout after its piecewise hazard
-    L = ["%d %d %d 1" % (sp["seed"] & M64, sp["stream"], sp["nsim"]),
+    # (1 and 2) and that the cells of the illness-death model end with
+    # gumbel_theta (2)
+    L = ["%d %d %d 2" % (sp["seed"] & M64, sp["stream"], sp["nsim"]),
          " ".join([str(G)] + [str(x) for x in sp["n_grp"]]),
          " ".join([str(len(sp["a_time"]) - 1)] + [repr(x) for x in sp["a_time"]] +
                   [repr(x) for x in sp["acc_cum"]]),
@@ -315,7 +338,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     rng = random.Random(seed)
     n_rows = 0
-    n_stage = n_err = n_noop = n_dd = 0
+    n_stage = n_err = n_noop = n_dd = n_gum = n_gum_rows = 0
     for i in range(nspec):
         sp = random_spec(rng)
         open(os.path.join(out_dir, "spec%03d.txt" % i), "w").write(spec_text(sp))
@@ -327,6 +350,9 @@ def main():
         all_cells = [cs for st in [sp] + sp.get("stages", [])
                      for row in st.get("cells_spec", st.get("cells")) for cs in row]
         n_dd += 1 if sp["has_dropout"] and any(cs["d_dist"] > 0 for cs in all_cells) else 0
+        if sp["gumbel"]:
+            n_gum += 1
+            n_gum_rows += sum(1 for x in lines if not x.startswith("error"))
         with open(os.path.join(out_dir, "ref%03d.txt" % i), "w") as f:
             f.write("".join(x + "\n" for x in lines))
         if not sp.get("stages"):
@@ -334,8 +360,9 @@ def main():
             open(os.path.join(out_dir, "noop%03d.txt" % i), "w").write(spec_text(sp2))
             n_noop += 1
     print("specifications %d (with stages %d, no-op copies %d, with a dropout "
-          "distribution %d), rows %d, trials with an error %d" %
-          (nspec, n_stage, n_noop, n_dd, n_rows, n_err))
+          "distribution %d, with the Gumbel copula %d and %d rows), rows %d, trials "
+          "with an error %d" % (nspec, n_stage, n_noop, n_dd, n_gum, n_gum_rows, n_rows,
+                                n_err))
 
 
 if __name__ == "__main__":

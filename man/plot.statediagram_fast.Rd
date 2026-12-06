@@ -31,7 +31,8 @@ A list, invisibly, with the data frames \code{boxes} (one row per
 \description{
 Draws, for each group of a \code{\link{statediagram_fast}} object, the
 states as boxes and the transitions as arrows labeled with their values
-(a median or a hazard, a probability, an acceleration factor, the number
+(a median or a hazard, a probability, an acceleration factor, the
+parameter of a Gumbel copula, the number
 of intervals of a piecewise hazard, or \code{"by subgroup"}), with the
 notes (dropout, censoring of the first endpoint only, start of switching,
 clocks) under the diagram.

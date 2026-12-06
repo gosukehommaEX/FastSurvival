@@ -1,42 +1,53 @@
-== harness_idsubject (3 seeds x 20000 cases)
+== harness_idsubject (3 seeds x 20000 cases, and 5000 cases of the Gumbel copula each)
 cases 20000; intermediate event before o: 3048 (with switching after it: 1511); first endpoint censored by its own censoring: 1454
-cases 20000; with o = 0: 13041, differences from 2.0.0: 0
+Gumbel copula cases 5000; intermediate event first: 2522; u_sw = 0: 266
+cases 25000; with o = 0: 13041, differences from 2.0.0: 0
 total mismatches: 0
 cases 20000; intermediate event before o: 3008 (with switching after it: 1527); first endpoint censored by its own censoring: 1476
-cases 20000; with o = 0: 13032, differences from 2.0.0: 0
+Gumbel copula cases 5000; intermediate event first: 2534; u_sw = 0: 232
+cases 25000; with o = 0: 13032, differences from 2.0.0: 0
 total mismatches: 0
 cases 20000; intermediate event before o: 3008 (with switching after it: 1537); first endpoint censored by its own censoring: 1443
-cases 20000; with o = 0: 13048, differences from 2.0.0: 0
+Gumbel copula cases 5000; intermediate event first: 2490; u_sw = 0: 235
+cases 25000; with o = 0: 13048, differences from 2.0.0: 0
 total mismatches: 0
 == mutation_check_idsubject.sh
 mutant 1: total mismatches: 6853
 mutant 2: total mismatches: 265
-mutant 3: total mismatches: 2564
+mutant 3: total mismatches: 3549
+mutant 4: total mismatches: 18216
+mutant 5: total mismatches: 23671
+mutant 6: total mismatches: 779
+mutant 7: total mismatches: 1
 == harness_trial (3 seeds x 300 specifications)
-specifications 300 (with stages 150, no-op copies 150, with a dropout distribution 169), rows 37401, trials with an error 71
-specifications 300, rows 37401, error lines 71, mismatches 0
-no-op specifications 150, rows 21018, rows after the cutoff 6305, differences 0
-specifications 300 (with stages 162, no-op copies 138, with a dropout distribution 163), rows 34307, trials with an error 78
-specifications 300, rows 34307, error lines 78, mismatches 0
-no-op specifications 138, rows 17051, rows after the cutoff 4646, differences 0
-specifications 300 (with stages 154, no-op copies 146, with a dropout distribution 176), rows 34001, trials with an error 80
-specifications 300, rows 34001, error lines 80, mismatches 0
-no-op specifications 146, rows 17033, rows after the cutoff 5675, differences 0
+specifications 300 (with stages 147, no-op copies 153, with a dropout distribution 172, with the Gumbel copula 41 and 3953 rows), rows 35422, trials with an error 85
+specifications 300, rows 35422, error lines 85, mismatches 0
+no-op specifications 153, rows 19275, rows after the cutoff 5925, differences 0
+specifications 300 (with stages 154, no-op copies 146, with a dropout distribution 177, with the Gumbel copula 55 and 5304 rows), rows 32510, trials with an error 82
+specifications 300, rows 32510, error lines 82, mismatches 0
+no-op specifications 146, rows 18815, rows after the cutoff 6110, differences 0
+specifications 300 (with stages 144, no-op copies 156, with a dropout distribution 185, with the Gumbel copula 64 and 7465 rows), rows 33893, trials with an error 62
+specifications 300, rows 33893, error lines 62, mismatches 0
+no-op specifications 156, rows 18403, rows after the cutoff 6080, differences 0
 == dropout_old_header_check.sh
-specifications without a dropout distribution: identical 71 (4184 lines), different 0; with one (skipped) 1263
+specifications without a dropout distribution and a Gumbel copula: identical 82 (6368 lines), different 0; with one of them (skipped) 1273
+== gumbel_old_header_check.sh
+specifications without the Gumbel copula: identical 1118 (132822 lines), different 0; with one of them (skipped) 237
 == mutation_check_trial.sh
-mutant 1: specifications 300, rows 34310, error lines 67, mismatches 13244
-mutant 2: specifications 300, rows 37074, error lines 69, mismatches 30733
-mutant 3: specifications 300, rows 32694, error lines 58, mismatches 32727
-mutant 4: specifications 300, rows 37401, error lines 71, mismatches 1048
-mutant 5: specifications 300, rows 37401, error lines 71, mismatches 918
-mutant 6: specifications 300, rows 37401, error lines 71, mismatches 797
-mutant 7: specifications 300, rows 37027, error lines 66, mismatches 3424
-mutant 8: specifications 300, rows 37401, error lines 71, mismatches 477
-mutant 9: specifications 300, rows 37401, error lines 71, mismatches 2605
-mutant 10: specifications 300, rows 36876, error lines 69, mismatches 1975
-mutant 11: specifications 300, rows 36672, error lines 69, mismatches 84
-mutant 12: specifications 300, rows 37401, error lines 71, mismatches 514
-mutant 13: specifications 300, rows 34689, error lines 63, mismatches 15
-mutant 14: specifications 300, rows 37401, error lines 71, mismatches 13920
-mutant 15: specifications 300, rows 37401, error lines 71, mismatches 13920
+mutant 1: specifications 300, rows 32133, error lines 68, mismatches 8346
+mutant 2: specifications 300, rows 34362, error lines 78, mismatches 28612
+mutant 3: specifications 300, rows 31545, error lines 67, mismatches 31576
+mutant 4: specifications 300, rows 35422, error lines 85, mismatches 967
+mutant 5: specifications 300, rows 35422, error lines 85, mismatches 677
+mutant 6: specifications 300, rows 35422, error lines 85, mismatches 733
+mutant 7: specifications 300, rows 35001, error lines 84, mismatches 3412
+mutant 8: specifications 300, rows 35304, error lines 84, mismatches 663
+mutant 9: specifications 300, rows 35422, error lines 85, mismatches 2872
+mutant 10: specifications 300, rows 35338, error lines 80, mismatches 2365
+mutant 11: specifications 300, rows 34326, error lines 83, mismatches 153
+mutant 12: specifications 300, rows 35422, error lines 85, mismatches 560
+mutant 13: specifications 300, rows 33385, error lines 81, mismatches 12
+mutant 14: specifications 300, rows 35422, error lines 85, mismatches 12354
+mutant 15: specifications 300, rows 35422, error lines 85, mismatches 12354
+mutant 16: specifications 300, rows 35422, error lines 85, mismatches 3528
+mutant 17: specifications 300, rows 35422, error lines 85, mismatches 3528

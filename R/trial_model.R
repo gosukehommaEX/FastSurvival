@@ -11,7 +11,9 @@
 #' dropout of \code{d.dist} other than \code{"exponential"} is given the
 #' hazard 1, and its code, shape, and scale are passed to
 #' \code{trial_cells()} (\code{d_dist}, \code{d.shape}, \code{d.scale} in
-#' \code{cell_args}).
+#' \code{cell_args}). The Gumbel copula of the latent times
+#' (\code{gumbel.theta}, added in 2.1.0) is checked by \code{id_hazard_args()}
+#' and passed to \code{trial_cells()}.
 #'
 #' @inheritParams simdata_fast
 #' @return A list with \code{idm} (\code{TRUE} for the illness-death model),
@@ -39,7 +41,7 @@ trial_model <- function(e.hazard, e.median, e.time, e.dist, e.shape, e.scale,
                         h02.switch.time, e1.censor.switch,
                         d1.hazard, d1.median, d1.time, switch.start,
                         d.dist = "exponential", d.shape = NULL,
-                        d.scale = NULL) {
+                        d.scale = NULL, gumbel.theta = NULL) {
   idm <- !is.null(h01.hazard) || !is.null(h01.median) ||
     !is.null(h02.hazard) || !is.null(h02.median)
 
@@ -67,7 +69,9 @@ trial_model <- function(e.hazard, e.median, e.time, e.dist, e.shape, e.scale,
       switch.aft.factor = switch.aft.factor, d.hazard = d.hazard,
       d.median = d.median, d1.hazard = d1.hazard, d1.median = d1.median,
       d1.time = d1.time, switch.start = switch.start, d.dist = d.dist,
-      d.shape = d.shape, d.scale = d.scale, d.time = d.time)
+      d.shape = d.shape, d.scale = d.scale, d.time = d.time,
+      gumbel.theta = gumbel.theta, switch.prop = switch.prop,
+      h12.time = h12.time)
     d_dist            <- a$d_dist
     h01.hazard        <- a$h01.hazard
     h02.hazard        <- a$h02.hazard
@@ -89,7 +93,7 @@ trial_model <- function(e.hazard, e.median, e.time, e.dist, e.shape, e.scale,
                       h02.switch.hazard = h02.switch.hazard,
                       switch.aft.factor = switch.aft.factor,
                       d1.hazard = d1.hazard, d.shape = d.shape,
-                      d.scale = d.scale)
+                      d.scale = d.scale, gumbel.theta = gumbel.theta)
     code <- 0L
   } else {
     id_only <- list(h12.hazard, h12.median, h12.time, switch.prop,
@@ -98,15 +102,16 @@ trial_model <- function(e.hazard, e.median, e.time, e.dist, e.shape, e.scale,
                     h0s.hazard, h0s.median, h0s.time,
                     h01.switch.hazard, h01.switch.median, h01.switch.time,
                     h02.switch.hazard, h02.switch.median, h02.switch.time,
-                    d1.hazard, d1.median, d1.time)
+                    d1.hazard, d1.median, d1.time, gumbel.theta)
     if (!all(vapply(id_only, is.null, logical(1L))) ||
         !identical(switch.clock, "reset") ||
         !identical(h12.switch.clock, "switch") ||
         !identical(e1.censor.switch, FALSE) || switch.start > 0) {
       stop("The arguments of the transitions and the switching rules ",
            "('h12.*', 'switch.*', 'h1s.*', 'h0s.*', 'h01.switch.*', ",
-           "'h02.switch.*', 'e1.censor.switch', 'd1.*', 'switch.start') are ",
-           "used only with the illness-death model ('h01.*' / 'h02.*')")
+           "'h02.switch.*', 'e1.censor.switch', 'd1.*', 'switch.start', ",
+           "'gumbel.theta') are used only with the illness-death model ",
+           "('h01.*' / 'h02.*')")
     }
     code <- match(e.dist, c("exponential", "weibull", "lognormal",
                             "loglogistic")) - 1L
@@ -164,7 +169,7 @@ trial_model <- function(e.hazard, e.median, e.time, e.dist, e.shape, e.scale,
          h12.switch.clock = h12.switch.clock,
          e1.censor.switch = e1.censor.switch, d1.hazard = d1.hazard,
          d1.time = d1.time, switch.start = switch.start, d_dist = d_dist,
-         d.shape = d.shape, d.scale = d.scale)
+         d.shape = d.shape, d.scale = d.scale, gumbel.theta = gumbel.theta)
   } else {
     list(e.hazard = e.hazard, e.time = e.time, e.shape = e.shape,
          e.scale = e.scale, d.hazard = d.hazard, d.time = d.time,

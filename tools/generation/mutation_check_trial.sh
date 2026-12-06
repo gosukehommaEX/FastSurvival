@@ -1,6 +1,6 @@
 #!/bin/sh
-# Self-check of harness_trial.cpp: fifteen changed copies of src/trial_algo.h
-# and src/trial_rng.h must each give mismatches with the reference rows of the
+# Self-check of harness_trial.cpp: seventeen changed copies of src/trial_algo.h,
+# src/trial_rng.h and src/idsubject_algo.h must each give mismatches with the reference rows of the
 # specifications made by
 #   python3 -B trial_cases.py 1 300 tc
 # The changes: (1) the keys of the permuted allocation taken from u_k2,
@@ -16,11 +16,15 @@
 # the cells applied also to a group without patients after the cutoff, and
 # for the distribution of the dropout (d.dist, added in 2.1.0) (14) the
 # dropout time taken from draw 6 instead of draw 7 when d_dist > 0 and
-# (15) its shape and scale exchanged. A copy that does not compile stops the
-# script, so that it cannot pass as giving mismatches.
+# (15) its shape and scale exchanged, and for the Gumbel copula of the latent
+# times (gumbel.theta, added in 2.1.0) in src/idsubject_algo.h (16) u_sw and
+# e_osp (draws 5 and 6) exchanged in the stable variable and (17) alpha =
+# theta instead of 1 / theta (the limit at u_sw = 0 and the tie T01 = T02
+# are checked by mutation_check_idsubject.sh). A copy that does not compile
+# stops the script, so that it cannot pass as giving mismatches.
 set -u
 mkdir -p mut
-for k in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+for k in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17; do
   cp ../../src/trial_algo.h ../../src/trial_rng.h ../../src/idsubject_algo.h \
      ../../src/disttime_algo.h mut/
   rm -f mut/harness_mut
@@ -41,8 +45,11 @@ for k in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     13) sed 's/            if (mem.empty()) continue;/            (void) 0;/' $A > mut/trial_algo.h ;;
     14) sed 's/fs_dropout_time(fs_exp_of(U(k, 7)), cs.d_dist,/fs_dropout_time(fs_exp_of(U(k, cs.d_dist > 0 ? 6 : 7)), cs.d_dist,/' $A > mut/trial_algo.h ;;
     15) sed 's/fs_dist_time(e, d_dist, d_shape, d_scale);/fs_dist_time(e, d_dist, d_scale, d_shape);/' $A > mut/trial_algo.h ;;
+    16) sed 's/gumbel_stable(alpha, x.u_sw, x.e_osp);/gumbel_stable(alpha, 1.0 - std::exp(-x.e_osp), -std::log1p(-x.u_sw));/' ../../src/idsubject_algo.h > mut/idsubject_algo.h ;;
+    17) sed 's/const double alpha = 1.0 \/ sp.gumbel_theta;/const double alpha = sp.gumbel_theta;/' ../../src/idsubject_algo.h > mut/idsubject_algo.h ;;
   esac
-  if cmp -s mut/trial_algo.h ../../src/trial_algo.h && cmp -s mut/trial_rng.h ../../src/trial_rng.h; then
+  if cmp -s mut/trial_algo.h ../../src/trial_algo.h && cmp -s mut/trial_rng.h ../../src/trial_rng.h \
+     && cmp -s mut/idsubject_algo.h ../../src/idsubject_algo.h; then
     echo "mutant $k: not applied"; continue
   fi
   sed 's#"../../src/trial_algo.h"#"trial_algo.h"#' harness_trial.cpp > mut/harness_mut.cpp

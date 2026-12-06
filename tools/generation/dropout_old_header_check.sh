@@ -8,16 +8,17 @@
 # OLD is a folder with those headers, trial_algo.h and idsubject_algo.h
 # (trial_rng.h did not change and is taken from src/). Needs the folders
 # tc1, tc2, tc3 and to1, to2, to3 of the runs in README.md. harness_trial.cpp
-# is compiled with -DFS_NO_DROPOUT_DIST, so that it reads the distribution of
-# the dropout and stops with exit status 3 when a cell has d_dist > 0; those
-# specifications are counted and skipped.
+# is compiled with -DFS_NO_DROPOUT_DIST and -DFS_NO_GUMBEL (the Gumbel copula
+# was added after d.dist), so that it reads the distribution of the dropout
+# and gumbel_theta and stops with exit status 3 when a cell has d_dist > 0 or
+# gumbel_theta > 0; those specifications are counted and skipped.
 set -u
 OLD=$1
 mkdir -p old
 cp "$OLD/trial_algo.h" "$OLD/idsubject_algo.h" old/
 cp ../../src/trial_rng.h old/
 sed 's#"../../src/trial_algo.h"#"trial_algo.h"#' harness_trial.cpp > old/harness_old.cpp
-if ! g++ -O2 -std=c++11 -DFS_NO_DROPOUT_DIST -o old/harness_old old/harness_old.cpp; then
+if ! g++ -O2 -std=c++11 -DFS_NO_DROPOUT_DIST -DFS_NO_GUMBEL -o old/harness_old old/harness_old.cpp; then
   echo "the harness with the old headers does not compile"; rm -rf old; exit 1
 fi
 n_same=0; n_diff=0; n_skip=0; n_rows=0
@@ -39,5 +40,5 @@ for s in 1 2 3; do
     fi
   done
 done
-echo "specifications without a dropout distribution: identical $n_same ($n_rows lines), different $n_diff; with one (skipped) $n_skip"
+echo "specifications without a dropout distribution and a Gumbel copula: identical $n_same ($n_rows lines), different $n_diff; with one of them (skipped) $n_skip"
 rm -rf old

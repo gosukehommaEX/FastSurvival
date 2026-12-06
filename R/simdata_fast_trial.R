@@ -44,7 +44,7 @@ simdata_fast_trial <- function(nsim, n, alloc, alloc_given,
                                d1.hazard, d1.median, d1.time, switch.start,
                                alloc.method, adaptable,
                                d.dist = "exponential", d.shape = NULL,
-                               d.scale = NULL) {
+                               d.scale = NULL, gumbel.theta = NULL) {
   # The arguments of the call, kept with the data for adapt_fast().
   gen_args <- as.list(environment())
   sp <- trial_spec(gen_args)

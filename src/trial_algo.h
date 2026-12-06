@@ -57,6 +57,10 @@
 // with dropout and the censoring of the first endpoint only. The dropout
 // time is made from draw 7 in the same way: by the inverse of the cumulative
 // hazard, or of the distribution with d_dist > 0 (d.dist, added in 2.1.0).
+// With the Gumbel copula (gumbel.theta, added in 2.1.0), id_subject() makes
+// the positive stable variable of the copula from draws 5 and 6 (the switch
+// at the intermediate event and the time after it, which the copula does not
+// use otherwise).
 //
 // Stages (adapt_fast()). Stage s (1, 2, ...) changes a trial whose cutoff c_s
 // is not missing; the cutoffs of a trial must increase over its stages. The

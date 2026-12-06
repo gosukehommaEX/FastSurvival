@@ -13,6 +13,10 @@
 // the intermediate event, the clocks, an accelerated failure time effect of a
 // switch, and switching from a calendar time) are described in
 // ?simdata_fast.
+//
+// With the Gumbel copula (gumbel.theta, added in 2.1.0) the latent times
+// T01 and T02 are dependent, the terminal event is at T02 also after an
+// intermediate event, and there is no switching (gumbel_subject()).
 #ifndef FASTSURVIVAL_IDSUBJECT_ALGO_H
 #define FASTSURVIVAL_IDSUBJECT_ALGO_H
 
@@ -82,6 +86,10 @@ struct IdCellSpec {
   // dropout time is computed by the caller and passed in IdDraws::dr.
   int d_dist;
   double d_shape, d_scale;
+  // Added in 2.1.0: the Gumbel copula of the latent times (gumbel.theta; 0
+  // without it, the default for the readers that do not set it). See
+  // gumbel_subject().
+  double gumbel_theta = 0.0;
 };
 
 // ---- Switching rules of one subject ---------------------------------- //
@@ -130,6 +138,65 @@ struct IdOut {
   bool e1_censored;                  // first endpoint censored at the switch
 };
 
+// ---- Gumbel copula of the latent times ------------------------------- //
+
+// Positive stable variable V with the Laplace transform exp(-s^alpha), 0 <
+// alpha < 1, from a uniform number u01 in [0, 1) and a unit exponential
+// number es, by the representation of Kanter:
+//   V = sin(alpha u) / sin(u)^(1 / alpha)
+//       * (sin((1 - alpha) u) / es)^((1 - alpha) / alpha),  u = pi u01,
+// computed on the log scale. At u01 = 0 the value is the limit as u -> 0,
+// alpha (1 - alpha)^((1 - alpha) / alpha) / es^((1 - alpha) / alpha).
+static inline double gumbel_stable(double alpha, double u01, double es) {
+  const double b = (1.0 - alpha) / alpha;
+  double lv;
+  if (u01 > 0.0) {
+    const double u = 3.141592653589793238462643383280 * u01;
+    lv = std::log(std::sin(alpha * u)) - std::log(std::sin(u)) / alpha +
+      b * (std::log(std::sin((1.0 - alpha) * u)) - std::log(es));
+  } else {
+    lv = std::log(alpha) + b * (std::log(1.0 - alpha) - std::log(es));
+  }
+  return std::exp(lv);
+}
+
+// Latent times of one subject with the Gumbel survival copula
+//   P(T01 > s, T02 > t) = exp(-{H01(s)^theta + H02(t)^theta}^(1 / theta)),
+// H01 and H02 the cumulative hazards of h01 and h02 (the marginal hazards of
+// the latent times) and theta >= 1, by the construction of Marshall and
+// Olkin: H01(T01) = (e01 / V)^(1 / theta) and H02(T02) = (e02 / V)^(1 /
+// theta), V of gumbel_stable() with alpha = 1 / theta from the uniform number
+// u_sw and the unit exponential number e_osp of the subject (drawn for every
+// subject of the illness-death model). With theta = 1, V = 1 and the times
+// are those of independent latent times. The first endpoint is min(T01,
+// T02), the terminal event is at T02, and the intermediate event occurs when
+// T01 < T02; there is no switching.
+static IdOut gumbel_subject(const IdCellSpec& sp, const IdDraws& x) {
+  IdOut o;
+  o.switched    = 0;
+  o.sw_time     = FS_NA_REAL;
+  o.e1_censored = false;
+  double g01 = x.e01, g02 = x.e02;
+  if (sp.gumbel_theta > 1.0) {
+    const double alpha = 1.0 / sp.gumbel_theta;
+    const double v = gumbel_stable(alpha, x.u_sw, x.e_osp);
+    g01 = std::pow(x.e01 / v, alpha);
+    g02 = std::pow(x.e02 / v, alpha);
+  }
+  const double t01 = inv_cum_hazard(g01, sp.h01_haz, sp.h01_fin, sp.h01_cum);
+  const double t02 = inv_cum_hazard(g02, sp.h02_haz, sp.h02_fin, sp.h02_cum);
+  if (t02 <= t01) {
+    o.intermediate = 0;
+    o.e1_t = t02;
+  } else {
+    o.intermediate = 1;
+    o.e1_t = t01;
+  }
+  o.e2_t = t02;
+  return o;
+}
+// ---- End of the Gumbel copula ---------------------------------------- //
+
 // Times of one subject of the illness-death model with the switching rules.
 // The post-event clock has the value u0 at the intermediate event t01: 0 on
 // the reset clock and t01 on the forward clock (the time since
@@ -142,6 +209,10 @@ struct IdOut {
 // before (the rule of .os_avail() of DesignComplexSurvival). The switch
 // before the intermediate event (pre) is not combined with it.
 static IdOut id_subject(const IdCellSpec& sp, const IdDraws& x) {
+  // The Gumbel copula of the latent times (gumbel.theta, added in 2.1.0)
+  // replaces the transitions after the intermediate event and the switching
+  // rules, which R does not allow with it.
+  if (sp.gumbel_theta > 0.0) return gumbel_subject(sp, x);
   IdOut o;
   o.intermediate = 0;
   o.switched     = 0;

@@ -21,6 +21,8 @@
 #' @param has_dropout \code{TRUE} when a dropout hazard is given.
 #' @param d_dist Code of \code{d.dist} (0 exponential, 1 Weibull, 2
 #'   lognormal, 3 log-logistic), with \code{d.shape} and \code{d.scale}.
+#' @param gumbel.theta Parameter of the Gumbel copula of the latent times of
+#'   the illness-death model (added in 2.1.0), or \code{NULL}.
 #' @return A list with one element per group, each a list with one
 #'   specification (a list) per cell.
 #' @noRd
@@ -38,7 +40,8 @@ trial_cells <- function(G, n_cell, idm, code, has_dropout,
                         switch.aft.factor = NULL, switch.clock = "reset",
                         h12.switch.clock = "switch", e1.censor.switch = FALSE,
                         d1.hazard = NULL, d1.time = NULL, switch.start = 0,
-                        d_dist = 0L, d.shape = NULL, d.scale = NULL) {
+                        d_dist = 0L, d.shape = NULL, d.scale = NULL,
+                        gumbel.theta = NULL) {
   pick_g <- function(x, g, nm) {
     if (G >= 2L && is.list(x)) {
       if (length(x) != G) {
@@ -80,7 +83,7 @@ trial_cells <- function(G, n_cell, idm, code, has_dropout,
         h12.switch.clock = h12.switch.clock,
         e1.censor.switch = e1.censor.switch, d1.hazard = d1.hazard,
         d1.time = d1.time, switch.start = switch.start, d_dist = d_dist,
-        d.shape = d.shape, d.scale = d.scale)
+        d.shape = d.shape, d.scale = d.scale, gumbel.theta = gumbel.theta)
     })
   } else {
     cells <- lapply(seq_len(G), function(g) {
