@@ -690,10 +690,11 @@ scripts are not counted.
 | validate_size.R | DesignComplexSurvival, direct evaluation | 24 | 24 | 0 | 0 |
 | validate_adapt.R | rpact, type I error rate | 316 | 300 | 16 | 0 |
 | validate_generation.R | DesignComplexSurvival, the two generation paths | 450 | 450 | 0 | 0 |
+| validate_helpers.R | DesignComplexSurvival, TrialSimulator, simulation | 68 | 68 | 0 | 0 |
 | validate_switching.R | DesignComplexSurvival, Python | 1,260 | 1,260 | 0 | 0 |
 | validate_coxph.R | survival | 9,186 | 8,505 | 681 | 0 |
 
-Of the 12,814 judged comparisons, 0 are FAIL.
+Of the 12,882 judged comparisons, 0 are FAIL.
 
 ## Summary
 
