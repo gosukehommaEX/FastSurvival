@@ -21,3 +21,12 @@ test_that("print.gsbound_fast says when the bounds come from simulated trials", 
   expect_identical(utils::capture.output(print(one))[1L],
                    "Group sequential bounds with 1 look, by the normal approximation")
 })
+
+test_that("print.gsbound_fast shows the observed information", {
+  b <- gsbound_fast(info = c(205, 285, 393), info.max = 387)
+  out <- utils::capture.output(print(b))
+  expect_identical(out[1L],
+                   "Group sequential bounds with 3 looks, by the normal approximation")
+  expect_match(out[2L], "^ *look +info +info.frac +alpha.spent")
+  expect_false(any(grepl("info.max|final", out)))
+})

@@ -1,0 +1,1 @@
+30 cases: largest difference from 8001 points: 2001 points 1.38e-09, 4001 points 8.09e-11

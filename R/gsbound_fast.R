@@ -52,6 +52,27 @@
 #' \code{exp(-z / sqrt(p0 p1 d))}, so that the efficacy bound is the largest
 #' hazard ratio that crosses it.
 #'
+#' Bounds at the observed information are obtained with \code{info} (the
+#' information observed at the looks that were done, for example the
+#' numbers of events) and \code{info.max} (the maximum information of the
+#' plan) in place of \code{info.frac}. The correlations of the statistics
+#' are \code{sqrt(info[j] / info[k])}. At an interim look the spending
+#' function is evaluated at \code{min(info / info.max, 1)}: an interim look
+#' at which the information reaches \code{info.max} spends all of
+#' \code{alpha}, and the later looks spend nothing and have the bound
+#' \code{Inf}. At the final look (\code{final = TRUE}, the default, for the
+#' last element of \code{info}) the rest of \code{alpha} is spent, whether
+#' the final information is below or above \code{info.max}. This is the
+#' computation of the boundary update of rpact
+#' (\code{getDesignGroupSequential()} with \code{typeOfDesign = "asUser"} and
+#' the alpha spent at the looks) and of \code{GroupSequentialTest} of
+#' TrialSimulator. With \code{sf.eff =
+#' "user"}, \code{param.eff} gives the cumulative proportions of
+#' \code{alpha} at the looks (ending at 1 at the final look), and with
+#' \code{sf.eff = "HP"} the interim bounds are fixed; \code{info.max} is not
+#' used for these two. Futility bounds can be fixed (\code{futility =
+#' "fixed"}) but not obtained by beta spending.
+#'
 #' The statistics are on the scale on which a large value favors the
 #' treatment, as in gsDesign and rpact. The log-rank statistic
 #' \code{logrank.z} of \code{\link{analysis_fast}} is negative when the
@@ -77,7 +98,7 @@
 #' \code{alpha_spent}).
 #'
 #' @param info.frac Information fractions used for spending (strictly
-#'   increasing and ending at 1).
+#'   increasing and ending at 1). Not given with \code{info}.
 #' @param alpha One-sided type I error.
 #' @param sf.eff,param.eff Alpha spending function and its parameter (see
 #'   \code{\link{gsspend_fast}}), or \code{sf.eff = "HP"} with the nominal
@@ -103,6 +124,15 @@
 #'   hazard ratios and to add the bounds as hazard ratios to the result.
 #' @param alloc Allocation ratio (control, treatment) for the hazard ratio
 #'   scale.
+#' @param info Observed information at the looks that were done (positive
+#'   and strictly increasing; for example the numbers of events), in place
+#'   of \code{info.frac} (see Details).
+#' @param info.max Maximum information of the plan, with \code{info}
+#'   (not used with \code{sf.eff = "user"} and \code{"HP"}).
+#' @param final With \code{info}: whether its last element is the final
+#'   look, at which the rest of \code{alpha} is spent. With \code{final =
+#'   FALSE} all the given looks are interim looks (\code{fut.bound} then has
+#'   one value per look).
 #'
 #' @return An object of class \code{c("gsbound_fast", "data.frame")} with one
 #'   row per look: \code{look}, \code{info.frac}, cumulative
@@ -111,8 +141,11 @@
 #'   none) and the one-sided nominal p-value of the efficacy bound
 #'   \code{nominal.p}. With \code{events}, the columns \code{events},
 #'   \code{hr.upper} and \code{hr.lower} (the bounds as hazard ratios;
-#'   \code{NA} where there is no futility bound) follow. The attribute
-#'   \code{method} is \code{"normal"}.
+#'   \code{NA} where there is no futility bound) follow. With \code{info},
+#'   the column \code{info} follows \code{look}, \code{info.frac} is
+#'   \code{info / info.max} (\code{info / info[K]} without \code{info.max}),
+#'   and the attributes \code{info.max} and \code{final} are set. The
+#'   attribute \code{method} is \code{"normal"}.
 #'
 #' @references
 #' Haybittle JL (1971). Repeated assessment of results in clinical trials of
@@ -143,17 +176,32 @@
 #' gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
 #'              fut.scale = "hr", events = c(100, 150, 200))
 #'
+#' # At the observed numbers of events 205, 285 and 393 of a plan with 387
+#' # events (the boundary update example of rpact)
+#' gsbound_fast(info = c(205, 285, 393), info.max = 387)
+#'
 #' @export
-gsbound_fast <- function(info.frac, alpha = 0.025, sf.eff = "OF", param.eff = NULL,
+gsbound_fast <- function(info.frac = NULL, alpha = 0.025, sf.eff = "OF", param.eff = NULL,
                          futility = c("none", "fixed", "beta"), fut.bound = NULL,
                          sf.fut = "OF", param.fut = NULL, beta = 0.1,
                          binding = FALSE, mean = NULL, corr = NULL,
                          sigma.alt = NULL, fut.scale = c("z", "hr"), events = NULL,
-                         alloc = c(1, 1)) {
+                         alloc = c(1, 1),
+                         info = NULL, info.max = NULL, final = TRUE) {
   futility <- match.arg(futility)
   fut.scale <- match.arg(fut.scale)
+  obs <- .gsbound_observed(info.frac, info, info.max, final, alpha, sf.eff, param.eff,
+                           futility, corr)
+  if (!is.null(obs)) {
+    info.frac <- obs$info.frac
+    sf.eff <- obs$sf.eff
+    param.eff <- obs$param.eff
+  }
+  # k_all looks in the computation; k_given in the result (with info and
+  # final = FALSE, a final look is added to the computation)
   k_all <- length(info.frac)
-  if (!is.null(events) && (!is.numeric(events) || length(events) != k_all ||
+  k_given <- if (is.null(obs)) k_all else length(info)
+  if (!is.null(events) && (!is.numeric(events) || length(events) != k_given ||
                            anyNA(events) || any(events <= 0))) {
     stop("'events' must have one positive value per look.", call. = FALSE)
   }
@@ -194,11 +242,31 @@ gsbound_fast <- function(info.frac, alpha = 0.025, sf.eff = "OF", param.eff = NU
                     fut.bound = fut.bound, sf.fut = sf.fut,
                     param.fut = param.fut, beta = beta, binding = binding,
                     mean = mean, corr = corr, sigma.alt = sigma.alt)
+  if (!is.null(obs)) {
+    if (obs$extended) {
+      out <- out[seq_len(k_given), , drop = FALSE]
+      rownames(out) <- NULL
+    }
+    # a look that spends nothing (after an interim look that reached
+    # info.max) has no efficacy bound
+    zero <- diff(c(0, obs$props)) <= 0
+    out$upper[zero] <- Inf
+    out$nominal.p[zero] <- 0
+    if (!obs$extended) {
+      out$lower[k_given] <- out$upper[k_given]
+    }
+  }
   if (!is.null(events)) {
     root <- sqrt(p[1L] * p[2L] * events)
     out$events <- as.numeric(events)
     out$hr.upper <- exp(-out$upper / root)
     out$hr.lower <- ifelse(is.finite(out$lower), exp(-out$lower / root), NA_real_)
+  }
+  if (!is.null(obs)) {
+    out$info.frac <- obs$time
+    out <- cbind(out[1L], info = as.numeric(info), out[-1L])
+    attr(out, "info.max") <- info.max
+    attr(out, "final") <- final
   }
   attr(out, "method") <- "normal"
   class(out) <- c("gsbound_fast", "data.frame")

@@ -1,0 +1,8 @@
+mutation 1: failures: kind 0, emulation 106, reference 96
+mutation 2: failures: kind 0, emulation 224, reference 209
+mutation 3: failures: kind 0, emulation 22, reference 9
+mutation 4: failures: kind 0, emulation 602, reference 500
+mutation 5: failures: kind 0, emulation 8, reference 8
+mutation 6: failures: kind 0, emulation 141, reference 1
+mutation 7: failures: kind 0, emulation 38, reference 38
+Self-check: 7 of 7 changed copies detected against the reference

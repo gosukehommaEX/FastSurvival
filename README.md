@@ -62,7 +62,7 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | Function | Description |
 |----------|-------------|
 | `gsspend_fast()` | Error spending functions: Lan-DeMets O'Brien-Fleming and Pocock type, Hwang-Shih-DeCani, Kim-DeMets power, and user-defined cumulative proportions. |
-| `gsbound_fast()` | Efficacy bounds by alpha spending and fixed (Z or hazard ratio scale) or beta-spending futility bounds (binding or non-binding), and bounds of Haybittle-Peto type, with `print()` and `plot()` methods; the same computation as `gs_bounds()` of DesignComplexSurvival. |
+| `gsbound_fast()` | Efficacy bounds by alpha spending and fixed (Z or hazard ratio scale) or beta-spending futility bounds (binding or non-binding), bounds of Haybittle-Peto type, and efficacy bounds at the observed information, with `print()` and `plot()` methods; the same computation as `gs_bounds()` of DesignComplexSurvival. |
 | `gsprob_fast()` | Probabilities of stopping for efficacy and for futility at each look for statistics with a multivariate normal distribution. |
 | `simbound_fast()` | Efficacy bounds by alpha spending determined from trials simulated under the null hypothesis, for statistics that are not jointly normal, such as the max-combo test. |
 
@@ -94,7 +94,7 @@ available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | Function | Description |
 |----------|-------------|
 | `graph_fast()` | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases), with `print()` and `plot()` (the graph with its weights) methods. |
-| `graphtest_fast()` | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses, with `print()` and `plot()` (the graph with the probabilities of rejection) methods. |
+| `graphtest_fast()` | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses, and bounds at the planned information fractions or at the observed information of each trial, with `print()` and `plot()` (the graph with the probabilities of rejection) methods. |
 | `combtest_fast()` | Closed combination test of every simulated trial with changes at the interim looks: inverse normal combination of the stage-wise increments of the log-rank statistics with weights fixed in advance, intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and hypotheses dropped at interim looks; or the combined statistics of each hypothesis for `graphtest_fast()`. |
 
 ### Visualization
@@ -486,7 +486,10 @@ the Z or the hazard ratio scale) or beta-spending futility bounds, binding
 or non-binding, for standardized
 statistics with a multivariate normal distribution whose mean may take any
 value at each look, so that non-proportional hazards are allowed, and bounds
-of Haybittle-Peto type (`sf.eff = "HP"`). `gsprob_fast()` gives the
+of Haybittle-Peto type (`sf.eff = "HP"`). With `info` and `info.max` it
+computes the efficacy bounds at the information observed at the looks, with
+the rest of alpha spent at the final look, as in the boundary update of
+rpact. `gsprob_fast()` gives the
 probabilities of stopping for efficacy and for futility at each look. The
 computation is that of `gs_spend()`, `gs_bounds()`, and `gs_prob()` of the
 DesignComplexSurvival package, which has the same author. `simbound_fast()`
@@ -527,7 +530,8 @@ calendar times, the level of a rejected hypothesis is passed on along the
 graph, and the remaining hypotheses are tested again at the same analysis.
 The hypotheses can be endpoints, arms compared with a common control, or
 populations, each with its own statistic, spending function, and analyses,
-and the bounds of each level are computed once for all the trials.
+and the bounds of each level are computed once for all the trials or, with
+`info.type = "observed"`, at the numbers of events of each trial.
 `combtest_fast()` applies the inverse normal combination test with weights
 fixed in advance (Lehmacher and Wassmer, 1999; Wassmer, 2006) to the
 increments of the log-rank statistics, so that trials changed by

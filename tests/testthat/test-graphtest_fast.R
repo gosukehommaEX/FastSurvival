@@ -307,3 +307,147 @@ test_that("graphtest_fast checks the futility rule on the hazard ratio scale", {
                                                          scale = "hr")),
                "column 'n.event'")
 })
+
+test_that("graphtest_fast with info.type = 'observed' uses the bounds of each trial", {
+  # Looks at calendar times: the numbers of events, and so the bounds, differ
+  # between the trials. The decisions are those of the graphical procedure
+  # with two hypotheses (weights 1/2, full transfer) written out below, one
+  # rejection at a time in the order of the hypotheses, with the bounds of
+  # gsbound_fast() at the numbers of events of each trial (mvtnorm in R;
+  # graphtest_fast() integrates on a grid in C++). PFS passes its maximum
+  # information (150 events) at look 2 in most trials, so that its look 3
+  # spends nothing (bound Inf).
+  d <- simdata_fast(nsim = 30, n = c(100, 100), a.time = c(0, 10), a.rate = 20,
+                    h01.median = list(5, 9), h02.median = list(20, 36), seed = 15)
+  an <- function(e) {
+    analysis_fast(d, control = 1, time.looks = c(12, 24, 36), tte.col = paste0(e, "_tte"),
+                  event.col = paste0(e, "_event"))
+  }
+  dat <- list(PFS = an("e1"), OS = an("e2"))
+  im <- c(PFS = 150, OS = 90)
+  g <- graph_fast(c(PFS = 0.5, OS = 0.5), matrix(c(0, 1, 1, 0), 2))
+  r <- graphtest_fast(dat, g, info.type = "observed", info.max = im)
+  dec <- r$decisions
+  n_inf <- 0
+  for (s in seq_len(30)) {
+    z <- vapply(dat, function(x) -x$logrank.z[x$sim == s], numeric(3))
+    ev <- vapply(dat, function(x) x$n.event[x$sim == s], numeric(3))
+    bl <- list()
+    bnd <- function(h, lev) {
+      key <- paste(h, lev)
+      if (is.null(bl[[key]])) {
+        bl[[key]] <<- gsbound_fast(info = ev[, h], info.max = im[[h]], alpha = lev)$upper
+      }
+      bl[[key]]
+    }
+    lev <- c(PFS = 0.0125, OS = 0.0125)
+    rej <- c(PFS = FALSE, OS = FALSE)
+    at <- c(PFS = NA_integer_, OS = NA_integer_)
+    lv <- c(PFS = NA_real_, OS = NA_real_)
+    bd <- lv
+    for (k in 1:3) {
+      repeat {
+        hit <- NA_character_
+        for (h in names(lev)) {
+          if (!rej[[h]] && z[k, h] >= bnd(h, lev[[h]])[k]) {
+            hit <- h
+            break
+          }
+        }
+        if (is.na(hit)) break
+        rej[[hit]] <- TRUE
+        at[[hit]] <- k
+        lv[[hit]] <- lev[[hit]]
+        bd[[hit]] <- bnd(hit, lev[[hit]])[k]
+        lev[!rej] <- 0.025
+      }
+    }
+    n_inf <- n_inf + is.infinite(bnd("PFS", 0.0125)[3])
+    ds <- dec[dec$sim == s, ]
+    expect_identical(ds$hypothesis, c("PFS", "OS"))
+    expect_identical(ds$rejected, unname(rej))
+    expect_identical(ds$look, unname(at))
+    expect_equal(ds$level, unname(lv))
+    expect_lt(max(abs(ds$bound - unname(bd)), 0, na.rm = TRUE), 1e-5)
+    expect_identical(is.na(ds$bound), is.na(unname(bd)))
+  }
+  expect_gt(n_inf, 15)
+  expect_gt(sum(dec$rejected & dec$level == 0.025), 5)
+  expect_null(r$bounds)
+  expect_identical(r$info.type, "observed")
+  expect_identical(r$levels$hypothesis, c("PFS", "PFS", "OS", "OS"))
+  expect_equal(r$levels$info.max, c(150, 150, 90, 90))
+  out <- capture.output(print(r))
+  expect_true(any(grepl("Bounds at the observed information of each trial, at 4 levels", out,
+                        fixed = TRUE)))
+  # info.col: the information in another column, here the numbers of events
+  # divided by 4 with the maximum information divided by 4 (the bounds
+  # depend on the ratios of the information only)
+  dat4 <- lapply(dat, function(x) transform(x, info4 = n.event / 4))
+  r4 <- graphtest_fast(dat4, g, info.type = "observed", info.max = im / 4, info.col = "info4")
+  expect_identical(r4$decisions[c("rejected", "look", "level")],
+                   r$decisions[c("rejected", "look", "level")])
+  expect_equal(r4$decisions$bound, r$decisions$bound, tolerance = 1e-10)
+})
+
+test_that("graphtest_fast with info.type = 'observed' equals the planned bounds at the planned events", {
+  # Event-driven looks reached in every trial: the numbers of events are the
+  # planned ones, and info.max is by default the number of events of the
+  # last look
+  d <- simdata_fast(nsim = 40, n = c(150, 150), a.time = c(0, 10), a.rate = 30,
+                    e.median = list(10, 14), seed = 5)
+  a <- analysis_fast(d, control = 1, cutoff.looks = cutoff_fast(d, event.looks = c(60, 120)))
+  expect_true(all(a$n.event == a$look.value))
+  g1 <- graph_fast(c(H1 = 1))
+  p <- graphtest_fast(list(H1 = a), g1)
+  o <- graphtest_fast(list(H1 = a), g1, info.type = "observed")
+  keep <- c("sim", "hypothesis", "rejected", "look", "cutoff", "level")
+  expect_identical(o$decisions[keep], p$decisions[keep])
+  expect_gt(sum(o$decisions$rejected), 5)
+  expect_lt(max(abs(o$decisions$bound - p$decisions$bound), na.rm = TRUE), 1e-5)
+  expect_identical(o$summary, p$summary)
+  expect_equal(o$levels, data.frame(hypothesis = "H1", level = 0.025, info.max = 120))
+  expect_identical(graphtest_fast(list(H1 = a), g1, info.type = "observed", info.max = 120),
+                   o)
+})
+
+test_that("graphtest_fast checks the arguments of info.type = 'observed'", {
+  z <- rbind(c(1, 2), c(2, 3))
+  h1 <- gt_data(z, look_value = c(50, 100))
+  h1$n.event <- c(50, 100, 50, 100)
+  g1 <- graph_fast(c(H1 = 1))
+  ok <- graphtest_fast(list(H1 = h1), g1, info.type = "observed")
+  expect_equal(ok$levels$info.max, 100)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.type = "observed", info.frac = c(0.5, 1)),
+               "'info.frac' is not used with info.type = \"observed\"", fixed = TRUE)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.type = "observed", sf.eff = "HP"),
+               "sf.eff = \"HP\" is not available with info.type = \"observed\"", fixed = TRUE)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.max = 100),
+               "'info.max' and 'info.col' are used only with info.type = \"observed\"",
+               fixed = TRUE)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.col = "events"),
+               "'info.max' and 'info.col' are used only with info.type = \"observed\"",
+               fixed = TRUE)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.type = "observed", info.max = c(1, 2)),
+               "'info.max' must be NULL, one number, or one number per hypothesis.",
+               fixed = TRUE)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.type = "observed", info.max = -1),
+               "'info.max' of H1 must be a positive number.", fixed = TRUE)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.type = "observed", info.col = NA),
+               "'info.col' must be the name of a column.", fixed = TRUE)
+  expect_error(graphtest_fast(list(H1 = h1), g1, info.type = "observed", info.col = "events"),
+               "The data of H1 must have the column 'events' for info.type = \"observed\".",
+               fixed = TRUE)
+  hn <- h1
+  hn$n.event[2] <- -1
+  expect_error(graphtest_fast(list(H1 = hn), g1, info.type = "observed"),
+               "The column 'n.event' of H1 must not be negative.", fixed = TRUE)
+  # looks at calendar times (look.value equal to the cutoff): no default
+  hc <- gt_data(z, times = c(12, 24), look_value = c(12, 24))
+  hc$n.event <- c(40, 90, 45, 95)
+  expect_error(graphtest_fast(list(H1 = hc), g1, info.type = "observed"),
+               "'info.max' must be given for H1: its looks are not at its own numbers of events",
+               fixed = TRUE)
+  expect_s3_class(graphtest_fast(list(H1 = hc), g1, info.type = "observed", info.max = 100),
+                  "graphtest_fast")
+})

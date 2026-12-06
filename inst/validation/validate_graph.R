@@ -5,8 +5,8 @@
 # Run from the package root with the version to be validated installed (for
 # example after devtools::install()) or loaded with devtools::load_all():
 #   source("inst/validation/validate_graph.R")
-# The run takes about 15 minutes, about 7 of them for graphicalMCP (the time
-# of each part is reported). It writes to inst/validation/results/:
+# The run takes about 18 minutes, about 7 of them for graphicalMCP and 3 for
+# part 6 (the time of each part is reported). It writes to inst/validation/results/:
 #   validate_graph_results.csv     one row per comparison
 #   validate_graph_mismatches.csv  the trials whose decisions differ from a
 #                                  reference (only the header when none do)
@@ -104,17 +104,47 @@
 #    when at most alpha + 4 sqrt(alpha (1 - alpha) / 50000)).
 # 5. Speed (INFO): the median time of five calls of graphtest_fast() for six
 #    hypotheses with three looks and 10000 trials (target: 1 second).
+# 6. Bounds at the observed information (graphtest_fast() with info.type =
+#    "observed"): PFS and OS with weights 0.5 and full recycling,
+#    O'Brien-Fleming type spending and alpha 0.025, in trials simulated with
+#    simdata_fast() (100 patients per group, illness-death model) and analyzed
+#    with analysis_fast() at months 12, 24 and 36; the information of a look
+#    is its number of events.
+#    a. O1 (2000 trials, info.max 210 for PFS and 130 for OS):
+#       lrstat::fseqbon() given the numbers of events of each trial and the
+#       spending times min(events / info.max, 1), with 1 at the final look;
+#       compared: the look at which each hypothesis is rejected (lookback =
+#       FALSE) and whether it is rejected (TRUE). No interim look reaches
+#       info.max, as the spending times of fseqbon() must increase.
+#    b. O2 (300 trials, info.max 150 and 90; PFS has 150 events or more by
+#       month 24 in all 300 trials of the seed of 2026-12-06, so that its
+#       last look has the bound Inf at the initial level): the procedure with two hypotheses written out in this
+#       script, with the bounds of gsbound_fast() at the numbers of events of
+#       each trial; compared: whether, at which look and at which level each
+#       hypothesis is rejected, and the bounds at the rejections (PASS within
+#       1e-5).
+#       A trial of a or b whose decisions differ is EXPLAINED (E9 of
+#       inst/validation/explained.csv) when one of its statistics lies within
+#       1e-5 of a bound of its hypothesis at a level of the graph, computed at
+#       the information of the trial by the C++ code of graphtest_fast().
+#    c. O3 (20000 trials under the global null hypothesis, info.max 180 and
+#       110): the familywise error rate with the bounds at the observed
+#       information and with the bounds at the information fractions of the
+#       mean numbers of events (PASS when at most alpha + 4 standard errors).
 # A package that is not installed is reported as INFO.
 #
 # Self-check: (1) at least one comparison is PASS; (2) with the rejections of
 # graphtest_fast() negated, every comparison of decisions that was PASS or
-# EXPLAINED is FAIL; (3) without the tolerance of E6, every comparison that
-# was EXPLAINED is FAIL; (4) with the bounds of graphtest_fast() increased by
-# 1e-5 and its probabilities by 0.02, every comparison of bounds and of
+# EXPLAINED is FAIL; (3) without the tolerances of E6 and E9, every comparison
+# that was EXPLAINED is FAIL; (4) with the bounds of graphtest_fast()
+# increased by ten times their tolerance (1e-5 against Python, 1e-4 in 6b)
+# and its probabilities by 0.02, every comparison of bounds and of
 # probabilities with DesignComplexSurvival that was PASS is FAIL; (5) for
 # each design of 4, graphtest_fast() at the level 2 alpha, applied to the
 # trials of the set of true null hypotheses with the largest familywise error
-# rate, gives a familywise error rate above the limit of 4.
+# rate, gives a familywise error rate above the limit of 4, and so does
+# graphtest_fast() at the level 2 alpha with the bounds at the observed
+# information for the trials of 6c.
 
 if (!"FastSurvival" %in% loadedNamespaces()) library(FastSurvival)
 stopifnot(exists("graphtest_fast", envir = asNamespace("FastSurvival")))
@@ -131,7 +161,7 @@ elapsed <- function() proc.time()[["elapsed"]] - t0
 explained <- utils::read.csv(file.path("inst", "validation", "explained.csv"),
                              stringsAsFactors = FALSE)
 explained <- explained[explained$script == "validate_graph.R", ]
-stopifnot(identical(explained$id, "E6"))
+stopifnot(identical(explained$id, c("E6", "E9")))
 tol_near <- c(Python = 1e-6, graphicalMCP = 5e-4, lrstat = 1e-5, gMCPLite = 1e-8)
 tol_bound <- 1e-6
 n_lrstat <- 2000L
@@ -425,7 +455,8 @@ for (dn in names(designs)) {
           reference_value = 0, criterion = sprintf("abs:%g", tol_bound),
           verdict = if (bad == 0L && all(abs(diffs) <= tol_bound)) "PASS" else "FAIL",
           note = if (bad > 0L) sprintf("%d levels are not levels of the graph", bad) else "")
-  bound_store[[length(bound_store) + 1L]] <- list(row = length(rows), diffs = diffs)
+  bound_store[[length(bound_store) + 1L]] <- list(row = length(rows), diffs = diffs,
+                                                  tol = tol_bound)
 }
 
 # 1b. graphicalMCP ---------------------------------------------------------------
@@ -839,9 +870,232 @@ add_row("speed", "D4 with three looks", FALSE, "", "seconds for 10000 trials",
         n = 10000L, value = speed, reference_value = 1, criterion = "target 1 second",
         verdict = "INFO")
 
+# 6. Bounds at the observed information ------------------------------------------------
+message("6. Bounds at the observed information ...")
+t_obs <- elapsed()
+FS <- asNamespace("FastSurvival")
+g_obs <- graph_fast(c(PFS = 0.5, OS = 0.5), matrix(c(0, 1, 1, 0), 2))
+# PFS and OS of n trials (100 patients per group, illness-death model)
+# analyzed at months 12, 24 and 36, simulated in parts of at most 5000
+# trials (seeds seed, seed + 1, ...)
+obs_data <- function(n, h01, h02, seed, part = 5000L) {
+  parts <- lapply(seq_len(ceiling(n / part)), function(j) {
+    d <- simdata_fast(nsim = min(part, n - (j - 1L) * part), n = c(100, 100),
+                      a.time = c(0, 10), a.rate = 20, h01.median = h01, h02.median = h02,
+                      seed = seed + j - 1L)
+    lapply(c(PFS = "e1", OS = "e2"), function(e) {
+      a <- analysis_fast(d, control = 1, time.looks = c(12, 24, 36),
+                         tte.col = paste0(e, "_tte"), event.col = paste0(e, "_event"))
+      a$sim <- a$sim + (j - 1L) * part
+      a
+    })
+  })
+  out <- lapply(c(PFS = "PFS", OS = "OS"), function(h) {
+    x <- do.call(rbind, lapply(parts, function(p) p[[h]]))
+    rownames(x) <- NULL
+    x
+  })
+  for (x in out) {
+    stopifnot(identical(as.integer(x$sim), rep(seq_len(n), each = 3L)),
+              identical(as.integer(x$look), rep(1:3, n)))
+  }
+  out
+}
+# One row per trial: the benefit-positive statistics and the numbers of events
+obs_z <- function(dat) lapply(dat, function(x) matrix(-x$logrank.z, ncol = 3, byrow = TRUE))
+obs_ev <- function(dat) lapply(dat, function(x) matrix(x$n.event, ncol = 3, byrow = TRUE))
+# Bounds of the C++ code of graphtest_fast() for each trial at a level
+obs_bounds <- function(ev, imax, level) {
+  FS$gsbound_core(ev, FS$.spend_observed(ev, imax, level, "OF", NULL, TRUE), 18L)
+}
+# Trials with a statistic within tol of a bound of its hypothesis at the
+# levels 0.0125 and 0.025 (the levels of the graph), at its own information
+obs_near <- function(z, ev, imax, tol) {
+  near <- rep(FALSE, nrow(z[[1L]]))
+  for (h in names(z)) {
+    for (lev in c(0.0125, 0.025)) {
+      dd <- abs(z[[h]] - obs_bounds(ev[[h]], imax[[h]], lev))
+      near <- near | rowSums(!is.na(dd) & dd <= tol) > 0L
+    }
+  }
+  near
+}
+add_obs_dec <- function(source, design, look_back, quantity, fs, ref, near, z) {
+  j <- judge_dec(fs, ref, near, rep(TRUE, nrow(fs)))
+  add_row(source, design, look_back, "observed information", quantity, n = nrow(fs),
+          mismatches = sum(j$mis), near = sum(j$mis & near), value = mean(j$mis),
+          reference_value = 0, criterion = "trials:0 (E9: 1e-5)", verdict = j$verdict)
+  dec_store[[length(dec_store) + 1L]] <<- list(row = length(rows), fs = fs, ref = ref,
+                                               near = near, agree = rep(TRUE, nrow(fs)))
+  if (any(j$mis)) {
+    w <- which(j$mis)
+    mism[[length(mism) + 1L]] <<- data.frame(
+      source = source, design = design, look_back = as.character(look_back),
+      set = "observed information", quantity = quantity, sim = w, near = near[w],
+      python_agrees = NA,
+      graphtest_fast = apply(fs[w, , drop = FALSE], 1L, paste, collapse = " "),
+      reference = apply(ref[w, , drop = FALSE], 1L, paste, collapse = " "),
+      z = apply(cbind(z$PFS, z$OS)[w, , drop = FALSE], 1L,
+                function(v) paste(format(v, digits = 8), collapse = " ")),
+      stringsAsFactors = FALSE)
+  }
+}
+
+# 6a. lrstat::fseqbon() given the information of each trial (O1: no interim
+# look reaches info.max, which fseqbon() does not allow, as its spending
+# times must increase; the spending time of the final look is 1)
+n_obs_lr <- 2000L
+im1 <- c(PFS = 210, OS = 130)
+o1 <- obs_data(n_obs_lr, list(5, 8), list(20, 30), 20261206L)
+z1 <- obs_z(o1)
+e1 <- obs_ev(o1)
+if (any(e1$PFS[, 1:2] >= im1[["PFS"]]) || any(e1$OS[, 1:2] >= im1[["OS"]])) {
+  stop("6a: an interim look reaches info.max; choose a larger info.max.", call. = FALSE)
+}
+near1 <- obs_near(z1, e1, im1, tol_near[["lrstat"]])
+lr_obs <- function(s, lookback) {
+  st <- function(h) as.vector(t(cbind(e1[[h]][s, 1:2, drop = FALSE] / im1[[h]], 1)))
+  lrstat::fseqbon(w = c(0.5, 0.5), G = matrix(c(0, 1, 1, 0), 2), alpha = 0.025, kMax = 3,
+                  typeAlphaSpending = c("sfOF", "sfOF"), maxInformation = unname(im1),
+                  k1 = 3,
+                  p = cbind(stats::pnorm(as.vector(t(z1$PFS[s, , drop = FALSE])),
+                                         lower.tail = FALSE),
+                            stats::pnorm(as.vector(t(z1$OS[s, , drop = FALSE])),
+                                         lower.tail = FALSE)),
+                  information = cbind(as.vector(t(e1$PFS[s, , drop = FALSE])),
+                                      as.vector(t(e1$OS[s, , drop = FALSE]))),
+                  spendingTime = cbind(st("PFS"), st("OS")), lookback = lookback)
+}
+if (has("lrstat")) {
+  for (lb in c(FALSE, TRUE)) {
+    t_lr <- elapsed()
+    lr <- tryCatch(lr_obs(seq_len(n_obs_lr), lb), error = function(e) e)
+    if (inherits(lr, "error")) {
+      add_row("lrstat", "O1", lb, "observed information", "decisions", verdict = "INFO",
+              note = paste("lrstat::fseqbon() failed:", conditionMessage(lr)))
+      next
+    }
+    lrm <- matrix(as.integer(lr), n_obs_lr, 2L)
+    chk <- t(vapply(1:5, function(s) as.integer(lr_obs(s, lb)), integer(2)))
+    if (!all(lrm[1:5, ] == chk)) {
+      stop("6a: cannot match the result of lrstat::fseqbon() with single-trial calls.",
+           call. = FALSE)
+    }
+    r <- graphtest_fast(o1, g_obs, info.type = "observed", info.max = im1, look.back = lb)
+    d <- r$decisions
+    fs_look <- matrix(ifelse(d$rejected, d$look, 0L), n_obs_lr, 2L, byrow = TRUE)
+    if (!lb) {
+      add_obs_dec("lrstat", "O1", lb, "look of the rejection", fs_look, lrm, near1, z1)
+    } else {
+      add_obs_dec("lrstat", "O1", lb, "rejected", (fs_look > 0L) * 1L, (lrm > 0L) * 1L,
+                  near1, z1)
+    }
+    message(sprintf("   O1, lookback = %s: %d trials in %.0f seconds", lb, n_obs_lr,
+                    elapsed() - t_lr))
+  }
+} else {
+  add_row("lrstat", "O1", quantity = "decisions", verdict = "INFO",
+          note = "lrstat is not installed")
+}
+
+# 6b. The procedure with two hypotheses written out here, one rejection at a
+# time in the order of the hypotheses, with the bounds of gsbound_fast() (R,
+# mvtnorm) at the information of each trial (O2: PFS reaches info.max = 150
+# by month 24 in all trials of this seed, so that its look 3 spends nothing
+# at the initial level and has the bound Inf)
+n_obs_r <- 300L
+im2 <- c(PFS = 150, OS = 90)
+o2 <- obs_data(n_obs_r, list(5, 9), list(20, 36), 20261207L)
+z2 <- obs_z(o2)
+e2 <- obs_ev(o2)
+near2 <- obs_near(z2, e2, im2, 1e-5)
+r2 <- graphtest_fast(o2, g_obs, info.type = "observed", info.max = im2)
+d2 <- r2$decisions
+ref2 <- matrix(0, n_obs_r, 6L)
+bnd2 <- matrix(NA_real_, n_obs_r, 2L)
+n_inf2 <- 0L
+for (s in seq_len(n_obs_r)) {
+  bl <- list()
+  bnd <- function(h, lev) {
+    key <- paste(h, lev)
+    if (is.null(bl[[key]])) {
+      bl[[key]] <<- gsbound_fast(info = e2[[h]][s, ], info.max = im2[[h]], alpha = lev)$upper
+    }
+    bl[[key]]
+  }
+  lev <- c(PFS = 0.0125, OS = 0.0125)
+  rej <- c(PFS = FALSE, OS = FALSE)
+  at <- c(PFS = 0, OS = 0)
+  lv <- c(PFS = 0, OS = 0)
+  for (k in 1:3) {
+    repeat {
+      hit <- NA_character_
+      for (h in names(lev)) {
+        if (!rej[[h]] && z2[[h]][s, k] >= bnd(h, lev[[h]])[k]) {
+          hit <- h
+          break
+        }
+      }
+      if (is.na(hit)) break
+      rej[[hit]] <- TRUE
+      at[[hit]] <- k
+      lv[[hit]] <- lev[[hit]]
+      bnd2[s, match(hit, names(lev))] <- bnd(hit, lev[[hit]])[k]
+      lev[!rej] <- 0.025
+    }
+  }
+  n_inf2 <- n_inf2 + sum(is.infinite(bnd("PFS", 0.0125)))
+  ref2[s, ] <- c(rej, at, lv)
+}
+fs2 <- cbind(matrix(d2$rejected * 1, n_obs_r, 2L, byrow = TRUE),
+             matrix(ifelse(d2$rejected, d2$look, 0), n_obs_r, 2L, byrow = TRUE),
+             matrix(ifelse(d2$rejected, d2$level, 0), n_obs_r, 2L, byrow = TRUE))
+add_obs_dec("gsbound_fast", "O2", FALSE, "rejected, look and level of the rejection", fs2,
+            ref2, near2, z2)
+fb2 <- matrix(d2$bound, n_obs_r, 2L, byrow = TRUE)
+same_rej <- !is.na(fb2) & !is.na(bnd2)
+bd2 <- if (any(same_rej)) max(abs(fb2[same_rej] - bnd2[same_rej])) else NA_real_
+add_row("gsbound_fast", "O2", FALSE, "observed information", "bounds at the rejections",
+        n = sum(same_rej), value = bd2, reference_value = 0, criterion = "abs:1e-5",
+        verdict = if (!is.na(bd2) && bd2 <= 1e-5) "PASS" else "FAIL",
+        note = sprintf("%d trial looks of PFS with the bound Inf at the level 0.0125", n_inf2))
+bound_store[[length(bound_store) + 1L]] <- list(row = length(rows),
+                                                diffs = fb2[same_rej] - bnd2[same_rej],
+                                                tol = 1e-5)
+
+# 6c. Familywise error rate under the global null hypothesis (O3), with the
+# bounds at the observed information and with those of the information
+# fractions of the mean numbers of events
+n_obs_fwer <- 20000L
+im3 <- c(PFS = 180, OS = 110)
+o3 <- obs_data(n_obs_fwer, list(6, 6), list(24, 24), 20261208L)
+e3 <- obs_ev(o3)
+se3 <- sqrt(0.025 * 0.975 / n_obs_fwer)
+limit3 <- 0.025 + 4 * se3
+fwer3 <- c(
+  observed = {
+    r <- graphtest_fast(o3, g_obs, info.type = "observed", info.max = im3)
+    r$summary$probability[r$summary$quantity == "any"]
+  },
+  planned = {
+    r <- graphtest_fast(o3, g_obs, info.frac = lapply(e3, function(e) colMeans(e) / mean(e[, 3])))
+    r$summary$probability[r$summary$quantity == "any"]
+  })
+for (it in names(fwer3)) {
+  add_row("FWER at the observed information", "O3", FALSE, "PFS+OS",
+          paste("familywise error rate, bounds at the", it, "information"),
+          n = n_obs_fwer, value = fwer3[[it]], reference_value = 0.025, se = se3,
+          criterion = "<= alpha + 4se", verdict = if (fwer3[[it]] <= limit3) "PASS" else "FAIL")
+}
+r05 <- graphtest_fast(o3, g_obs, alpha = 0.05, info.type = "observed", info.max = im3)
+fwer_check[["O3"]] <- r05$summary$probability[r05$summary$quantity == "any"] > limit3
+t_obs <- elapsed() - t_obs
+message(sprintf("   part 6 in %.0f seconds", t_obs))
+
 # Verdicts and self-check --------------------------------------------------------------
 res <- do.call(rbind, rows)
-res$explained_id <- ifelse(res$verdict == "EXPLAINED", "E6", "")
+res$explained_id <- ifelse(res$verdict != "EXPLAINED", "",
+                           ifelse(res$set == "observed information", "E9", "E6"))
 negated_fail <- vapply(dec_store, function(s) {
   if (!(res$verdict[s$row] %in% c("PASS", "EXPLAINED"))) {
     return(TRUE)
@@ -858,7 +1112,7 @@ shift_bound_fail <- vapply(bound_store, function(s) {
   if (res$verdict[s$row] != "PASS") {
     return(TRUE)
   }
-  any(abs(s$diffs + 1e-5) > tol_bound)
+  any(abs(s$diffs + 10 * s$tol) > s$tol)
 }, logical(1))
 pb <- which(res$source == "DesignComplexSurvival" & res$verdict == "PASS")
 shift_prob_fail <- abs(res$value[pb] + 0.02 - res$reference_value[pb]) > 4 * res$se[pb]
@@ -880,16 +1134,22 @@ utils::write.csv(mm, file.path(res_dir, "validate_graph_mismatches.csv"), row.na
 # Summary ------------------------------------------------------------------------------
 tab <- table(res$source, factor(res$verdict, levels = c("PASS", "EXPLAINED", "FAIL", "INFO")))
 dec_rows <- vapply(dec_store, function(s) s$row, integer(1))
-dec_lines <- vapply(sort(unique(res$source[dec_rows])), function(s) {
-  r <- res[dec_rows[res$source[dec_rows] == s], ]
+dec6 <- dec_rows[res$set[dec_rows] == "observed information"]
+dec1 <- setdiff(dec_rows, dec6)
+dec_lines <- vapply(sort(unique(res$source[dec1])), function(s) {
+  r <- res[dec1[res$source[dec1] == s], ]
   sprintf(paste("Decisions, %s: %d comparisons, %d trial decisions; %d trials differ",
                 "(%d of them with a statistic at a bound within the tolerance of E6)."),
           s, nrow(r), sum(r$n), sum(r$mismatches), sum(r$near))
 }, character(1))
+r6 <- res[dec6, ]
 rb <- res[res$source == "Python" & res$quantity == "bounds", ]
+rb6 <- res[res$source == "gsbound_fast" & res$quantity == "bounds at the rejections", ]
 rp <- res[res$source == "DesignComplexSurvival" & !is.na(res$se), ]
 rf <- res[res$source == "FWER", ]
 info_rows <- res[res$verdict == "INFO" & nzchar(res$note), ]
+used_ids <- unique(res$explained_id[nzchar(res$explained_id)])
+used_explained <- explained[explained$id %in% used_ids, ]
 md <- c(
   "# Validation of graphtest_fast()",
   "",
@@ -932,9 +1192,28 @@ md <- c(
   if (!is.na(gm_time)) {
     sprintf("Time of the comparison with graphicalMCP: %.1f minutes.", gm_time / 60)
   },
-  if (any(res$verdict == "EXPLAINED")) {
+  "",
+  if (nrow(r6)) {
+    sprintf(paste("Decisions at the observed information (part 6, lrstat::fseqbon() and the",
+                  "procedure written out with gsbound_fast()): %d comparisons, %d trial",
+                  "decisions; %d trials differ (%d of them with a statistic within 1e-5 of a",
+                  "bound, E9)."),
+            nrow(r6), sum(r6$n), sum(r6$mismatches), sum(r6$near))
+  },
+  if (nrow(rb6)) {
+    sprintf(paste("Bounds at the rejections at the observed information (O2) against",
+                  "gsbound_fast(): %d values, largest absolute difference %.2e; %s."),
+            rb6$n[1L], rb6$value[1L], rb6$note[1L])
+  },
+  sprintf(paste("Familywise error rate at the observed information (O3, %d trials under the",
+                "global null hypothesis): %.4f with the bounds at the observed information,",
+                "%.4f with the bounds at the information fractions of the mean numbers of",
+                "events (alpha 0.025, limit %.4f)."),
+          n_obs_fwer, fwer3[["observed"]], fwer3[["planned"]], limit3),
+  sprintf("Time of part 6: %.1f minutes.", t_obs / 60),
+  if (nrow(used_explained)) {
     c("", sprintf("Comparisons EXPLAINED (%s of inst/validation/explained.csv): %s",
-                  explained$id, explained$reason))
+                  used_explained$id, used_explained$reason))
   },
   if (nrow(info_rows)) {
     c("", sprintf("INFO: %s %s: %s", info_rows$source, info_rows$design, info_rows$note))
@@ -942,10 +1221,11 @@ md <- c(
   "",
   sprintf(paste("Self-check: at least one comparison PASS: %s; with the rejections of",
                 "graphtest_fast() negated, every comparison of decisions PASS or EXPLAINED",
-                "is FAIL: %s; without the tolerance of E6, every comparison EXPLAINED is",
-                "FAIL: %s; with the bounds increased by 1e-5 and the probabilities by 0.02,",
-                "every comparison PASS is FAIL: %s; at the level 2 alpha, the familywise",
-                "error rate is above the limit: %s. Overall: %s."),
+                "is FAIL: %s; without the tolerances of E6 and E9, every comparison",
+                "EXPLAINED is FAIL: %s; with the bounds increased by ten times their",
+                "tolerance and the probabilities by 0.02, every comparison PASS is FAIL: %s;",
+                "at the level 2 alpha, the familywise error rate is above the limit: %s.",
+                "Overall: %s."),
           self_check[["some_pass"]], self_check[["negated_fail"]],
           self_check[["explained_needs_tolerance"]], self_check[["shifted_fail"]],
           self_check[["double_level_fail"]], if (self_check_ok) "OK" else "FAILED")

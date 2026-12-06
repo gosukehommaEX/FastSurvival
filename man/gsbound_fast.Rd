@@ -5,7 +5,7 @@
 \title{Bounds of a Group Sequential Design}
 \usage{
 gsbound_fast(
-  info.frac,
+  info.frac = NULL,
   alpha = 0.025,
   sf.eff = "OF",
   param.eff = NULL,
@@ -20,12 +20,15 @@ gsbound_fast(
   sigma.alt = NULL,
   fut.scale = c("z", "hr"),
   events = NULL,
-  alloc = c(1, 1)
+  alloc = c(1, 1),
+  info = NULL,
+  info.max = NULL,
+  final = TRUE
 )
 }
 \arguments{
 \item{info.frac}{Information fractions used for spending (strictly
-increasing and ending at 1).}
+increasing and ending at 1). Not given with \code{info}.}
 
 \item{alpha}{One-sided type I error.}
 
@@ -64,6 +67,18 @@ hazard ratios and to add the bounds as hazard ratios to the result.}
 
 \item{alloc}{Allocation ratio (control, treatment) for the hazard ratio
 scale.}
+
+\item{info}{Observed information at the looks that were done (positive
+and strictly increasing; for example the numbers of events), in place
+of \code{info.frac} (see Details).}
+
+\item{info.max}{Maximum information of the plan, with \code{info}
+(not used with \code{sf.eff = "user"} and \code{"HP"}).}
+
+\item{final}{With \code{info}: whether its last element is the final
+look, at which the rest of \code{alpha} is spent. With \code{final =
+FALSE} all the given looks are interim looks (\code{fut.bound} then has
+one value per look).}
 }
 \value{
 An object of class \code{c("gsbound_fast", "data.frame")} with one
@@ -73,8 +88,11 @@ An object of class \code{c("gsbound_fast", "data.frame")} with one
   none) and the one-sided nominal p-value of the efficacy bound
   \code{nominal.p}. With \code{events}, the columns \code{events},
   \code{hr.upper} and \code{hr.lower} (the bounds as hazard ratios;
-  \code{NA} where there is no futility bound) follow. The attribute
-  \code{method} is \code{"normal"}.
+  \code{NA} where there is no futility bound) follow. With \code{info},
+  the column \code{info} follows \code{look}, \code{info.frac} is
+  \code{info / info.max} (\code{info / info[K]} without \code{info.max}),
+  and the attributes \code{info.max} and \code{final} are set. The
+  attribute \code{method} is \code{"normal"}.
 }
 \description{
 Computes one-sided efficacy bounds by alpha spending and, optionally,
@@ -128,6 +146,27 @@ DesignComplexSurvival with the expected numbers of events). With
 \code{exp(-z / sqrt(p0 p1 d))}, so that the efficacy bound is the largest
 hazard ratio that crosses it.
 
+Bounds at the observed information are obtained with \code{info} (the
+information observed at the looks that were done, for example the
+numbers of events) and \code{info.max} (the maximum information of the
+plan) in place of \code{info.frac}. The correlations of the statistics
+are \code{sqrt(info[j] / info[k])}. At an interim look the spending
+function is evaluated at \code{min(info / info.max, 1)}: an interim look
+at which the information reaches \code{info.max} spends all of
+\code{alpha}, and the later looks spend nothing and have the bound
+\code{Inf}. At the final look (\code{final = TRUE}, the default, for the
+last element of \code{info}) the rest of \code{alpha} is spent, whether
+the final information is below or above \code{info.max}. This is the
+computation of the boundary update of rpact
+(\code{getDesignGroupSequential()} with \code{typeOfDesign = "asUser"} and
+the alpha spent at the looks) and of \code{GroupSequentialTest} of
+TrialSimulator. With \code{sf.eff =
+"user"}, \code{param.eff} gives the cumulative proportions of
+\code{alpha} at the looks (ending at 1 at the final look), and with
+\code{sf.eff = "HP"} the interim bounds are fixed; \code{info.max} is not
+used for these two. Futility bounds can be fixed (\code{futility =
+"fixed"}) but not obtained by beta spending.
+
 The statistics are on the scale on which a large value favors the
 treatment, as in gsDesign and rpact. The log-rank statistic
 \code{logrank.z} of \code{\link{analysis_fast}} is negative when the
@@ -167,6 +206,10 @@ gsbound_fast(c(0.5, 0.75, 1), sf.eff = "HP", param.eff = 0.001)
 # events, allocation 1:1
 gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
              fut.scale = "hr", events = c(100, 150, 200))
+
+# At the observed numbers of events 205, 285 and 393 of a plan with 387
+# events (the boundary update example of rpact)
+gsbound_fast(info = c(205, 285, 393), info.max = 387)
 
 }
 \references{

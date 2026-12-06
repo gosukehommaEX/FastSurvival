@@ -19,19 +19,28 @@ ratios can be converted with the number of events of each trial
 (`futility$scale = "hr"`); with bounds on the Z scale every row holds the
 same bounds.
 
+Since 2026-12-06 (M7e) the efficacy bounds can also differ between the
+trials (`graphtest_fast(info.type = "observed")`, bounds at the observed
+information of each trial): the table of bounds then has one row for each set
+J and trial (`Design::ntrial`), and `run_trial()` looks up the row of its own
+trial. The harness checks this in a third mode, in which the bounds, the
+statistics and the futility bounds of trial s are those of the case shifted
+by 0.25 ((s mod 7) - 3), so that the decisions equal those of the first mode
+only when every trial looks up its own bounds.
+
 | File | Content |
 |------|---------|
 | `graph_reference.py` | Independent reference: graph update (equations (1) and (2)), testing at each analysis with retest after a rejection, look back, futility stop, and the canonical weights w(J) |
 | `make_cases.py` | Random cases: 2 to 6 hypotheses, random graphs (zero initial weights, total weight below 1, rows of the transition matrix below 1), 1 to 3 looks per hypothesis, tied and unreached analyses, missing statistics, nested bounds of a fixed family; 300 trials per case; in about half of the cases futility bounds that differ between the trials (drawn from a second generator, so that the graphs, statistics and times are those of the run of 2026-11-27); the reference decisions and the bounds of every set J |
 | `to_text.py` | Writes the cases as text for the harness |
-| `harness.cpp` | Compares `run_trial()` of `graphtest_algo.h` with the reference decisions, with the full table of sets and with the table filled as the trials need it (as in R); also compares the levels at the rejections; the futility bounds are those of each trial |
-| `mutation_check.sh` | Self-check: four changed copies of `graphtest_algo.h` (including the futility bound of the first look used at every look) and a changed copy of `harness.cpp` (the futility bounds of the design passed in place of those of the trial) must give mismatches |
+| `harness.cpp` | Compares `run_trial()` of `graphtest_algo.h` with the reference decisions, with the full table of sets and with the table filled as the trials need it (as in R); also compares the levels at the rejections; the futility bounds are those of each trial; since 2026-12-06 a third mode with bounds for each trial (shifted bounds, statistics and futility bounds) must give the decisions of the first |
+| `mutation_check.sh` | Self-check: five changed copies of `graphtest_algo.h` (including the futility bound of the first look used at every look, and, since 2026-12-06, the bounds of the first trial used for every trial in the third mode) and a changed copy of `harness.cpp` (the futility bounds of the design passed in place of those of the trial) must give mismatches |
 | `test_expected.py` | Expected decisions of `tests/testthat/test-graphtest_fast.R` |
 | `test_expected_hr.py` | Expected decisions of the test of `futility$scale = "hr"` in `tests/testthat/test-graphtest_fast.R` (added on 2026-12-05): futility bounds converted from a hazard ratio with the number of events of each trial |
 | `test_expected_hp.py` | Expected bounds of the test of `sf.eff = "HP"` in `tests/testthat/test-graphtest_fast.R` (added on 2026-12-04), from the rule of `?graphtest_fast` with bivariate normal probabilities |
 | `make_validation_reference.py` | Designs, statistics of the shared set of simulated trials, and the decisions and bounds of the reference for `inst/validation/validate_graph.R`, written to `inst/validation/reference/graph_*` |
 | `lrstat_d1_emulation.py`, `lrstat_d1_mismatches_20261129.csv` | Check of the explanation of the differences between `graphtest_fast()` and `lrstat::fseqbon()` 0.3.4 for D1 of `validate_graph.R` (the rows of lrstat of `validate_graph_mismatches.csv` of the run of 2026-11-29) |
-| `*_output.txt` | Outputs of the runs (2026-11-27, 2026-11-29 for `make_validation_reference_output.txt`, 2026-12-04 for `test_expected_hp_output.txt`, and 2026-12-05 for `harness_output.txt`, `mutation_output.txt` and `test_expected_hr_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13 with -std=c++11) |
+| `*_output.txt` | Outputs of the runs (2026-11-27, 2026-11-29 for `make_validation_reference_output.txt`, 2026-12-04 for `test_expected_hp_output.txt`, 2026-12-05 for `test_expected_hr_output.txt`, and 2026-12-06 for `harness_output.txt` and `mutation_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13 with -std=c++11) |
 
 Run from this folder:
 
@@ -42,9 +51,10 @@ for s in 1 2 3; do
   ./harness c$s.txt
 done
 sh mutation_check.sh
+export PYTHONPATH=../dcs_port/py     # gsref.py
 python3 test_expected.py
 python3 -B test_expected_hp.py
-python3 -I -B test_expected_hr.py
+python3 -B test_expected_hr.py
 python3 -B make_validation_reference.py > make_validation_reference_output.txt
 ```
 
@@ -56,6 +66,17 @@ trials) also had no mismatch. With the change of 2026-12-05,
 `test_expected.py` and `make_validation_reference.py` give the same output
 as before (the five CSV files of `inst/validation/reference/` have the same
 MD5).
+
+Result (2026-12-06, with the third mode): 36,000 trials, no mismatch in the
+decisions, in the table filled as needed, in the table with the bounds of
+each trial (third mode), or in the levels at the rejections; each of the six
+changed copies gave mismatches, the sixth (the bounds of the first trial for
+every trial) 6,419 in the third mode (`mutation_output.txt`; a copy that does
+not compile now stops `mutation_check.sh`). `test_expected.py`,
+`test_expected_hr.py` and `make_validation_reference.py` give the same output
+as before (the five CSV files have the same MD5), with
+`PYTHONPATH=../dcs_port/py` for `gsref.py` (`test_expected_hr.py` is then run
+without `-I`, which ignores `PYTHONPATH`).
 
 `make_validation_reference.py` (2026-11-29, about one minute) writes the
 reference data of `inst/validation/validate_graph.R` to

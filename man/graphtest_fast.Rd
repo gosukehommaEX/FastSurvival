@@ -15,7 +15,10 @@ graphtest_fast(
   param.eff = NULL,
   info.frac = NULL,
   look.back = FALSE,
-  futility = NULL
+  futility = NULL,
+  info.type = c("planned", "observed"),
+  info.max = NULL,
+  info.col = "n.event"
 )
 }
 \arguments{
@@ -72,6 +75,21 @@ looks; \code{NA} for none at a look), and optionally \code{scale}
 favors the treatment, or \code{"hr"} for hazard ratios; see Details)
 and \code{alloc} (allocation ratio of the control and the treatment
 group for \code{scale = "hr"}; default \code{c(1, 1)}).}
+
+\item{info.type}{\code{"planned"} (default) for the bounds at the
+information fractions \code{info.frac}, the same in every trial, or
+\code{"observed"} for the bounds at the information observed in each
+trial (see Details; \code{info.frac} is then not given).}
+
+\item{info.max}{With \code{info.type = "observed"}: the maximum
+(planned) information of each hypothesis, \code{NULL}, one number or one
+number per hypothesis. The default for a hypothesis whose looks are at
+its own numbers of events (its column \code{n.event} equals its column
+\code{look.value}) is the number of events of its last look; otherwise
+it must be given.}
+
+\item{info.col}{With \code{info.type = "observed"}: the column of the
+observed information.}
 }
 \value{
 An object of class \code{"graphtest_fast"}: a list with
@@ -90,7 +108,11 @@ An object of class \code{"graphtest_fast"}: a list with
     each hypothesis, at least one (\code{"any"}) and all (\code{"all"}),
     and of stopping for futility, with their Monte Carlo standard errors.}
   \item{\code{bounds}}{The bounds that were computed: one row per
-    hypothesis, level and look.}
+    hypothesis, level and look; \code{NULL} with \code{info.type =
+    "observed"}, for which the bounds depend on the trial (the bound that
+    was crossed is in \code{decisions}), and \code{levels} (the
+    hypotheses, the levels and \code{info.max}) and \code{info.type}
+    follow.}
   \item{\code{nsim}, \code{alpha}, \code{look.back}, \code{graph}}{The
     number of simulated trials and the settings.}
 }
@@ -163,6 +185,26 @@ the events of the hypothesis this is the conversion of
 \code{ms_test(fut_scale = "hr")} of DesignComplexSurvival with the
 planned number of events.
 
+With \code{info.type = "observed"} the bounds of each trial are computed
+at the information observed in that trial (the column \code{info.col} of
+each hypothesis, by default its number of events \code{n.event}) as in
+\code{gsbound_fast(info = , info.max = )}: at an interim look the
+spending function is evaluated at \code{min(info / info.max, 1)}, and at
+the last look of the hypothesis the rest of its level is spent. The
+correlations of the looks are \code{sqrt(info_j / info_k)} of the trial.
+A look whose information equals that of the previous look has the
+correlation 1 with it, and its bound is computed accordingly; a look
+without information spends nothing. The bounds are computed by the
+recursive numerical integration of Armitage, McPherson and Rowe (1969)
+with the grid and Simpson's rule of gsDesign (its parameter \code{r} =
+18, as in \code{\link{condpower_fast}}, with a finer grid at a look before
+or after an increase of the information of less than 10 per cent), in
+which the densities of the statistics of the first three looks are
+computed in closed form (with bivariate normal probabilities), once for
+each hypothesis, level and sequence of information. \code{look.back} uses
+the same bounds. \code{sf.eff = "HP"} is not available, since the
+proportions of Haybittle-Peto type are fixed by the planned information.
+
 The arguments \code{sf.eff}, \code{param.eff} and \code{info.frac} are
 \code{sf_eff} and \code{param_eff} of \code{ms_test()} and
 \code{info_frac} of \code{gs_bounds()} of DesignComplexSurvival.
@@ -185,6 +227,10 @@ g <- graph_fast(c(PFS = 0.8, OS = 0.2), matrix(c(0, 1, 1, 0), 2))
 res <- graphtest_fast(list(PFS = pfs, OS = os), g,
                       info.frac = list(c(0.6, 1), c(0.5, 1)))
 res
+# The bounds of OS at its observed numbers of events in each trial, with
+# 180 OS events planned at the final analysis
+graphtest_fast(list(PFS = pfs, OS = os), g, info.type = "observed",
+               info.max = c(250, 180))
 
 }
 \references{
@@ -198,6 +244,10 @@ using graphical approaches. Statistics in Biopharmaceutical Research
 
 Le V, Yi M, He P (2026). graphMTP: an R Shiny interface for graphical
 multiple testing and interim monitoring. arXiv:2611.27052.
+
+Armitage P, McPherson CK, Rowe BC (1969). Repeated significance tests on
+accumulating data. Journal of the Royal Statistical Society, Series A
+132:235-244.
 }
 \seealso{
 \code{\link{graph_fast}}, \code{\link{gsbound_fast}},

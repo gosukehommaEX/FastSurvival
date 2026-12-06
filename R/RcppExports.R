@@ -169,6 +169,10 @@ graphtest_core <- function(z, time, hyp, look, nlook, keys, bounds, look_back, f
     .Call(`_FastSurvival_graphtest_core`, z, time, hyp, look, nlook, keys, bounds, look_back, fut_hyp, fut_bound, rows)
 }
 
+gsbound_core <- function(info, acum, r) {
+    .Call(`_FastSurvival_gsbound_core`, info, acum, r)
+}
+
 #' Core Kaplan-Meier computation (C++ backend)
 #'
 #' @description

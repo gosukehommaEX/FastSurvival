@@ -18,7 +18,10 @@
 // graph (Inf for a hypothesis outside J or with level 0). The weights w(J)
 // of a consonant Bonferroni graph do not depend on the order in which the
 // hypotheses were removed, so the caller computes them and the bounds once
-// per set (in R) and the procedure only looks them up. When a set J that is
+// per set (in R) and the procedure only looks them up. With bounds at the
+// observed information (graphtest_fast(info.type = "observed")) the bounds
+// of a set also depend on the trial and are given for each trial
+// (Design::ntrial). When a set J that is
 // needed has not been computed, the run stops and reports J, so that the
 // caller can compute it and run the trial again.
 //
@@ -55,6 +58,10 @@ struct Design {
   // computed sets: key J -> row of 'bounds' (ncol values per row)
   std::unordered_map<long long, int> row_of;
   std::vector<double> bounds;  // nkeys x ncol, row-major
+  // bounds of each trial: 0 when the bounds of a set are the same for all
+  // trials; otherwise the number of trials, and 'bounds' holds nkeys blocks
+  // of ntrial rows (row r * ntrial + s for set row r and trial s)
+  int ntrial = 0;
 };
 
 struct TrialResult {
@@ -65,17 +72,20 @@ struct TrialResult {
   long long missing;           // set J that is needed and not computed (-1: none)
 };
 
-inline const double* lookup(const Design& d, long long J) {
+inline const double* lookup(const Design& d, long long J, int trial = 0) {
   std::unordered_map<long long, int>::const_iterator it = d.row_of.find(J);
   if (it == d.row_of.end()) return 0;
-  return &d.bounds[static_cast<size_t>(it->second) * d.ncol];
+  size_t row = static_cast<size_t>(it->second);
+  if (d.ntrial > 0) row = row * static_cast<size_t>(d.ntrial) + static_cast<size_t>(trial);
+  return &d.bounds[row * d.ncol];
 }
 
 // z, time: the ncol values of one trial. fut: the futility bounds of the
 // trial at the looks of fut_hyp (nlook[fut_hyp] values, -Inf for none; NaN
-// never stops); not used when fut_hyp is -1, and may then be 0.
+// never stops); not used when fut_hyp is -1, and may then be 0. trial: the
+// row of the trial in the bounds of each trial (used when d.ntrial > 0).
 inline TrialResult run_trial(const Design& d, const double* z, const double* time,
-                             const double* fut) {
+                             const double* fut, int trial = 0) {
   TrialResult r;
   r.rej_col.assign(d.m, -1);
   r.rej_at.assign(d.m, -1);
@@ -97,7 +107,7 @@ inline TrialResult run_trial(const Design& d, const double* z, const double* tim
     bool changed = true;
     while (changed && J != 0) {
       changed = false;
-      const double* b = lookup(d, J);
+      const double* b = lookup(d, J, trial);
       if (b == 0) { r.missing = J; return r; }
       for (int q = pos; q < end; ++q) {
         const int c = ord[q];

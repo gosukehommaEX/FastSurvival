@@ -74,6 +74,13 @@
 #' (non-binding); bounds from beta spending, which depend on the power, are
 #' not available.
 #'
+#' With \code{test$info.type = "observed"} the bounds of each trial are
+#' computed at its numbers of events (\code{\link{graphtest_fast}} with
+#' \code{info.type = "observed"}), with the maximum information of each
+#' hypothesis taken as its mean number of events at the last look of the
+#' candidate design, the denominator of its information fractions. The
+#' value \code{bounds} is then \code{NULL}.
+#'
 #' Each candidate design is generated, analyzed and tested once for all the
 #' simulated trials; the number of candidates is about the base 2 logarithm
 #' of the range of the unknown, three times (solution and interval), and the
@@ -93,7 +100,9 @@
 #'   than \code{data} and \code{info.frac}: \code{graph} (defaults to one
 #'   hypothesis \code{"H1"} with weight 1), \code{alpha} (default 0.025),
 #'   \code{col}, \code{scale}, \code{direction}, \code{sf.eff},
-#'   \code{param.eff}, \code{look.back} and \code{futility}.
+#'   \code{param.eff}, \code{look.back}, \code{futility} and \code{info.type}
+#'   (\code{"observed"} for the bounds at the numbers of events of each
+#'   trial; see Details).
 #' @param power Target power.
 #' @param solve.for \code{"events"}, \code{"n"}, \code{"a.duration"} or
 #'   \code{"followup"} (\code{solve_for} of \code{ms_size()} of
@@ -126,7 +135,8 @@
 #'   \code{se}; \code{summary} (the probabilities of
 #'   \code{\link{graphtest_fast}} at the solution), \code{looks} (the
 #'   targets, mean cutoffs, shares of trials reaching the looks and mean
-#'   numbers of events of the hypotheses) and \code{bounds} at the solution;
+#'   numbers of events of the hypotheses) and \code{bounds} at the solution
+#'   (\code{NULL} with \code{test$info.type = "observed"});
 #'   the design at the solution: the sample size \code{n} as passed to
 #'   \code{\link{simdata_fast}}, the final number of events \code{events}
 #'   (\code{NA} with calendar looks), the end of accrual \code{accrual.end}
@@ -270,7 +280,7 @@ size_fast <- function(gen, looks, test = list(), power = 0.9,
 
   # Test and target
   allowed <- c("graph", "alpha", "col", "scale", "direction", "sf.eff", "param.eff",
-               "look.back", "futility")
+               "look.back", "futility", "info.type")
   if (!is.list(test) || (length(test) > 0L && (is.null(names(test)) ||
                                                !all(names(test) %in% allowed)))) {
     stop(sprintf("'test' must be a named list of arguments of graphtest_fast() from: %s.",

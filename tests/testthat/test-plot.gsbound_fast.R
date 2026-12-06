@@ -55,3 +55,22 @@ test_that("plot.gsbound_fast uses the hazard ratios of gsbound_fast() with event
   expect_equal(d11$upper, exp(-b$upper / sqrt(0.25 * ev)))
   expect_equal(plot(b)$x, ev)
 })
+
+test_that("plot.gsbound_fast shows the bounds at the observed information", {
+  grDevices::pdf(tempfile(fileext = ".pdf"))
+  on.exit(grDevices::dev.off(), add = TRUE)
+  # an interim look past the maximum information spends all of alpha: the
+  # final look has the bound Inf, which is not drawn
+  b <- gsbound_fast(info = c(200, 400, 450), info.max = 387)
+  expect_true(attr(b, "final"))
+  d <- plot(b)
+  expect_equal(d$x, c(200, 400, 450) / 387)
+  expect_equal(d$upper, c(b$upper[1:2], NA))
+  # with final = FALSE all the looks are interim looks
+  bf <- gsbound_fast(info = c(100, 200), info.max = 400, final = FALSE, futility = "fixed",
+                     fut.bound = c(0, 0.5))
+  expect_false(attr(bf, "final"))
+  df <- plot(bf, scale = "p")
+  expect_equal(df$lower, pnorm(c(0, 0.5), lower.tail = FALSE))
+  expect_equal(df$upper, bf$nominal.p)
+})

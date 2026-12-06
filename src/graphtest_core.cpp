@@ -13,7 +13,10 @@ using namespace Rcpp;
 // nlook     number of looks of each hypothesis
 // keys      computed sets J (bit masks, stored as doubles to hold up to 52
 //           hypotheses exactly; graphtest_fast() allows at most 30)
-// bounds    length(keys) x ncol matrix of the bounds of each set
+// bounds    length(keys) x ncol matrix of the bounds of each set, or, for
+//           bounds of each trial (observed information), a
+//           (length(keys) nsim) x ncol matrix with the block of nsim rows
+//           (one per row of z) of each set in the order of keys
 // fut_hyp   hypothesis with the futility rule (0-based), -1 for none
 // fut_bound nsim x nlook[fut_hyp] matrix of the futility bounds of each trial
 //           at the looks of fut_hyp (-Inf for none; rows as in z); not used
@@ -43,9 +46,20 @@ List graphtest_core(const NumericMatrix& z, const NumericMatrix& time,
     stop("graphtest_core: 'fut_bound' must have one row per trial and one column per look.");
   }
   const int nkeys = keys.size();
-  d.bounds.resize(static_cast<size_t>(nkeys) * d.ncol);
-  for (int r = 0; r < nkeys; ++r) {
-    d.row_of[static_cast<long long>(keys[r])] = r;
+  const int nb = bounds.nrow();
+  if (nb == nkeys) {
+    d.ntrial = 0;
+  } else if (z.nrow() > 0 && nb == nkeys * z.nrow()) {
+    d.ntrial = z.nrow();
+  } else {
+    stop("graphtest_core: 'bounds' must have one row per set or one row per set and trial.");
+  }
+  if (bounds.ncol() != d.ncol) {
+    stop("graphtest_core: 'bounds' must have one column per column of 'z'.");
+  }
+  for (int r = 0; r < nkeys; ++r) d.row_of[static_cast<long long>(keys[r])] = r;
+  d.bounds.resize(static_cast<size_t>(nb) * d.ncol);
+  for (int r = 0; r < nb; ++r) {
     for (int c = 0; c < d.ncol; ++c) d.bounds[static_cast<size_t>(r) * d.ncol + c] = bounds(r, c);
   }
   const int n = rows.size();
@@ -61,7 +75,7 @@ List graphtest_core(const NumericMatrix& z, const NumericMatrix& time,
     for (int c = 0; c < d.ncol; ++c) { zr[c] = z(s, c); tr[c] = time(s, c); }
     for (int k = 0; k < nf; ++k) fr[k] = fut_bound(s, k);
     graphtest::TrialResult res = graphtest::run_trial(d, zr.data(), tr.data(),
-                                                      nf > 0 ? fr.data() : 0);
+                                                      nf > 0 ? fr.data() : 0, s);
     for (int i = 0; i < d.m; ++i) {
       rej_col(q, i) = res.rej_col[i];
       rej_at(q, i) = res.rej_at[i];

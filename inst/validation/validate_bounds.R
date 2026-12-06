@@ -1,6 +1,6 @@
 # Validation of the group sequential bounds of gsbound_fast() (FastSurvival
-# 2.1.0) against DesignComplexSurvival, gsDesign, rpact, lrstat and
-# gsDesign2.
+# 2.1.0) against DesignComplexSurvival, gsDesign, rpact, lrstat, gsDesign2
+# and TrialSimulator.
 #
 # Run from the package root with the version to be validated installed (for
 # example after devtools::install()) or loaded with devtools::load_all():
@@ -33,6 +33,11 @@
 # events of ms_power(): the bounds on the Z scale and as hazard ratios, PASS
 # when the absolute difference is at most 1e-10 (the two packages compute
 # the allocation proportions in a different order).
+# The bounds at the observed information (gsbound_fast(info = ) and the C++
+# code of graphtest_fast(info.type = "observed"), designs OBS_) are compared
+# with rpact, gsDesign::gsBound(), lrstat and TrialSimulator given the same
+# cumulative alpha or spending times (see the section below), PASS when the
+# absolute difference is at most 1e-5.
 #
 # The column bound_id names the bound of gsbound_fast() that a row compares:
 # a non-binding efficacy bound is the bound of the efficacy-only design, and
@@ -244,6 +249,108 @@ for (h in hr_designs) {
   }
 }
 
+# Bounds at the observed information (gsbound_fast(info = ) in R, and the
+# C++ code that graphtest_fast(info.type = "observed") uses for each trial,
+# designs OBS_*_cpp). The cumulative alpha is computed again here with the
+# spending functions of gsDesign at min(info / info.max, 1) (all of alpha
+# at 1 and at the final look). The looks after the last one that spends
+# alpha (after an interim look that reaches info.max) must have the bound
+# Inf; the others are compared with rpact (typeOfDesign = "asUser" with
+# this cumulative alpha), gsDesign::gsBound() (its increments), lrstat
+# (getBound() with spendingTime, the final look at spending time 1; not for
+# interim looks only) and TrialSimulator (GroupSequentialTest, which spends
+# the rest of alpha at the final look as asUser; O'Brien-Fleming and Pocock
+# types without an interim look at or above info.max, which it does not
+# allow).
+FS <- asNamespace("FastSurvival")
+sf_gsd <- list(OF = "sfLDOF", Pocock = "sfLDPocock", HSD = "sfHSD", power = "sfPower")
+obs_designs <- list(
+  list(name = "rpact_update_example", info = c(205, 285, 393), imax = 387, sf = "OF",
+       par = NULL, alpha = 0.025, final = TRUE),
+  list(name = "under_OF", info = c(100, 200, 300), imax = 400, sf = "OF", par = NULL,
+       alpha = 0.025, final = TRUE),
+  list(name = "under_Pocock", info = c(100, 200, 300), imax = 400, sf = "Pocock",
+       par = NULL, alpha = 0.025, final = TRUE),
+  list(name = "over_at_interim", info = c(200, 400, 450), imax = 387, sf = "OF",
+       par = NULL, alpha = 0.025, final = TRUE),
+  list(name = "K4_Pocock", info = c(80, 170, 260, 330), imax = 300, sf = "Pocock",
+       par = NULL, alpha = 0.025, final = TRUE),
+  list(name = "K4_HSD-2", info = c(80, 170, 260, 330), imax = 300, sf = "HSD", par = -2,
+       alpha = 0.025, final = TRUE),
+  list(name = "K4_power3", info = c(80, 170, 260, 330), imax = 300, sf = "power",
+       par = 3, alpha = 0.025, final = TRUE),
+  list(name = "K5_alpha0.0125", info = c(52, 98, 151, 203, 260), imax = 250, sf = "OF",
+       par = NULL, alpha = 0.0125, final = TRUE),
+  list(name = "interim_only", info = c(100, 200), imax = 400, sf = "OF", par = NULL,
+       alpha = 0.025, final = FALSE))
+n_obs_inf <- 0L
+for (o in obs_designs) {
+  design <- paste0("OBS_", o$name)
+  K <- length(o$info)
+  fs <- gsbound_fast(info = o$info, info.max = o$imax, alpha = o$alpha, sf.eff = o$sf,
+                     param.eff = o$par, final = o$final)$upper
+  cpp <- FS$gsbound_core(rbind(o$info),
+                         FS$.spend_observed(rbind(o$info), o$imax, o$alpha, o$sf, o$par,
+                                            o$final), 18L)[1, ]
+  st <- pmin(o$info / o$imax, 1)
+  a <- if (has("gsDesign")) {
+    getExportedValue("gsDesign", sf_gsd[[o$sf]])(o$alpha, st,
+                                                if (is.null(o$par)) 0 else o$par)$spend
+  } else {
+    FastSurvival::gsspend_fast(st, o$alpha, o$sf, o$par)
+  }
+  a[st >= 1] <- o$alpha
+  if (o$final) a[K] <- o$alpha
+  inc <- diff(c(0, a))
+  kl <- max(which(inc > 0))
+  if (kl < K) {
+    if (!all(is.infinite(fs[(kl + 1L):K])) || !all(is.infinite(cpp[(kl + 1L):K]))) {
+      stop(design, ": the looks that spend nothing must have the bound Inf.", call. = FALSE)
+    }
+    n_obs_inf <- n_obs_inf + (K - kl)
+  }
+  ii <- o$info[seq_len(kl)]
+  refs <- list(
+    rpact = if (has("rpact")) {
+      rpact::getDesignGroupSequential(kMax = kl, alpha = a[kl], sided = 1,
+                                      typeOfDesign = "asUser",
+                                      userAlphaSpending = a[seq_len(kl)],
+                                      informationRates = ii / ii[kl])$criticalValues
+    },
+    gsDesign = if (has("gsDesign")) {
+      gsDesign::gsBound(I = ii, trueneg = rep(0, kl), falsepos = inc[seq_len(kl)])$b
+    },
+    lrstat = if (has("lrstat") && (o$final || kl < K)) {
+      stt <- st[seq_len(kl)]
+      stt[kl] <- 1
+      lrstat::getBound(k = kl, informationRates = ii / ii[kl], alpha = o$alpha,
+                       typeAlphaSpending = c(OF = "sfOF", Pocock = "sfP", HSD = "sfHSD",
+                                             power = "sfKD")[[o$sf]],
+                       parameterAlphaSpending = if (is.null(o$par)) NA_real_ else o$par,
+                       spendingTime = stt)
+    },
+    TrialSimulator = if (has("TrialSimulator") && o$sf %in% c("OF", "Pocock") &&
+                         all(o$info[-K] < o$imax)) {
+      g <- TrialSimulator::GroupSequentialTest$new(
+        alpha = o$alpha, alpha_spending = c(OF = "asOF", Pocock = "asP")[[o$sf]],
+        planned_max_info = o$imax)
+      for (k in seq_len(K)) g$test(observed_info = o$info[k], is_final = o$final && k == K)
+      g$get_trajectory()$criticalValues
+    })
+  for (pkg in c("rpact", "gsDesign", "lrstat", "TrialSimulator")) {
+    if (pkg == "lrstat" && !(o$final || kl < K)) next
+    if (pkg == "TrialSimulator" && !(o$sf %in% c("OF", "Pocock") && all(o$info[-K] < o$imax))) {
+      next
+    }
+    ref <- refs[[pkg]]
+    for (k in seq_len(kl)) {
+      add(design, pkg, k, fs[k], if (is.null(ref)) NULL else ref[k], "abs:1e-5")
+      add(paste0(design, "_cpp"), pkg, k, cpp[k], if (is.null(ref)) NULL else ref[k],
+          "abs:1e-5")
+    }
+  }
+}
+
 res <- do.call(rbind, rows)
 
 # The rows of one bound_id must hold the same bound of gsbound_fast()
@@ -299,9 +406,10 @@ md <- c(
   sprintf("Generated by inst/validation/validate_bounds.R on %s with %s.",
           format(Sys.time(), "%Y-%m-%d %H:%M %Z"), R.version.string),
   "",
-  sprintf("Versions: FastSurvival %s, DesignComplexSurvival %s, gsDesign %s, rpact %s, lrstat %s, gsDesign2 %s.",
+  sprintf(paste("Versions: FastSurvival %s, DesignComplexSurvival %s, gsDesign %s, rpact %s,",
+                "lrstat %s, gsDesign2 %s, TrialSimulator %s."),
           ver("FastSurvival"), ver("DesignComplexSurvival"), ver("gsDesign"),
-          ver("rpact"), ver("lrstat"), ver("gsDesign2")),
+          ver("rpact"), ver("lrstat"), ver("gsDesign2"), ver("TrialSimulator")),
   "",
   "| Reference | PASS | EXPLAINED | FAIL | INFO |",
   "|---|---|---|---|---|",
@@ -318,6 +426,18 @@ md <- c(
   sprintf(paste("Largest absolute difference against ms_power() of DesignComplexSurvival",
                 "(futility bounds on the hazard ratio scale): %.2e."),
           suppressWarnings(max(res$abs_diff[grepl("_HR_", res$design)], na.rm = TRUE))),
+  sprintf(paste("Bounds at the observed information (designs OBS_): largest absolute",
+                "difference %.2e for gsbound_fast() and %.2e for the C++ code of",
+                "graphtest_fast(info.type = \"observed\") (designs OBS_*_cpp); against",
+                "TrialSimulator %.2e; %d looks after all of alpha was spent have the",
+                "bound Inf in both."),
+          suppressWarnings(max(res$abs_diff[grepl("^OBS_", res$design) &
+                                              !grepl("_cpp$", res$design)], na.rm = TRUE)),
+          suppressWarnings(max(res$abs_diff[grepl("^OBS_.*_cpp$", res$design)],
+                               na.rm = TRUE)),
+          suppressWarnings(max(res$abs_diff[res$reference == "TrialSimulator"],
+                               na.rm = TRUE)),
+          n_obs_inf),
   "",
   if (any(res$verdict == "EXPLAINED")) {
     ex <- res[res$verdict == "EXPLAINED", ]

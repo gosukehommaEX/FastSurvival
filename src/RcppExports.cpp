@@ -177,6 +177,19 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// gsbound_core
+NumericMatrix gsbound_core(const NumericMatrix& info, const NumericMatrix& acum, const int r);
+RcppExport SEXP _FastSurvival_gsbound_core(SEXP infoSEXP, SEXP acumSEXP, SEXP rSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type info(infoSEXP);
+    Rcpp::traits::input_parameter< const NumericMatrix& >::type acum(acumSEXP);
+    Rcpp::traits::input_parameter< const int >::type r(rSEXP);
+    rcpp_result_gen = Rcpp::wrap(gsbound_core(info, acum, r));
+    return rcpp_result_gen;
+END_RCPP
+}
 // km_core
 NumericVector km_core(const NumericVector& t_sorted, const NumericVector& e_sorted, double t_eval);
 RcppExport SEXP _FastSurvival_km_core(SEXP t_sortedSEXP, SEXP e_sortedSEXP, SEXP t_evalSEXP) {
@@ -498,6 +511,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_FastSurvival_cox_core", (DL_FUNC) &_FastSurvival_cox_core, 6},
     {"_FastSurvival_cutoff_core", (DL_FUNC) &_FastSurvival_cutoff_core, 11},
     {"_FastSurvival_graphtest_core", (DL_FUNC) &_FastSurvival_graphtest_core, 11},
+    {"_FastSurvival_gsbound_core", (DL_FUNC) &_FastSurvival_gsbound_core, 3},
     {"_FastSurvival_km_core", (DL_FUNC) &_FastSurvival_km_core, 3},
     {"_FastSurvival_logrank_core", (DL_FUNC) &_FastSurvival_logrank_core, 3},
     {"_FastSurvival_medsurv_core", (DL_FUNC) &_FastSurvival_medsurv_core, 5},

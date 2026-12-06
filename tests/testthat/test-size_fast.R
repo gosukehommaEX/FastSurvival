@@ -179,3 +179,27 @@ test_that("size_fast passes futility hazard ratios to graphtest_fast", {
   stop1 <- !is.na(z1) & !is.na(zb) & z1 < zb
   expect_identical(g$trials$stop.futility, stop1[match(g$trials$sim, a1$sim)])
 })
+
+test_that("size_fast computes the bounds at the observed numbers of events on request", {
+  gen <- sz_gen()
+  r <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7,
+                 test = list(info.type = "observed"))
+  expect_null(r$bounds)
+  d <- do.call(simdata_fast, c(gen, list(adaptable = TRUE)))
+  D <- r$solution
+  cut <- cutoff_fast(d, event.looks = ceiling(c(0.5, 1) * D))
+  a <- analysis_fast(d, control = 1, cutoff.looks = cut)
+  ok <- !is.na(a$cutoff)
+  m <- as.numeric(tapply(a$n.event[ok], a$look[ok], mean))
+  # the maximum information: the mean number of events at the last look
+  g <- graphtest_fast(list(H1 = a), graph_fast(c(H1 = 1)), info.type = "observed",
+                      info.max = m[2L])
+  expect_equal(r$summary, g$summary)
+  expect_equal(r$power, g$summary$probability[1L])
+  # every trial reaches its looks, so that its numbers of events are the
+  # planned ones, and the solution is that of the planned bounds
+  expect_equal(r$looks$reached, c(1, 1))
+  r0 <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7)
+  expect_identical(r$solution, r0$solution)
+  expect_equal(r$curve, r0$curve)
+})

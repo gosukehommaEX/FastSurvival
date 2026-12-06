@@ -207,6 +207,23 @@
   `h02.hazard` and `gumbel.theta` from the medians of PFS and OS and
   Kendall's tau of PFS and OS, which has a closed form.
   `statediagram_fast()` shows the copula.
+* Bounds at the observed information. `gsbound_fast()` gets `info` and
+  `info.max`: the efficacy bounds at the information observed at the looks,
+  with the spending function at `min(info / info.max, 1)` and the rest of
+  alpha at the final look, whether the final information is below or above
+  the plan (the boundary update of rpact with `typeOfDesign = "asUser"`, and
+  `GroupSequentialTest` of TrialSimulator); with `final = FALSE` all the
+  looks are interim looks. `graphtest_fast(info.type = "observed")` computes
+  the bounds of every simulated trial at its own numbers of events (or
+  another column, `info.col`) for every level of the graph, in C++ by the
+  recursive numerical integration of Armitage, McPherson and Rowe (1969) on
+  the grid of gsDesign, and `size_fast()` passes the setting on.
+  `inst/validation/validate_bounds.R` compares the bounds with rpact,
+  gsDesign, lrstat and TrialSimulator, and `inst/validation/validate_graph.R`
+  compares the decisions with `fseqbon()` of lrstat given the information of
+  each trial and checks the familywise error rate. The C++ code is checked
+  against an independent implementation in Python in `tools/gsbound/` of the
+  development repository.
 
 ## Documentation
 

@@ -1,0 +1,33 @@
+== seed 1
+652 bounds; kind mismatches 0; largest |C++ - emulation| = 4.86e-13
+  largest |C++ - reference|, r = 18, increases of at least 10%, bounds < 4.5: 1.65e-05
+  largest |C++ - reference|, r = 18, increases of at least 10%, bounds >= 4.5: 8.31e-06
+  largest |C++ - reference|, r = 18, smaller increases, bounds < 4.5: 1.34e-05
+  largest |C++ - reference|, r = 18, smaller increases, bounds >= 4.5: 4.96e-05
+  largest |C++ - reference|, r = 48, increases of at least 10%, bounds < 4.5: 3.16e-07
+  largest |C++ - reference|, r = 48, increases of at least 10%, bounds >= 4.5: 1.66e-07
+  largest |C++ - reference|, r = 48, smaller increases, bounds < 4.5: 3.12e-07
+  largest |C++ - reference|, r = 48, smaller increases, bounds >= 4.5: 9.00e-07
+failures: kind 0, emulation 0, reference 0
+== seed 2
+702 bounds; kind mismatches 0; largest |C++ - emulation| = 4.81e-13
+  largest |C++ - reference|, r = 18, increases of at least 10%, bounds < 4.5: 1.27e-05
+  largest |C++ - reference|, r = 18, increases of at least 10%, bounds >= 4.5: 1.01e-05
+  largest |C++ - reference|, r = 18, smaller increases, bounds < 4.5: 2.47e-05
+  largest |C++ - reference|, r = 18, smaller increases, bounds >= 4.5: 9.57e-05
+  largest |C++ - reference|, r = 48, increases of at least 10%, bounds < 4.5: 2.46e-07
+  largest |C++ - reference|, r = 48, increases of at least 10%, bounds >= 4.5: 2.65e-07
+  largest |C++ - reference|, r = 48, smaller increases, bounds < 4.5: 5.04e-07
+  largest |C++ - reference|, r = 48, smaller increases, bounds >= 4.5: 1.89e-06
+failures: kind 0, emulation 0, reference 0
+== seed 3
+750 bounds; kind mismatches 0; largest |C++ - emulation| = 3.81e-13
+  largest |C++ - reference|, r = 18, increases of at least 10%, bounds < 4.5: 3.59e-06
+  largest |C++ - reference|, r = 18, increases of at least 10%, bounds >= 4.5: 9.01e-05
+  largest |C++ - reference|, r = 18, smaller increases, bounds < 4.5: 1.81e-05
+  largest |C++ - reference|, r = 18, smaller increases, bounds >= 4.5: 2.42e-05
+  largest |C++ - reference|, r = 48, increases of at least 10%, bounds < 4.5: 8.52e-08
+  largest |C++ - reference|, r = 48, increases of at least 10%, bounds >= 4.5: 4.12e-07
+  largest |C++ - reference|, r = 48, smaller increases, bounds < 4.5: 3.92e-07
+  largest |C++ - reference|, r = 48, smaller increases, bounds >= 4.5: 4.60e-07
+failures: kind 0, emulation 0, reference 0

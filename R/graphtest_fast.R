@@ -68,6 +68,26 @@
 #' \code{ms_test(fut_scale = "hr")} of DesignComplexSurvival with the
 #' planned number of events.
 #'
+#' With \code{info.type = "observed"} the bounds of each trial are computed
+#' at the information observed in that trial (the column \code{info.col} of
+#' each hypothesis, by default its number of events \code{n.event}) as in
+#' \code{gsbound_fast(info = , info.max = )}: at an interim look the
+#' spending function is evaluated at \code{min(info / info.max, 1)}, and at
+#' the last look of the hypothesis the rest of its level is spent. The
+#' correlations of the looks are \code{sqrt(info_j / info_k)} of the trial.
+#' A look whose information equals that of the previous look has the
+#' correlation 1 with it, and its bound is computed accordingly; a look
+#' without information spends nothing. The bounds are computed by the
+#' recursive numerical integration of Armitage, McPherson and Rowe (1969)
+#' with the grid and Simpson's rule of gsDesign (its parameter \code{r} =
+#' 18, as in \code{\link{condpower_fast}}, with a finer grid at a look before
+#' or after an increase of the information of less than 10 per cent), in
+#' which the densities of the statistics of the first three looks are
+#' computed in closed form (with bivariate normal probabilities), once for
+#' each hypothesis, level and sequence of information. \code{look.back} uses
+#' the same bounds. \code{sf.eff = "HP"} is not available, since the
+#' proportions of Haybittle-Peto type are fixed by the planned information.
+#'
 #' The arguments \code{sf.eff}, \code{param.eff} and \code{info.frac} are
 #' \code{sf_eff} and \code{param_eff} of \code{ms_test()} and
 #' \code{info_frac} of \code{gs_bounds()} of DesignComplexSurvival.
@@ -116,6 +136,18 @@
 #'   favors the treatment, or \code{"hr"} for hazard ratios; see Details)
 #'   and \code{alloc} (allocation ratio of the control and the treatment
 #'   group for \code{scale = "hr"}; default \code{c(1, 1)}).
+#' @param info.type \code{"planned"} (default) for the bounds at the
+#'   information fractions \code{info.frac}, the same in every trial, or
+#'   \code{"observed"} for the bounds at the information observed in each
+#'   trial (see Details; \code{info.frac} is then not given).
+#' @param info.max With \code{info.type = "observed"}: the maximum
+#'   (planned) information of each hypothesis, \code{NULL}, one number or one
+#'   number per hypothesis. The default for a hypothesis whose looks are at
+#'   its own numbers of events (its column \code{n.event} equals its column
+#'   \code{look.value}) is the number of events of its last look; otherwise
+#'   it must be given.
+#' @param info.col With \code{info.type = "observed"}: the column of the
+#'   observed information.
 #'
 #' @return An object of class \code{"graphtest_fast"}: a list with
 #' \describe{
@@ -133,7 +165,11 @@
 #'     each hypothesis, at least one (\code{"any"}) and all (\code{"all"}),
 #'     and of stopping for futility, with their Monte Carlo standard errors.}
 #'   \item{\code{bounds}}{The bounds that were computed: one row per
-#'     hypothesis, level and look.}
+#'     hypothesis, level and look; \code{NULL} with \code{info.type =
+#'     "observed"}, for which the bounds depend on the trial (the bound that
+#'     was crossed is in \code{decisions}), and \code{levels} (the
+#'     hypotheses, the levels and \code{info.max}) and \code{info.type}
+#'     follow.}
 #'   \item{\code{nsim}, \code{alpha}, \code{look.back}, \code{graph}}{The
 #'     number of simulated trials and the settings.}
 #' }
@@ -149,6 +185,10 @@
 #'
 #' Le V, Yi M, He P (2026). graphMTP: an R Shiny interface for graphical
 #' multiple testing and interim monitoring. arXiv:2611.27052.
+#'
+#' Armitage P, McPherson CK, Rowe BC (1969). Repeated significance tests on
+#' accumulating data. Journal of the Royal Statistical Society, Series A
+#' 132:235-244.
 #'
 #' @seealso \code{\link{graph_fast}}, \code{\link{gsbound_fast}},
 #'   \code{\link{analysis_fast}}, \code{\link{pairwise_fast}}
@@ -171,17 +211,28 @@
 #' res <- graphtest_fast(list(PFS = pfs, OS = os), g,
 #'                       info.frac = list(c(0.6, 1), c(0.5, 1)))
 #' res
+#' # The bounds of OS at its observed numbers of events in each trial, with
+#' # 180 OS events planned at the final analysis
+#' graphtest_fast(list(PFS = pfs, OS = os), g, info.type = "observed",
+#'                info.max = c(250, 180))
 #'
 #' @export
 graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
                            scale = "z", direction = "lower", sf.eff = "OF",
                            param.eff = NULL, info.frac = NULL, look.back = FALSE,
-                           futility = NULL) {
+                           futility = NULL, info.type = c("planned", "observed"),
+                           info.max = NULL, info.col = "n.event") {
   if (!inherits(graph, "graph_fast")) {
     stop("'graph' must be an object of class \"graph_fast\" (see graph_fast()).",
          call. = FALSE)
   }
   .check_prob(alpha, "alpha")
+  info.type <- match.arg(info.type)
+  observed <- info.type == "observed"
+  if (observed && !is.null(info.frac)) {
+    stop("'info.frac' is not used with info.type = \"observed\" (give 'info.max').",
+         call. = FALSE)
+  }
   # The output of combtest_fast() without bounds (for a chain with |>): its
   # combined statistics, their direction and their information fractions
   # are the defaults
@@ -193,7 +244,7 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     if (missing(direction)) {
       direction <- "upper"
     }
-    if (is.null(info.frac)) {
+    if (is.null(info.frac) && !observed) {
       info.frac <- attr(data, "info.frac")
     }
   }
@@ -238,6 +289,26 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     stop("'info.frac' must be NULL, one numeric vector, or a list with one element per ",
          "hypothesis.", call. = FALSE)
   }
+  if (observed) {
+    if (any(sf.eff == "HP")) {
+      stop("sf.eff = \"HP\" is not available with info.type = \"observed\".", call. = FALSE)
+    }
+    if (is.null(info.max)) {
+      info.max <- vector("list", m)
+    } else if (is.numeric(info.max) && length(info.max) %in% c(1L, m)) {
+      info.max <- as.list(rep_len(info.max, m))
+    } else if (!is.list(info.max) || length(info.max) != m) {
+      stop("'info.max' must be NULL, one number, or one number per hypothesis.",
+           call. = FALSE)
+    }
+    if (!is.character(info.col) || length(info.col) != 1L || is.na(info.col)) {
+      stop("'info.col' must be the name of a column.", call. = FALSE)
+    }
+  } else if (!is.null(info.max) || !identical(info.col, "n.event")) {
+    stop("'info.max' and 'info.col' are used only with info.type = \"observed\".",
+         call. = FALSE)
+  }
+  info_obs <- vector("list", m)
 
   # Statistics (benefit-positive scale) and calendar times of the looks
   sims <- NULL
@@ -285,6 +356,45 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     ti[is.na(ti)] <- Inf
     z_list[[i]] <- zi
     t_list[[i]] <- ti
+    if (observed) {
+      # information observed at the looks of each trial, and the maximum
+      # information of the plan
+      if (!(info.col %in% names(d))) {
+        stop(sprintf("The data of %s must have the column '%s' for info.type = \"observed\".",
+                     lab, info.col), call. = FALSE)
+      }
+      ii <- matrix(NA_real_, length(sims), length(looks))
+      ii[cbind(rr, kk)] <- as.numeric(d[[info.col]])
+      if (any(ii < 0, na.rm = TRUE)) {
+        stop(sprintf("The column '%s' of %s must not be negative.", info.col, lab),
+             call. = FALSE)
+      }
+      info_obs[[i]] <- ii
+      if (is.null(info.max[[i]])) {
+        # the default: the number of events of the last look, when the looks
+        # are at the numbers of events of this hypothesis (its column
+        # 'n.event' equals its 'look.value' wherever both are given)
+        own <- identical(info.col, "n.event") && "look.value" %in% names(d) &&
+          !.calendar_looks(d)
+        if (own) {
+          lv <- as.numeric(d$look.value)
+          ne <- as.numeric(d$n.event)
+          ok <- !is.na(lv) & !is.na(ne)
+          own <- any(ok) && all(lv[ok] == ne[ok])
+        }
+        if (!own) {
+          stop(sprintf(paste0("'info.max' must be given for %s: its looks are not at its ",
+                              "own numbers of events (its columns 'look.value' and ",
+                              "'n.event')."), lab), call. = FALSE)
+        }
+        info.max[[i]] <- as.numeric(d$look.value[match(looks[length(looks)], d$look)])
+      }
+      im <- info.max[[i]]
+      if (!is.numeric(im) || length(im) != 1L || is.na(im) || !is.finite(im) || im <= 0) {
+        stop(sprintf("'info.max' of %s must be a positive number.", lab), call. = FALSE)
+      }
+      next
+    }
     if (is.null(info.frac[[i]])) {
       if (!("look.value" %in% names(d))) {
         stop(sprintf("'info.frac' must be given for %s (its data have no column 'look.value').",
@@ -390,11 +500,33 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     sf_use[i] <- "user"
     par_use[[i]] <- .hp_props(lev0, param.eff[[i]], corr)
   }
+  # Planned information: the bounds at a level (one value per look).
+  # Observed information: a matrix with one row per trial, from the
+  # information of the trial at its looks, computed once per distinct
+  # sequence of information (gsbound_algo.h).
+  if (observed) {
+    info_key <- lapply(info_obs, function(ii) {
+      kk <- do.call(paste, c(lapply(seq_len(ncol(ii)), function(k) format(ii[, k], digits = 17)),
+                             sep = "|"))
+      u <- !duplicated(kk)
+      list(rows = which(u), map = match(kk, kk[u]))
+    })
+  }
   bound_at <- function(i, level) {
     key <- sprintf("%d|%.17g", i, level)
     b <- cache[[key]]
     if (is.null(b)) {
-      b <- if (level > 0) {
+      b <- if (observed) {
+        if (level > 0) {
+          ux <- info_obs[[i]][info_key[[i]]$rows, , drop = FALSE]
+          ac <- .spend_observed(ux, info.max[[i]], level, sf_use[i], par_use[[i]], TRUE)
+          bu <- gsbound_core(ux, ac, 18L)
+          bu[is.nan(bu)] <- Inf
+          bu[info_key[[i]]$map, , drop = FALSE]
+        } else {
+          matrix(Inf, nsim, nlook[i])
+        }
+      } else if (level > 0) {
         .gs_bounds(info.frac[[i]], alpha = level, sf.eff = sf_use[i],
                    param.eff = par_use[[i]])$upper
       } else {
@@ -415,10 +547,20 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
   add_set <- function(key) {
     w <- weights_of(key)
     set <- bitwAnd(as.integer(key), as.integer(2^(seq_len(m) - 1L))) > 0L
-    b <- numeric(length(hyp0))
-    for (cc in seq_along(hyp0)) {
-      i <- hyp0[cc] + 1L
-      b[cc] <- if (set[i]) bound_at(i, alpha * w[i])[look0[cc] + 1L] else Inf
+    if (observed) {
+      # one row per trial: the rows of the set follow each other in the
+      # bounds passed to graphtest_core()
+      b <- matrix(Inf, nsim, length(hyp0))
+      for (cc in seq_along(hyp0)) {
+        i <- hyp0[cc] + 1L
+        if (set[i]) b[, cc] <- bound_at(i, alpha * w[i])[, look0[cc] + 1L]
+      }
+    } else {
+      b <- numeric(length(hyp0))
+      for (cc in seq_along(hyp0)) {
+        i <- hyp0[cc] + 1L
+        b[cc] <- if (set[i]) bound_at(i, alpha * w[i])[look0[cc] + 1L] else Inf
+      }
     }
     keys <<- c(keys, key)
     rows_b[[length(rows_b) + 1L]] <<- b
@@ -453,8 +595,26 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     ks <- ks[startsWith(ks, pre)]
     if (length(ks) > 1L) {
       lev <- as.numeric(substring(ks, nchar(pre) + 1L))
-      .check_nested_bounds(lev, do.call(rbind, lapply(ks, function(k) cache[[k]])),
-                           hyp_names[i])
+      if (observed) {
+        # in every trial: the bounds of the levels in increasing order
+        o <- order(lev)
+        for (j in seq_along(o)[-1L]) {
+          b_lo <- cache[[ks[o[j - 1L]]]]
+          b_hi <- cache[[ks[o[j]]]]
+          bad <- is.finite(b_lo) & is.finite(b_hi) & b_hi - b_lo > 1e-8
+          if (any(bad)) {
+            w <- which(bad, arr.ind = TRUE)[1L, ]
+            stop(sprintf(paste("The efficacy bound of %s at its look %d of trial %s is larger",
+                               "at a larger level, so that the bounds are not nested in the",
+                               "level (Maurer and Bretz 2013, Section 3.1); use another",
+                               "spending function or smaller levels."),
+                         hyp_names[i], w[2L], format(sims[w[1L]])), call. = FALSE)
+          }
+        }
+      } else {
+        .check_nested_bounds(lev, do.call(rbind, lapply(ks, function(k) cache[[k]])),
+                             hyp_names[i])
+      }
     }
   }
 
@@ -484,8 +644,15 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
       lev_uk <- vapply(uk, function(k) level_of(k, i), numeric(1))
       lev[rj] <- lev_uk[match(key_rj, uk)]
       ul <- unique(lev[rj])
-      bl <- do.call(rbind, lapply(ul, function(l) bound_at(i, l)))
-      bnd[rj] <- bl[cbind(match(lev[rj], ul), lk[rj])]
+      if (observed) {
+        for (l in ul) {
+          s_l <- which(rj)[lev[rj] == l]
+          bnd[s_l] <- bound_at(i, l)[cbind(s_l, lk[s_l])]
+        }
+      } else {
+        bl <- do.call(rbind, lapply(ul, function(l) bound_at(i, l)))
+        bnd[rj] <- bl[cbind(match(lev[rj], ul), lk[rj])]
+      }
     }
     dec[[i]] <- data.frame(sim = sims, hypothesis = hyp_names[i], rejected = rj,
                            look = lk, cutoff = cut, level = lev, bound = bnd,
@@ -507,19 +674,38 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
                      se = unname(sqrt(p * (1 - p) / nsim)),
                      stringsAsFactors = FALSE)
   ks <- ls(cache)
-  bl <- lapply(ks, function(k) {
-    parts <- strsplit(k, "|", fixed = TRUE)[[1L]]
-    i <- as.integer(parts[1L])
-    b <- cache[[k]]
-    data.frame(hypothesis = hyp_names[i], level = as.numeric(parts[2L]),
-               look = seq_along(b), info.frac = info.frac[[i]], upper = b,
-               nominal.p = stats::pnorm(b, lower.tail = FALSE),
-               stringsAsFactors = FALSE)
+  key_parts <- lapply(strsplit(ks, "|", fixed = TRUE), function(p) {
+    list(i = as.integer(p[1L]), level = as.numeric(p[2L]))
   })
-  bounds <- do.call(rbind, bl)
-  bounds <- bounds[order(match(bounds$hypothesis, hyp_names), bounds$level, bounds$look), ]
-  rownames(bounds) <- NULL
-  structure(list(decisions = decisions, trials = trials, summary = summ, bounds = bounds,
-                 nsim = nsim, alpha = alpha, look.back = look.back, graph = graph),
-            class = "graphtest_fast")
+  if (observed) {
+    # the bounds depend on the trial and are not returned; the levels are
+    bounds <- NULL
+    levels <- data.frame(hypothesis = hyp_names[vapply(key_parts, `[[`, integer(1), "i")],
+                         level = vapply(key_parts, `[[`, numeric(1), "level"),
+                         info.max = vapply(key_parts, function(p) info.max[[p$i]],
+                                           numeric(1)),
+                         stringsAsFactors = FALSE)
+    levels <- levels[order(match(levels$hypothesis, hyp_names), levels$level), ]
+    rownames(levels) <- NULL
+  } else {
+    bl <- lapply(seq_along(ks), function(j) {
+      i <- key_parts[[j]]$i
+      b <- cache[[ks[j]]]
+      data.frame(hypothesis = hyp_names[i], level = key_parts[[j]]$level,
+                 look = seq_along(b), info.frac = info.frac[[i]], upper = b,
+                 nominal.p = stats::pnorm(b, lower.tail = FALSE),
+                 stringsAsFactors = FALSE)
+    })
+    bounds <- do.call(rbind, bl)
+    bounds <- bounds[order(match(bounds$hypothesis, hyp_names), bounds$level, bounds$look), ]
+    rownames(bounds) <- NULL
+  }
+  out <- list(decisions = decisions, trials = trials, summary = summ, bounds = bounds,
+              nsim = nsim, alpha = alpha, look.back = look.back, graph = graph)
+  if (observed) {
+    out$bounds <- NULL
+    out <- c(out[1:3], list(bounds = NULL, levels = levels, info.type = info.type),
+             out[-(1:3)])
+  }
+  structure(out, class = "graphtest_fast")
 }

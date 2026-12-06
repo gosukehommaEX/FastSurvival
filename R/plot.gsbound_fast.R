@@ -18,7 +18,10 @@
 #' \code{hr.lower} (\code{\link{gsbound_fast}} with \code{events}) and
 #' \code{events} is not given, its numbers of events are used for the
 #' horizontal axis and its hazard ratios, with the allocation given to
-#' \code{gsbound_fast()}, for \code{scale = "hr"}.
+#' \code{gsbound_fast()}, for \code{scale = "hr"}. The futility bounds of
+#' the interim looks are marked with triangles; in the output of
+#' \code{gsbound_fast(info = , final = FALSE)} all the looks are interim
+#' looks.
 #'
 #' @param x An object of class \code{"gsbound_fast"}.
 #' @param scale \code{"z"} (default), \code{"p"} or \code{"hr"}.
@@ -82,7 +85,10 @@ plot.gsbound_fast <- function(x, scale = c("z", "p", "hr"), events = NULL,
                            lower = to_hr(z_lower))
               })
   d$upper[!is.finite(d$upper)] <- NA_real_
-  fut <- any(!is.na(d$lower[-k]))
+  # interim looks: all of them in the output of gsbound_fast(info, final =
+  # FALSE)
+  k_int <- if (isFALSE(attr(x, "final"))) k else k - 1L
+  fut <- any(!is.na(d$lower[seq_len(k_int)]))
   col <- .plot_colors()
   xlab <- if (is.null(events)) "Information fraction" else "Number of events"
   ylab <- switch(scale, z = "Standardized statistic",
@@ -103,7 +109,7 @@ plot.gsbound_fast <- function(x, scale = c("z", "p", "hr"), events = NULL,
   if (fut) {
     i <- which(!is.na(d$lower))
     graphics::lines(d$x[i], d$lower[i], col = col[["futility"]])
-    j <- i[i < k]
+    j <- i[i <= k_int]
     graphics::points(d$x[j], d$lower[j], pch = 17, col = col[["futility"]])
   }
   leg <- c("Efficacy bound", if (fut) "Futility bound")

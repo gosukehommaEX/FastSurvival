@@ -42,7 +42,10 @@ efficacy bound is the largest hazard ratio that crosses it. When
 \code{hr.lower} (\code{\link{gsbound_fast}} with \code{events}) and
 \code{events} is not given, its numbers of events are used for the
 horizontal axis and its hazard ratios, with the allocation given to
-\code{gsbound_fast()}, for \code{scale = "hr"}.
+\code{gsbound_fast()}, for \code{scale = "hr"}. The futility bounds of
+the interim looks are marked with triangles; in the output of
+\code{gsbound_fast(info = , final = FALSE)} all the looks are interim
+looks.
 }
 \examples{
 b <- gsbound_fast(c(0.5, 0.75, 1), futility = "beta", sf.fut = "HSD",

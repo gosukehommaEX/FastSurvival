@@ -6,6 +6,9 @@
 #' hypothesis taken as its mean number of events at the looks divided by
 #' that at the last look (over the trials that reach the look; the
 #' counterpart of the expected numbers of events of DesignComplexSurvival).
+#' With \code{test_args$info.type = "observed"} the bounds of each trial are
+#' computed at its numbers of events instead, with \code{info.max} the mean
+#' number of events at the last look.
 #'
 #' @param data Simulated data.
 #' @param ev_looks Event targets of the looks of the trigger endpoint, or
@@ -72,6 +75,15 @@
   if (!usable) {
     return(list(summary = NULL, bounds = NULL, looks = looks))
   }
-  gt <- do.call(graphtest_fast, c(list(data = res, graph = graph, info.frac = ifr), test_args))
+  if (identical(test_args$info.type, "observed")) {
+    # bounds at the numbers of events of each trial, with the maximum
+    # information of each hypothesis at its mean number of events at the
+    # last look
+    gt <- do.call(graphtest_fast, c(list(data = res, graph = graph,
+                                         info.max = ev_mean[nlook, ]), test_args))
+  } else {
+    gt <- do.call(graphtest_fast, c(list(data = res, graph = graph, info.frac = ifr),
+                                    test_args))
+  }
   list(summary = gt$summary, bounds = gt$bounds, looks = looks)
 }
