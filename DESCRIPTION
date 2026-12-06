@@ -27,7 +27,10 @@ Description: Provides fast alternatives to standard survival analysis functions
     individual patient data (simdata_fast()) with exponential, piecewise
     exponential, Weibull, lognormal, log-logistic, or user-supplied survival
     times, or with two correlated endpoints from an illness-death model with
-    treatment switching, determines the
+    treatment switching or a Gumbel copula, with parameters given by helper
+    functions from medians, survival probabilities, correlations, and
+    proportions of dropout (pfsos_fast(), pwexp_fast(), mixexp_fast(),
+    dropout_fast()), determines the
     calendar time of each analysis from combined event and calendar-time
     rules (cutoff_fast()), changes the simulated trials after an interim
     analysis by dropping or adding arms, changing the sample size, or
@@ -37,8 +40,8 @@ Description: Provides fast alternatives to standard survival analysis functions
     after an interim analysis (switch_fast()), and aggregates operating
     characteristics (simsummary_fast()). Group sequential efficacy and
     futility bounds are computed by alpha and beta spending
-    (gsspend_fast(), gsbound_fast()), also from trials simulated under the
-    null hypothesis
+    (gsspend_fast(), gsbound_fast()), at the planned or the observed
+    information, also from trials simulated under the null hypothesis
     (simbound_fast()), together with their stopping probabilities
     (gsprob_fast()). The conditional power of every simulated trial at an
     interim look (condpower_fast()) is computed under the current trend, a

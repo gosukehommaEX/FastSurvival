@@ -51,7 +51,7 @@ reference:
 - title: Model parameters
   desc: >
     Parameters of the simulation models from medians, correlations,
-    and survival probabilities.
+    survival probabilities, and proportions of dropout.
   contents:
   - pfsos_fast
   - pwexp_fast

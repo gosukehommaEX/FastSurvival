@@ -48,7 +48,9 @@ Kalbfleisch-Prentice average hazard ratio.
 
 The simulation functions support a full simulation study. `simdata_fast()`
 generates individual patient data for one-group, two-group, or multi-arm
-trials.
+trials, and `pfsos_fast()`, `pwexp_fast()`, `mixexp_fast()`, and
+`dropout_fast()` give its arguments from medians, survival probabilities,
+correlations, and proportions of dropout.
 `cutoff_fast()` determines the calendar time of every analysis look in every
 simulated trial from combined event and calendar-time rules.
 `analysis_fast()` performs interim or sequential analyses of the simulated
@@ -61,7 +63,8 @@ the analysis output against supplied boundaries.
 
 The design and testing functions work with group sequential designs and with
 the simulated trials. `gsspend_fast()` gives the error spending functions,
-`gsbound_fast()` the bounds of a group sequential design, `gsprob_fast()` the
+`gsbound_fast()` the bounds of a group sequential design, at the planned or the
+observed information, `gsprob_fast()` the
 probabilities of stopping at each look, and `simbound_fast()` bounds from
 trials simulated under the null hypothesis. `zmoments_fast()` estimates the
 moments of the Z statistics of simulated trials, `condpower_fast()` the

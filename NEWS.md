@@ -254,6 +254,13 @@
   the design and testing functions and the `plot()` methods, and the
   validation vignette tabulates the verdicts of the scripts of
   `inst/validation/`.
+* "Design calculations" shows futility bounds on the hazard ratio scale, the
+  bounds at the observed information (under- and over-running), and
+  `pwexp_fast()`, `dropout_fast()` and `mixexp_fast()`, checked with a
+  simulated trial. "Graphical multiple testing" computes the bounds at the
+  numbers of events of each trial and their familywise error rates. The
+  correlated PFS and OS vignette simulates the design again with the Markov
+  illness-death model and the Gumbel copula from `pfsos_fast()`.
 
 ## Other changes
 
