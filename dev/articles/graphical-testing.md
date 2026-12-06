@@ -26,7 +26,8 @@ probabilities of rejecting each hypothesis, at least one, and all of
 them, with their Monte Carlo standard errors. This vignette takes a
 two-group trial with PFS and OS, compares the simulated operating
 characteristics with the normal approximation of the
-DesignComplexSurvival package, checks the familywise error rate under
+DesignComplexSurvival package, computes the bounds at the numbers of
+events observed in each trial, checks the familywise error rate under
 null hypotheses, and extends the design to two experimental groups with
 four hypotheses.
 
@@ -257,6 +258,41 @@ without it. PFS receives the level of OS only after OS has been
 rejected, so the probability of rejecting both hypotheses increases by
 the same amount and that of rejecting at least one does not change.
 
+### Bounds at the observed numbers of events
+
+The bounds of OS above use the mean number of OS events at the second
+analysis for its information fraction, but in a trial the bounds are
+computed at the numbers of events observed at the analyses. With
+`info.type = "observed"`,
+[`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+computes the bounds of every simulated trial at its own numbers of
+events (the column `n.event` of each hypothesis) and the planned maximum
+`info.max`, as `gsbound_fast(info = , info.max = )` does for one trial
+(vignette *Design calculations*): the spending function is evaluated at
+`min(events / info.max, 1)` at the interim looks, and the last look
+spends the rest of the level. The bounds are computed once for each
+sequence of numbers of events that occurs, here the numbers of OS events
+at the second analysis.
+
+``` r
+
+gt2_obs <- res |>
+  graphtest_fast(g2, alpha = alpha, sf.eff = c("OF", "Pocock"),
+                 futility = futility, info.type = "observed",
+                 info.max = c(PFS = pfs_looks[2], OS = os_final))
+obs <- rbind(mean_events = gt2$summary$probability,
+             observed_events = gt2_obs$summary$probability)
+colnames(obs) <- gt2$summary$quantity
+round(obs, 4)
+#>                   PFS     OS    any    all futility
+#> mean_events     0.927 0.5100 0.9300 0.5070   0.0032
+#> observed_events 0.927 0.5108 0.9302 0.5076   0.0032
+```
+
+The result has no table of bounds, since the bounds differ between the
+trials; the column `bound` of `decisions` gives the bound that each
+rejection crossed.
+
 ## Familywise error rate
 
 The familywise error rate of the procedure is checked by simulation
@@ -307,6 +343,27 @@ pw$fwer
 The values of `ms_power()` (columns `binding` and `nonbinding`) are
 computed with the joint normal distribution of the statistics under the
 two null hypotheses.
+
+With the bounds at the observed numbers of events, the familywise error
+rates of the same simulated trials (non-binding futility rule) are
+
+``` r
+
+reject_rate_obs <- function(r, what) {
+  s <- graphtest_fast(r, g2, alpha = alpha, sf.eff = c("OF", "Pocock"),
+                      info.type = "observed",
+                      info.max = c(PFS = pfs_looks[2], OS = os_final))$summary
+  s$probability[s$quantity == what]
+}
+c(PFS_and_OS = reject_rate_obs(null_global, "any"), OS = reject_rate_obs(null_os, "OS"))
+#> PFS_and_OS         OS 
+#>     0.0227     0.0251
+```
+
+Under the null hypotheses the numbers of OS events at the second
+analysis differ from those of the alternative hypothesis, from which the
+planned information fraction of OS was taken; the bounds at the observed
+numbers of events follow each trial.
 
 ## Two experimental groups
 

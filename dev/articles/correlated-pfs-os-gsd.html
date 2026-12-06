@@ -105,7 +105,9 @@ alternative, and estimates the correlation of the standardized log-rank
 statistics <code>Corr(Z_PFS, Z_OS)</code>. This correlation is the input
 that a closed-form evaluation of the sequential procedure would need,
 and the simulation gives the operating characteristics of the procedure
-directly.</p>
+directly. At the end, the design is simulated again with two other
+models of PFS and OS with the same medians, from
+<code><a href="../reference/pfsos_fast.html">pfsos_fast()</a></code>.</p>
 <div class="section level3">
 <h3 id="the-fleischer-model">The Fleischer model<a class="anchor" aria-label="anchor" href="#the-fleischer-model"></a>
 </h3>
@@ -691,6 +693,92 @@ tilted, reflecting the shared OS component.</p>
 Standardized log-rank statistics at the final look.
 </p>
 </div>
+</div>
+<div class="section level2">
+<h2 id="other-models-of-pfs-and-os">Other models of PFS and OS<a class="anchor" aria-label="anchor" href="#other-models-of-pfs-and-os"></a>
+</h2>
+<p>The Fleischer model fixes the dependence of PFS and OS once their
+medians are given. <code><a href="../reference/pfsos_fast.html">pfsos_fast()</a></code> gives the arguments of
+<code><a href="../reference/simdata_fast.html">simdata_fast()</a></code> from the medians of PFS and OS for this
+model and for two models with a chosen dependence: the Markov
+illness-death model with a given Pearson correlation of PFS and OS, in
+which the hazard of death changes at progression
+(<code>h12.hazard</code>), and a Gumbel copula of the latent times of
+progression and death with a given Kendall’s tau, in which OS is the
+latent time of death whether or not progression comes first
+(<code>gumbel.theta</code>). For the Fleischer model it gives the
+hazards used above, and its table shows the Pearson correlation of PFS
+and OS implied by the medians.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">medians</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>median.pfs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">mst_PFS_C</span>, <span class="va">mst_PFS_T</span><span class="op">)</span>, median.os <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">mst_OS_C</span>, <span class="va">mst_OS_T</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  Fleischer <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">pfsos_fast</span>, <span class="va">medians</span><span class="op">)</span>,</span>
+<span>  Markov_corr_0.7 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">pfsos_fast</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">medians</span>, model <span class="op">=</span> <span class="st">"markov"</span>, corr <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Gumbel_tau_0.7 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">pfsos_fast</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">medians</span>, model <span class="op">=</span> <span class="st">"gumbel"</span>, tau <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">models</span><span class="op">$</span><span class="va">Fleischer</span></span>
+<span><span class="co">#&gt; Arguments of simdata_fast() from pfsos_fast(model = "fleischer")</span></span>
+<span><span class="co">#&gt;   h01.hazard = list(0.06601, 0.03851)</span></span>
+<span><span class="co">#&gt;   h02.hazard = list(0.04951, 0.03851)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  group median.pfs median.os     h01     h02     h12   corr prob.progression</span></span>
+<span><span class="co">#&gt;      1          6        14 0.06601 0.04951 0.04951 0.4286           0.5714</span></span>
+<span><span class="co">#&gt;      2          9        18 0.03851 0.03851 0.03851 0.5000           0.5000</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">models</span><span class="op">$</span><span class="va">Fleischer</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"h01.hazard"</span>, <span class="st">"h02.hazard"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span></span>
+<span>          <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">lam_TTP_C</span>, <span class="va">lam_TTP_T</span>, <span class="va">lam_OS_C</span>, <span class="va">lam_OS_T</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0</span></span>
+<span><span class="va">models</span><span class="op">$</span><span class="va">Gumbel_tau_0.7</span></span>
+<span><span class="co">#&gt; Arguments of simdata_fast() from pfsos_fast(model = "gumbel")</span></span>
+<span><span class="co">#&gt;   h01.hazard = list(0.1127, 0.07321)</span></span>
+<span><span class="co">#&gt;   h02.hazard = list(0.04951, 0.03851)</span></span>
+<span><span class="co">#&gt;   gumbel.theta = list(3.09, 2.881)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  group median.pfs median.os tau theta     h01     h02 prob.progression</span></span>
+<span><span class="co">#&gt;      1          6        14 0.7 3.090 0.11273 0.04951           0.9271</span></span>
+<span><span class="co">#&gt;      2          9        18 0.7 2.881 0.07321 0.03851           0.8642</span></span></code></pre></div>
+<p>The three models are simulated with the same design, analyses, and
+bounds, with 2,000 trials each, and <code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code> gives
+the powers of the sequential procedure. The medians of PFS and OS are
+the same in the three models, and so are the powers, while the
+correlation of the log-rank statistics of PFS and OS at the final look
+increases with the dependence of the endpoints.</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">run_model</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">args</span>, <span class="va">seed</span>, <span class="va">nsim_m</span> <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">simdata_fast</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="va">nsim_m</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">n_control</span>, <span class="va">n_treat</span><span class="op">)</span>,</span>
+<span>                                    a.time <span class="op">=</span> <span class="va">a_time</span>, a.rate <span class="op">=</span> <span class="va">a_rate</span>,</span>
+<span>                                    d.hazard <span class="op">=</span> <span class="va">eta</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span>, <span class="va">args</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">cut</span> <span class="op">&lt;-</span> <span class="va">d</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/cutoff_fast.html">cutoff_fast</a></span><span class="op">(</span>event.looks <span class="op">=</span> <span class="va">d_PFS</span>, tte.col <span class="op">=</span> <span class="st">"e1_tte"</span>, event.col <span class="op">=</span> <span class="st">"e1_event"</span><span class="op">)</span></span>
+<span>  <span class="va">an</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">e</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">d</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/analysis_fast.html">analysis_fast</a></span><span class="op">(</span>control <span class="op">=</span> <span class="fl">1</span>, cutoff.looks <span class="op">=</span> <span class="va">cut</span>, side <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                       tte.col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">e</span>, <span class="st">"_tte"</span><span class="op">)</span>, event.col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">e</span>, <span class="st">"_event"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">pfs</span> <span class="op">&lt;-</span> <span class="fu">an</span><span class="op">(</span><span class="st">"e1"</span><span class="op">)</span></span>
+<span>  <span class="va">os</span> <span class="op">&lt;-</span> <span class="fu">an</span><span class="op">(</span><span class="st">"e2"</span><span class="op">)</span></span>
+<span>  <span class="va">z_pfs</span> <span class="op">&lt;-</span> <span class="va">pfs</span><span class="op">$</span><span class="va">logrank.z</span><span class="op">[</span><span class="va">pfs</span><span class="op">$</span><span class="va">look</span> <span class="op">==</span> <span class="va">L</span><span class="op">]</span></span>
+<span>  <span class="va">z_os</span> <span class="op">&lt;-</span> <span class="va">os</span><span class="op">$</span><span class="va">logrank.z</span><span class="op">[</span><span class="va">os</span><span class="op">$</span><span class="va">look</span> <span class="op">==</span> <span class="va">L</span><span class="op">]</span></span>
+<span>  <span class="va">gt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graphtest_fast.html">graphtest_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>PFS <span class="op">=</span> <span class="va">pfs</span>, OS <span class="op">=</span> <span class="va">os</span><span class="op">)</span>, <span class="va">g_seq</span>, alpha <span class="op">=</span> <span class="va">alpha_total</span>,</span>
+<span>                       sf.eff <span class="op">=</span> <span class="st">"user"</span>, param.eff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">prop_PFS</span>, <span class="va">prop_OS</span><span class="op">)</span>,</span>
+<span>                       info.frac <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">t_PFS</span>, <span class="va">t_OS</span><span class="op">)</span>,</span>
+<span>                       futility <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hypothesis <span class="op">=</span> <span class="st">"PFS"</span>, bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="va">fut1</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">gt</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">probability</span>, <span class="va">gt</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">quantity</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>cor_Z_final <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">z_pfs</span>, <span class="va">z_os</span>, use <span class="op">=</span> <span class="st">"complete.obs"</span><span class="op">)</span>,</span>
+<span>    PFS_power <span class="op">=</span> <span class="va">p</span><span class="op">[[</span><span class="st">"PFS"</span><span class="op">]</span><span class="op">]</span>, OS_power_hierarchical <span class="op">=</span> <span class="va">p</span><span class="op">[[</span><span class="st">"OS"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">oc_models</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="fu">run_model</span><span class="op">(</span><span class="va">models</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>, <span class="va">seed</span> <span class="op">+</span> <span class="va">i</span><span class="op">)</span>,</span>
+<span>                      <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">oc_models</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">oc_models</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                 cor_Z_final PFS_power OS_power_hierarchical</span></span>
+<span><span class="co">#&gt; Fleischer             0.598     0.973                 0.462</span></span>
+<span><span class="co">#&gt; Markov_corr_0.7       0.638     0.978                 0.460</span></span>
+<span><span class="co">#&gt; Gumbel_tau_0.7        0.732     0.984                 0.467</span></span></code></pre></div>
+<p>PFS and OS are exponential with the given medians in the Fleischer
+model and with the Gumbel copula, but OS is not exponential in the
+Markov model, in which the hazard of death changes at progression. The
+information fractions of OS are those of the Fleischer model above; the
+numbers of OS events at the looks of the Markov model differ from them
+slightly, which <code>graphtest_fast(info.type = "observed")</code>
+would take into account trial by trial.</p>
 </div>
 <div class="section level2">
 <h2 id="remarks">Remarks<a class="anchor" aria-label="anchor" href="#remarks"></a>

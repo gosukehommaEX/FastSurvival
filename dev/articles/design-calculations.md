@@ -12,7 +12,9 @@ spending functions and bounds
 ([`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md),
 [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
 [`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md)),
-bounds from trials simulated under the null hypothesis
+with futility bounds on the hazard ratio scale and bounds at the
+observed information, bounds from trials simulated under the null
+hypothesis
 ([`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simbound_fast.md)),
 the moments of the statistics and the conditional power of simulated
 trials
@@ -21,7 +23,12 @@ trials
 the calendar times at which numbers of events are reached
 ([`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md)),
 and the number of events or the sample size for a target power
-([`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)).
+([`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)),
+and the helper functions that give the parameters of the simulation
+models
+([`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md),
+[`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md),
+[`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)).
 Where the DesignComplexSurvival package computes the same quantity
 without simulation (`gs_bounds()`, `ms_event_time()`, `ms_size()`), its
 value is shown alongside.
@@ -126,6 +133,106 @@ bnd_dcs <- DesignComplexSurvival::gs_bounds(t3, alpha = alpha, futility = "beta"
 max(abs(c(bnd$upper - bnd_dcs$upper, bnd$lower - bnd_dcs$lower)))
 #> [1] 0
 ```
+
+### Futility bounds on the hazard ratio scale
+
+A futility rule is often stated as a hazard ratio: the trial stops at an
+interim look when the observed hazard ratio is above a given value. With
+`fut.scale = "hr"`, the fixed futility bounds `fut.bound` are hazard
+ratios, which are converted to the Z scale with
+`z = -log(hr) * sqrt(p0 * p1 * d)` at the numbers of events `d` of
+`events` and the allocation proportions `p0` and `p1` of `alloc` (equal
+groups by default). With `events` the result also gives the bounds as
+hazard ratios (`hr.upper` and `hr.lower`), here for a futility bound of
+a hazard ratio of 1 at the two interim looks of scenario A:
+
+``` r
+
+bnd_hr <- gsbound_fast(t3, alpha = alpha, futility = "fixed", fut.bound = c(1, 1),
+                       fut.scale = "hr", events = t3 * d_final)
+bnd_hr
+#> Group sequential bounds with 3 looks, by the normal approximation
+#>  look info.frac alpha.spent beta.spent upper lower nominal.p events hr.upper
+#>     1      0.50    0.001525         NA 2.963 0.000  0.001525  165.0   0.6305
+#>     2      0.75    0.009649         NA 2.359 0.000  0.009162  247.5   0.7409
+#>     3      1.00    0.025000         NA 2.014 2.014  0.022000  330.0   0.8011
+#>  hr.lower
+#>    1.0000
+#>    1.0000
+#>    0.8011
+```
+
+The efficacy bound of a look on this scale is the largest observed
+hazard ratio that crosses it.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+bounds on the hazard ratio scale.
+
+``` r
+
+bnd_hr |> plot(scale = "hr")
+```
+
+![](design-calculations_files/figure-html/hr-futility-plot-1.png)
+
+## Bounds at the observed information
+
+In a trial the analyses rarely take place at exactly the planned numbers
+of events, and the bounds are computed again at the information observed
+at the looks. With `info` (the observed information, here the numbers of
+events) and `info.max` (the planned maximum) in place of `info.frac`,
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+evaluates the spending function at `min(info / info.max, 1)` at the
+interim looks, spends the rest of alpha at the final look, whether the
+final information is below or above the plan, and uses the correlations
+`sqrt(info_j / info_k)` of the observed information. This is the
+boundary update of rpact (`getDesignGroupSequential()` with
+`typeOfDesign = "asUser"` and the alpha spent at the looks), whose
+example is a trial planned with 387 events and analyzed at 205, 285, and
+393 events:
+
+``` r
+
+obs <- gsbound_fast(info = c(205, 285, 393), info.max = 387)
+obs
+#> Group sequential bounds with 3 looks, by the normal approximation
+#>  look info info.frac alpha.spent beta.spent upper lower nominal.p
+#>     1  205    0.5297    0.002073         NA 2.867  -Inf  0.002073
+#>     2  285    0.7364    0.009005         NA 2.393  -Inf  0.008356
+#>     3  393    1.0155    0.025000         NA 2.014 2.014  0.022021
+```
+
+When the final analysis has fewer events than planned (under-running),
+its bound is lower than the planned bound, since the rest of alpha is
+spent with a higher correlation with the earlier looks. When an interim
+analysis already has the planned number of events (over-running), it
+spends all of alpha, and the later looks have the bound `Inf`:
+
+``` r
+
+rbind(planned = gsbound_fast(c(205, 285, 387) / 387, alpha = alpha)$upper,
+      under_running = gsbound_fast(info = c(205, 285, 350), info.max = 387)$upper,
+      over_running = gsbound_fast(info = c(205, 400, 450), info.max = 387)$upper)
+#>                   [,1]     [,2]     [,3]
+#> planned       2.866898 2.392988 2.011165
+#> under_running 2.866898 2.392988 1.993459
+#> over_running  2.866898 1.972389      Inf
+```
+
+At an interim analysis the information of the later looks is not known
+yet. With `final = FALSE` all the given looks are interim looks, and
+their bounds are those that the update will give at these looks:
+
+``` r
+
+gsbound_fast(info = c(205, 285), info.max = 387, final = FALSE)$upper
+#> [1] 2.866898 2.392988
+obs$upper[1:2]
+#> [1] 2.866898 2.392988
+```
+
+`graphtest_fast(info.type = "observed")` computes these bounds in every
+simulated trial at its own numbers of events (vignette *Graphical
+multiple testing*).
 
 ## Bounds for the max-combo test
 
@@ -447,6 +554,91 @@ graphics::abline(v = c(sz_ev$solution, sz_ev$interval), lty = c(1, 3, 3))
 ```
 
 ![](design-calculations_files/figure-html/size-plot-1.png)
+
+## Parameters of the simulation models
+
+[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+takes hazards, but a design is often described by survival
+probabilities, medians, or proportions of dropout. Helper functions
+convert them into arguments of
+[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
+which are passed with
+[`do.call()`](https://rdrr.io/r/base/do.call.html).
+[`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
+gives piecewise exponential hazards through survival probabilities at
+given times, here a control group with survival probabilities of 0.8 and
+0.5 at 6 and 12 months and a treatment group with 0.85 and 0.6:
+
+``` r
+
+pw <- pwexp_fast(time = c(6, 12), surv = list(c(0.8, 0.5), c(0.85, 0.6)))
+pw
+#> Arguments of simdata_fast() from pwexp_fast(prefix = "e")
+#>   e.hazard = list(c(0.03719, 0.07833), c(0.02709, 0.05805))
+#>   e.time = list(c(0, 6, Inf), c(0, 6, Inf))
+#> 
+#>  group start end surv  hazard
+#>      1     0   6 0.80 0.03719
+#>      1     6  12 0.50 0.07833
+#>      2     0   6 0.85 0.02709
+#>      2     6  12 0.60 0.05805
+```
+
+[`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
+gives the dropout from the cumulative proportions of dropout at given
+times, here a Weibull distribution with 5 percent of dropout by month 12
+and 15 percent by month 24 (`dist = "exponential"` and `"piecewise"`
+give the other distributions):
+
+``` r
+
+dr <- dropout_fast(time = c(12, 24), prob = c(0.05, 0.15))
+dr
+#> Arguments of simdata_fast() from dropout_fast(dist = "weibull")
+#>   d.dist = "weibull"
+#>   d.shape = 1.664
+#>   d.scale = 71.53
+#> 
+#>  time1 prob1 time2 prob2 shape scale median
+#>     12  0.05    24  0.15 1.664 71.53  57.39
+```
+
+A large simulated trial reproduces the survival probabilities of each
+group and the proportions of dropout:
+
+``` r
+
+d_h <- do.call(simdata_fast, c(list(nsim = 1, n = c(20000, 20000), a.time = c(0, 1),
+                                    a.rate = 40000, seed = 81), pw, dr))
+rbind(surv_6 = tapply(d_h$surv_time > 6, d_h$group, mean),
+      surv_12 = tapply(d_h$surv_time > 12, d_h$group, mean),
+      dropout_12 = tapply(d_h$dropout_time <= 12, d_h$group, mean),
+      dropout_24 = tapply(d_h$dropout_time <= 24, d_h$group, mean))
+#>                  1       2
+#> surv_6     0.79935 0.85150
+#> surv_12    0.50170 0.60030
+#> dropout_12 0.04960 0.04830
+#> dropout_24 0.14990 0.14645
+```
+
+[`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)
+gives the median of a population made of subgroups with exponential
+survival, or the median of one subgroup for a given median of the
+population, for example when 30 percent of the patients have a median of
+10 months and the others a median of 6 months:
+
+``` r
+
+mixexp_fast(prop = c(0.3, 0.7), median = c(10, 6))
+#> [1] 6.928296
+mixexp_fast(prop = c(0.3, 0.7), median = c(10, NA), overall = 8)
+#> [1] 10.000000  7.305935
+```
+
+[`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+gives the hazards of the illness-death model from the medians of PFS and
+OS (vignette *Group-sequential design with correlated PFS and OS under
+the Fleischer model*).
 
 ## References
 

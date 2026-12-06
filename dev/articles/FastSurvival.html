@@ -119,35 +119,39 @@ weight, and <code><a href="../reference/ahr_fast.html">ahr_fast()</a></code> the
 hazard ratio.</p>
 <p>The simulation functions support a full simulation study.
 <code><a href="../reference/simdata_fast.html">simdata_fast()</a></code> generates individual patient data for
-one-group, two-group, or multi-arm trials. <code><a href="../reference/cutoff_fast.html">cutoff_fast()</a></code>
-determines the calendar time of every analysis look in every simulated
-trial from combined event and calendar-time rules.
-<code><a href="../reference/analysis_fast.html">analysis_fast()</a></code> performs interim or sequential analyses of
-the simulated data at one or more looks, and can compute any of the
-estimation and testing statistics above, optionally within subgroups.
-<code><a href="../reference/switch_fast.html">switch_fast()</a></code> applies treatment switching to the simulated
-data, at progression or after an interim analysis.
-<code><a href="../reference/pairwise_fast.html">pairwise_fast()</a></code> compares each experimental arm of a
-multi-arm trial with a shared control. <code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code>
-aggregates the operating characteristics from the analysis output
-against supplied boundaries.</p>
+one-group, two-group, or multi-arm trials, and
+<code><a href="../reference/pfsos_fast.html">pfsos_fast()</a></code>, <code><a href="../reference/pwexp_fast.html">pwexp_fast()</a></code>,
+<code><a href="../reference/mixexp_fast.html">mixexp_fast()</a></code>, and <code><a href="../reference/dropout_fast.html">dropout_fast()</a></code> give its
+arguments from medians, survival probabilities, correlations, and
+proportions of dropout. <code><a href="../reference/cutoff_fast.html">cutoff_fast()</a></code> determines the
+calendar time of every analysis look in every simulated trial from
+combined event and calendar-time rules. <code><a href="../reference/analysis_fast.html">analysis_fast()</a></code>
+performs interim or sequential analyses of the simulated data at one or
+more looks, and can compute any of the estimation and testing statistics
+above, optionally within subgroups. <code><a href="../reference/switch_fast.html">switch_fast()</a></code> applies
+treatment switching to the simulated data, at progression or after an
+interim analysis. <code><a href="../reference/pairwise_fast.html">pairwise_fast()</a></code> compares each
+experimental arm of a multi-arm trial with a shared control.
+<code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code> aggregates the operating characteristics
+from the analysis output against supplied boundaries.</p>
 <p>The design and testing functions work with group sequential designs
 and with the simulated trials. <code><a href="../reference/gsspend_fast.html">gsspend_fast()</a></code> gives the
 error spending functions, <code><a href="../reference/gsbound_fast.html">gsbound_fast()</a></code> the bounds of a
-group sequential design, <code><a href="../reference/gsprob_fast.html">gsprob_fast()</a></code> the probabilities of
-stopping at each look, and <code><a href="../reference/simbound_fast.html">simbound_fast()</a></code> bounds from
-trials simulated under the null hypothesis. <code><a href="../reference/zmoments_fast.html">zmoments_fast()</a></code>
-estimates the moments of the Z statistics of simulated trials,
-<code><a href="../reference/condpower_fast.html">condpower_fast()</a></code> the conditional power at an interim look,
-<code><a href="../reference/eventtime_fast.html">eventtime_fast()</a></code> the calendar times at which numbers of
-events are reached, and <code><a href="../reference/size_fast.html">size_fast()</a></code> the number of events,
-sample size, accrual duration, or follow-up for a target power.
-<code><a href="../reference/graph_fast.html">graph_fast()</a></code> defines a graphical multiple testing procedure
-and <code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code> applies it with group sequential tests
-of the hypotheses. <code><a href="../reference/adapt_fast.html">adapt_fast()</a></code> modifies the simulated
-trials after an interim analysis, for example their sample size or their
-arms, and <code><a href="../reference/combtest_fast.html">combtest_fast()</a></code> applies a closed combination test
-to the modified trials. <code><a href="../reference/statediagram_fast.html">statediagram_fast()</a></code> describes the
+group sequential design, at the planned or the observed information,
+<code><a href="../reference/gsprob_fast.html">gsprob_fast()</a></code> the probabilities of stopping at each look,
+and <code><a href="../reference/simbound_fast.html">simbound_fast()</a></code> bounds from trials simulated under the
+null hypothesis. <code><a href="../reference/zmoments_fast.html">zmoments_fast()</a></code> estimates the moments of
+the Z statistics of simulated trials, <code><a href="../reference/condpower_fast.html">condpower_fast()</a></code> the
+conditional power at an interim look, <code><a href="../reference/eventtime_fast.html">eventtime_fast()</a></code> the
+calendar times at which numbers of events are reached, and
+<code><a href="../reference/size_fast.html">size_fast()</a></code> the number of events, sample size, accrual
+duration, or follow-up for a target power. <code><a href="../reference/graph_fast.html">graph_fast()</a></code>
+defines a graphical multiple testing procedure and
+<code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code> applies it with group sequential tests of
+the hypotheses. <code><a href="../reference/adapt_fast.html">adapt_fast()</a></code> modifies the simulated trials
+after an interim analysis, for example their sample size or their arms,
+and <code><a href="../reference/combtest_fast.html">combtest_fast()</a></code> applies a closed combination test to
+the modified trials. <code><a href="../reference/statediagram_fast.html">statediagram_fast()</a></code> describes the
 states and transitions by which <code><a href="../reference/simdata_fast.html">simdata_fast()</a></code> generates
 the data.</p>
 <p>Several results have a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method, drawn with base

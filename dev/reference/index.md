@@ -63,8 +63,8 @@ operating characteristics.
 
 ## Model parameters
 
-Parameters of the simulation models from medians, correlations, and
-survival probabilities.
+Parameters of the simulation models from medians, correlations, survival
+probabilities, and proportions of dropout.
 
 - [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
   : Illness-Death Model from the Medians of PFS and OS

@@ -104,7 +104,8 @@ trial and estimates the probabilities of rejecting each hypothesis, at
 least one, and all of them, with their Monte Carlo standard errors. This
 vignette takes a two-group trial with PFS and OS, compares the simulated
 operating characteristics with the normal approximation of the
-DesignComplexSurvival package, checks the familywise error rate under
+DesignComplexSurvival package, computes the bounds at the numbers of
+events observed in each trial, checks the familywise error rate under
 null hypotheses, and extends the design to two experimental groups with
 four hypotheses.</p>
 </div>
@@ -356,6 +357,38 @@ again.</p>
 rejected, so the probability of rejecting both hypotheses increases by
 the same amount and that of rejecting at least one does not change.</p>
 </div>
+<div class="section level3">
+<h3 id="bounds-at-the-observed-numbers-of-events">Bounds at the observed numbers of events<a class="anchor" aria-label="anchor" href="#bounds-at-the-observed-numbers-of-events"></a>
+</h3>
+<p>The bounds of OS above use the mean number of OS events at the second
+analysis for its information fraction, but in a trial the bounds are
+computed at the numbers of events observed at the analyses. With
+<code>info.type = "observed"</code>, <code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code>
+computes the bounds of every simulated trial at its own numbers of
+events (the column <code>n.event</code> of each hypothesis) and the
+planned maximum <code>info.max</code>, as
+<code>gsbound_fast(info = , info.max = )</code> does for one trial
+(vignette <em>Design calculations</em>): the spending function is
+evaluated at <code>min(events / info.max, 1)</code> at the interim
+looks, and the last look spends the rest of the level. The bounds are
+computed once for each sequence of numbers of events that occurs, here
+the numbers of OS events at the second analysis.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">gt2_obs</span> <span class="op">&lt;-</span> <span class="va">res</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/graphtest_fast.html">graphtest_fast</a></span><span class="op">(</span><span class="va">g2</span>, alpha <span class="op">=</span> <span class="va">alpha</span>, sf.eff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OF"</span>, <span class="st">"Pocock"</span><span class="op">)</span>,</span>
+<span>                 futility <span class="op">=</span> <span class="va">futility</span>, info.type <span class="op">=</span> <span class="st">"observed"</span>,</span>
+<span>                 info.max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>PFS <span class="op">=</span> <span class="va">pfs_looks</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, OS <span class="op">=</span> <span class="va">os_final</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>mean_events <span class="op">=</span> <span class="va">gt2</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">probability</span>,</span>
+<span>             observed_events <span class="op">=</span> <span class="va">gt2_obs</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">probability</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">obs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">gt2</span><span class="op">$</span><span class="va">summary</span><span class="op">$</span><span class="va">quantity</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">obs</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                   PFS     OS    any    all futility</span></span>
+<span><span class="co">#&gt; mean_events     0.927 0.5100 0.9300 0.5070   0.0032</span></span>
+<span><span class="co">#&gt; observed_events 0.927 0.5108 0.9302 0.5076   0.0032</span></span></code></pre></div>
+<p>The result has no table of bounds, since the bounds differ between
+the trials; the column <code>bound</code> of <code>decisions</code>
+gives the bound that each rejection crossed.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="familywise-error-rate">Familywise error rate<a class="anchor" aria-label="anchor" href="#familywise-error-rate"></a>
@@ -369,7 +402,7 @@ error rate is the probability of rejecting OS. The analyses take place
 at the same numbers of events, and the bounds are those of the design
 above. Each rate is computed with the futility rule, as if it were
 binding, and without it (non-binding).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nsim0</span> <span class="op">&lt;-</span> <span class="fl">10000</span></span>
 <span><span class="va">null_global</span> <span class="op">&lt;-</span> <span class="fu">sim_trials</span><span class="op">(</span><span class="va">nsim0</span>, <span class="va">ctl</span>, <span class="va">ctl</span>, seed <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">analyze_both</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">null_os</span> <span class="op">&lt;-</span> <span class="fu">sim_trials</span><span class="op">(</span><span class="va">nsim0</span>, <span class="va">ctl</span>, <span class="fu">fleischer</span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">analyze_both</span><span class="op">(</span><span class="op">)</span></span>
@@ -392,7 +425,7 @@ binding, and without it (non-binding).</p>
 <span><span class="co">#&gt; 2              OS  0.0243      0.0243</span></span></code></pre></div>
 <p>With 10,000 simulated trials, the Monte Carlo standard error of a
 rate of 0.025 is about 0.0016.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pw</span><span class="op">$</span><span class="va">fwer</span></span>
 <span><span class="co">#&gt;              scenario null_endpoints nonbinding    binding</span></span>
 <span><span class="co">#&gt; 1              global        PFS, OS 0.02403039 0.02324896</span></span>
@@ -400,6 +433,23 @@ rate of 0.025 is about 0.0016.</p>
 <p>The values of <code>ms_power()</code> (columns <code>binding</code>
 and <code>nonbinding</code>) are computed with the joint normal
 distribution of the statistics under the two null hypotheses.</p>
+<p>With the bounds at the observed numbers of events, the familywise
+error rates of the same simulated trials (non-binding futility rule)
+are</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">reject_rate_obs</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r</span>, <span class="va">what</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graphtest_fast.html">graphtest_fast</a></span><span class="op">(</span><span class="va">r</span>, <span class="va">g2</span>, alpha <span class="op">=</span> <span class="va">alpha</span>, sf.eff <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"OF"</span>, <span class="st">"Pocock"</span><span class="op">)</span>,</span>
+<span>                      info.type <span class="op">=</span> <span class="st">"observed"</span>,</span>
+<span>                      info.max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>PFS <span class="op">=</span> <span class="va">pfs_looks</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, OS <span class="op">=</span> <span class="va">os_final</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">summary</span></span>
+<span>  <span class="va">s</span><span class="op">$</span><span class="va">probability</span><span class="op">[</span><span class="va">s</span><span class="op">$</span><span class="va">quantity</span> <span class="op">==</span> <span class="va">what</span><span class="op">]</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>PFS_and_OS <span class="op">=</span> <span class="fu">reject_rate_obs</span><span class="op">(</span><span class="va">null_global</span>, <span class="st">"any"</span><span class="op">)</span>, OS <span class="op">=</span> <span class="fu">reject_rate_obs</span><span class="op">(</span><span class="va">null_os</span>, <span class="st">"OS"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; PFS_and_OS         OS </span></span>
+<span><span class="co">#&gt;     0.0227     0.0251</span></span></code></pre></div>
+<p>Under the null hypotheses the numbers of OS events at the second
+analysis differ from those of the alternative hypothesis, from which the
+planned information fraction of OS was taken; the bounds at the observed
+numbers of events follow each trial.</p>
 </div>
 <div class="section level2">
 <h2 id="two-experimental-groups">Two experimental groups<a class="anchor" aria-label="anchor" href="#two-experimental-groups"></a>
@@ -414,7 +464,7 @@ group with the control; its output, given in a list named by the
 endpoints, gives one hypothesis per endpoint and group, named
 <code>PFS.2</code>, <code>PFS.3</code>, <code>OS.2</code>, and
 <code>OS.3</code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">g4</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/graph_fast.html">graph_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
 <span>                 <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                 names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"PFS.2"</span>, <span class="st">"PFS.3"</span>, <span class="st">"OS.2"</span>, <span class="st">"OS.3"</span><span class="op">)</span><span class="op">)</span></span>
@@ -425,7 +475,7 @@ endpoints, gives one hypothesis per endpoint and group, named
 Group A has the treatment effect above, and group B a smaller one
 (medians of PFS and OS of 5 and 14 months). Both endpoints are analyzed
 at the 240th and the 360th PFS event of the whole trial.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nsim3</span> <span class="op">&lt;-</span> <span class="fl">3000</span></span>
 <span><span class="va">d3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simdata_fast.html">simdata_fast</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="va">nsim3</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">150</span>, <span class="fl">150</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">18</span><span class="op">)</span>, a.rate <span class="op">=</span> <span class="va">rate</span>,</span>
 <span>                   h01.hazard <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">ctl</span><span class="op">[[</span><span class="st">"h01"</span><span class="op">]</span><span class="op">]</span>, <span class="va">trt</span><span class="op">[[</span><span class="st">"h01"</span><span class="op">]</span><span class="op">]</span>, <span class="fu">fleischer</span><span class="op">(</span><span class="fl">5</span>, <span class="fl">14</span><span class="op">)</span><span class="op">[[</span><span class="st">"h01"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -440,7 +490,7 @@ at the 240th and the 360th PFS event of the whole trial.</p>
 <p>For one endpoint, the output of <code><a href="../reference/pairwise_fast.html">pairwise_fast()</a></code> can be
 passed directly, for example to the Holm procedure for the PFS
 hypotheses of the two groups:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pfs3</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/graphtest_fast.html">graphtest_fast</a></span><span class="op">(</span><span class="fu"><a href="../reference/graph_fast.html">graph_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2"</span> <span class="op">=</span> <span class="fl">0.5</span>, <span class="st">"3"</span> <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Graphical procedure applied to 3000 simulated trials (alpha 0.025, current looks only)</span></span>
@@ -454,7 +504,7 @@ hypotheses of the two groups:</p>
 <p>For the four hypotheses, the information fractions of OS are the mean
 numbers of OS events of each comparison at the two looks, relative to
 the last look.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">os_ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">os3</span><span class="op">$</span><span class="va">n.event</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">os3</span><span class="op">$</span><span class="va">arm</span>, <span class="va">os3</span><span class="op">$</span><span class="va">look</span><span class="op">)</span>, <span class="va">mean</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">info4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span>, <span class="fl">360</span><span class="op">)</span> <span class="op">/</span> <span class="fl">360</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span>, <span class="fl">360</span><span class="op">)</span> <span class="op">/</span> <span class="fl">360</span>,</span>
 <span>              <span class="va">os_ev</span><span class="op">[</span><span class="st">"2"</span>, <span class="op">]</span> <span class="op">/</span> <span class="va">os_ev</span><span class="op">[</span><span class="st">"2"</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">os_ev</span><span class="op">[</span><span class="st">"3"</span>, <span class="op">]</span> <span class="op">/</span> <span class="va">os_ev</span><span class="op">[</span><span class="st">"3"</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>

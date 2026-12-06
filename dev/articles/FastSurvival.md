@@ -52,7 +52,14 @@ the Kalbfleisch-Prentice average hazard ratio.
 The simulation functions support a full simulation study.
 [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
 generates individual patient data for one-group, two-group, or multi-arm
-trials.
+trials, and
+[`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md),
+[`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md),
+[`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md),
+and
+[`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
+give its arguments from medians, survival probabilities, correlations,
+and proportions of dropout.
 [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/cutoff_fast.md)
 determines the calendar time of every analysis look in every simulated
 trial from combined event and calendar-time rules.
@@ -75,7 +82,8 @@ with the simulated trials.
 [`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md)
 gives the error spending functions,
 [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
-the bounds of a group sequential design,
+the bounds of a group sequential design, at the planned or the observed
+information,
 [`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md)
 the probabilities of stopping at each look, and
 [`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simbound_fast.md)
