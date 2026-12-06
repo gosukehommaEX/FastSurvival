@@ -78,7 +78,7 @@ analytically by <code><a href="gsprob_fast.html">gsprob_fast</a></code>.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">gsbound_fast</span><span class="op">(</span></span>
-<span>  <span class="va">info.frac</span>,</span>
+<span>  info.frac <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.025</span>,</span>
 <span>  sf.eff <span class="op">=</span> <span class="st">"OF"</span>,</span>
 <span>  param.eff <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -93,7 +93,10 @@ analytically by <code><a href="gsprob_fast.html">gsprob_fast</a></code>.</p>
 <span>  sigma.alt <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fut.scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"z"</span>, <span class="st">"hr"</span><span class="op">)</span>,</span>
 <span>  events <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  alloc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>  alloc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  info <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  info.max <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  final <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -103,7 +106,7 @@ analytically by <code><a href="gsprob_fast.html">gsprob_fast</a></code>.</p>
 
 <dl><dt id="arg-info-frac">info.frac<a class="anchor" aria-label="anchor" href="#arg-info-frac"></a></dt>
 <dd><p>Information fractions used for spending (strictly
-increasing and ending at 1).</p></dd>
+increasing and ending at 1). Not given with <code>info</code>.</p></dd>
 
 
 <dt id="arg-alpha">alpha<a class="anchor" aria-label="anchor" href="#arg-alpha"></a></dt>
@@ -169,6 +172,24 @@ hazard ratios and to add the bounds as hazard ratios to the result.</p></dd>
 <dd><p>Allocation ratio (control, treatment) for the hazard ratio
 scale.</p></dd>
 
+
+<dt id="arg-info">info<a class="anchor" aria-label="anchor" href="#arg-info"></a></dt>
+<dd><p>Observed information at the looks that were done (positive
+and strictly increasing; for example the numbers of events), in place
+of <code>info.frac</code> (see Details).</p></dd>
+
+
+<dt id="arg-info-max">info.max<a class="anchor" aria-label="anchor" href="#arg-info-max"></a></dt>
+<dd><p>Maximum information of the plan, with <code>info</code>
+(not used with <code>sf.eff = "user"</code> and <code>"HP"</code>).</p></dd>
+
+
+<dt id="arg-final">final<a class="anchor" aria-label="anchor" href="#arg-final"></a></dt>
+<dd><p>With <code>info</code>: whether its last element is the final
+look, at which the rest of <code>alpha</code> is spent. With <code>final =
+FALSE</code> all the given looks are interim looks (<code>fut.bound</code> then has
+one value per look).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -179,8 +200,11 @@ scale.</p></dd>
   none) and the one-sided nominal p-value of the efficacy bound
   <code>nominal.p</code>. With <code>events</code>, the columns <code>events</code>,
   <code>hr.upper</code> and <code>hr.lower</code> (the bounds as hazard ratios;
-  <code>NA</code> where there is no futility bound) follow. The attribute
-  <code>method</code> is <code>"normal"</code>.</p>
+  <code>NA</code> where there is no futility bound) follow. With <code>info</code>,
+  the column <code>info</code> follows <code>look</code>, <code>info.frac</code> is
+  <code>info / info.max</code> (<code>info / info[K]</code> without <code>info.max</code>),
+  and the attributes <code>info.max</code> and <code>final</code> are set. The
+  attribute <code>method</code> is <code>"normal"</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -221,6 +245,26 @@ DesignComplexSurvival with the expected numbers of events). With
 <code>events</code>, the result also gives the bounds as hazard ratios,
 <code>exp(-z / sqrt(p0 p1 d))</code>, so that the efficacy bound is the largest
 hazard ratio that crosses it.</p>
+<p>Bounds at the observed information are obtained with <code>info</code> (the
+information observed at the looks that were done, for example the
+numbers of events) and <code>info.max</code> (the maximum information of the
+plan) in place of <code>info.frac</code>. The correlations of the statistics
+are <code>sqrt(info[j] / info[k])</code>. At an interim look the spending
+function is evaluated at <code>min(info / info.max, 1)</code>: an interim look
+at which the information reaches <code>info.max</code> spends all of
+<code>alpha</code>, and the later looks spend nothing and have the bound
+<code>Inf</code>. At the final look (<code>final = TRUE</code>, the default, for the
+last element of <code>info</code>) the rest of <code>alpha</code> is spent, whether
+the final information is below or above <code>info.max</code>. This is the
+computation of the boundary update of rpact
+(<code>getDesignGroupSequential()</code> with <code>typeOfDesign = "asUser"</code> and
+the alpha spent at the looks) and of <code>GroupSequentialTest</code> of
+TrialSimulator. With <code>sf.eff =
+"user"</code>, <code>param.eff</code> gives the cumulative proportions of
+<code>alpha</code> at the looks (ending at 1 at the final look), and with
+<code>sf.eff = "HP"</code> the interim bounds are fixed; <code>info.max</code> is not
+used for these two. Futility bounds can be fixed (<code>futility =
+"fixed"</code>) but not obtained by beta spending.</p>
 <p>The statistics are on the scale on which a large value favors the
 treatment, as in gsDesign and rpact. The log-rank statistic
 <code>logrank.z</code> of <code><a href="analysis_fast.html">analysis_fast</a></code> is negative when the
@@ -298,6 +342,15 @@ multiple testing and interim monitoring. arXiv:2611.27052.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    1.0000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    0.9000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    0.7521</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># At the observed numbers of events 205, 285 and 393 of a plan with 387</span></span></span>
+<span class="r-in"><span><span class="co"># events (the boundary update example of rpact)</span></span></span>
+<span class="r-in"><span><span class="fu">gsbound_fast</span><span class="op">(</span>info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">205</span>, <span class="fl">285</span>, <span class="fl">393</span><span class="op">)</span>, info.max <span class="op">=</span> <span class="fl">387</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Group sequential bounds with 3 looks, by the normal approximation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  look info info.frac alpha.spent beta.spent upper lower nominal.p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     1  205    0.5297    0.002073         NA 2.867  -Inf  0.002073</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     2  285    0.7364    0.009005         NA 2.393  -Inf  0.008356</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     3  393    1.0155    0.025000         NA 2.014 2.014  0.022021</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

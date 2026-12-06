@@ -50,7 +50,9 @@ size_fast(
   [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
   other than `data` and `info.frac`: `graph` (defaults to one hypothesis
   `"H1"` with weight 1), `alpha` (default 0.025), `col`, `scale`,
-  `direction`, `sf.eff`, `param.eff`, `look.back` and `futility`.
+  `direction`, `sf.eff`, `param.eff`, `look.back`, `futility` and
+  `info.type` (`"observed"` for the bounds at the numbers of events of
+  each trial; see Details).
 
 - power:
 
@@ -108,8 +110,8 @@ An object of class `"size_fast"`: a list with `solve.for`; the
 [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
 at the solution), `looks` (the targets, mean cutoffs, shares of trials
 reaching the looks and mean numbers of events of the hypotheses) and
-`bounds` at the solution; the design at the solution: the sample size
-`n` as passed to
+`bounds` at the solution (`NULL` with `test$info.type = "observed"`);
+the design at the solution: the sample size `n` as passed to
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
 the final number of events `events` (`NA` with calendar looks), the end
 of accrual `accrual.end` and the `followup`; `curve`, a data frame of
@@ -187,6 +189,14 @@ least one (`"any"`) or all (`"all"`). Futility bounds can be given in
 [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
 (non-binding); bounds from beta spending, which depend on the power, are
 not available.
+
+With `test$info.type = "observed"` the bounds of each trial are computed
+at its numbers of events
+([`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+with `info.type = "observed"`), with the maximum information of each
+hypothesis taken as its mean number of events at the last look of the
+candidate design, the denominator of its information fractions. The
+value `bounds` is then `NULL`.
 
 Each candidate design is generated, analyzed and tested once for all the
 simulated trials; the number of candidates is about the base 2 logarithm

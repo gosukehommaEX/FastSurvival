@@ -14,7 +14,7 @@ and their stopping probabilities are computed analytically by
 
 ``` r
 gsbound_fast(
-  info.frac,
+  info.frac = NULL,
   alpha = 0.025,
   sf.eff = "OF",
   param.eff = NULL,
@@ -29,7 +29,10 @@ gsbound_fast(
   sigma.alt = NULL,
   fut.scale = c("z", "hr"),
   events = NULL,
-  alloc = c(1, 1)
+  alloc = c(1, 1),
+  info = NULL,
+  info.max = NULL,
+  final = TRUE
 )
 ```
 
@@ -38,7 +41,7 @@ gsbound_fast(
 - info.frac:
 
   Information fractions used for spending (strictly increasing and
-  ending at 1).
+  ending at 1). Not given with `info`.
 
 - alpha:
 
@@ -101,6 +104,23 @@ gsbound_fast(
 
   Allocation ratio (control, treatment) for the hazard ratio scale.
 
+- info:
+
+  Observed information at the looks that were done (positive and
+  strictly increasing; for example the numbers of events), in place of
+  `info.frac` (see Details).
+
+- info.max:
+
+  Maximum information of the plan, with `info` (not used with
+  `sf.eff = "user"` and `"HP"`).
+
+- final:
+
+  With `info`: whether its last element is the final look, at which the
+  rest of `alpha` is spent. With `final = FALSE` all the given looks are
+  interim looks (`fut.bound` then has one value per look).
+
 ## Value
 
 An object of class `c("gsbound_fast", "data.frame")` with one row per
@@ -109,7 +129,10 @@ the efficacy bound `upper`, the futility bound `lower` (`-Inf` when
 there is none) and the one-sided nominal p-value of the efficacy bound
 `nominal.p`. With `events`, the columns `events`, `hr.upper` and
 `hr.lower` (the bounds as hazard ratios; `NA` where there is no futility
-bound) follow. The attribute `method` is `"normal"`.
+bound) follow. With `info`, the column `info` follows `look`,
+`info.frac` is `info / info.max` (`info / info[K]` without `info.max`),
+and the attributes `info.max` and `final` are set. The attribute
+`method` is `"normal"`.
 
 ## Details
 
@@ -151,6 +174,25 @@ group (`alloc`; the Schoenfeld approximation, as
 numbers of events). With `events`, the result also gives the bounds as
 hazard ratios, `exp(-z / sqrt(p0 p1 d))`, so that the efficacy bound is
 the largest hazard ratio that crosses it.
+
+Bounds at the observed information are obtained with `info` (the
+information observed at the looks that were done, for example the
+numbers of events) and `info.max` (the maximum information of the plan)
+in place of `info.frac`. The correlations of the statistics are
+`sqrt(info[j] / info[k])`. At an interim look the spending function is
+evaluated at `min(info / info.max, 1)`: an interim look at which the
+information reaches `info.max` spends all of `alpha`, and the later
+looks spend nothing and have the bound `Inf`. At the final look
+(`final = TRUE`, the default, for the last element of `info`) the rest
+of `alpha` is spent, whether the final information is below or above
+`info.max`. This is the computation of the boundary update of rpact
+(`getDesignGroupSequential()` with `typeOfDesign = "asUser"` and the
+alpha spent at the looks) and of `GroupSequentialTest` of
+TrialSimulator. With `sf.eff = "user"`, `param.eff` gives the cumulative
+proportions of `alpha` at the looks (ending at 1 at the final look), and
+with `sf.eff = "HP"` the interim bounds are fixed; `info.max` is not
+used for these two. Futility bounds can be fixed (`futility = "fixed"`)
+but not obtained by beta spending.
 
 The statistics are on the scale on which a large value favors the
 treatment, as in gsDesign and rpact. The log-rank statistic `logrank.z`
@@ -237,4 +279,13 @@ gsbound_fast(c(0.5, 0.75, 1), futility = "fixed", fut.bound = c(1, 0.9),
 #>    1.0000
 #>    0.9000
 #>    0.7521
+
+# At the observed numbers of events 205, 285 and 393 of a plan with 387
+# events (the boundary update example of rpact)
+gsbound_fast(info = c(205, 285, 393), info.max = 387)
+#> Group sequential bounds with 3 looks, by the normal approximation
+#>  look info info.frac alpha.spent beta.spent upper lower nominal.p
+#>     1  205    0.5297    0.002073         NA 2.867  -Inf  0.002073
+#>     2  285    0.7364    0.009005         NA 2.393  -Inf  0.008356
+#>     3  393    1.0155    0.025000         NA 2.014 2.014  0.022021
 ```

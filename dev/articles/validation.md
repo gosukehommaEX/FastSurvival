@@ -684,8 +684,8 @@ scripts are not counted.
 
 | script | reference | judged | PASS | EXPLAINED | FAIL |
 |:---|:---|---:|---:|---:|---:|
-| validate_bounds.R | gsDesign, gsDesign2, rpact, lrstat, DesignComplexSurvival | 905 | 901 | 4 | 0 |
-| validate_graph.R | graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival, Python | 211 | 211 | 0 | 0 |
+| validate_bounds.R | gsDesign, gsDesign2, rpact, lrstat, DesignComplexSurvival | 1,121 | 1,117 | 4 | 0 |
+| validate_graph.R | graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival, Python | 217 | 217 | 0 | 0 |
 | validate_condpower.R | gsDesign, DesignComplexSurvival | 240 | 240 | 0 | 0 |
 | validate_size.R | DesignComplexSurvival, direct evaluation | 24 | 24 | 0 | 0 |
 | validate_adapt.R | rpact, type I error rate | 316 | 300 | 16 | 0 |
@@ -693,7 +693,7 @@ scripts are not counted.
 | validate_switching.R | DesignComplexSurvival, Python | 1,260 | 1,260 | 0 | 0 |
 | validate_coxph.R | survival | 9,186 | 8,505 | 681 | 0 |
 
-Of the 12,592 judged comparisons, 0 are FAIL.
+Of the 12,814 judged comparisons, 0 are FAIL.
 
 ## Summary
 

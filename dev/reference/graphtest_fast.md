@@ -25,7 +25,10 @@ graphtest_fast(
   param.eff = NULL,
   info.frac = NULL,
   look.back = FALSE,
-  futility = NULL
+  futility = NULL,
+  info.type = c("planned", "observed"),
+  info.max = NULL,
+  info.col = "n.event"
 )
 ```
 
@@ -111,6 +114,25 @@ graphtest_fast(
   control and the treatment group for `scale = "hr"`; default
   `c(1, 1)`).
 
+- info.type:
+
+  `"planned"` (default) for the bounds at the information fractions
+  `info.frac`, the same in every trial, or `"observed"` for the bounds
+  at the information observed in each trial (see Details; `info.frac` is
+  then not given).
+
+- info.max:
+
+  With `info.type = "observed"`: the maximum (planned) information of
+  each hypothesis, `NULL`, one number or one number per hypothesis. The
+  default for a hypothesis whose looks are at its own numbers of events
+  (its column `n.event` equals its column `look.value`) is the number of
+  events of its last look; otherwise it must be given.
+
+- info.col:
+
+  With `info.type = "observed"`: the column of the observed information.
+
 ## Value
 
 An object of class `"graphtest_fast"`: a list with
@@ -138,7 +160,10 @@ An object of class `"graphtest_fast"`: a list with
 
 - `bounds`:
 
-  The bounds that were computed: one row per hypothesis, level and look.
+  The bounds that were computed: one row per hypothesis, level and look;
+  `NULL` with `info.type = "observed"`, for which the bounds depend on
+  the trial (the bound that was crossed is in `decisions`), and `levels`
+  (the hypotheses, the levels and `info.max`) and `info.type` follow.
 
 - `nsim`, `alpha`, `look.back`, `graph`:
 
@@ -204,6 +229,27 @@ data of the trial; at a look driven by the events of the hypothesis this
 is the conversion of `ms_test(fut_scale = "hr")` of
 DesignComplexSurvival with the planned number of events.
 
+With `info.type = "observed"` the bounds of each trial are computed at
+the information observed in that trial (the column `info.col` of each
+hypothesis, by default its number of events `n.event`) as in
+`gsbound_fast(info = , info.max = )`: at an interim look the spending
+function is evaluated at `min(info / info.max, 1)`, and at the last look
+of the hypothesis the rest of its level is spent. The correlations of
+the looks are `sqrt(info_j / info_k)` of the trial. A look whose
+information equals that of the previous look has the correlation 1 with
+it, and its bound is computed accordingly; a look without information
+spends nothing. The bounds are computed by the recursive numerical
+integration of Armitage, McPherson and Rowe (1969) with the grid and
+Simpson's rule of gsDesign (its parameter `r` = 18, as in
+[`condpower_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md),
+with a finer grid at a look before or after an increase of the
+information of less than 10 per cent), in which the densities of the
+statistics of the first three looks are computed in closed form (with
+bivariate normal probabilities), once for each hypothesis, level and
+sequence of information. `look.back` uses the same bounds.
+`sf.eff = "HP"` is not available, since the proportions of
+Haybittle-Peto type are fixed by the planned information.
+
 The arguments `sf.eff`, `param.eff` and `info.frac` are `sf_eff` and
 `param_eff` of `ms_test()` and `info_frac` of `gs_bounds()` of
 DesignComplexSurvival.
@@ -220,6 +266,10 @@ using graphical approaches. Statistics in Biopharmaceutical Research
 
 Le V, Yi M, He P (2026). graphMTP: an R Shiny interface for graphical
 multiple testing and interim monitoring. arXiv:2611.27052.
+
+Armitage P, McPherson CK, Rowe BC (1969). Repeated significance tests on
+accumulating data. Journal of the Royal Statistical Society, Series A
+132:235-244.
 
 ## See also
 
@@ -256,4 +306,16 @@ res
 #>       all       0.130 0.02378
 #>  futility       0.000 0.00000
 #> Bounds computed at 4 levels
+# The bounds of OS at its observed numbers of events in each trial, with
+# 180 OS events planned at the final analysis
+graphtest_fast(list(PFS = pfs, OS = os), g, info.type = "observed",
+               info.max = c(250, 180))
+#> Graphical procedure applied to 200 simulated trials (alpha 0.025, current looks only)
+#>  quantity probability      se
+#>       PFS       0.830 0.02656
+#>        OS       0.145 0.02490
+#>       any       0.845 0.02559
+#>       all       0.130 0.02378
+#>  futility       0.000 0.00000
+#> Bounds at the observed information of each trial, at 4 levels
 ```

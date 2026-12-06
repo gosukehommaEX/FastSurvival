@@ -91,7 +91,10 @@ decisions of the procedure for that trial.</p>
 <span>  param.eff <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  info.frac <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  look.back <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  futility <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  futility <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  info.type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"planned"</span>, <span class="st">"observed"</span><span class="op">)</span>,</span>
+<span>  info.max <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  info.col <span class="op">=</span> <span class="st">"n.event"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -172,6 +175,27 @@ favors the treatment, or <code>"hr"</code> for hazard ratios; see Details)
 and <code>alloc</code> (allocation ratio of the control and the treatment
 group for <code>scale = "hr"</code>; default <code>c(1, 1)</code>).</p></dd>
 
+
+<dt id="arg-info-type">info.type<a class="anchor" aria-label="anchor" href="#arg-info-type"></a></dt>
+<dd><p><code>"planned"</code> (default) for the bounds at the
+information fractions <code>info.frac</code>, the same in every trial, or
+<code>"observed"</code> for the bounds at the information observed in each
+trial (see Details; <code>info.frac</code> is then not given).</p></dd>
+
+
+<dt id="arg-info-max">info.max<a class="anchor" aria-label="anchor" href="#arg-info-max"></a></dt>
+<dd><p>With <code>info.type = "observed"</code>: the maximum
+(planned) information of each hypothesis, <code>NULL</code>, one number or one
+number per hypothesis. The default for a hypothesis whose looks are at
+its own numbers of events (its column <code>n.event</code> equals its column
+<code>look.value</code>) is the number of events of its last look; otherwise
+it must be given.</p></dd>
+
+
+<dt id="arg-info-col">info.col<a class="anchor" aria-label="anchor" href="#arg-info-col"></a></dt>
+<dd><p>With <code>info.type = "observed"</code>: the column of the
+observed information.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -196,7 +220,11 @@ group for <code>scale = "hr"</code>; default <code>c(1, 1)</code>).</p></dd>
 
   <dt><code>bounds</code></dt>
 <dd><p>The bounds that were computed: one row per
-    hypothesis, level and look.</p></dd>
+    hypothesis, level and look; <code>NULL</code> with <code>info.type =
+    "observed"</code>, for which the bounds depend on the trial (the bound that
+    was crossed is in <code>decisions</code>), and <code>levels</code> (the
+    hypotheses, the levels and <code>info.max</code>) and <code>info.type</code>
+    follow.</p></dd>
 
   <dt><code>nsim</code>, <code>alpha</code>, <code>look.back</code>, <code>graph</code></dt>
 <dd><p>The
@@ -258,6 +286,25 @@ since the rule is applied to the data of the trial; at a look driven by
 the events of the hypothesis this is the conversion of
 <code>ms_test(fut_scale = "hr")</code> of DesignComplexSurvival with the
 planned number of events.</p>
+<p>With <code>info.type = "observed"</code> the bounds of each trial are computed
+at the information observed in that trial (the column <code>info.col</code> of
+each hypothesis, by default its number of events <code>n.event</code>) as in
+<code>gsbound_fast(info = , info.max = )</code>: at an interim look the
+spending function is evaluated at <code>min(info / info.max, 1)</code>, and at
+the last look of the hypothesis the rest of its level is spent. The
+correlations of the looks are <code>sqrt(info_j / info_k)</code> of the trial.
+A look whose information equals that of the previous look has the
+correlation 1 with it, and its bound is computed accordingly; a look
+without information spends nothing. The bounds are computed by the
+recursive numerical integration of Armitage, McPherson and Rowe (1969)
+with the grid and Simpson's rule of gsDesign (its parameter <code>r</code> =
+18, as in <code><a href="condpower_fast.html">condpower_fast</a></code>, with a finer grid at a look before
+or after an increase of the information of less than 10 per cent), in
+which the densities of the statistics of the first three looks are
+computed in closed form (with bivariate normal probabilities), once for
+each hypothesis, level and sequence of information. <code>look.back</code> uses
+the same bounds. <code>sf.eff = "HP"</code> is not available, since the
+proportions of Haybittle-Peto type are fixed by the planned information.</p>
 <p>The arguments <code>sf.eff</code>, <code>param.eff</code> and <code>info.frac</code> are
 <code>sf_eff</code> and <code>param_eff</code> of <code>ms_test()</code> and
 <code>info_frac</code> of <code>gs_bounds()</code> of DesignComplexSurvival.</p>
@@ -272,6 +319,9 @@ using graphical approaches. Statistics in Biopharmaceutical Research
 5:311-320.</p>
 <p>Le V, Yi M, He P (2026). graphMTP: an R Shiny interface for graphical
 multiple testing and interim monitoring. arXiv:2611.27052.</p>
+<p>Armitage P, McPherson CK, Rowe BC (1969). Repeated significance tests on
+accumulating data. Journal of the Royal Statistical Society, Series A
+132:235-244.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -306,6 +356,18 @@ multiple testing and interim monitoring. arXiv:2611.27052.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       all       0.130 0.02378</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  futility       0.000 0.00000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bounds computed at 4 levels</span>
+<span class="r-in"><span><span class="co"># The bounds of OS at its observed numbers of events in each trial, with</span></span></span>
+<span class="r-in"><span><span class="co"># 180 OS events planned at the final analysis</span></span></span>
+<span class="r-in"><span><span class="fu">graphtest_fast</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>PFS <span class="op">=</span> <span class="va">pfs</span>, OS <span class="op">=</span> <span class="va">os</span><span class="op">)</span>, <span class="va">g</span>, info.type <span class="op">=</span> <span class="st">"observed"</span>,</span></span>
+<span class="r-in"><span>               info.max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">250</span>, <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Graphical procedure applied to 200 simulated trials (alpha 0.025, current looks only)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quantity probability      se</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       PFS       0.830 0.02656</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        OS       0.145 0.02490</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       any       0.845 0.02559</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       all       0.130 0.02378</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  futility       0.000 0.00000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bounds at the observed information of each trial, at 4 levels</span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

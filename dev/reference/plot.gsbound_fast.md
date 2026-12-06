@@ -61,7 +61,9 @@ with `events`) and `events` is not given, its numbers of events are used
 for the horizontal axis and its hazard ratios, with the allocation given
 to
 [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
-for `scale = "hr"`.
+for `scale = "hr"`. The futility bounds of the interim looks are marked
+with triangles; in the output of `gsbound_fast(info = , final = FALSE)`
+all the looks are interim looks.
 
 ## Examples
 
