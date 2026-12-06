@@ -1,6 +1,6 @@
 Regression check of FastSurvival 2.1.0 against the reference of 2.0.0 (2026-11-27 23:48:29 JST)
-Run at 2026-12-06 16:33:14 JST with R version 4.6.1 (2026-06-24 ucrt)
-Blocks checked: 421 (calls: 3720); PASS: 420; EXPLAINED: 1; FAIL: 0; 55.3 s
+Run at 2026-12-06 23:30:52 JST with R version 4.6.1 (2026-06-24 ucrt)
+Blocks checked: 421 (calls: 3720); PASS: 420; EXPLAINED: 1; FAIL: 0; 58.8 s
 Self-check on test-ahr_fast.R#001: changed by 1 FAIL, changed in the last digits EXPLAINED, unchanged PASS: OK
 Blocks EXPLAINED (E1 of tools/regression/explained.csv):
   test-analysis_fast.R#014 E1: 2 of 10 calls (analysis_fast, coxph_fast) differ only beyond 10 significant digits

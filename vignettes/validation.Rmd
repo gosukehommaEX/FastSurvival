@@ -597,6 +597,7 @@ scripts <- c(
   size       = "DesignComplexSurvival, direct evaluation",
   adapt      = "rpact, type I error rate",
   generation = "DesignComplexSurvival, the two generation paths",
+  helpers    = "DesignComplexSurvival, TrialSimulator, simulation",
   switching  = "DesignComplexSurvival, Python",
   coxph      = "survival"
 )
