@@ -216,7 +216,7 @@ rbind(planned = gsbound_fast(c(205, 285, 387) / 387, alpha = alpha)$upper,
       over_running = gsbound_fast(info = c(205, 400, 450), info.max = 387)$upper)
 #>                   [,1]     [,2]     [,3]
 #> planned       2.866898 2.392988 2.011165
-#> under_running 2.866898 2.392988 1.993459
+#> under_running 2.866898 2.392987 1.993459
 #> over_running  2.866898 1.972389      Inf
 ```
 
@@ -247,9 +247,9 @@ their bounds are those that the update will give at these looks:
 ``` r
 
 gsbound_fast(info = c(205, 285), info.max = 387, final = FALSE)$upper
-#> [1] 2.866898 2.392988
+#> [1] 2.866898 2.392987
 obs$upper[1:2]
-#> [1] 2.866898 2.392988
+#> [1] 2.866898 2.392987
 ```
 
 `graphtest_fast(info.type = "observed")` computes these bounds in every

@@ -57,9 +57,13 @@ times at `t_J`.) Equal survival probabilities give a hazard of 0.
 group, in which an element can be a list with one vector per subgroup
 cell, as the hazards of
 [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md).
-A vector is used for all groups and cells. The breakpoints are returned
-only when some group or cell has two or more intervals (with one
-interval, the hazard is constant).
+A vector is used for all groups and cells. For the survival times of a
+single endpoint (`prefix = "e"`) in a trial with two or more groups,
+[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
+needs one element per group, so give `surv` (or `time`) as a list with
+one element per group, also when the groups have the same values. The
+breakpoints are returned only when some group or cell has two or more
+intervals (with one interval, the hazard is constant).
 
 ## See also
 

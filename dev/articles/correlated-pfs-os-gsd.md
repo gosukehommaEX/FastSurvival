@@ -718,7 +718,8 @@ The three models are simulated with the same design, analyses, and
 bounds, with 2,000 trials each, and
 [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
 gives the powers of the sequential procedure. The medians of PFS and OS
-are the same in the three models, and so are the powers, while the
+are the same in the three models, and so are the powers, up to the
+simulation error (OS is not exponential in the Markov model), while the
 correlation of the log-rank statistics of PFS and OS at the final look
 increases with the dependence of the endpoints.
 

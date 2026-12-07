@@ -198,7 +198,12 @@ TrialSimulator. With `sf.eff = "user"`, `param.eff` gives the cumulative
 proportions of `alpha` at the looks (ending at 1 at the final look), and
 with `sf.eff = "HP"` the interim bounds are fixed; `info.max` is not
 used for these two. Futility bounds can be fixed (`futility = "fixed"`)
-but not obtained by beta spending.
+but not obtained by beta spending. With `info`, unless binding futility
+bounds enter the computation, the efficacy bounds are computed by the
+recursive numerical integration of
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+with `info.type = "observed"` (with the grid parameter `r = 48`), which
+stays accurate when two looks are close or a look spends very little.
 
 The statistics are on the scale on which a large value favors the
 treatment, as in gsDesign and rpact. The log-rank statistic `logrank.z`
@@ -216,7 +221,13 @@ with the Miwa algorithm for rectangles of at most three coordinates and
 for covariance matrices of Markov sequences, such as the default `corr`,
 except for rectangles of nine or more coordinates with two finite limits
 for some coordinate (nine or more looks with futility bounds at the
-earlier looks), and with the Genz-Bretz algorithm otherwise.
+earlier looks), and with the Genz-Bretz algorithm otherwise. The Miwa
+algorithm uses 128 grid points; when the information of two looks
+differs by less than about 2 per cent, or when a look spends less than
+about 1e-6 of `alpha`, its error (of the order of 1e-7 in the
+probability) can change a bound in the second or third decimal.
+`options(FastSurvival.miwa_steps = 4096)` gives more grid points and
+more accurate bounds (with `info`, see above).
 
 The computation is that of `gs_bounds()` of the DesignComplexSurvival
 package (version 0.4.0), which has the same author; `"HP"` and the class

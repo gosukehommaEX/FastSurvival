@@ -3,9 +3,10 @@
 Prints the arguments of
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
 given by
-[`pfsos_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
+[`pfsos_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md),
+[`pwexp_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md)
 or
-[`pwexp_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md),
+[`dropout_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md),
 and their details for each group (and subgroup cell).
 
 ## Usage

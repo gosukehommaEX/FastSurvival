@@ -740,7 +740,8 @@ and OS implied by the medians.</p>
 <p>The three models are simulated with the same design, analyses, and
 bounds, with 2,000 trials each, and <code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code> gives
 the powers of the sequential procedure. The medians of PFS and OS are
-the same in the three models, and so are the powers, while the
+the same in the three models, and so are the powers, up to the
+simulation error (OS is not exponential in the Markov model), while the
 correlation of the log-rank statistics of PFS and OS at the final look
 increases with the dependence of the endpoints.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">

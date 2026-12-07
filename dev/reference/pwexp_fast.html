@@ -115,7 +115,11 @@ times at <code>t_J</code>.) Equal survival probabilities give a hazard of 0.</p>
 <p><code>time</code> and <code>surv</code> are numeric vectors, or lists with one element
 per group, in which an element can be a list with one vector per subgroup
 cell, as the hazards of <code><a href="simdata_fast.html">simdata_fast()</a></code>. A vector is used for all
-groups and cells. The breakpoints are returned only when some group or
+groups and cells. For the survival times of a single endpoint
+(<code>prefix = "e"</code>) in a trial with two or more groups,
+<code><a href="simdata_fast.html">simdata_fast()</a></code> needs one element per group, so give <code>surv</code>
+(or <code>time</code>) as a list with one element per group, also when the
+groups have the same values. The breakpoints are returned only when some group or
 cell has two or more intervals (with one interval, the hazard is
 constant).</p>
     </div>

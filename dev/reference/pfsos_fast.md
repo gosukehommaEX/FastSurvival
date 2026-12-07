@@ -90,9 +90,11 @@ the time of the first event, the kind of the first event (progression
 with probability `p = h01 / lambda`) and the time from progression to
 death (exponential with hazard `h12`) are independent, so that OS is PFS
 plus that time after a progression, and
-`corr = (1 / lambda) / sqrt(1 / lambda^2 + (2 p - p^2) / h12^2)`. The
-correlation increases with `h12` up to its value when no death occurs
-before progression (`h02 = 0`), and `h12` is found by
+`corr = (1 / lambda) / sqrt(1 / lambda^2 + (2 p - p^2) / h12^2)`, which
+is `h12 / sqrt(h01^2 + 2 h01 h02 + h12^2)`, the correlation of Theorem 2
+of Fleischer, Gaschler-Markefski and Bluhmki (2009, Section 3, p. 2672).
+The correlation increases with `h12` up to its value when no death
+occurs before progression (`h02 = 0`), and `h12` is found by
 [`uniroot()`](https://rdrr.io/r/stats/uniroot.html). The model with
 `h12 = h02` is the model of `"fleischer"`, whose correlation is
 `median.pfs / median.os`. The function `solveThreeStateModel()` of the

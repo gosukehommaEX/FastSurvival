@@ -253,7 +253,7 @@ bound <code>Inf</code>:</p>
 <span>      over_running <span class="op">=</span> <span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span>info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">205</span>, <span class="fl">400</span>, <span class="fl">450</span><span class="op">)</span>, info.max <span class="op">=</span> <span class="fl">387</span><span class="op">)</span><span class="op">$</span><span class="va">upper</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                   [,1]     [,2]     [,3]</span></span>
 <span><span class="co">#&gt; planned       2.866898 2.392988 2.011165</span></span>
-<span><span class="co">#&gt; under_running 2.866898 2.392988 1.993459</span></span>
+<span><span class="co">#&gt; under_running 2.866898 2.392987 1.993459</span></span>
 <span><span class="co">#&gt; over_running  2.866898 1.972389      Inf</span></span></code></pre></div>
 <p>The example of Wassmer and Brannath (2025, Section 3.3) plans 100
 observations with looks at 30 and 60 and the O’Brien-Fleming type
@@ -277,9 +277,9 @@ interim looks, and their bounds are those that the update will give at
 these looks:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span>info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">205</span>, <span class="fl">285</span><span class="op">)</span>, info.max <span class="op">=</span> <span class="fl">387</span>, final <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">upper</span></span>
-<span><span class="co">#&gt; [1] 2.866898 2.392988</span></span>
+<span><span class="co">#&gt; [1] 2.866898 2.392987</span></span>
 <span><span class="va">obs</span><span class="op">$</span><span class="va">upper</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] 2.866898 2.392988</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 2.866898 2.392987</span></span></code></pre></div>
 <p><code>graphtest_fast(info.type = "observed")</code> computes these
 bounds in every simulated trial at its own numbers of events (vignette
 <em>Graphical multiple testing</em>).</p>

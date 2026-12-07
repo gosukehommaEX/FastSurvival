@@ -249,6 +249,9 @@
   [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
   for one or more groups and subgroup cells, with a
   [`print()`](https://rdrr.io/r/base/print.html) method.
+  `inst/validation/validate_helpers.R` compares the helpers with
+  DesignComplexSurvival and TrialSimulator and checks them on simulated
+  data.
 - Futility bounds on the hazard ratio scale.
   [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
   gets `fut.scale = "hr"`, `events` and `alloc`: fixed futility bounds
@@ -314,7 +317,9 @@
   computes the bounds of every simulated trial at its own numbers of
   events (or another column, `info.col`) for every level of the graph,
   in C++ by the recursive numerical integration of Armitage, McPherson
-  and Rowe (1969) on the grid of gsDesign, and
+  and Rowe (1969) on the grid of gsDesign, which `gsbound_fast(info = )`
+  also uses (unless binding futility bounds enter the computation) and
+  which stays accurate when two looks are close, and
   [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
   passes the setting on. `inst/validation/validate_bounds.R` compares
   the bounds with rpact, gsDesign, lrstat and TrialSimulator, and
