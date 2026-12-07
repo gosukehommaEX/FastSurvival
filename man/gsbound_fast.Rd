@@ -156,8 +156,13 @@ at which the information reaches \code{info.max} spends all of
 \code{alpha}, and the later looks spend nothing and have the bound
 \code{Inf}. At the final look (\code{final = TRUE}, the default, for the
 last element of \code{info}) the rest of \code{alpha} is spent, whether
-the final information is below or above \code{info.max}. This is the
-computation of the boundary update of rpact
+the final information is below or above \code{info.max}, as in the
+maximum information trials of Jennison and Turnbull (2025, Section 8.2.2,
+with their under-running and over-running) and the random over- and
+underrunning of Wassmer and Brannath (2025, Section 3.3), whose example
+(two-sided level 0.05, 100 observations planned, looks at 30 and 60) the
+one-sided bounds of \code{alpha = 0.025} reproduce to the three decimals
+given there. This is also the computation of the boundary update of rpact
 (\code{getDesignGroupSequential()} with \code{typeOfDesign = "asUser"} and
 the alpha spent at the looks) and of \code{GroupSequentialTest} of
 TrialSimulator. With \code{sf.eff =
@@ -216,11 +221,17 @@ gsbound_fast(info = c(205, 285, 393), info.max = 387)
 Haybittle JL (1971). Repeated assessment of results in clinical trials of
 cancer treatment. British Journal of Radiology 44:793-797.
 
+Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods for
+Clinical Trials, second edition. Chapman and Hall/CRC, Boca Raton.
+
 Lan KKG, DeMets DL (1983). Discrete sequential boundaries for clinical
 trials. Biometrika 70:659-663.
 
 Le V, Yi M, He P (2026). graphMTP: an R Shiny interface for graphical
 multiple testing and interim monitoring. arXiv:2611.27052.
+
+Wassmer G, Brannath W (2025). Group Sequential and Confirmatory Adaptive
+Designs in Clinical Trials, second edition. Springer, Cham.
 }
 \seealso{
 \code{\link{gsspend_fast}}, \code{\link{gsprob_fast}},

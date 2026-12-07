@@ -255,9 +255,13 @@
   validation vignette tabulates the verdicts of the scripts of
   `inst/validation/`.
 * "Design calculations" shows futility bounds on the hazard ratio scale, the
-  bounds at the observed information (under- and over-running), and
+  bounds at the observed information (under- and over-running, with the
+  example of Wassmer and Brannath (2025) reproduced), and
   `pwexp_fast()`, `dropout_fast()` and `mixexp_fast()`, checked with a
-  simulated trial. "Graphical multiple testing" computes the bounds at the
+  simulated trial. The help of `simdata_fast()`, `gsbound_fast()`,
+  `graphtest_fast()` and `condpower_fast()` cites the sources of the Gumbel
+  copula, of its generation, of the bounds at the observed information, and
+  of the numerical integration. "Graphical multiple testing" computes the bounds at the
   numbers of events of each trial and their familywise error rates. The
   correlated PFS and OS vignette simulates the design again with the Markov
   illness-death model and the Gumbel copula from `pfsos_fast()`.

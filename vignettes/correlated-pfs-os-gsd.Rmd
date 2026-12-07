@@ -516,9 +516,10 @@ given. `pfsos_fast()` gives the arguments of `simdata_fast()` from the medians
 of PFS and OS for this model and for two models with a chosen dependence: the
 Markov illness-death model with a given Pearson correlation of PFS and OS, in
 which the hazard of death changes at progression (`h12.hazard`), and a Gumbel
-copula of the latent times of progression and death with a given Kendall's
-tau, in which OS is the latent time of death whether or not progression comes
-first (`gumbel.theta`). For the Fleischer model it gives the hazards used
+copula (the Gumbel-Hougaard copula of Hougaard, 1986, and Nelsen, 2006,
+Section 4.2) of the latent times of progression and death with a given
+Kendall's tau, in which OS is the latent time of death whether or not
+progression comes first (`gumbel.theta`). For the Fleischer model it gives the hazards used
 above, and its table shows the Pearson correlation of PFS and OS implied by
 the medians.
 
@@ -605,11 +606,16 @@ dependence between progression-free survival and overall survival. *Statistics i
 Glimm, E., Maurer, W., & Bretz, F. (2010). Hierarchical testing of multiple endpoints in
 group-sequential trials. *Statistics in Medicine*, 29(2), 219-228.
 
+Hougaard, P. (1986). A class of multivariate failure time distributions. *Biometrika*, 73(3),
+671-678.
+
 Lan, K. K. G., & DeMets, D. L. (1983). Discrete sequential boundaries for clinical trials.
 *Biometrika*, 70(3), 659-663.
 
 Maurer, W., & Bretz, F. (2013). Multiple testing in group sequential trials using graphical
 approaches. *Statistics in Biopharmaceutical Research*, 5(4), 311-320.
+
+Nelsen, R. B. (2006). *An Introduction to Copulas* (2nd ed.). Springer.
 
 O'Brien, P. C., & Fleming, T. R. (1979). A multiple testing procedure for clinical trials.
 *Biometrics*, 35(3), 549-556.

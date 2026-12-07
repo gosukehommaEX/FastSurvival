@@ -54,7 +54,8 @@
 #' With \code{"trend"}, \code{"hr"} and \code{"null"} the statistics have
 #' independent increments, and the probabilities are computed in C++ by the
 #' recursion of Armitage, McPherson and Rowe (1969) with the numerical
-#' integration of gsDesign (its grid and Simpson's rule); the
+#' integration of gsDesign (its grid and Simpson's rule; Jennison and
+#' Turnbull 2025, Section 31.2); the
 #' parameter \code{r} of the grid (18, as in gsDesign, by default) gives an
 #' error below \code{1e-6}, and the error decreases as \code{r^-4} (at most
 #' 5.4e-7 with \code{r = 18} and 1.1e-8 with \code{r = 48} in 600 random

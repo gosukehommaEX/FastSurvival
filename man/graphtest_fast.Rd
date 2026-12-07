@@ -190,13 +190,15 @@ at the information observed in that trial (the column \code{info.col} of
 each hypothesis, by default its number of events \code{n.event}) as in
 \code{gsbound_fast(info = , info.max = )}: at an interim look the
 spending function is evaluated at \code{min(info / info.max, 1)}, and at
-the last look of the hypothesis the rest of its level is spent. The
+the last look of the hypothesis the rest of its level is spent (Jennison
+and Turnbull 2025, Section 8.2.2). The
 correlations of the looks are \code{sqrt(info_j / info_k)} of the trial.
 A look whose information equals that of the previous look has the
 correlation 1 with it, and its bound is computed accordingly; a look
 without information spends nothing. The bounds are computed by the
 recursive numerical integration of Armitage, McPherson and Rowe (1969)
-with the grid and Simpson's rule of gsDesign (its parameter \code{r} =
+with the grid and Simpson's rule of gsDesign (Jennison and Turnbull 2025,
+Section 31.2; its parameter \code{r} =
 18, as in \code{\link{condpower_fast}}, with a finer grid at a look before
 or after an increase of the information of less than 10 per cent), in
 which the densities of the statistics of the first three looks are
@@ -248,6 +250,9 @@ multiple testing and interim monitoring. arXiv:2611.27052.
 Armitage P, McPherson CK, Rowe BC (1969). Repeated significance tests on
 accumulating data. Journal of the Royal Statistical Society, Series A
 132:235-244.
+
+Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods for
+Clinical Trials, second edition. Chapman and Hall/CRC, Boca Raton.
 }
 \seealso{
 \code{\link{graph_fast}}, \code{\link{gsbound_fast}},
