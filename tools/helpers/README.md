@@ -3,7 +3,7 @@
 `pfsos_fast()`, `pwexp_fast()`, `mixexp_fast()` and `dropout_fast()` (FastSurvival
 2.1.0) give parameters of the simulation models of `simdata_fast()`. The files
 in this folder compute the expected values of their tests in Python (numpy and
-scipy), independently of the R code, and writes the test files.
+scipy), independently of the R code, and write the test files.
 
 | File | Content |
 |------|---------|

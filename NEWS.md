@@ -170,6 +170,9 @@
   TrialSimulator, for two or more components). `pfsos_fast()` and
   `pwexp_fast()` return arguments of `simdata_fast()` for one or more groups
   and subgroup cells, with a `print()` method.
+  `inst/validation/validate_helpers.R` compares the helpers with
+  DesignComplexSurvival and TrialSimulator and checks them on simulated
+  data.
 * Futility bounds on the hazard ratio scale. `gsbound_fast()` gets
   `fut.scale = "hr"`, `events` and `alloc`: fixed futility bounds given as
   hazard ratios are converted with `z = -log(hr) sqrt(p0 p1 d)`
@@ -217,7 +220,9 @@
   the bounds of every simulated trial at its own numbers of events (or
   another column, `info.col`) for every level of the graph, in C++ by the
   recursive numerical integration of Armitage, McPherson and Rowe (1969) on
-  the grid of gsDesign, and `size_fast()` passes the setting on.
+  the grid of gsDesign, which `gsbound_fast(info = )` also uses (unless
+  binding futility bounds enter the computation) and which stays accurate
+  when two looks are close, and `size_fast()` passes the setting on.
   `inst/validation/validate_bounds.R` compares the bounds with rpact,
   gsDesign, lrstat and TrialSimulator, and `inst/validation/validate_graph.R`
   compares the decisions with `fseqbon()` of lrstat given the information of

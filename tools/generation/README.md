@@ -20,7 +20,7 @@ expected numbers of events of DesignComplexSurvival is in
 | File | Content |
 |------|---------|
 | `idsubject_reference.py` | Independent reference of the subject-level rules (latent times, switching before, at, and after the intermediate event, the clocks, the acceleration factor, switching from a calendar time as in `.os_avail()` of DesignComplexSurvival, the observed times with the censoring of the first endpoint only, and the Gumbel copula of the latent times by the construction of Marshall and Olkin, with the positive stable variable in the form of Chambers, Mallows and Stuck computed with mpmath at 40 digits, where the header uses the form of Kanter) |
-| `idsubject_cases.py` | Random cases of one subject (flags, piecewise hazards, random numbers) and their reference values; after them a quarter as many cases of the Gumbel copula (theta 1, 10, or in (1, 10), without switching, `u_sw` = 0 in some) |
+| `idsubject_cases.py` | Random cases of one subject (flags, piecewise hazards, random numbers) and their reference values; after them a quarter as many cases of the Gumbel copula (theta 1, 10, or in (1, 10), without switching, `u_sw` = 0 in some), and then a twentieth as many with theta 50, 100, 200, or 1000 |
 | `harness_idsubject.cpp` | Runs `id_subject()` and `id_observe()` of `src/idsubject_algo.h` on the cases; also runs `id_subject()` of 2.0.0 (`idsubject_2.0.0.inc`) and counts the cases without switching from a calendar time and without the copula in which the two differ (they must agree bit for bit) |
 | `idsubject_2.0.0.inc` | The code removed from `src/simdata_core_id.cpp` (commit `b3f65d3`): `inv_cum_hazard()`, `event_first()`, `IdCellSpec`, and the switching rules with `id_subject()` |
 | `idsubject_compare.py` | Compares the harness with the reference (times within a relative error of 1e-12, indicators exactly) |
@@ -34,7 +34,7 @@ expected numbers of events of DesignComplexSurvival is in
 | `dropout_old_header_check.sh` | Checks that the specifications whose cells all have the piecewise exponential dropout and no copula give, character for character, the rows of the headers of 2.1.0 before `d.dist` was added (given as a folder) |
 | `gumbel_old_header_check.sh` | Checks that the specifications without the copula give, character for character, the rows of the headers of 2.1.0 before `gumbel.theta` was added (given as a folder) |
 | `test_expected.py` | Expected values of the tests of the generation in one enrollment stream in `tests/testthat/test-simdata_fast.R` and of the stages of `adapt_fast()` in `tests/testthat/test-adapt_fast.R` |
-| `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-30, and 2026-12-06 for `harness_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, mpmath 1.4.1, g++ 13.3 with -std=c++11) |
+| `harness_output.txt`, `test_expected_output.txt` | Outputs of the runs (2026-11-30, and 2026-12-07 for `harness_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, mpmath 1.4.1, g++ 13.3 with -std=c++11) |
 
 Run from this folder (`trial_reference.py` needs scipy for the lognormal
 quantile, and `idsubject_reference.py` needs mpmath for the copula):
@@ -66,11 +66,14 @@ cp -r tc1 tc && sh mutation_check_trial.sh   # needs tc
 python3 -B test_expected.py > test_expected_output.txt
 ```
 
-Result (2026-12-06, `harness_output.txt`): 60,000 subjects, no mismatch with
+Result (2026-12-07, `harness_output.txt`): 60,000 subjects, no mismatch with
 the reference, and no difference from `id_subject()` of 2.0.0 in the 39,121
-subjects without switching from a calendar time; 15,000 subjects with the
-Gumbel copula (7,546 with the intermediate event first, 733 with `u_sw` = 0),
-no mismatch (the times agree within 3e-14); 101,825 rows and 229 error lines
+subjects without switching from a calendar time; 18,000 subjects with the
+Gumbel copula (9,016 with the intermediate event first, 901 with `u_sw` = 0),
+3,000 of them with theta of 50, 100, 200 or 1000, no mismatch (the times agree
+within 3e-14, and within 1e-13 with theta of 50 or more; with
+`src/idsubject_algo.h` before `gumbel_stable()` returned log V, 419 subjects
+with theta of 200 or 1000 gave mismatches); 101,825 rows and 229 error lines
 of 900 specifications (445 with stages, 534 with dropout from a distribution
 of `d.dist` in some cell, 160 with the copula and 16,722 rows), no mismatch
 (the times agree within 2e-14, also the lognormal times, with the normal
@@ -78,7 +81,7 @@ quantile computed by bisection in the harness and by `scipy.special.ndtri_exp`
 in the reference); a stage that changes nothing gave the same rows in 455
 specifications (56,493 rows, 18,115 of patients enrolled after the cutoff);
 each changed copy gave mismatches (changed copy 7 of
-`mutation_check_idsubject.sh` in the one case with T01 = T02, both infinite).
+`mutation_check_idsubject.sh` in the three cases with T01 = T02, both infinite).
 With the headers before `gumbel.theta` (`gumbel_old_header_check.sh`), the
 1,118 specifications and no-op copies without the copula gave the same rows
 (132,822 lines); with the headers before `d.dist`

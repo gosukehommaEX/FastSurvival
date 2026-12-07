@@ -2,7 +2,8 @@
 #'
 #' @description
 #' Prints the arguments of \code{\link{simdata_fast}} given by
-#' \code{\link{pfsos_fast}} or \code{\link{pwexp_fast}}, and their details for
+#' \code{\link{pfsos_fast}}, \code{\link{pwexp_fast}} or
+#' \code{\link{dropout_fast}}, and their details for
 #' each group (and subgroup cell).
 #'
 #' @param x An object of class \code{"simargs_fast"}.

@@ -591,7 +591,7 @@ first_table <- function(file) {
   body
 }
 scripts <- c(
-  bounds     = "gsDesign, gsDesign2, rpact, lrstat, DesignComplexSurvival",
+  bounds     = "gsDesign, gsDesign2, rpact, lrstat, TrialSimulator, DesignComplexSurvival",
   graph      = "graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival, Python",
   condpower  = "gsDesign, DesignComplexSurvival",
   size       = "DesignComplexSurvival, direct evaluation",

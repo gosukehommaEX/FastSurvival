@@ -147,6 +147,8 @@ struct IdOut {
 //       * (sin((1 - alpha) u) / es)^((1 - alpha) / alpha),  u = pi u01,
 // computed on the log scale. At u01 = 0 the value is the limit as u -> 0,
 // alpha (1 - alpha)^((1 - alpha) / alpha) / es^((1 - alpha) / alpha).
+// Returns log V, since V itself can overflow or underflow for a large theta
+// = 1 / alpha.
 static inline double gumbel_stable(double alpha, double u01, double es) {
   const double b = (1.0 - alpha) / alpha;
   double lv;
@@ -157,7 +159,7 @@ static inline double gumbel_stable(double alpha, double u01, double es) {
   } else {
     lv = std::log(alpha) + b * (std::log(1.0 - alpha) - std::log(es));
   }
-  return std::exp(lv);
+  return lv;
 }
 
 // Latent times of one subject with the Gumbel survival copula
@@ -179,9 +181,10 @@ static IdOut gumbel_subject(const IdCellSpec& sp, const IdDraws& x) {
   double g01 = x.e01, g02 = x.e02;
   if (sp.gumbel_theta > 1.0) {
     const double alpha = 1.0 / sp.gumbel_theta;
-    const double v = gumbel_stable(alpha, x.u_sw, x.e_osp);
-    g01 = std::pow(x.e01 / v, alpha);
-    g02 = std::pow(x.e02 / v, alpha);
+    // (e / V)^alpha on the log scale (log V from gumbel_stable())
+    const double lv = gumbel_stable(alpha, x.u_sw, x.e_osp);
+    g01 = std::exp(alpha * (std::log(x.e01) - lv));
+    g02 = std::exp(alpha * (std::log(x.e02) - lv));
   }
   const double t01 = inv_cum_hazard(g01, sp.h01_haz, sp.h01_fin, sp.h01_cum);
   const double t02 = inv_cum_hazard(g02, sp.h02_haz, sp.h02_fin, sp.h02_cum);

@@ -56,18 +56,37 @@ test_that("gsbound_fast computes the bounds at the observed information", {
 test_that("gsbound_fast with info equals the planned bounds at the planned information", {
   b1 <- gsbound_fast(info = c(100, 200, 300), info.max = 300)
   b2 <- gsbound_fast(info.frac = c(1, 2, 3) / 3)
-  expect_equal(b1$upper, b2$upper, tolerance = 1e-10)
+  # with info the efficacy bounds come from the C++ integration, with
+  # info.frac from the probabilities of mvtnorm
+  expect_equal(b1$upper, b2$upper, tolerance = 1e-6)
   expect_equal(b1$alpha.spent, b2$alpha.spent, tolerance = 1e-14)
   b3 <- gsbound_fast(info = c(100, 200, 300), info.max = 300, futility = "fixed",
                      fut.bound = c(0, 1), events = c(100, 200, 300))
   b4 <- gsbound_fast(info.frac = c(1, 2, 3) / 3, futility = "fixed", fut.bound = c(0, 1),
                      events = c(100, 200, 300))
-  expect_equal(b3$hr.upper, b4$hr.upper, tolerance = 1e-10)
+  expect_equal(b3$hr.upper, b4$hr.upper, tolerance = 1e-6)
   expect_equal(b3$lower, b4$lower)
   b5 <- gsbound_fast(info = c(100, 200), info.max = 300, final = FALSE,
                      futility = "fixed", fut.bound = c(0, 1))
   expect_equal(b5$lower, c(0, 1))
   expect_equal(b5$upper, b3$upper[1:2], tolerance = 1e-10)
+})
+
+test_that("gsbound_fast with info is accurate at close looks", {
+  # Looks one event apart (P80 of the eighth independent review): the
+  # expected values are those of mvtnorm::Miwa() with 4096 grid points,
+  # which the probability of look 2 (GenzBretz and integrate()) confirms.
+  b <- gsbound_fast(info = c(135, 136, 137), info.max = 590)
+  expect_bounds(b$upper, c(4.5417560, 4.5750715, 1.9599640), 1e-5)
+  expect_equal(b$nominal.p, stats::pnorm(b$upper, lower.tail = FALSE))
+  expect_identical(b$upper,
+                   gsbound_core(rbind(c(135, 136, 137)), rbind(b$alpha.spent), 48L)[1, ])
+  # binding futility bounds keep the computation of mvtnorm
+  bb <- gsbound_fast(info = c(100, 200, 300), info.max = 300, futility = "fixed",
+                     fut.bound = c(0, 1), binding = TRUE)
+  bf <- gsbound_fast(info.frac = c(1, 2, 3) / 3, futility = "fixed", fut.bound = c(0, 1),
+                     binding = TRUE)
+  expect_equal(bb$upper, bf$upper, tolerance = 1e-10)
 })
 
 test_that("gsbound_fast checks the arguments of the observed information", {

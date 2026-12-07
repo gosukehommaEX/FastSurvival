@@ -34,7 +34,10 @@
 #' \code{p = h01 / lambda}) and the time from progression to death
 #' (exponential with hazard \code{h12}) are independent, so that OS is PFS
 #' plus that time after a progression, and
-#' \code{corr = (1 / lambda) / sqrt(1 / lambda^2 + (2 p - p^2) / h12^2)}.
+#' \code{corr = (1 / lambda) / sqrt(1 / lambda^2 + (2 p - p^2) / h12^2)},
+#' which is \code{h12 / sqrt(h01^2 + 2 h01 h02 + h12^2)}, the correlation of
+#' Theorem 2 of Fleischer, Gaschler-Markefski and Bluhmki (2009, Section 3,
+#' p. 2672).
 #' The correlation increases with \code{h12} up to its value when no death
 #' occurs before progression (\code{h02 = 0}), and \code{h12} is found by
 #' \code{uniroot()}. The model with \code{h12 = h02} is the model of

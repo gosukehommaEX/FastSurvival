@@ -26,12 +26,17 @@ print.graphtest_fast <- function(x, digits = 4, ...) {
   s$probability <- signif(s$probability, digits)
   s$se <- signif(s$se, digits)
   print(s, row.names = FALSE)
-  if (identical(x$info.type, "observed")) {
-    cat(sprintf("Bounds at the observed information of each trial, at %d levels\n",
-                nrow(x$levels)))
+  n_lev <- if (identical(x$info.type, "observed")) {
+    nrow(x$levels)
   } else {
-    cat(sprintf("Bounds computed at %d levels\n",
-                nrow(unique(x$bounds[, c("hypothesis", "level")]))))
+    nrow(unique(x$bounds[, c("hypothesis", "level")]))
+  }
+  lev <- if (n_lev == 1L) "level" else "levels"
+  if (identical(x$info.type, "observed")) {
+    cat(sprintf("Bounds at the observed information of each trial, at %d %s\n",
+                n_lev, lev))
+  } else {
+    cat(sprintf("Bounds computed at %d %s\n", n_lev, lev))
   }
   invisible(x)
 }

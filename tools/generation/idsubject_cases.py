@@ -19,7 +19,10 @@ After the N cases, N / 4 cases of the Gumbel copula of the latent times
 cases are those of the earlier runs: theta 1, 10, or uniform in (1, 10), no
 switching (which R does not allow with the copula), the uniform number u_sw
 set to 0 in some (the limit of the stable variable). The last number of a line
-is gumbel_theta (0 without the copula).
+is gumbel_theta (0 without the copula). After them, N / 20 cases of the
+copula with a large theta (50, 100, 200, or 1000) follow in the same way,
+drawn after the others (the eighth independent review found times of 0 from
+an overflow of V for such theta).
 """
 import random
 import sys
@@ -42,11 +45,13 @@ def main():
     seed, n, f_cases, f_ref = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3], sys.argv[4]
     rng = random.Random(seed)
     n_gumbel = n // 4
-    lines, refs = [str(n + n_gumbel)], []
+    n_big = n // 20
+    lines, refs = [str(n + n_gumbel + n_big)], []
     n_before_o = n_post_before_o = n_d1 = 0
     n_g_inter = n_g_u0 = 0
-    for i in range(n + n_gumbel):
+    for i in range(n + n_gumbel + n_big):
         gum = i >= n
+        big = i >= n + n_gumbel
         c = {p: rand_pw(rng) for p in PIECES}
         c["pre"] = rng.random() < 0.3
         c["post"] = rng.random() < 0.5
@@ -68,6 +73,8 @@ def main():
             x = rng.random()
             c["gumbel_theta"] = 1.0 if x < 0.15 else (10.0 if x < 0.25 else
                                                       rng.uniform(1.0, 10.0))
+            if big:
+                c["gumbel_theta"] = rng.choice([50.0, 100.0, 200.0, 1000.0])
             if rng.random() < 0.05:
                 d["u_sw"] = 0.0
         head = [int(c["pre"]), int(c["post"]), int(c["forward"]), int(c["same"]),
@@ -100,8 +107,8 @@ def main():
     print("cases %d; intermediate event before o: %d (with switching after it: %d); "
           "first endpoint censored by its own censoring: %d"
           % (n, n_before_o, n_post_before_o, n_d1))
-    print("Gumbel copula cases %d; intermediate event first: %d; u_sw = 0: %d"
-          % (n_gumbel, n_g_inter, n_g_u0))
+    print("Gumbel copula cases %d (theta of 50 or more: %d); intermediate event first: %d; "
+          "u_sw = 0: %d" % (n_gumbel + n_big, n_big, n_g_inter, n_g_u0))
     open(f_cases, "w").write("\n".join(lines) + "\n")
     with open(f_ref, "w") as g:
         for r in refs:

@@ -1,24 +1,24 @@
-== harness_idsubject (3 seeds x 20000 cases, and 5000 cases of the Gumbel copula each)
+== harness_idsubject (3 seeds x 20000 cases, and 6000 cases of the Gumbel copula each, 1000 of them with theta of 50 or more)
 cases 20000; intermediate event before o: 3048 (with switching after it: 1511); first endpoint censored by its own censoring: 1454
-Gumbel copula cases 5000; intermediate event first: 2522; u_sw = 0: 266
-cases 25000; with o = 0: 13041, differences from 2.0.0: 0
+Gumbel copula cases 6000 (theta of 50 or more: 1000); intermediate event first: 3011; u_sw = 0: 318
+cases 26000; with o = 0: 13041, differences from 2.0.0: 0
 total mismatches: 0
 cases 20000; intermediate event before o: 3008 (with switching after it: 1527); first endpoint censored by its own censoring: 1476
-Gumbel copula cases 5000; intermediate event first: 2534; u_sw = 0: 232
-cases 25000; with o = 0: 13032, differences from 2.0.0: 0
+Gumbel copula cases 6000 (theta of 50 or more: 1000); intermediate event first: 3035; u_sw = 0: 287
+cases 26000; with o = 0: 13032, differences from 2.0.0: 0
 total mismatches: 0
 cases 20000; intermediate event before o: 3008 (with switching after it: 1537); first endpoint censored by its own censoring: 1443
-Gumbel copula cases 5000; intermediate event first: 2490; u_sw = 0: 235
-cases 25000; with o = 0: 13048, differences from 2.0.0: 0
+Gumbel copula cases 6000 (theta of 50 or more: 1000); intermediate event first: 2970; u_sw = 0: 296
+cases 26000; with o = 0: 13048, differences from 2.0.0: 0
 total mismatches: 0
 == mutation_check_idsubject.sh
 mutant 1: total mismatches: 6853
 mutant 2: total mismatches: 265
-mutant 3: total mismatches: 3549
-mutant 4: total mismatches: 18216
-mutant 5: total mismatches: 23671
-mutant 6: total mismatches: 779
-mutant 7: total mismatches: 1
+mutant 3: total mismatches: 3761
+mutant 4: total mismatches: 22413
+mutant 5: total mismatches: 29344
+mutant 6: total mismatches: 957
+mutant 7: total mismatches: 3
 == harness_trial (3 seeds x 300 specifications)
 specifications 300 (with stages 147, no-op copies 153, with a dropout distribution 172, with the Gumbel copula 41 and 3953 rows), rows 35422, trials with an error 85
 specifications 300, rows 35422, error lines 85, mismatches 0

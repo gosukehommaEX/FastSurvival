@@ -429,15 +429,22 @@ md <- c(
   sprintf(paste("Bounds at the observed information (designs OBS_): largest absolute",
                 "difference %.2e for gsbound_fast() and %.2e for the C++ code of",
                 "graphtest_fast(info.type = \"observed\") (designs OBS_*_cpp); against",
-                "TrialSimulator %.2e; %d looks after all of alpha was spent have the",
-                "bound Inf in both."),
+                "TrialSimulator %.2e; %d %s after all of alpha was spent %s the",
+                "bound Inf in both. The cumulative alpha given to the references",
+                "was computed %s."),
           suppressWarnings(max(res$abs_diff[grepl("^OBS_", res$design) &
                                               !grepl("_cpp$", res$design)], na.rm = TRUE)),
           suppressWarnings(max(res$abs_diff[grepl("^OBS_.*_cpp$", res$design)],
                                na.rm = TRUE)),
           suppressWarnings(max(res$abs_diff[res$reference == "TrialSimulator"],
                                na.rm = TRUE)),
-          n_obs_inf),
+          n_obs_inf, if (n_obs_inf == 1L) "look" else "looks",
+          if (n_obs_inf == 1L) "has" else "have",
+          if (has("gsDesign")) {
+            "by the spending functions of gsDesign"
+          } else {
+            "by gsspend_fast() (gsDesign is not installed)"
+          }),
   "",
   if (any(res$verdict == "EXPLAINED")) {
     ex <- res[res$verdict == "EXPLAINED", ]

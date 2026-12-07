@@ -81,7 +81,7 @@ Imports:
     stats,
     dqrng (>= 0.4.0),
     Rcpp,
-    mvtnorm
+    mvtnorm (>= 1.2-5)
 LinkingTo:
     Rcpp,
     dqrng (>= 0.4.0)
