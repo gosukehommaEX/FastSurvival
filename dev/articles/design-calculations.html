@@ -226,7 +226,9 @@ evaluates the spending function at <code>min(info / info.max, 1)</code>
 at the interim looks, spends the rest of alpha at the final look,
 whether the final information is below or above the plan, and uses the
 correlations <code>sqrt(info_j / info_k)</code> of the observed
-information. This is the boundary update of rpact
+information, as in the maximum information trials of Jennison and
+Turnbull (2025, Section 8.2.2) and in Wassmer and Brannath (2025,
+Section 3.3). This is also the boundary update of rpact
 (<code>getDesignGroupSequential()</code> with
 <code>typeOfDesign = "asUser"</code> and the alpha spent at the looks),
 whose example is a trial planned with 387 events and analyzed at 205,
@@ -253,11 +255,27 @@ bound <code>Inf</code>:</p>
 <span><span class="co">#&gt; planned       2.866898 2.392988 2.011165</span></span>
 <span><span class="co">#&gt; under_running 2.866898 2.392988 1.993459</span></span>
 <span><span class="co">#&gt; over_running  2.866898 1.972389      Inf</span></span></code></pre></div>
+<p>The example of Wassmer and Brannath (2025, Section 3.3) plans 100
+observations with looks at 30 and 60 and the O’Brien-Fleming type
+spending function at the two-sided level 0.05. The bounds 3.929 and
+2.670 of the first two looks stay the same, and the final bound 1.981
+becomes 1.989 when the final analysis has 120 observations and 1.969
+when it has 80. The one-sided bounds at the level 0.025 give the same
+numbers to three decimals:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>planned <span class="op">=</span> <span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span>info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">100</span><span class="op">)</span>, info.max <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">$</span><span class="va">upper</span>,</span>
+<span>      over_running <span class="op">=</span> <span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span>info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">120</span><span class="op">)</span>, info.max <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">$</span><span class="va">upper</span>,</span>
+<span>      under_running <span class="op">=</span> <span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span>info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">30</span>, <span class="fl">60</span>, <span class="fl">80</span><span class="op">)</span>, info.max <span class="op">=</span> <span class="fl">100</span><span class="op">)</span><span class="op">$</span><span class="va">upper</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                [,1] [,2]  [,3]</span></span>
+<span><span class="co">#&gt; planned       3.929 2.67 1.981</span></span>
+<span><span class="co">#&gt; over_running  3.929 2.67 1.989</span></span>
+<span><span class="co">#&gt; under_running 3.929 2.67 1.969</span></span></code></pre></div>
 <p>At an interim analysis the information of the later looks is not
 known yet. With <code>final = FALSE</code> all the given looks are
 interim looks, and their bounds are those that the update will give at
 these looks:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span>info <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">205</span>, <span class="fl">285</span><span class="op">)</span>, info.max <span class="op">=</span> <span class="fl">387</span>, final <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">$</span><span class="va">upper</span></span>
 <span><span class="co">#&gt; [1] 2.866898 2.392988</span></span>
 <span><span class="va">obs</span><span class="op">$</span><span class="va">upper</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span></span>
@@ -279,7 +297,7 @@ first time matches the alpha spent. The max-combo test here combines the
 log-rank and the Fleming-Harrington (0, 1) statistics, which gives
 weight to late differences. The trials of scenario B have 240 patients
 per group enrolled at 20 per month and looks at 160 and 320 events.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gen_b</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nsim</span>, <span class="va">hr_late</span>, <span class="va">seed</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/simdata_fast.html">simdata_fast</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="va">nsim</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">240</span>, <span class="fl">240</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">24</span><span class="op">)</span>, a.rate <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>               e.hazard <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">h0</span>, <span class="va">h0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">h0</span>, <span class="va">hr_late</span> <span class="op">*</span> <span class="va">h0</span><span class="op">)</span><span class="op">)</span>, e.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
@@ -308,20 +326,20 @@ log-rank statistic the same procedure gives bounds near those of the
 normal approximation; the bound at the first look rests on the 7 trials
 that cross it, so that it carries a larger Monte Carlo error than the
 bound at the last look.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>simulation <span class="op">=</span> <span class="fu"><a href="../reference/simbound_fast.html">simbound_fast</a></span><span class="op">(</span><span class="va">r0</span>, col <span class="op">=</span> <span class="st">"logrank.z"</span><span class="op">)</span><span class="op">$</span><span class="va">upper</span>, normal <span class="op">=</span> <span class="va">gs2</span><span class="op">$</span><span class="va">upper</span><span class="op">)</span></span>
 <span><span class="co">#&gt;                [,1]     [,2]</span></span>
 <span><span class="co">#&gt; simulation 3.098735 1.958515</span></span>
 <span><span class="co">#&gt; normal     2.962588 1.968596</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the bounds of the max-combo p-values on the
 p-value scale.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sb_mc</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>scale <span class="op">=</span> <span class="st">"p"</span>, events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">160</span>, <span class="fl">320</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="design-calculations_files/figure-html/maxcombo-plot-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
 <p>Under the delayed effect of scenario B, the log-rank test with its
 bounds and the max-combo test with the simulated bounds have the
 powers</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nsim1</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span>
 <span><span class="va">r1</span> <span class="op">&lt;-</span> <span class="fu">gen_b</span><span class="op">(</span><span class="va">nsim1</span>, hr_late <span class="op">=</span> <span class="fl">0.65</span>, seed <span class="op">=</span> <span class="fl">52</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">analyze_b</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">oc_lr</span> <span class="op">&lt;-</span> <span class="va">r1</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/simsummary_fast.html">simsummary_fast</a></span><span class="op">(</span>eff.col <span class="op">=</span> <span class="st">"logrank.z"</span>, efficacy <span class="op">=</span> <span class="op">-</span><span class="va">gs2</span><span class="op">$</span><span class="va">upper</span>,</span>
@@ -342,7 +360,7 @@ the treatment. Under the delayed effect the means are smaller than under
 a hazard ratio of 0.65 from the start, and the correlation of the two
 looks stays close to that of independent increments,
 <code>sqrt(0.5)</code>.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zm</span> <span class="op">&lt;-</span> <span class="va">r1</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/zmoments_fast.html">zmoments_fast</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>look <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, mean <span class="op">=</span> <span class="va">zm</span><span class="op">$</span><span class="va">mean</span>, se <span class="op">=</span> <span class="va">zm</span><span class="op">$</span><span class="va">se.mean</span>,</span>
 <span>           ph_0.65 <span class="op">=</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">0.65</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">160</span>, <span class="fl">320</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>, sd <span class="op">=</span> <span class="va">zm</span><span class="op">$</span><span class="va">sd</span><span class="op">)</span></span>
@@ -356,7 +374,7 @@ looks stays close to that of independent increments,
 the statistics under the alternative, for example for beta spending:
 with the simulated means the futility bound at the interim look is lower
 than with the means of a hazard ratio of 0.65 from the start.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fut_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="va">alpha</span>, futility <span class="op">=</span> <span class="st">"beta"</span>, sf.fut <span class="op">=</span> <span class="st">"HSD"</span>,</span>
 <span>                        param.fut <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, mean <span class="op">=</span> <span class="va">zm</span><span class="op">$</span><span class="va">mean</span>, sigma.alt <span class="op">=</span> <span class="va">zm</span><span class="op">$</span><span class="va">sigma</span><span class="op">)</span></span>
 <span><span class="va">fut_ph</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="va">alpha</span>, futility <span class="op">=</span> <span class="st">"beta"</span>, sf.fut <span class="op">=</span> <span class="st">"HSD"</span>,</span>
@@ -371,7 +389,7 @@ moments (<code>under = "mean"</code>), here those of
 <code><a href="../reference/zmoments_fast.html">zmoments_fast()</a></code>. For the trials that continue after the
 interim look, the mean conditional power can be compared with the share
 of them that cross the final bound.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cp_trend</span> <span class="op">&lt;-</span> <span class="va">r1</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/condpower_fast.html">condpower_fast</a></span><span class="op">(</span>look <span class="op">=</span> <span class="fl">1</span>, bounds <span class="op">=</span> <span class="va">gs2</span><span class="op">)</span></span>
 <span><span class="va">cp_hr</span> <span class="op">&lt;-</span> <span class="va">r1</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/condpower_fast.html">condpower_fast</a></span><span class="op">(</span>look <span class="op">=</span> <span class="fl">1</span>, bounds <span class="op">=</span> <span class="va">gs2</span>, under <span class="op">=</span> <span class="st">"hr"</span>, hr <span class="op">=</span> <span class="fl">0.65</span><span class="op">)</span></span>
 <span><span class="va">cp_mean</span> <span class="op">&lt;-</span> <span class="va">r1</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/condpower_fast.html">condpower_fast</a></span><span class="op">(</span>look <span class="op">=</span> <span class="fl">1</span>, bounds <span class="op">=</span> <span class="va">gs2</span>, under <span class="op">=</span> <span class="st">"mean"</span>,</span>
@@ -399,7 +417,7 @@ effect.</p>
 mean number of events of the simulated trials reaches a target, and the
 distribution of the times at which the trials reach it. In scenario A
 with 500 patients enrolled at 20 per month:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simdata_fast.html">simdata_fast</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">2000</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">250</span>, <span class="fl">250</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">25</span><span class="op">)</span>, a.rate <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>                    e.hazard <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">h0</span>, <span class="fl">0.7</span> <span class="op">*</span> <span class="va">h0</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">61</span><span class="op">)</span></span>
 <span><span class="va">et</span> <span class="op">&lt;-</span> <span class="va">d_a</span> <span class="op">|&gt;</span> <span class="fu"><a href="../reference/eventtime_fast.html">eventtime_fast</a></span><span class="op">(</span>events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">165</span>, <span class="fl">330</span><span class="op">)</span><span class="op">)</span></span>
@@ -412,7 +430,7 @@ with 500 patients enrolled at 20 per month:</p>
 <span><span class="co">#&gt; 2 36.88669 38.33974</span></span></code></pre></div>
 <p><code>ms_event_time()</code> of DesignComplexSurvival solves for the
 time at which the expected number of events reaches the target:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scn_a</span> <span class="op">&lt;-</span> <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_scenario.html" class="external-link">ms_scenario</a></span><span class="op">(</span></span>
 <span>  <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_model.html" class="external-link">ms_model</a></span><span class="op">(</span>death <span class="op">=</span> <span class="va">h0</span><span class="op">)</span>,</span>
 <span>  <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_model.html" class="external-link">ms_model</a></span><span class="op">(</span>death <span class="op">=</span> <span class="fl">0.7</span> <span class="op">*</span> <span class="va">h0</span><span class="op">)</span>,</span>
@@ -436,7 +454,7 @@ unknown, and the solution comes with an interval from the Monte Carlo
 error of the power. In scenario A, with looks at half and all of the
 events and O’Brien-Fleming type bounds, the number of events for a power
 of 0.9 with 500 patients is</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gen_a</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">nsim</span>, <span class="va">n</span>, <span class="va">seed</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="va">nsim</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">n</span> <span class="op">/</span> <span class="fl">2</span>, <span class="va">n</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">n</span> <span class="op">/</span> <span class="fl">20</span><span class="op">)</span>, a.rate <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>       e.hazard <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">h0</span>, <span class="fl">0.7</span> <span class="op">*</span> <span class="va">h0</span><span class="op">)</span>, seed <span class="op">=</span> <span class="va">seed</span><span class="op">)</span></span>
@@ -460,7 +478,7 @@ of 0.9 with 500 patients is</p>
 <span><span class="co">#&gt;  futility      0.0000 0.000000</span></span></code></pre></div>
 <p>and the sample size with the final analysis 12 months after the end
 of accrual, with fewer simulated trials, is</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sz_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/size_fast.html">size_fast</a></span><span class="op">(</span><span class="fu">gen_a</span><span class="op">(</span><span class="fl">1000</span>, <span class="fl">500</span>, <span class="fl">72</span><span class="op">)</span>, looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                  power <span class="op">=</span> <span class="fl">0.9</span>, solve.for <span class="op">=</span> <span class="st">"n"</span>, followup <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
 <span><span class="va">sz_n</span></span>
@@ -480,7 +498,7 @@ of accrual, with fewer simulated trials, is</p>
 <span><span class="co">#&gt;  futility       0.000 0.000000</span></span></code></pre></div>
 <p><code>ms_size()</code> of DesignComplexSurvival solves the same
 problems with the normal approximation:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lk_a</span> <span class="op">&lt;-</span> <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_looks.html" class="external-link">ms_looks</a></span><span class="op">(</span><span class="st">"os"</span>, fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">ts_a</span> <span class="op">&lt;-</span> <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_test.html" class="external-link">ms_test</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">dcs_ev</span> <span class="op">&lt;-</span> <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_size.html" class="external-link">ms_size</a></span><span class="op">(</span><span class="va">scn_a</span>, looks <span class="op">=</span> <span class="va">lk_a</span>, test <span class="op">=</span> <span class="va">ts_a</span>, power <span class="op">=</span> <span class="fl">0.9</span>,</span>
@@ -503,7 +521,7 @@ is about the standard error of the power times
 <code>qnorm(0.975)</code>, divided by the slope of the power. The slope
 near the solution, from the evaluated candidates (<code>curve</code>),
 gives</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">half_width</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">sz</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">cv</span> <span class="op">&lt;-</span> <span class="va">sz</span><span class="op">$</span><span class="va">curve</span></span>
 <span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">sz</span><span class="op">$</span><span class="va">interval</span><span class="op">)</span><span class="op">)</span></span>
@@ -522,7 +540,7 @@ same proportion for a given slope; more trials narrow it. The evaluated
 candidates of the number of events show the power against the unknown,
 with intervals of plus or minus <code>qnorm(0.975)</code> standard
 errors:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="va">sz_ev</span><span class="op">$</span><span class="va">curve</span></span>
 <span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="va">cv</span><span class="op">[</span><span class="va">cv</span><span class="op">$</span><span class="va">value</span> <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">sz_ev</span><span class="op">$</span><span class="va">solution</span> <span class="op">&amp;</span> <span class="va">cv</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;=</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="va">sz_ev</span><span class="op">$</span><span class="va">solution</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cv</span><span class="op">$</span><span class="va">value</span>, <span class="va">cv</span><span class="op">$</span><span class="va">power</span>, pch <span class="op">=</span> <span class="fl">16</span>, xlab <span class="op">=</span> <span class="st">"Final number of events"</span>, ylab <span class="op">=</span> <span class="st">"Power"</span><span class="op">)</span></span>
@@ -544,7 +562,7 @@ Helper functions convert them into arguments of
 exponential hazards through survival probabilities at given times, here
 a control group with survival probabilities of 0.8 and 0.5 at 6 and 12
 months and a treatment group with 0.85 and 0.6:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pwexp_fast.html">pwexp_fast</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span><span class="op">)</span>, surv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.85</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pw</span></span>
 <span><span class="co">#&gt; Arguments of simdata_fast() from pwexp_fast(prefix = "e")</span></span>
@@ -561,7 +579,7 @@ proportions of dropout at given times, here a Weibull distribution with
 5 percent of dropout by month 12 and 15 percent by month 24
 (<code>dist = "exponential"</code> and <code>"piecewise"</code> give the
 other distributions):</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dropout_fast.html">dropout_fast</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">24</span><span class="op">)</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dr</span></span>
 <span><span class="co">#&gt; Arguments of simdata_fast() from dropout_fast(dist = "weibull")</span></span>
@@ -573,7 +591,7 @@ other distributions):</p>
 <span><span class="co">#&gt;     12  0.05    24  0.15 1.664 71.53  57.39</span></span></code></pre></div>
 <p>A large simulated trial reproduces the survival probabilities of each
 group and the proportions of dropout:</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">simdata_fast</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">1</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">20000</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                                    a.rate <span class="op">=</span> <span class="fl">40000</span>, seed <span class="op">=</span> <span class="fl">81</span><span class="op">)</span>, <span class="va">pw</span>, <span class="va">dr</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>surv_6 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">d_h</span><span class="op">$</span><span class="va">surv_time</span> <span class="op">&gt;</span> <span class="fl">6</span>, <span class="va">d_h</span><span class="op">$</span><span class="va">group</span>, <span class="va">mean</span><span class="op">)</span>,</span>
@@ -590,7 +608,7 @@ subgroups with exponential survival, or the median of one subgroup for a
 given median of the population, for example when 30 percent of the
 patients have a median of 10 months and the others a median of 6
 months:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mixexp_fast.html">mixexp_fast</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 6.928296</span></span>
 <span><span class="fu"><a href="../reference/mixexp_fast.html">mixexp_fast</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="cn">NA</span><span class="op">)</span>, overall <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
@@ -608,6 +626,9 @@ trials of cancer treatment. <em>British Journal of Radiology</em>,
 <p>Hwang, I. K., Shih, W. J., &amp; DeCani, J. S. (1990). Group
 sequential designs using a family of type I error probability spending
 functions. <em>Statistics in Medicine</em>, 9(12), 1439-1445.</p>
+<p>Jennison, C., &amp; Turnbull, B. W. (2025). <em>Group Sequential and
+Adaptive Methods for Clinical Trials</em> (2nd ed.). Chapman and
+Hall/CRC.</p>
 <p>Kim, K., &amp; DeMets, D. L. (1987). Design and analysis of group
 sequential tests based on the type I error spending rate function.
 <em>Biometrika</em>, 74(1), 149-154.</p>
@@ -620,6 +641,9 @@ Research</em>, 12(2), 187-198.</p>
 <p>Ortega-Villa, A. M., Grieco, M. C., Rubenstein, K., Wang, J., &amp;
 Proschan, M. A. (2025). Futility monitoring in clinical trials.
 <em>Statistics in Medicine</em>, 44, e70157.</p>
+<p>Wassmer, G., &amp; Brannath, W. (2025). <em>Group Sequential and
+Confirmatory Adaptive Designs in Clinical Trials</em> (2nd ed.).
+Springer.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

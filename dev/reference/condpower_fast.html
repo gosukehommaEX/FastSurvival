@@ -217,7 +217,8 @@ events at the interim look gets <code>NA</code> with a warning.</p>
 <p>With <code>"trend"</code>, <code>"hr"</code> and <code>"null"</code> the statistics have
 independent increments, and the probabilities are computed in C++ by the
 recursion of Armitage, McPherson and Rowe (1969) with the numerical
-integration of gsDesign (its grid and Simpson's rule); the
+integration of gsDesign (its grid and Simpson's rule; Jennison and
+Turnbull 2025, Section 31.2); the
 parameter <code>r</code> of the grid (18, as in gsDesign, by default) gives an
 error below <code>1e-6</code>, and the error decreases as <code>r^-4</code> (at most
 5.4e-7 with <code>r = 18</code> and 1.1e-8 with <code>r = 48</code> in 600 random

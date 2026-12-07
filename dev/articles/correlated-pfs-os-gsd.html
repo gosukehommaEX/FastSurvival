@@ -703,9 +703,10 @@ medians are given. <code><a href="../reference/pfsos_fast.html">pfsos_fast()</a>
 model and for two models with a chosen dependence: the Markov
 illness-death model with a given Pearson correlation of PFS and OS, in
 which the hazard of death changes at progression
-(<code>h12.hazard</code>), and a Gumbel copula of the latent times of
-progression and death with a given Kendall’s tau, in which OS is the
-latent time of death whether or not progression comes first
+(<code>h12.hazard</code>), and a Gumbel copula (the Gumbel-Hougaard
+copula of Hougaard, 1986, and Nelsen, 2006, Section 4.2) of the latent
+times of progression and death with a given Kendall’s tau, in which OS
+is the latent time of death whether or not progression comes first
 (<code>gumbel.theta</code>). For the Fleischer model it gives the
 hazards used above, and its table shows the Pearson correlation of PFS
 and OS implied by the medians.</p>
@@ -809,11 +810,15 @@ and overall survival. <em>Statistics in Medicine</em>, 28(21),
 <p>Glimm, E., Maurer, W., &amp; Bretz, F. (2010). Hierarchical testing
 of multiple endpoints in group-sequential trials. <em>Statistics in
 Medicine</em>, 29(2), 219-228.</p>
+<p>Hougaard, P. (1986). A class of multivariate failure time
+distributions. <em>Biometrika</em>, 73(3), 671-678.</p>
 <p>Lan, K. K. G., &amp; DeMets, D. L. (1983). Discrete sequential
 boundaries for clinical trials. <em>Biometrika</em>, 70(3), 659-663.</p>
 <p>Maurer, W., &amp; Bretz, F. (2013). Multiple testing in group
 sequential trials using graphical approaches. <em>Statistics in
 Biopharmaceutical Research</em>, 5(4), 311-320.</p>
+<p>Nelsen, R. B. (2006). <em>An Introduction to Copulas</em> (2nd ed.).
+Springer.</p>
 <p>O’Brien, P. C., &amp; Fleming, T. R. (1979). A multiple testing
 procedure for clinical trials. <em>Biometrics</em>, 35(3), 549-556.</p>
 <p>Pocock, S. J. (1977). Group sequential methods in the design and

@@ -367,15 +367,24 @@
   the validation vignette tabulates the verdicts of the scripts of
   `inst/validation/`.
 - “Design calculations” shows futility bounds on the hazard ratio scale,
-  the bounds at the observed information (under- and over-running), and
+  the bounds at the observed information (under- and over-running, with
+  the example of Wassmer and Brannath (2025) reproduced), and
   [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md),
   [`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md)
   and
   [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md),
-  checked with a simulated trial. “Graphical multiple testing” computes
-  the bounds at the numbers of events of each trial and their familywise
-  error rates. The correlated PFS and OS vignette simulates the design
-  again with the Markov illness-death model and the Gumbel copula from
+  checked with a simulated trial. The help of
+  [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
+  [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  and
+  [`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md)
+  cites the sources of the Gumbel copula, of its generation, of the
+  bounds at the observed information, and of the numerical integration.
+  “Graphical multiple testing” computes the bounds at the numbers of
+  events of each trial and their familywise error rates. The correlated
+  PFS and OS vignette simulates the design again with the Markov
+  illness-death model and the Gumbel copula from
   [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md).
 
 ### Other changes

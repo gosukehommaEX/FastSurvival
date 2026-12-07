@@ -255,8 +255,13 @@ at which the information reaches <code>info.max</code> spends all of
 <code>alpha</code>, and the later looks spend nothing and have the bound
 <code>Inf</code>. At the final look (<code>final = TRUE</code>, the default, for the
 last element of <code>info</code>) the rest of <code>alpha</code> is spent, whether
-the final information is below or above <code>info.max</code>. This is the
-computation of the boundary update of rpact
+the final information is below or above <code>info.max</code>, as in the
+maximum information trials of Jennison and Turnbull (2025, Section 8.2.2,
+with their under-running and over-running) and the random over- and
+underrunning of Wassmer and Brannath (2025, Section 3.3), whose example
+(two-sided level 0.05, 100 observations planned, looks at 30 and 60) the
+one-sided bounds of <code>alpha = 0.025</code> reproduce to the three decimals
+given there. This is also the computation of the boundary update of rpact
 (<code>getDesignGroupSequential()</code> with <code>typeOfDesign = "asUser"</code> and
 the alpha spent at the looks) and of <code>GroupSequentialTest</code> of
 TrialSimulator. With <code>sf.eff =
@@ -291,10 +296,14 @@ and <code>fut.bound</code> for <code>info_frac</code>, <code>sf_eff</code> and
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Haybittle JL (1971). Repeated assessment of results in clinical trials of
 cancer treatment. British Journal of Radiology 44:793-797.</p>
+<p>Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods for
+Clinical Trials, second edition. Chapman and Hall/CRC, Boca Raton.</p>
 <p>Lan KKG, DeMets DL (1983). Discrete sequential boundaries for clinical
 trials. Biometrika 70:659-663.</p>
 <p>Le V, Yi M, He P (2026). graphMTP: an R Shiny interface for graphical
 multiple testing and interim monitoring. arXiv:2611.27052.</p>
+<p>Wassmer G, Brannath W (2025). Group Sequential and Confirmatory Adaptive
+Designs in Clinical Trials, second edition. Springer, Cham.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -184,8 +184,10 @@ events) and `info.max` (the planned maximum) in place of `info.frac`,
 evaluates the spending function at `min(info / info.max, 1)` at the
 interim looks, spends the rest of alpha at the final look, whether the
 final information is below or above the plan, and uses the correlations
-`sqrt(info_j / info_k)` of the observed information. This is the
-boundary update of rpact (`getDesignGroupSequential()` with
+`sqrt(info_j / info_k)` of the observed information, as in the maximum
+information trials of Jennison and Turnbull (2025, Section 8.2.2) and in
+Wassmer and Brannath (2025, Section 3.3). This is also the boundary
+update of rpact (`getDesignGroupSequential()` with
 `typeOfDesign = "asUser"` and the alpha spent at the looks), whose
 example is a trial planned with 387 events and analyzed at 205, 285, and
 393 events:
@@ -216,6 +218,26 @@ rbind(planned = gsbound_fast(c(205, 285, 387) / 387, alpha = alpha)$upper,
 #> planned       2.866898 2.392988 2.011165
 #> under_running 2.866898 2.392988 1.993459
 #> over_running  2.866898 1.972389      Inf
+```
+
+The example of Wassmer and Brannath (2025, Section 3.3) plans 100
+observations with looks at 30 and 60 and the O’Brien-Fleming type
+spending function at the two-sided level 0.05. The bounds 3.929 and
+2.670 of the first two looks stay the same, and the final bound 1.981
+becomes 1.989 when the final analysis has 120 observations and 1.969
+when it has 80. The one-sided bounds at the level 0.025 give the same
+numbers to three decimals:
+
+``` r
+
+rbind(planned = gsbound_fast(info = c(30, 60, 100), info.max = 100)$upper,
+      over_running = gsbound_fast(info = c(30, 60, 120), info.max = 100)$upper,
+      under_running = gsbound_fast(info = c(30, 60, 80), info.max = 100)$upper) |>
+  round(3)
+#>                [,1] [,2]  [,3]
+#> planned       3.929 2.67 1.981
+#> over_running  3.929 2.67 1.989
+#> under_running 3.929 2.67 1.969
 ```
 
 At an interim analysis the information of the later looks is not known
@@ -650,6 +672,9 @@ Hwang, I. K., Shih, W. J., & DeCani, J. S. (1990). Group sequential
 designs using a family of type I error probability spending functions.
 *Statistics in Medicine*, 9(12), 1439-1445.
 
+Jennison, C., & Turnbull, B. W. (2025). *Group Sequential and Adaptive
+Methods for Clinical Trials* (2nd ed.). Chapman and Hall/CRC.
+
 Kim, K., & DeMets, D. L. (1987). Design and analysis of group sequential
 tests based on the type I error spending rate function. *Biometrika*,
 74(1), 149-154.
@@ -665,3 +690,6 @@ Research*, 12(2), 187-198.
 Ortega-Villa, A. M., Grieco, M. C., Rubenstein, K., Wang, J., &
 Proschan, M. A. (2025). Futility monitoring in clinical trials.
 *Statistics in Medicine*, 44, e70157.
+
+Wassmer, G., & Brannath, W. (2025). *Group Sequential and Confirmatory
+Adaptive Designs in Clinical Trials* (2nd ed.). Springer.

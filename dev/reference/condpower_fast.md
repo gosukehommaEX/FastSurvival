@@ -157,13 +157,14 @@ are not above its events at the interim look gets `NA` with a warning.
 With `"trend"`, `"hr"` and `"null"` the statistics have independent
 increments, and the probabilities are computed in C++ by the recursion
 of Armitage, McPherson and Rowe (1969) with the numerical integration of
-gsDesign (its grid and Simpson's rule); the parameter `r` of the grid
-(18, as in gsDesign, by default) gives an error below `1e-6`, and the
-error decreases as `r^-4` (at most 5.4e-7 with `r = 18` and 1.1e-8 with
-`r = 48` in 600 random cases checked against a fine grid;
-tools/condpower in the development repository). With one later look the
-probability is a normal probability. With `"mean"` the probabilities are
-computed for every trial by the multivariate normal integration of
+gsDesign (its grid and Simpson's rule; Jennison and Turnbull 2025,
+Section 31.2); the parameter `r` of the grid (18, as in gsDesign, by
+default) gives an error below `1e-6`, and the error decreases as `r^-4`
+(at most 5.4e-7 with `r = 18` and 1.1e-8 with `r = 48` in 600 random
+cases checked against a fine grid; tools/condpower in the development
+repository). With one later look the probability is a normal
+probability. With `"mean"` the probabilities are computed for every
+trial by the multivariate normal integration of
 [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsprob_fast.md),
 which is slower (about 1 ms per trial). The code that conditions the
 statistics and integrates them for `"mean"` is that of `ms_cond_power()`

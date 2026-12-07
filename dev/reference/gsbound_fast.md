@@ -185,7 +185,13 @@ information reaches `info.max` spends all of `alpha`, and the later
 looks spend nothing and have the bound `Inf`. At the final look
 (`final = TRUE`, the default, for the last element of `info`) the rest
 of `alpha` is spent, whether the final information is below or above
-`info.max`. This is the computation of the boundary update of rpact
+`info.max`, as in the maximum information trials of Jennison and
+Turnbull (2025, Section 8.2.2, with their under-running and
+over-running) and the random over- and underrunning of Wassmer and
+Brannath (2025, Section 3.3), whose example (two-sided level 0.05, 100
+observations planned, looks at 30 and 60) the one-sided bounds of
+`alpha = 0.025` reproduce to the three decimals given there. This is
+also the computation of the boundary update of rpact
 (`getDesignGroupSequential()` with `typeOfDesign = "asUser"` and the
 alpha spent at the looks) and of `GroupSequentialTest` of
 TrialSimulator. With `sf.eff = "user"`, `param.eff` gives the cumulative
@@ -225,11 +231,17 @@ the underscore (for example `info.frac`, `sf.eff` and `fut.bound` for
 Haybittle JL (1971). Repeated assessment of results in clinical trials
 of cancer treatment. British Journal of Radiology 44:793-797.
 
+Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods
+for Clinical Trials, second edition. Chapman and Hall/CRC, Boca Raton.
+
 Lan KKG, DeMets DL (1983). Discrete sequential boundaries for clinical
 trials. Biometrika 70:659-663.
 
 Le V, Yi M, He P (2026). graphMTP: an R Shiny interface for graphical
 multiple testing and interim monitoring. arXiv:2611.27052.
+
+Wassmer G, Brannath W (2025). Group Sequential and Confirmatory Adaptive
+Designs in Clinical Trials, second edition. Springer, Cham.
 
 ## See also
 

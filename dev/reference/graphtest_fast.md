@@ -234,13 +234,14 @@ the information observed in that trial (the column `info.col` of each
 hypothesis, by default its number of events `n.event`) as in
 `gsbound_fast(info = , info.max = )`: at an interim look the spending
 function is evaluated at `min(info / info.max, 1)`, and at the last look
-of the hypothesis the rest of its level is spent. The correlations of
-the looks are `sqrt(info_j / info_k)` of the trial. A look whose
-information equals that of the previous look has the correlation 1 with
-it, and its bound is computed accordingly; a look without information
-spends nothing. The bounds are computed by the recursive numerical
-integration of Armitage, McPherson and Rowe (1969) with the grid and
-Simpson's rule of gsDesign (its parameter `r` = 18, as in
+of the hypothesis the rest of its level is spent (Jennison and Turnbull
+2025, Section 8.2.2). The correlations of the looks are
+`sqrt(info_j / info_k)` of the trial. A look whose information equals
+that of the previous look has the correlation 1 with it, and its bound
+is computed accordingly; a look without information spends nothing. The
+bounds are computed by the recursive numerical integration of Armitage,
+McPherson and Rowe (1969) with the grid and Simpson's rule of gsDesign
+(Jennison and Turnbull 2025, Section 31.2; its parameter `r` = 18, as in
 [`condpower_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/condpower_fast.md),
 with a finer grid at a look before or after an increase of the
 information of less than 10 per cent), in which the densities of the
@@ -270,6 +271,9 @@ multiple testing and interim monitoring. arXiv:2611.27052.
 Armitage P, McPherson CK, Rowe BC (1969). Repeated significance tests on
 accumulating data. Journal of the Royal Statistical Society, Series A
 132:235-244.
+
+Jennison C, Turnbull BW (2025). Group Sequential and Adaptive Methods
+for Clinical Trials, second edition. Chapman and Hall/CRC, Boca Raton.
 
 ## See also
 

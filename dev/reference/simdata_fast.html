@@ -721,7 +721,10 @@ with the joint survival function
 $$P(T_{01} &gt; s, T_{02} &gt; t) = \exp[-\{H_{01}(s)^\theta + H_{02}(t)^\theta\}^{1/\theta}],$$
 where \(H_{01}\) and \(H_{02}\) are the cumulative hazards of
 <code>h01.*</code> and <code>h02.*</code> (piecewise exponential), the marginal
-hazards of the latent times. The first endpoint (for example PFS) is
+hazards of the latent times. This is the Gumbel-Hougaard copula (Hougaard
+1986; Nelsen 2006, family 4.2.4 of Table 4.1), under which Kendall's tau
+of the latent times is \(1 - 1/\theta\) (Nelsen 2006, Example 5.4).
+The first endpoint (for example PFS) is
 \(\min(T_{01}, T_{02})\), the terminal endpoint (for example OS) is
 \(T_{02}\) whether or not the intermediate event occurs, and the
 intermediate event occurs when \(T_{01} &lt; T_{02}\), so that PFS is never
@@ -734,13 +737,16 @@ gives a stronger dependence. With constant hazards, PFS is exponential
 with hazard \((h_{01}^\theta + h_{02}^\theta)^{1/\theta}\), and
 Kendall's tau of PFS and OS is \(1 - (1 - r^\theta)/\theta\), where
 \(r\) is the ratio of the medians of PFS and OS.</p>
-<p>The times are made from \(V\), a positive stable variable with the
-Laplace transform \(\exp(-s^{1/\theta})\): \(H_{01}(T_{01}) =
-(E_1/V)^{1/\theta}\) and \(H_{02}(T_{02}) = (E_2/V)^{1/\theta}\), where
-\(E_1\) and \(E_2\) are the unit exponential variables of the latent
-times without the copula, and \(V\) is made from the uniform variable of
-the switch at the intermediate event and the unit exponential variable of
-the time after it, which are drawn for every subject. So the call draws
+<p>The times are made by the mixture construction of Marshall and Olkin
+(1988, Section 5 and Example 4.1) from \(V\), a positive stable variable
+with the Laplace transform \(\exp(-s^{1/\theta})\) (the frailty of
+Hougaard 1986): \(H_{01}(T_{01}) = (E_1/V)^{1/\theta}\) and
+\(H_{02}(T_{02}) = (E_2/V)^{1/\theta}\), where \(E_1\) and \(E_2\)
+are the unit exponential variables of the latent times without the copula.
+\(V\) is made by the representation of Kanter (1975, Corollary 4.1; see
+also Chambers, Mallows and Stuck 1976, equation 2.2) from the uniform
+variable of the switch at the intermediate event and the unit exponential
+variable of the time after it, which are drawn for every subject. So the call draws
 the same random numbers as the call without <code>gumbel.theta</code>, and the
 accrual, the groups, the subgroups, and the dropout are the same. The
 copula cannot be combined with <code>h12.*</code> and the switching rules, and
@@ -871,9 +877,22 @@ across runs.</p>
     <p>Bender, R., Augustin, T., &amp; Blettner, M. (2005). Generating survival times
 to simulate Cox proportional hazards models. <em>Statistics in Medicine</em>,
 <em>24</em>(11), 1713-1723.</p>
+<p>Chambers, J. M., Mallows, C. L., &amp; Stuck, B. W. (1976). A method for
+simulating stable random variables. <em>Journal of the American
+Statistical Association</em>, <em>71</em>(354), 340-344.</p>
 <p>Fleischer, F., Gaschler-Markefski, B., &amp; Bluhmki, E. (2009). A statistical
 model for the dependence between progression-free survival and overall
 survival. <em>Statistics in Medicine</em>, <em>28</em>(21), 2669-2686.</p>
+<p>Hougaard, P. (1986). A class of multivariate failure time distributions.
+<em>Biometrika</em>, <em>73</em>(3), 671-678.</p>
+<p>Kanter, M. (1975). Stable densities under change of scale and total
+variation inequalities. <em>The Annals of Probability</em>, <em>3</em>(4),
+697-707.</p>
+<p>Marshall, A. W., &amp; Olkin, I. (1988). Families of multivariate
+distributions. <em>Journal of the American Statistical Association</em>,
+<em>83</em>(403), 834-841.</p>
+<p>Nelsen, R. B. (2006). <em>An Introduction to Copulas</em> (2nd ed.).
+Springer, New York.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

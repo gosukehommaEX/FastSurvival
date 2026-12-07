@@ -640,25 +640,31 @@ the joint survival function \$\$P(T\_{01} \> s, T\_{02} \> t) =
 \exp\[-\\H\_{01}(s)^\theta + H\_{02}(t)^\theta\\^{1/\theta}\],\$\$ where
 \\H\_{01}\\ and \\H\_{02}\\ are the cumulative hazards of `h01.*` and
 `h02.*` (piecewise exponential), the marginal hazards of the latent
-times. The first endpoint (for example PFS) is \\\min(T\_{01},
-T\_{02})\\, the terminal endpoint (for example OS) is \\T\_{02}\\
-whether or not the intermediate event occurs, and the intermediate event
-occurs when \\T\_{01} \< T\_{02}\\, so that PFS is never longer than OS.
-With \\\theta = 1\\ the latent times are independent and the data equal
-those of the model without `gumbel.theta` and without `h12.*` (\\h\_{12}
-= h\_{02}\\) in distribution, and the first endpoint, the intermediate
-event, and the terminal event of the subjects without an intermediate
-event are the same numbers. A larger \\\theta\\ gives a stronger
-dependence. With constant hazards, PFS is exponential with hazard
-\\(h\_{01}^\theta + h\_{02}^\theta)^{1/\theta}\\, and Kendall's tau of
-PFS and OS is \\1 - (1 - r^\theta)/\theta\\, where \\r\\ is the ratio of
-the medians of PFS and OS.
+times. This is the Gumbel-Hougaard copula (Hougaard 1986; Nelsen 2006,
+family 4.2.4 of Table 4.1), under which Kendall's tau of the latent
+times is \\1 - 1/\theta\\ (Nelsen 2006, Example 5.4). The first endpoint
+(for example PFS) is \\\min(T\_{01}, T\_{02})\\, the terminal endpoint
+(for example OS) is \\T\_{02}\\ whether or not the intermediate event
+occurs, and the intermediate event occurs when \\T\_{01} \< T\_{02}\\,
+so that PFS is never longer than OS. With \\\theta = 1\\ the latent
+times are independent and the data equal those of the model without
+`gumbel.theta` and without `h12.*` (\\h\_{12} = h\_{02}\\) in
+distribution, and the first endpoint, the intermediate event, and the
+terminal event of the subjects without an intermediate event are the
+same numbers. A larger \\\theta\\ gives a stronger dependence. With
+constant hazards, PFS is exponential with hazard \\(h\_{01}^\theta +
+h\_{02}^\theta)^{1/\theta}\\, and Kendall's tau of PFS and OS is \\1 -
+(1 - r^\theta)/\theta\\, where \\r\\ is the ratio of the medians of PFS
+and OS.
 
-The times are made from \\V\\, a positive stable variable with the
-Laplace transform \\\exp(-s^{1/\theta})\\: \\H\_{01}(T\_{01}) =
-(E_1/V)^{1/\theta}\\ and \\H\_{02}(T\_{02}) = (E_2/V)^{1/\theta}\\,
-where \\E_1\\ and \\E_2\\ are the unit exponential variables of the
-latent times without the copula, and \\V\\ is made from the uniform
+The times are made by the mixture construction of Marshall and Olkin
+(1988, Section 5 and Example 4.1) from \\V\\, a positive stable variable
+with the Laplace transform \\\exp(-s^{1/\theta})\\ (the frailty of
+Hougaard 1986): \\H\_{01}(T\_{01}) = (E_1/V)^{1/\theta}\\ and
+\\H\_{02}(T\_{02}) = (E_2/V)^{1/\theta}\\, where \\E_1\\ and \\E_2\\ are
+the unit exponential variables of the latent times without the copula.
+\\V\\ is made by the representation of Kanter (1975, Corollary 4.1; see
+also Chambers, Mallows and Stuck 1976, equation 2.2) from the uniform
 variable of the switch at the intermediate event and the unit
 exponential variable of the time after it, which are drawn for every
 subject. So the call draws the same random numbers as the call without
@@ -792,9 +798,26 @@ Bender, R., Augustin, T., & Blettner, M. (2005). Generating survival
 times to simulate Cox proportional hazards models. *Statistics in
 Medicine*, *24*(11), 1713-1723.
 
+Chambers, J. M., Mallows, C. L., & Stuck, B. W. (1976). A method for
+simulating stable random variables. *Journal of the American Statistical
+Association*, *71*(354), 340-344.
+
 Fleischer, F., Gaschler-Markefski, B., & Bluhmki, E. (2009). A
 statistical model for the dependence between progression-free survival
 and overall survival. *Statistics in Medicine*, *28*(21), 2669-2686.
+
+Hougaard, P. (1986). A class of multivariate failure time distributions.
+*Biometrika*, *73*(3), 671-678.
+
+Kanter, M. (1975). Stable densities under change of scale and total
+variation inequalities. *The Annals of Probability*, *3*(4), 697-707.
+
+Marshall, A. W., & Olkin, I. (1988). Families of multivariate
+distributions. *Journal of the American Statistical Association*,
+*83*(403), 834-841.
+
+Nelsen, R. B. (2006). *An Introduction to Copulas* (2nd ed.). Springer,
+New York.
 
 ## See also
 
