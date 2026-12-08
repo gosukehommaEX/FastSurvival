@@ -52,9 +52,9 @@ MUTATIONS = [
     ("M10 an intersection without a selected hypothesis is tested with p = 1",
      "if tested and all(v is not None for v in hist):",
      "if True:"),
-    ("M11 a statistic that cannot be computed is missing (NaN) instead of 0",
-     "            out.append(0.0)\n        miss.append(not ok)\n    return out, miss",
-     "            out.append(float(\"nan\"))\n        miss.append(not ok)\n    return out, miss"),
+    ("M11 a statistic that cannot be computed is 0 (p-value 0.5) instead of getting the p-value 1",
+     "            out.append(-QMAX)\n        miss.append(not ok)\n    return out, miss",
+     "            out.append(0.0)\n        miss.append(not ok)\n    return out, miss"),
 ]
 
 

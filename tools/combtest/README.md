@@ -148,6 +148,41 @@ rpact on its random data sets, part c checks their familywise error rate,
 and part e compares the critical values with rpact and with an independent
 numerical integration.
 
+Change of 2026-12-08 (stage-wise statistics that cannot be computed): such a
+statistic (a missing statistic or number of events, or no new events) was
+0, that is the p-value 0.5, so that a look without new data could reject a
+hypothesis: with the statistic 2.9 at the first look, no new events at the
+second and O'Brien-Fleming type bounds, the combined statistic of the
+second look was 2.05 and the hypothesis was rejected. It now gets the
+p-value 1 (the statistic `-qnorm(1e-100, lower.tail = FALSE)`, the
+truncation), so that the stage adds no evidence against the null
+hypothesis; without bounds, the stage-wise and the combined statistics of
+such a look are `NA`, so that `graphtest_fast()` does not test it.
+`combtest_reference.py`, `test_expected.py` (case 2) and the copy of the R
+code `rcode_copy.py` follow the change, M11 of `mutation_check.py` is now
+the earlier rule (the statistic 0), and a new test without placeholders
+checks the rule with expected values from the formulas: a look without new
+events between two looks, the Fisher combination test, and the combined
+statistics of a dropped group passed to `graphtest_fast()`. In the run of
+2026-12-08 (Python 3.13.18, numpy 2.5.3, scipy 1.18.1) only the values of
+case 2 changed: the stage-wise and the combined statistics of the three
+looks without a stage-wise statistic are `NA`, and three combined
+statistics of the closed test fall from about 1 to about -16; the
+decisions are the same. The eleven changed copies are all detected (M11,
+the earlier rule, changes three values), and the copy of the R code gives
+the same output as before (`rcode_copy_check_output.txt` unchanged).
+
+`shared_same_values.R` and its output are the record of the check of J1:
+the copies in `before_j1/` give the statistic 0 to these stages, so that
+the script, run again after the change of 2026-12-08 above, finds
+differences in its cases with missing statistics. In that script the third
+kind of `selected`, an array of trials, hypotheses and looks, is not
+accepted by `.combtest_selected()` and was replaced by no selection, so that
+the selections that change at each look were not compared there; the
+independent review of 2026-12-08 compared 96 further calls with selections
+given as a list per look, before and after J1, and found all of them
+identical.
+
 Findings in the source of rpact 5.0.0 that the package follows:
 
 - The intersection p-values use the hypotheses that are selected at the

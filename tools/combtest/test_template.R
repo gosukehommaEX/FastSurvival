@@ -98,7 +98,7 @@ test_that("combtest_fast gives the Simes, Sidak and Dunnett closed tests of the 
   expect_true(all(rd$intersections$p <= pb + 1e-12, na.rm = TRUE))
 })
 
-test_that("combtest_fast sets statistics that cannot be computed to 0, with a warning", {
+test_that("combtest_fast gives the p-value 1 to statistics that cannot be computed, with a warning", {
   z <- list(H1 = c(@@case2.H1.z@@),
             H2 = c(@@case2.H2.z@@))
   d <- list(H1 = c(@@case2.H1.d@@),
@@ -116,7 +116,10 @@ test_that("combtest_fast sets statistics that cannot be computed to 0, with a wa
   e2 <- c(@@case2.H2.comb_z@@)
   expect_equal(r$H1$comb.z, e1, tolerance = 1e-13)
   expect_equal(r$H2$comb.z, e2, tolerance = 1e-13)
-  expect_identical(r$H1$stage.z[c(9L, 6L)], c(0, 0))
+  expect_identical(which(is.na(r$H1$stage.z)), c(6L, 9L))
+  expect_identical(which(is.na(r$H1$comb.z)), c(6L, 9L))
+  expect_identical(which(is.na(r$H2$stage.z)), 6L)
+  expect_identical(which(is.na(r$H2$comb.z)), 6L)
   expect_equal(attr(r, "info.frac"), c(1, 2, 6) / 6)
   expect_identical(names(r$H1), c(names(dat$H1), "stage.z", "comb.z"))
   sel3 <- matrix(c(@@case2.selected.look3@@), 3, 2, byrow = TRUE)
@@ -127,6 +130,45 @@ test_that("combtest_fast sets statistics that cannot be computed to 0, with a wa
   zr <- c(@@case2.bonferroni.z@@)
   expect_identical(is.na(rb$intersections$z), is.na(zr))
   expect_lt(max(abs(rb$intersections$z - zr), na.rm = TRUE), 1e-12)
+})
+
+test_that("a look without new events adds no evidence at that look or later", {
+  # Expected values from the formulas, with the stage-wise statistic
+  # -qnorm(1e-100, lower.tail = FALSE) (p-value 1) at look 2; with the
+  # statistic 0 instead, the closed test would reject at look 3
+  # (combined statistic 2.53), and the Fisher test at look 2 (product 0.003)
+  qmax <- qnorm(1e-100, lower.tail = FALSE)
+  x <- data.frame(sim = 1L, look = 1:3, logrank.z = -c(2.9, 2.9, 3.1), n.event = c(50, 50, 100))
+  s3 <- (sqrt(100) * 3.1 - sqrt(50) * 2.9) / sqrt(50)
+  expect_warning(r <- combtest_fast(x, weights = c(1, 1, 1)),
+                 "^1 stage-wise statistic of selected hypotheses could not be computed")
+  expect_equal(r$H1$stage.z, c(2.9, NA, s3), tolerance = 1e-14)
+  expect_equal(r$H1$comb.z, c(2.9, NA, (2.9 - qmax + s3) / sqrt(3)), tolerance = 1e-14)
+  expect_warning(rb <- combtest_fast(x, bounds = c(2.96, 2.4, 2.0), weights = c(1, 1, 1),
+                                     details = TRUE), "was given the p-value 1.", fixed = TRUE)
+  expect_equal(rb$intersections$p, pnorm(c(2.9, -qmax, s3), lower.tail = FALSE),
+               tolerance = 1e-14)
+  expect_equal(rb$intersections$z, c(2.9, (2.9 - qmax) / sqrt(2), (2.9 - qmax + s3) / sqrt(3)),
+               tolerance = 1e-13)
+  expect_false(any(rb$intersections$rejected))
+  expect_identical(rb$decisions$look, NA_integer_)
+  p1 <- 0.006
+  x2 <- data.frame(sim = 1L, look = 1:2, logrank.z = rep(qnorm(p1), 2), n.event = c(50, 50))
+  expect_warning(rf <- combtest_fast(x2, bounds = data.frame(alpha.spent = c(0.005, 0.025),
+                                                             info.frac = c(0.5, 1)),
+                                     combination = "fisher", details = TRUE), "^1 stage-wise")
+  expect_equal(rf$intersections$p, c(p1, 1), tolerance = 1e-12)
+  expect_equal(rf$intersections$product, c(p1, p1), tolerance = 1e-12)
+  expect_false(any(rf$intersections$rejected))
+  # without bounds, graphtest_fast() does not test the look of a dropped group
+  dat <- list(H1 = data.frame(sim = 1L, look = 1:2, logrank.z = c(-3.5, -3.6),
+                              n.event = c(50, 100)),
+              H2 = data.frame(sim = 1L, look = 1:2, logrank.z = c(-2.9, NA), n.event = c(50, NA)))
+  expect_warning(cmb <- combtest_fast(dat, weights = sqrt(c(0.5, 0.5))), "^1 stage-wise")
+  expect_equal(cmb$H2$comb.z, c(2.9, NA), tolerance = 1e-14)
+  expect_identical(is.na(cmb$H2$comb.z), c(FALSE, TRUE))
+  g <- graph_fast(weights = c(H1 = 0.5, H2 = 0.5), transition = matrix(c(0, 1, 1, 0), 2))
+  expect_identical(graphtest_fast(cmb, g)$decisions$rejected, c(TRUE, FALSE))
 })
 
 test_that("combtest_fast takes the statistics of the looks as stage-wise statistics on request", {
@@ -307,6 +349,10 @@ test_that("combtest_fast stops with clear errors", {
                "'alloc' is used only with intersection = \"dunnett\"")
   expect_error(combtest_fast(x, bounds = c(3, 2), intersection = "dunnett", alloc = c(1, 2)),
                "'alloc' must have one positive value")
+  xi <- x
+  xi$logrank.z[2] <- -Inf
+  expect_error(combtest_fast(list(H1 = xi, H2 = x), bounds = c(3, 2), intersection = "dunnett"),
+               "The statistics of H1 must be finite or NA.", fixed = TRUE)
   many <- stats::setNames(rep(list(x), 9), paste0("H", 1:9))
   expect_error(combtest_fast(many, bounds = c(3, 2)), "at most 8 hypotheses")
   xc1 <- cbind(x, cutoff = c(10, 20, 11, 21))
@@ -470,4 +516,25 @@ test_that("combtest_fast checks the arguments of the Fisher combination test", {
   expect_error(combtest_fast(x, bounds = data.frame(alpha.spent = c(0.02, 0.01)), weights = c(1, 1),
                              combination = "fisher"), "must increase at every look")
   expect_identical(combtest_fast(x, bounds = c(3, 2), weights = c(1, 1))$combination, "normal")
+})
+
+test_that("details = FALSE gives the decisions of details = TRUE (three hypotheses)", {
+  # Without details, an intersection is not computed for the trials in which
+  # each of its hypotheses belongs to an intersection not rejected at any
+  # look; with details, every intersection is computed
+  set.seed(11)
+  nsim <- 400
+  mk <- function(shift) {
+    z1 <- rnorm(nsim, shift)
+    z2 <- (z1 + rnorm(nsim, shift)) / sqrt(2)
+    data.frame(sim = rep(seq_len(nsim), each = 2), look = rep(1:2, nsim),
+               logrank.z = -as.vector(rbind(z1, z2)), n.event = rep(c(100, 200), nsim))
+  }
+  dat <- list(H1 = mk(1.5), H2 = mk(2.5), H3 = mk(0))
+  b <- gsbound_fast(c(0.5, 1), sf.eff = "Pocock")
+  for (it in c("bonferroni", "simes", "sidak", "dunnett")) {
+    a <- combtest_fast(dat, bounds = b, intersection = it)$decisions
+    d <- combtest_fast(dat, bounds = b, intersection = it, details = TRUE)$decisions
+    expect_identical(a, d, label = it)
+  }
 })

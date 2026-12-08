@@ -120,8 +120,8 @@ for j in range(2):
     st, cb = [], []
     for t in range(3):
         s, miss = ref.stage_statistics(Z2[t][j], D2[t][j], True)
-        st.extend(s)
-        cb.extend(ref.combined_statistics(s, w2))
+        st.extend(None if mk else v for v, mk in zip(s, miss))
+        cb.extend(ref.combined_statistics(s, w2, miss))
         nmiss_all += sum(miss)
         nmiss_sel += sum(1 for k in range(3) if miss[k] and sel2[t][k][j] == 1)
     put(f"case2.H{j + 1}.stage_z", st)

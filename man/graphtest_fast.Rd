@@ -30,13 +30,16 @@ look; without this column the looks with the same number are taken as
 one analysis) and the statistic. All elements must hold the same
 simulated trials. A statistic that is \code{NA}, or a look of a trial
 without a row, is not tested (it never crosses a bound); this leaves out,
-for example, the looks after a treatment group was dropped. The output of \code{\link{pairwise_fast}} with two or
-more arms gives one hypothesis per arm, named by the arm (\code{"2"},
+for example, the looks after a treatment group was dropped. The output
+of \code{\link{pairwise_fast}} with two or more arms gives one
+hypothesis per arm, named by the arm (\code{"2"},
 \code{"3"}); in a named list, an element with two or more arms gives
 hypotheses named \code{"<name>.<arm>"}. For the output of
 \code{\link{combtest_fast}} without bounds, \code{col},
 \code{direction} and \code{info.frac} default to \code{"comb.z"},
-\code{"upper"} and its attribute \code{info.frac}.}
+\code{"upper"} and its attribute \code{info.frac}; its combined
+statistic is \code{NA} at the looks whose stage-wise statistic could not
+be computed, so that these looks are not tested either.}
 
 \item{graph}{An object of class \code{"graph_fast"}.}
 

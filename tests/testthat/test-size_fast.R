@@ -275,3 +275,24 @@ test_that("size_fast checks the futility bounds by beta spending", {
                                                                  sf.fut = "OF"))),
                "need a positive initial weight of B", fixed = TRUE)
 })
+
+test_that("size_fast spends beta at the initial level of the hypothesis (weight 0.5)", {
+  gen <- list(nsim = 150, n = c(80, 80), a.time = c(0, 8), a.rate = 20,
+              h01.median = list(5, 9), h02.median = list(20, 36), seed = 15)
+  an <- function(d, cut) {
+    list(PFS = analysis_fast(d, control = 1, cutoff.looks = cut, tte.col = "e1_tte",
+                             event.col = "e1_event"),
+         OS = analysis_fast(d, control = 1, cutoff.looks = cut, tte.col = "e2_tte",
+                            event.col = "e2_event"))
+  }
+  gr <- graph_fast(c(PFS = 0.5, OS = 0.5), matrix(c(0, 1, 1, 0), 2))
+  fut <- list(hypothesis = "PFS", sf.fut = "HSD", param.fut = -2)
+  r <- size_fast(gen, looks = list(fraction = c(0.4, 0.7, 1)), power = 0.5, analyze = an,
+                 tte.col = "e1_tte", event.col = "e1_event", target = "PFS",
+                 test = list(graph = gr, futility = fut))
+  b <- gsbound_fast(r$futility$info.frac, alpha = 0.025 * 0.5, futility = "beta",
+                    sf.fut = "HSD", param.fut = -2, beta = 1 - 0.5,
+                    mean = r$futility$z.mean)
+  # the interim futility bounds after the first depend on the level
+  expect_equal(r$futility$lower[1:2], b$lower[1:2], tolerance = 1e-10)
+})

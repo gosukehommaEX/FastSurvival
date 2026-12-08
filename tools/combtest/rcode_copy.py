@@ -95,6 +95,8 @@ def combtest(z, d, w, upper, sel, test, alloc=None, increments=True):
     w = np.asarray(w, float)
     cw = np.cumsum(w ** 2)
     stage = np.zeros_like(z)
+    okall = np.zeros(z.shape, bool)
+    qmax = stats.norm.isf(1e-100)
     n_miss = 0
     for i in range(m):
         zi = z[:, i, :]
@@ -108,8 +110,9 @@ def combtest(z, d, w, upper, sel, test, alloc=None, increments=True):
                 val = (np.sqrt(np.maximum(dk, 0)) * zk - np.sqrt(np.maximum(dp, 0)) * zp) / np.sqrt(np.maximum(dk - dp, 0))
             ok[:, 1:] = ok_k
             si[:, 1:] = val
-        si[~ok] = 0
+        si[~ok] = -qmax
         stage[:, i, :] = si
+        okall[:, i, :] = ok
         n_miss += int(np.sum(~ok & sel[:, i, :]))
     if upper is None:
         comb = np.zeros_like(stage)
@@ -117,9 +120,8 @@ def combtest(z, d, w, upper, sel, test, alloc=None, increments=True):
         for k in range(K):
             acc = acc + w[k] * stage[:, :, k]
             comb[:, :, k] = acc / math.sqrt(cw[k])
-        return stage, comb, n_miss
+        return np.where(okall, stage, np.nan), np.where(okall, comb, np.nan), n_miss
     ps = stats.norm.sf(stage)
-    qmax = stats.norm.isf(1e-100)
     lam = None
     gh = None
     if test == "dunnett":

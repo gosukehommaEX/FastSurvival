@@ -28,8 +28,14 @@
 #' separately for the patients enrolled in each stage (the column
 #' \code{stage} of \code{\link{adapt_fast}}). A stage-wise statistic that
 #' cannot be computed (a missing statistic or number of events, or no new
-#' events) is set to 0, a stage without information, and a warning gives the
-#' number of such statistics of the selected hypotheses.
+#' events) is given the p-value 1 (the statistic
+#' \code{-qnorm(1e-100, lower.tail = FALSE)}, the truncation below), so that
+#' the stage adds no evidence against the null hypothesis and the test keeps
+#' its level, and a warning gives the number of such statistics of the
+#' selected hypotheses. Without \code{bounds}, the stage-wise and the
+#' combined statistics of such a look are \code{NA}, so that
+#' \code{\link{graphtest_fast}} does not test it, for example after the
+#' group was dropped.
 #'
 #' The stage-wise p-values \code{p_k = 1 - pnorm(Z_(k))} are combined into
 #' \code{sum_(i <= k) w_i qnorm(1 - p_i) / sqrt(sum_(i <= k) w_i^2)} with the
@@ -59,7 +65,10 @@
 #' uniform stage-wise p-values, \code{-log(p_i)} are independent standard
 #' exponential variables, and the probability of the first rejection at each
 #' look is a one-dimensional integral over the trials that continue, computed
-#' with Gauss-Legendre rules of 16 points on panels of width at most 0.5. As
+#' with Gauss-Legendre rules of 16 points on panels of width at most 0.5; in
+#' the validation, the type I error spent by these critical values agreed
+#' with an independent numerical integration within a relative error of 1e-9
+#' (\code{inst/validation/validate_adapt.R}, part e). As
 #' in rpact, the critical values must not increase over the looks, so that an
 #' alpha spending of O'Brien-Fleming type, which spends little at the first
 #' looks, is refused; spending of Pocock type gave decreasing critical values
@@ -367,6 +376,9 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
       out
     }
     zi <- fill(x[[col[i]]])
+    if (any(is.infinite(zi))) {
+      stop(sprintf("The statistics of %s must be finite or NA.", lab), call. = FALSE)
+    }
     if (direction[i] == "lower") {
       zi <- -zi
     }
@@ -514,8 +526,11 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
   }
   sel <- .combtest_selected(selected, nsim, hyp_names, nlook)
 
-  # Stage-wise statistics; those that cannot be computed are 0
+  # Stage-wise statistics; those that cannot be computed get the p-value 1
+  # (the statistic -qmax, which the truncation below would also give)
+  qmax <- stats::qnorm(1e-100, lower.tail = FALSE)
   stage_z <- vector("list", m)
+  stage_ok <- vector("list", m)
   n_miss <- 0L
   for (i in seq_len(m)) {
     zi <- z[[i]]
@@ -533,14 +548,15 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
       ok[, kn] <- ok_k
       si[, kn] <- val
     }
-    si[!ok] <- 0
+    si[!ok] <- -qmax
     stage_z[[i]] <- si
+    stage_ok[[i]] <- ok
     n_miss <- n_miss + sum(!ok & sel[, i, ])
   }
   if (n_miss > 0L) {
     warning(sprintf(paste0("%d stage-wise statistic%s of selected hypotheses could not be ",
                            "computed (missing statistic or number of events, or no new ",
-                           "events) and %s set to 0."), n_miss,
+                           "events) and %s given the p-value 1."), n_miss,
                     if (n_miss == 1L) "" else "s", if (n_miss == 1L) "was" else "were"),
             call. = FALSE)
   }
@@ -557,6 +573,9 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
         acc <- acc + w[k] * si[, k]
         comb[, k] <- acc / sqrt(cw[k])
       }
+      # A look whose stage-wise statistic could not be computed is not tested
+      si[!stage_ok[[i]]] <- NA_real_
+      comb[!stage_ok[[i]]] <- NA_real_
       x <- data[[i]]
       x$stage.z <- si[rows[[i]]]
       x$comb.z <- comb[rows[[i]]]
@@ -585,7 +604,6 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
     zs[, i, ] <- stage_z[[i]]
   }
   ps <- stats::pnorm(zs, lower.tail = FALSE)
-  qmax <- stats::qnorm(1e-100, lower.tail = FALSE)
   lambda <- if (intersection == "dunnett") sqrt(r_alloc / (1 + r_alloc)) else NULL
   gh <- if (intersection == "dunnett") .gauss_hermite(128L) else NULL
   bits <- 2^(seq_len(m) - 1L)

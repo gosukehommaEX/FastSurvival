@@ -8,9 +8,8 @@
 # Run from the package root with the version to be validated loaded with
 # devtools::load_all() (or installed), with rpact installed:
 #   source("inst/validation/validate_adapt.R")
-# The run took 31.4 minutes on 2026-12-01 (part a 7.9, part b 14.6, part c
-# 8.8), before the Fisher combination test was added to parts b and c and
-# part e; the time of each part is reported.
+# The run took 32.3 minutes on 2026-12-08 on the development computer; the
+# time of each part is reported.
 # A quick run with fewer simulated trials, to check that the script runs
 # (its verdicts and self-checks are not meaningful, and the summary says
 # so), takes a few minutes:
@@ -197,7 +196,9 @@
 #    rpact::getDesignFisher(method = "userDefinedAlpha") (logarithms, PASS
 #    within 1e-6; a difference is EXPLAINED (E10) when the reference gives
 #    the critical values of rpact a relative error of the alpha spent above
-#    1e-6 and those of combtest_fast() one of at most 1e-6); and whether
+#    1e-6 and those of combtest_fast() one of at most 1e-6: with four to six
+#    looks, rpact increases by 1e-5 or 1e-4 the exponents of later looks
+#    that are equal to 1 or to each other, unless all are 1); and whether
 #    both refuse the alpha spending because a critical value would increase
 #    (PASS when they agree in every case).
 # Rows of rpact are INFO when rpact is not installed. The warnings of all the

@@ -102,7 +102,11 @@
   testing principle with intersection tests of Bonferroni, Simes, Sidak, or
   Dunnett type, and hypotheses can be dropped at the interim looks, as in
   `getClosedCombinationTestResults()` of rpact; without bounds, the combined
-  statistics of each hypothesis can be passed to `graphtest_fast()`. The
+  statistics of each hypothesis can be passed to `graphtest_fast()`. A
+  stage-wise statistic that cannot be computed (a missing statistic, or no
+  new events) gets the p-value 1, so that the stage adds no evidence against
+  the null hypothesis; without bounds, the combined statistic of that look
+  is `NA`, so that `graphtest_fast()` does not test it. The
   decisions are checked against an independent implementation in Python in
   `tools/combtest/` of the development repository. With
   `combination = "fisher"`, the closed test uses the Fisher combination test

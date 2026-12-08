@@ -9,7 +9,10 @@ plain loops over the looks, the hypotheses and the intersections
 - Stage-wise statistics (Wassmer 2006, equation 3.2): the increment
   (sqrt(d_k) Z_k - sqrt(d_{k-1}) Z_{k-1}) / sqrt(d_k - d_{k-1}), with the first
   statistic at the first look; a statistic that cannot be computed (missing
-  value, or no new events) is 0.
+  value, or no new events) gets the p-value 1, that is the statistic
+  -Phi^-1(1 - 1e-100) (the truncation below), so that the stage adds no
+  evidence against the null hypothesis. Without closed testing, the
+  stage-wise and the combined statistics of such a look are missing.
 - Stage-wise p-value 1 - Phi(Z_(k)).
 - Intersection p-values over the hypotheses of the intersection selected at
   the look (Bauer and Kieser 1999): Bonferroni min(1, h min p), Simes
@@ -44,7 +47,7 @@ def stage_statistics(z, d, increments):
     for k in range(len(z)):
         if not increments or k == 0:
             ok = z[k] is not None
-            out.append(z[k] if ok else 0.0)
+            out.append(z[k] if ok else -QMAX)
             miss.append(not ok)
             continue
         ok = (z[k] is not None and z[k - 1] is not None and d[k] is not None
@@ -53,7 +56,7 @@ def stage_statistics(z, d, increments):
             out.append((math.sqrt(d[k]) * z[k] - math.sqrt(d[k - 1]) * z[k - 1])
                        / math.sqrt(d[k] - d[k - 1]))
         else:
-            out.append(0.0)
+            out.append(-QMAX)
         miss.append(not ok)
     return out, miss
 
@@ -150,10 +153,18 @@ def closed_test(stage_z, selected, w, upper, test, alloc=None):
     return rejected, details
 
 
-def combined_statistics(stage_z, w):
-    """Combined statistic of one hypothesis at every look (no closed testing)."""
+def combined_statistics(stage_z, w, miss):
+    """Combined statistic of one hypothesis at every look (no closed testing).
+
+    miss[k]: whether the stage-wise statistic of look k could not be computed;
+    the combined statistic of such a look is missing (None), and the later
+    looks combine the statistic -QMAX of that stage.
+    """
     out = []
     for k in range(len(w)):
+        if miss[k]:
+            out.append(None)
+            continue
         out.append(sum(w[i] * stage_z[i] for i in range(k + 1))
                    / math.sqrt(sum(w[i] ** 2 for i in range(k + 1))))
     return out
