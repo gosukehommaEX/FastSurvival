@@ -210,7 +210,7 @@ system.time({
     os_final()
 })
 #>    user  system elapsed 
-#>   0.436   0.028   0.464
+#>   0.426   0.022   0.448
 ```
 
 ## A check with the rank-preserving structural failure time model

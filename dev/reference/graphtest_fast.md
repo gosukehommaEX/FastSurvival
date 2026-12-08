@@ -54,7 +54,9 @@ graphtest_fast(
   gives hypotheses named `"<name>.<arm>"`. For the output of
   [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
   without bounds, `col`, `direction` and `info.frac` default to
-  `"comb.z"`, `"upper"` and its attribute `info.frac`.
+  `"comb.z"`, `"upper"` and its attribute `info.frac`; its combined
+  statistic is `NA` at the looks whose stage-wise statistic could not be
+  computed, so that these looks are not tested either.
 
 - graph:
 

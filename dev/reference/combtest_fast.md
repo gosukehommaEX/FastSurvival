@@ -187,9 +187,14 @@ statistics, for example log-rank statistics computed separately for the
 patients enrolled in each stage (the column `stage` of
 [`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md)).
 A stage-wise statistic that cannot be computed (a missing statistic or
-number of events, or no new events) is set to 0, a stage without
-information, and a warning gives the number of such statistics of the
-selected hypotheses.
+number of events, or no new events) is given the p-value 1 (the
+statistic `-qnorm(1e-100, lower.tail = FALSE)`, the truncation below),
+so that the stage adds no evidence against the null hypothesis and the
+test keeps its level, and a warning gives the number of such statistics
+of the selected hypotheses. Without `bounds`, the stage-wise and the
+combined statistics of such a look are `NA`, so that
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+does not test it, for example after the group was dropped.
 
 The stage-wise p-values `p_k = 1 - pnorm(Z_(k))` are combined into
 `sum_(i <= k) w_i qnorm(1 - p_i) / sqrt(sum_(i <= k) w_i^2)` with the
@@ -220,12 +225,14 @@ column `alpha.spent` of `bounds`): with independent uniform stage-wise
 p-values, `-log(p_i)` are independent standard exponential variables,
 and the probability of the first rejection at each look is a
 one-dimensional integral over the trials that continue, computed with
-Gauss-Legendre rules of 16 points on panels of width at most 0.5. As in
-rpact, the critical values must not increase over the looks, so that an
-alpha spending of O'Brien-Fleming type, which spends little at the first
-looks, is refused; spending of Pocock type gave decreasing critical
-values in all the designs of the validation
-(`inst/validation/validate_adapt.R`).
+Gauss-Legendre rules of 16 points on panels of width at most 0.5; in the
+validation, the type I error spent by these critical values agreed with
+an independent numerical integration within a relative error of 1e-9
+(`inst/validation/validate_adapt.R`, part e). As in rpact, the critical
+values must not increase over the looks, so that an alpha spending of
+O'Brien-Fleming type, which spends little at the first looks, is
+refused; spending of Pocock type gave decreasing critical values in all
+the designs of the validation (`inst/validation/validate_adapt.R`).
 
 With `bounds`, every intersection of the hypotheses is tested with the
 same bounds by the combination test, and the hypotheses are tested by

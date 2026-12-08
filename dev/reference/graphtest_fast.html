@@ -121,13 +121,16 @@ look; without this column the looks with the same number are taken as
 one analysis) and the statistic. All elements must hold the same
 simulated trials. A statistic that is <code>NA</code>, or a look of a trial
 without a row, is not tested (it never crosses a bound); this leaves out,
-for example, the looks after a treatment group was dropped. The output of <code><a href="pairwise_fast.html">pairwise_fast</a></code> with two or
-more arms gives one hypothesis per arm, named by the arm (<code>"2"</code>,
+for example, the looks after a treatment group was dropped. The output
+of <code><a href="pairwise_fast.html">pairwise_fast</a></code> with two or more arms gives one
+hypothesis per arm, named by the arm (<code>"2"</code>,
 <code>"3"</code>); in a named list, an element with two or more arms gives
 hypotheses named <code>"&lt;name&gt;.&lt;arm&gt;"</code>. For the output of
 <code><a href="combtest_fast.html">combtest_fast</a></code> without bounds, <code>col</code>,
 <code>direction</code> and <code>info.frac</code> default to <code>"comb.z"</code>,
-<code>"upper"</code> and its attribute <code>info.frac</code>.</p></dd>
+<code>"upper"</code> and its attribute <code>info.frac</code>; its combined
+statistic is <code>NA</code> at the looks whose stage-wise statistic could not
+be computed, so that these looks are not tested either.</p></dd>
 
 
 <dt id="arg-graph">graph<a class="anchor" aria-label="anchor" href="#arg-graph"></a></dt>

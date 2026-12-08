@@ -128,12 +128,17 @@
   as in `getClosedCombinationTestResults()` of rpact; without bounds,
   the combined statistics of each hypothesis can be passed to
   [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md).
-  The decisions are checked against an independent implementation in
-  Python in `tools/combtest/` of the development repository. With
-  `combination = "fisher"`, the closed test uses the Fisher combination
-  test (Bauer and Koehne 1994; Wassmer 1999) with the exponents of
-  rpact, and its critical values are given or computed from the alpha
-  spent at the looks.
+  A stage-wise statistic that cannot be computed (a missing statistic,
+  or no new events) gets the p-value 1, so that the stage adds no
+  evidence against the null hypothesis; without bounds, the combined
+  statistic of that look is `NA`, so that
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  does not test it. The decisions are checked against an independent
+  implementation in Python in `tools/combtest/` of the development
+  repository. With `combination = "fisher"`, the closed test uses the
+  Fisher combination test (Bauer and Koehne 1994; Wassmer 1999) with the
+  exponents of rpact, and its critical values are given or computed from
+  the alpha spent at the looks.
 - `inst/validation/validate_adapt.R` compares trials with three arms and
   a shared control in which the best arm is selected at an interim
   analysis, simulated with
