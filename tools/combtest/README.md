@@ -4,9 +4,11 @@
 test with weights fixed in advance to the increments of the log-rank
 statistics of every simulated trial, and, with bounds, tests the hypotheses
 by the closed testing principle with intersection tests of Bonferroni, Simes,
-Sidak, or Dunnett type and hypotheses dropped at the interim looks. The R
+Sidak, or Dunnett type and hypotheses dropped at the interim looks, with the
+inverse normal or (since 2026-12-08) the Fisher combination test. The R
 code (`R/combtest_fast.R`, `R/dot-intersection_p.R`, `R/dot-dunnett_p.R`,
-`R/dot-gauss_hermite.R`, `R/dot-combtest_selected.R`) is vectorized over the
+`R/dot-dunnett_lp.R`, `R/dot-gauss_hermite.R`, `R/dot-combtest_selected.R`,
+`R/dot-fisher_crit.R`, `R/dot-gauss_legendre.R`) is vectorized over the
 simulated trials.
 
 The files in this folder give the expected values of
@@ -27,7 +29,9 @@ R code of the package.
 | `dunnett_check.py` | Compares the one-dimensional integral of the Dunnett probabilities with the multivariate normal distribution function of scipy (a different method) and with the Gauss-Hermite rule of 128 points of the package |
 | `dunnett_p_all_rows.R` | Copy of `R/dot-dunnett_p.R` before the change for speed of 2026-12-02 (commit 15221ee; MD5 72a67f5f42893adf45fe9747a853feb3), which integrates every trial |
 | `dunnett_same_values.py`, `dunnett_same_values.R` | Check that the change for speed keeps the values: the code before and after the change on random inputs, bitwise in Python (with the column-by-column matrix-vector product of the reference BLAS) and by `identical()` in R, with self-checks, and `combtest_fast()` before and after the change in R (identical results and the time) |
-| `*_output.txt` | Outputs of the runs (2026-11-30 to 2026-12-02; Python 3.13, numpy 2.5.3, scipy 1.18.1); `dunnett_same_values_R_output.txt` is written by `dunnett_same_values.R` in R |
+| `before_j1/` | Copies of `R/combtest_fast.R`, `R/dot-intersection_p.R` and `R/dot-dunnett_p.R` before the change for speed of 2026-12-08 (J1; MD5 with LF line ends 04209c409440c27792888053f03dee52, 57cee731e276161d0752566a648f84b2 and 6351721a8cb73d8b09477254024b6178) |
+| `shared_same_values.R` | Check in R that the change of 2026-12-08 keeps the results: `combtest_fast()` before and after the change by `identical()` on random inputs and on the calls of the timings, with self-checks, and the time of both |
+| `*_output.txt` | Outputs of the runs (2026-11-30 to 2026-12-02; Python 3.13, numpy 2.5.3, scipy 1.18.1); `dunnett_same_values_R_output.txt` and `shared_same_values_R_output.txt` are written by the R scripts of the same names |
 
 Run from this folder:
 
@@ -98,6 +102,51 @@ values. In R, `dunnett_same_values.R` compares the code before and after
 the change by `identical()` on random inputs and `combtest_fast()` on the
 call of the timings, and times both
 (`dunnett_same_values_R_output.txt`).
+
+Change of 2026-12-08 (J1): with Dunnett intersections most of the time went
+to the matrices of `pnorm(log.p = TRUE)` and their `exp()`, computed again
+for every intersection. The intersections are now computed from the largest
+to the smallest, for blocks of trials. Without details, a trial is not
+computed for an intersection each of whose hypotheses belongs to an
+intersection already found not rejected at any look in that trial (none of
+these hypotheses can then be rejected), nor at the looks after the
+rejection of the intersection, which is kept. With Dunnett intersections
+the threshold of an intersection is the stage-wise statistic of one of its
+selected hypotheses, so that the matrices of each look are computed once,
+after the global intersection and for the trials still needed, for the
+selected hypotheses of each trial (`R/dot-dunnett_lp.R`), and taken by the
+other intersections. Each intersection, trial and look that is computed
+gets the same arithmetic as before. `shared_same_values.R` finds the results
+before and after the change identical in 120 random cases (one to six
+hypotheses, one to four looks, the four intersection tests, the three kinds
+of allocation ratios, random selection, missing statistics, with and
+without details), also with small blocks of trials, and on the calls (c)
+and (d) of `tools/timings/time_adapt_combtest.R`; a change of one unit in
+the last place and two changed copies of the new code are found. In the
+run on the development computer (2026-12-08, R 4.6.1 with the reference
+BLAS; medians of three alternate runs of 10000 trials and two looks without
+details) the time went from 1.78 s to 1.33 s with three hypotheses, from
+11.8 s to 2.9 s with five, and from 27.7 s to 7.6 s with five and no
+selection; the check took 5.6 minutes.
+
+Fisher combination test (J2, 2026-12-08): `combination = "fisher"` combines
+the stage-wise p-values of the intersections into the product with the
+exponents `w_k / w_1`, as `getDesignFisher()` and
+`.performClosedCombinationTest()` of rpact 5.0.0 do, without truncation of
+the p-values. The critical values come from `bounds` or from the cumulative
+alpha spent (`R/dot-fisher_crit.R`, Gauss-Legendre panels; an error when a
+critical value would increase, as in rpact). The expected values of the new
+tests of `tests/testthat/test-combtest_fast.R` come from the closed form of
+two looks (computed in the test) and from rpact 5.0.0 (critical values,
+products and rejections of `getClosedCombinationTestResults()` for one data
+set and two intersection tests), not from the R code of the package. These
+tests, and the earlier test of looks at calendar times, have no
+placeholders; they were added at the end of `test_template.R` as well, so
+that `make_r_test.py` writes the whole test file. Part b
+of `inst/validation/validate_adapt.R` compares the Fisher closed tests with
+rpact on its random data sets, part c checks their familywise error rate,
+and part e compares the critical values with rpact and with an independent
+numerical integration.
 
 Findings in the source of rpact 5.0.0 that the package follows:
 

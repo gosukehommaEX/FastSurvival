@@ -1,8 +1,8 @@
 ---
-title: "Multi-arm trials: K-arm generation and pairwise comparisons against a shared control"
+title: "Multi-arm trials with a shared control"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Multi-arm trials: K-arm generation and pairwise comparisons against a shared control}
+  %\VignetteIndexEntry{Multi-arm trials with a shared control}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

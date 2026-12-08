@@ -1,0 +1,37 @@
+Check that the change of combtest_fast() for speed keeps the results (J1)
+Run at: 2026-12-08 16:11 JST
+R version 4.6.1 (2026-06-24 ucrt); FastSurvival 2.1.0; BLAS 
+
+before_j1/combtest_fast.R: MD5 04209c409440c27792888053f03dee52 (expected 04209c409440c27792888053f03dee52): OK
+before_j1/dot-dunnett_p.R: MD5 6351721a8cb73d8b09477254024b6178 (expected 6351721a8cb73d8b09477254024b6178): OK
+before_j1/dot-intersection_p.R: MD5 57cee731e276161d0752566a648f84b2 (expected 57cee731e276161d0752566a648f84b2): OK
+Random cases: 120; identical results: 120 (bonferroni 30, simes 30, sidak 30, dunnett 30)
+  with small blocks of trials: identical in 120 of 120
+Self-checks:
+  the unchanged copy of R/combtest_fast.R gives the results of the package in 120 of 120 cases
+  a change of one unit in the last place is found: TRUE
+  changed copy 1 (skipped when any hypothesis can no longer be rejected) differs in 45 cases
+  changed copy 2 (threshold of the first selected hypothesis) differs in 18 of 26 cases
+
+Calls of the timings with Dunnett intersections (10000 trials, 2 looks):
+  (c) 3 hypotheses, details = FALSE: identical results TRUE
+  (c) 3 hypotheses, details = TRUE: identical results TRUE
+    elapsed seconds of 3 alternate runs (details = FALSE):
+      before: median 1.60, min 1.54, max 1.78
+      after:  median 1.11, min 1.09, max 1.14
+      ratio of the medians: 1.4
+  (d) 5 hypotheses, details = FALSE: identical results TRUE
+  (d) 5 hypotheses, details = TRUE: identical results TRUE
+    elapsed seconds of 3 alternate runs (details = FALSE):
+      before: median 9.67, min 9.40, max 9.74
+      after:  median 2.36, min 2.35, max 2.64
+      ratio of the medians: 4.1
+  (d) 5 hypotheses, no selection, details = FALSE: identical results TRUE
+  (d) 5 hypotheses, no selection, details = TRUE: identical results TRUE
+    elapsed seconds of 3 alternate runs (details = FALSE):
+      before: median 18.26, min 18.23, max 20.54
+      after:  median 5.13, min 4.97, max 5.38
+      ratio of the medians: 3.6
+
+Elapsed time of this check: 4.5 minutes
+RESULT: PASS

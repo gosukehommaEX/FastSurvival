@@ -568,3 +568,96 @@ test_that("combtest_fast asks for weights when the looks are at calendar times",
   x <- combtest_fast(r, weights = c(1, 1))
   expect_equal(attr(x, "info.frac"), c(0.5, 1))
 })
+
+test_that("Fisher critical values of two looks equal the closed form", {
+  # With E_i = -log(p_i) independent standard exponential, the probability of
+  # E_1 < b_1 and E_1 + v E_2 >= b_2 is exp(-b_2 / v) (1 - exp(-a b_1)) / a
+  # with a = 1 - 1 / v (b_1 exp(-b_2) for v = 1), so that
+  # c_2 = exp(-b_2) = ((alpha_2 - alpha_1) / g)^v with g = (1 - exp(-a b_1)) / a
+  for (cs in list(list(a = c(0.005, 0.025), v = 1), list(a = c(0.008, 0.025), v = sqrt(7 / 3)),
+                  list(a = c(0.01, 0.025), v = 3))) {
+    b1 <- -log(cs$a[1])
+    g <- if (cs$v == 1) b1 else -expm1(-(1 - 1 / cs$v) * b1) / (1 - 1 / cs$v)
+    expect_equal(FastSurvival:::.fisher_crit(cs$a, c(1, cs$v)),
+                 c(cs$a[1], ((cs$a[2] - cs$a[1]) / g)^cs$v), tolerance = 1e-12)
+  }
+})
+
+test_that("Fisher critical values from an alpha spending equal those of rpact", {
+  # rpact 5.0.0: getDesignFisher(kMax, alpha = 0.025, method = "userDefinedAlpha",
+  # userAlphaSpending = a, informationRates = t)$criticalValues
+  t1 <- c(0.3, 0.6, 1)
+  a1 <- 0.025 * log(1 + (exp(1) - 1) * t1)
+  crit1 <- c(0.0103933805460907, 0.00160282667768001, 0.00021117768595218)
+  expect_equal(FastSurvival:::.fisher_crit(a1, sqrt(diff(c(0, t1)) / t1[1])), crit1,
+               tolerance = 1e-8)
+  t2 <- c(0.25, 0.5, 0.75, 1)
+  a2 <- 0.025 * (1 - exp(2 * t2)) / (1 - exp(2))
+  expect_equal(FastSurvival:::.fisher_crit(a2, rep(1, 4)),
+               c(0.00253840810228879, 0.00070029696772167, 0.000270023928004548,
+                 0.000129455656139044), tolerance = 1e-8)
+  x <- data.frame(sim = 1L, look = 1:3, logrank.z = c(-1, -2, -3), n.event = c(30, 60, 100))
+  r <- combtest_fast(x, bounds = data.frame(alpha.spent = a1, info.frac = t1),
+                     combination = "fisher")
+  expect_equal(r$bounds, crit1, tolerance = 1e-8)
+  expect_identical(r$combination, "fisher")
+  expect_equal(r$weights, sqrt(diff(c(0, t1))))
+})
+
+test_that("the Fisher closed test equals that of rpact", {
+  # rpact 5.0.0: getClosedCombinationTestResults(getStageResults(design,
+  # dataInput = getDataset(cumulativeEvents1 = c(40, 90, 150),
+  # cumulativeLogRanks1 = c(2.1, 2.6, 3.3), cumulativeEvents2 = c(45, 95, NA),
+  # cumulativeLogRanks2 = c(1.4, 1.9, NA), cumulativeEvents3 = c(38, NA, NA),
+  # cumulativeLogRanks3 = c(0.3, NA, NA)), stage = 3, directionUpper = TRUE,
+  # intersectionTest)) with the design of the test above (t1, a1)
+  mk <- function(e, z) data.frame(sim = 1L, look = 1:3, logrank.z = -z, n.event = e)
+  dat <- list(H1 = mk(c(40, 90, 150), c(2.1, 2.6, 3.3)), H2 = mk(c(45, 95, NA), c(1.4, 1.9, NA)),
+              H3 = mk(c(38, NA, NA), c(0.3, NA, NA)))
+  crit <- c(0.0103933805460907, 0.00160282667768001, 0.00021117768595218)
+  sel <- list(c(TRUE, TRUE, FALSE), c(TRUE, FALSE, FALSE))
+  names_int <- c("H1,H2,H3", "H1,H2", "H1,H3", "H2,H3", "H1", "H2", "H3")
+  stage1 <- c(0.0535932616884497, 0.0357288411256331, 0.0357288411256331, 0.1615133184675421,
+              0.0178644205628166, 0.0807566592337711, 0.3820885778110473)
+  expected <- list(
+    bonferroni = cbind(stage1,
+                       c(0.005756164781400066, 0.003837443187600045, 0.001918721593800022,
+                         0.015890378957930214, 0.000959360796900011, 0.007945189478965107, NA),
+                       c(6.65147309571147e-05, 4.43431539714098e-05, 2.21715769857049e-05, NA,
+                         1.10857884928525e-05, NA, NA)),
+    simes = cbind(stage1,
+                  c(0.005272736922881876, 0.003515157948587917, 0.001918721593800022,
+                    0.015890378957930214, 0.000959360796900011, 0.007945189478965107, NA),
+                  c(6.09285333467866e-05, 4.06190222311911e-05, 2.21715769857049e-05, NA,
+                    1.10857884928525e-05, NA, NA)))
+  rej <- cbind(rep(FALSE, 7), c(FALSE, FALSE, FALSE, FALSE, TRUE, FALSE, FALSE),
+               c(TRUE, TRUE, TRUE, FALSE, TRUE, FALSE, FALSE))
+  for (test in names(expected)) {
+    r <- combtest_fast(dat, bounds = crit, weights = sqrt(c(0.3, 0.3, 0.4)), selected = sel,
+                       intersection = test, details = TRUE, combination = "fisher")
+    it <- r$intersections
+    expect_false("z" %in% names(it))
+    for (k in 1:3) {
+      m <- match(paste(names_int, k), paste(it$intersection, it$look))
+      expect_equal(it$product[m], expected[[test]][, k], tolerance = 1e-8)
+      expect_identical(it$rejected[m], rej[, k])
+    }
+    expect_identical(r$decisions$look, c(3L, NA, NA))
+    expect_identical(r$bounds, crit)
+  }
+})
+
+test_that("combtest_fast checks the arguments of the Fisher combination test", {
+  x <- data.frame(sim = 1L, look = 1:2, logrank.z = c(-1, -2), n.event = c(50, 100))
+  expect_error(combtest_fast(x, weights = c(1, 1), combination = "fisher"),
+               "The Fisher combination test needs 'bounds'")
+  for (b in list(c(0.01, 1.2), c(0.01, 0), c(0.01, NA), 0.01, data.frame(upper = c(3, 2)))) {
+    expect_error(combtest_fast(x, bounds = b, weights = c(1, 1), combination = "fisher"),
+                 "must be the critical values of the looks (2 numbers in (0, 1])", fixed = TRUE)
+  }
+  expect_error(combtest_fast(x, bounds = gsbound_fast(c(0.5, 1)), combination = "fisher"),
+               "too large for the Fisher combination test")
+  expect_error(combtest_fast(x, bounds = data.frame(alpha.spent = c(0.02, 0.01)), weights = c(1, 1),
+                             combination = "fisher"), "must increase at every look")
+  expect_identical(combtest_fast(x, bounds = c(3, 2), weights = c(1, 1))$combination, "normal")
+})

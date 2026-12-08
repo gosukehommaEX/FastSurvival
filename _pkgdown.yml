@@ -84,6 +84,7 @@ reference:
     reached.
   contents:
   - size_fast
+  - plot.size_fast
   - eventtime_fast
 
 - title: Multiple testing
@@ -121,21 +122,52 @@ reference:
   - FastSurvival-package
 
 articles:
-- title: Articles
-  navbar: ~
+- title: Basics
+  navbar: Basics
+  desc: >
+    The functions and the simulation pipeline, and data from a generator of
+    your own.
   contents:
   - FastSurvival
   - simulation-pipe
-  - validation
-  - speed-comparison
+  - external-data
+
+- title: Design and testing
+  navbar: Design and testing
+  desc: >
+    Group sequential designs, design calculations, graphical multiple
+    testing, and adaptive designs with combination tests.
+  contents:
   - group-sequential-design
+  - design-calculations
   - graphical-testing
   - adaptive-designs
-  - design-calculations
-  - investigate-freidlin-and-korn
-  - mrct-regional-consistency
-  - compare-logrank-rmst
-  - correlated-pfs-os-gsd
+
+- title: Trial settings
+  navbar: Trial settings
+  desc: >
+    Several treatment groups, correlated PFS and OS, treatment switching,
+    and regional consistency.
+  contents:
   - multi-arm-pairwise
+  - correlated-pfs-os-gsd
   - treatment-switching
-  - external-data
+  - mrct-regional-consistency
+
+- title: Comparing methods
+  navbar: Comparing methods
+  desc: >
+    Power and type I error of the log-rank test, RMST, and weighted tests
+    compared by simulation.
+  contents:
+  - compare-logrank-rmst
+  - investigate-freidlin-and-korn
+
+- title: Validation and speed
+  navbar: Validation and speed
+  desc: >
+    Comparisons with established packages and independent implementations,
+    and the speed against other packages.
+  contents:
+  - validation
+  - speed-comparison

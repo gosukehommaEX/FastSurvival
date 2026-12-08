@@ -28,6 +28,18 @@ statistics and the futility bounds of trial s are those of the case shifted
 by 0.25 ((s mod 7) - 3), so that the decisions equal those of the first mode
 only when every trial looks up its own bounds.
 
+Since 2026-12-08 (J3) the futility rule can be binding
+(`futility$binding = TRUE`): R computes the efficacy bounds of the hypothesis
+with the futility rule at every level with the futility bounds as binding
+bounds (`R/dot-gs_bounds_binding.R`, with the bounds -Inf where the futility
+bounds leave no trial at the level to continue), and the C++ code is
+unchanged. `size_fast()` computes futility bounds by beta spending for each
+candidate design with the same function (binding) or `gsbound_fast()`
+(non-binding). `test_expected_binding.py` gives the expected bounds of the
+tests from the definitions, with nested quadrature over the independent
+increments of the scores, and `mutation_binding.R` checks that the tests
+detect changes of the R code.
+
 | File | Content |
 |------|---------|
 | `graph_reference.py` | Independent reference: graph update (equations (1) and (2)), testing at each analysis with retest after a rejection, look back, futility stop, and the canonical weights w(J) |
@@ -38,9 +50,11 @@ only when every trial looks up its own bounds.
 | `test_expected.py` | Expected decisions of `tests/testthat/test-graphtest_fast.R` |
 | `test_expected_hr.py` | Expected decisions of the test of `futility$scale = "hr"` in `tests/testthat/test-graphtest_fast.R` (added on 2026-12-05): futility bounds converted from a hazard ratio with the number of events of each trial |
 | `test_expected_hp.py` | Expected bounds of the test of `sf.eff = "HP"` in `tests/testthat/test-graphtest_fast.R` (added on 2026-12-04), from the rule of `?graphtest_fast` with bivariate normal probabilities |
+| `test_expected_binding.py` | Expected bounds of `tests/testthat/test-gs_bounds_binding.R`, of the test of binding futility bounds in `tests/testthat/test-graphtest_fast.R` and of the test of beta spending in `tests/testthat/test-size_fast.R` (added on 2026-12-08): efficacy bounds with binding futility bounds, futility bounds by beta spending, and the bounds -Inf of `?graphtest_fast` |
+| `mutation_binding.R` | Self-check of these tests (2026-12-08): six changes of the R code, made one at a time in a copy of the package (binding ignored by `graphtest_fast()`, no bounds -Inf when the probability of continuing is too small, half the beta in `size_fast()` with binding and with non-binding bounds, the mean statistic not turned to the benefit-positive scale, no stop when a futility bound reaches the efficacy bound), must make the named test files fail |
 | `make_validation_reference.py` | Designs, statistics of the shared set of simulated trials, and the decisions and bounds of the reference for `inst/validation/validate_graph.R`, written to `inst/validation/reference/graph_*` |
 | `lrstat_d1_emulation.py`, `lrstat_d1_mismatches_20261129.csv` | Check of the explanation of the differences between `graphtest_fast()` and `lrstat::fseqbon()` 0.3.4 for D1 of `validate_graph.R` (the rows of lrstat of `validate_graph_mismatches.csv` of the run of 2026-11-29) |
-| `*_output.txt` | Outputs of the runs (2026-11-27, 2026-11-29 for `make_validation_reference_output.txt`, 2026-12-04 for `test_expected_hp_output.txt`, 2026-12-05 for `test_expected_hr_output.txt`, and 2026-12-06 for `harness_output.txt` and `mutation_output.txt`; Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13 with -std=c++11) |
+| `*_output.txt` | Outputs of the runs (2026-11-27, 2026-11-29 for `make_validation_reference_output.txt`, 2026-12-04 for `test_expected_hp_output.txt`, 2026-12-05 for `test_expected_hr_output.txt`, 2026-12-06 for `harness_output.txt` and `mutation_output.txt`, and 2026-12-08 for `test_expected_binding_output.txt` (Python 3.13.18, numpy 2.5.3, scipy 1.18.1) and `mutation_binding_output.txt` (R 4.6.1); Python 3.13, numpy 2.5.3, scipy 1.18.1, g++ 13 with -std=c++11) |
 
 Run from this folder:
 
@@ -55,8 +69,23 @@ export PYTHONPATH=../dcs_port/py     # gsref.py
 python3 test_expected.py
 python3 -B test_expected_hp.py
 python3 -B test_expected_hr.py
+python3 -B test_expected_binding.py
 python3 -B make_validation_reference.py > make_validation_reference_output.txt
 ```
+
+and, from the root of a copy of the package,
+
+```
+Rscript tools/graphtest/mutation_binding.R <root of the original package>
+```
+
+Result (2026-12-08, binding futility bounds): the bounds of
+`test_expected_binding.py` (about 10 seconds) agree with those of the R code
+within 1e-7, and the tests compare them within 1e-6; where
+`gsbound_fast(binding = TRUE)` gives bounds, those of
+`R/dot-gs_bounds_binding.R` are identical. Each of the six changes of
+`mutation_binding.R` makes the named test files fail
+(`mutation_binding_output.txt`).
 
 Result (2026-12-05, with futility bounds for each trial): 36,000 trials, no
 mismatch in the decisions, in the table filled as needed, or in the levels at

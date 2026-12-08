@@ -20,9 +20,15 @@
 #' @param lambda Factors of the correlations of the hypotheses (for
 #'   \code{"dunnett"}).
 #' @param gh Gauss-Hermite rule (for \code{"dunnett"}).
+#' @param lp_get \code{NULL}, or (for \code{"dunnett"}) a function of a factor
+#'   \code{lambda}, the positions of trials (rows of \code{z}) and the
+#'   columns of \code{z} that hold their largest selected statistics, that
+#'   returns the matrix of \code{pnorm(log.p = TRUE)} of \code{.dunnett_p()}
+#'   for these trials. It is used only when the largest selected statistics
+#'   are not missing.
 #' @return The p-values, one per simulated trial.
 #' @noRd
-.intersection_p <- function(p, z, sel, test, lambda = NULL, gh = NULL) {
+.intersection_p <- function(p, z, sel, test, lambda = NULL, gh = NULL, lp_get = NULL) {
   n <- nrow(p)
   h <- ncol(p)
   ns <- rowSums(sel)
@@ -35,10 +41,20 @@
     zm <- z
     zm[!sel] <- -Inf
     top <- zm[, 1L]
+    # Column of the largest statistic (the first of equal ones), whose value
+    # is the threshold
+    tcol <- rep(1L, n)
     for (j in seq_len(h)[-1L]) {
+      tcol[zm[, j] > top] <- j
       top <- pmax(top, zm[, j])
     }
-    out[use] <- .dunnett_p(top[use], lambda, sel[use, , drop = FALSE], gh)
+    iu <- which(use)
+    get_u <- if (is.null(lp_get) || anyNA(top[iu])) {
+      NULL
+    } else {
+      function(lam, i) lp_get(lam, iu[i], tcol[iu[i]])
+    }
+    out[use] <- .dunnett_p(top[use], lambda, sel[use, , drop = FALSE], gh, get_u)
     return(out)
   }
   pm <- p

@@ -1,8 +1,8 @@
 ---
-title: "Group-sequential design with correlated PFS and OS under the Fleischer model"
+title: "Correlated PFS and OS in a group sequential design"
 output: rmarkdown::html_vignette
 vignette: >
-  %\VignetteIndexEntry{Group-sequential design with correlated PFS and OS under the Fleischer model}
+  %\VignetteIndexEntry{Correlated PFS and OS in a group sequential design}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -30,7 +30,7 @@ the sequential procedure.
 
 This vignette simulates such a design with the simulation trio `simdata_fast`,
 `analysis_fast`, and `simsummary_fast`. It generates correlated PFS and OS times from the
-Fleischer maximal-independence model, runs an event-driven group-sequential design with one
+Fleischer maximal-independence model, runs an event-driven group sequential design with one
 futility analysis followed by two efficacy analyses, evaluates the power of each endpoint
 under the alternative, and estimates the correlation of the standardized log-rank statistics
 `Corr(Z_PFS, Z_OS)`. This correlation is the input that a closed-form evaluation of the
@@ -407,7 +407,7 @@ g_seq <- graph_fast(c(PFS = 1, OS = 0), matrix(c(0, 0, 1, 0), 2))
 g_seq |> plot(alpha = alpha_total)
 ```
 
-`graphtest_fast()` applies the graph to every simulated trial, with group-sequential tests of
+`graphtest_fast()` applies the graph to every simulated trial, with group sequential tests of
 each hypothesis at its current level (Maurer and Bretz, 2013). The spending functions, the
 information fractions, and the futility rule are those above; the futility bound is given on
 the scale on which a large value favors the treatment.
@@ -466,7 +466,7 @@ data.frame(
 )
 ```
 
-The within-endpoint correlation across looks follows the canonical group-sequential form, in
+The within-endpoint correlation across looks follows the canonical group sequential form, in
 which the correlation between two looks of the same endpoint is the square root of the ratio of
 their event counts, `sqrt(d_min / d_max)`. The empirical values reproduce this closed form, with
 the PFS event counts equal to the exact targets and the OS event counts taken from the
@@ -587,7 +587,7 @@ The cross-endpoint correlation at matching looks is moderate, around
 first look, easing slightly as the trial matures. This cross-endpoint
 correlation is the input a sequential PFS-then-OS procedure needs to characterize its joint
 operating characteristics, and the simulation estimates it together with the power of the
-procedure. The within-endpoint correlations match the canonical group-sequential form to simulation error,
+procedure. The within-endpoint correlations match the canonical group sequential form to simulation error,
 which serves as a check on the event-driven timing and the shared-cutoff OS analysis.
 
 The simulation uses the validated Rcpp primitives behind `analysis_fast` for every log-rank

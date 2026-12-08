@@ -595,7 +595,7 @@ scripts <- c(
   graph      = "graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival, Python",
   condpower  = "gsDesign, DesignComplexSurvival",
   size       = "DesignComplexSurvival, direct evaluation",
-  adapt      = "rpact, type I error rate",
+  adapt      = "rpact, independent integration, type I error rate",
   generation = "DesignComplexSurvival, the two generation paths",
   helpers    = "DesignComplexSurvival, TrialSimulator, simulation",
   switching  = "DesignComplexSurvival, Python",

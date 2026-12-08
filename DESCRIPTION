@@ -47,14 +47,15 @@ Description: Provides fast alternatives to standard survival analysis functions
     interim look (condpower_fast()) is computed under the current trend, a
     hazard ratio, the null hypothesis, or the moments of the statistics
     estimated from simulated trials (zmoments_fast()). A graphical multiple
-    testing procedure with group
-    sequential tests (graph_fast(), graphtest_fast()) is applied to every
+    testing procedure with group sequential tests and non-binding or binding
+    futility bounds (graph_fast(), graphtest_fast()) is applied to every
     simulated trial, for several endpoints, arms, or populations, and the
-    inverse normal combination test with closed testing (combtest_fast())
-    to trials changed at interim looks. The number of events, the
+    inverse normal or Fisher combination test with closed testing
+    (combtest_fast()) to trials changed at interim looks. The number of events, the
     follow-up, the sample size, or the accrual duration that gives a target
     power is solved by simulation with common random numbers (size_fast()),
-    together with the calendar times at which numbers of events are reached
+    also with futility bounds by beta spending, together with the calendar
+    times at which numbers of events are reached
     (eventtime_fast()). A visualization layer assembles
     design-stage scenarios (gen_scenario_fast()), describes the states and
     transitions of the data generation (statediagram_fast()), and builds

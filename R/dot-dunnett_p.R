@@ -32,15 +32,27 @@
 #' row in the same order whatever the other rows, as the reference BLAS of
 #' R; tools/combtest/dunnett_same_values.py and dunnett_same_values.R).
 #'
+#' With \code{lp_get}, the matrix of \code{pnorm(log.p = TRUE)} of a ratio is
+#' taken from the matrices that \code{\link{combtest_fast}} computes once per
+#' look for each hypothesis whose statistic can be the threshold
+#' (\code{.dunnett_lp()}), instead of being computed again for each
+#' intersection. Its elements are computed from the same numbers by the same
+#' operations, so that the values do not change
+#' (tools/combtest/shared_same_values.R).
+#'
 #' @param c Thresholds, one per simulated trial.
 #' @param lambda Factors of the correlations, one per hypothesis (below 1).
 #' @param sel Logical matrix with one row per simulated trial and one column
 #'   per hypothesis: the hypotheses whose variables enter the maximum (at
 #'   least one per row).
 #' @param gh Gauss-Hermite rule from \code{.gauss_hermite()}.
+#' @param lp_get \code{NULL}, or a function of a factor \code{lambda} and the
+#'   positions of trials in \code{c} that returns the matrix of
+#'   \code{pnorm((c - lambda * gh$x) / sqrt(1 - lambda^2), log.p = TRUE)} of
+#'   these trials (one row per trial and one column per point of the rule).
 #' @return The probabilities, one per simulated trial.
 #' @noRd
-.dunnett_p <- function(c, lambda, sel, gh) {
+.dunnett_p <- function(c, lambda, sel, gh, lp_get = NULL) {
   one <- rowSums(sel) == 1L
   out <- numeric(length(c))
   out[one] <- stats::pnorm(c[one], lower.tail = FALSE)
@@ -61,10 +73,14 @@
   for (j in which(hit)) {
     u <- id[j]
     if (is.null(lp[[u]])) {
-      s <- sqrt(1 - lambda[j]^2)
-      arg <- (cm - rep(lambda[j] * gh$x, each = n)) / s
-      dim(arg) <- c(n, q)
-      lp[[u]] <- stats::pnorm(arg, log.p = TRUE)
+      if (is.null(lp_get)) {
+        s <- sqrt(1 - lambda[j]^2)
+        arg <- (cm - rep(lambda[j] * gh$x, each = n)) / s
+        dim(arg) <- c(n, q)
+        lp[[u]] <- stats::pnorm(arg, log.p = TRUE)
+      } else {
+        lp[[u]] <- lp_get(lambda[j], which(multi))
+      }
     }
     acc <- if (all(sm[, j])) acc + lp[[u]] else acc + sm[, j] * lp[[u]]
     if (j == last[u]) {

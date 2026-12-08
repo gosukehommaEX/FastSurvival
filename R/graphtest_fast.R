@@ -57,8 +57,28 @@
 #' The futility rule (\code{futility}) stops the trial at an interim look of
 #' the given hypothesis at which it has not been rejected and its statistic
 #' is below the futility bound, after the tests of that analysis; the
-#' rejections made before stay. The futility bounds are non-binding for the
-#' efficacy bounds, as in DesignComplexSurvival. Futility bounds given as
+#' rejections made before stay. By default the futility bounds are
+#' non-binding for the efficacy bounds, as in DesignComplexSurvival. With
+#' \code{futility$binding = TRUE} they are binding: the efficacy bounds of
+#' the hypothesis with the futility rule are computed at every level with
+#' its futility bounds as binding bounds, as \code{\link{gsbound_fast}} with
+#' \code{futility = "fixed"} and \code{binding = TRUE} does (the rule of
+#' \code{ms_test(binding = TRUE)} of DesignComplexSurvival, which computes
+#' the bounds of the level after recycling in this way). These bounds are
+#' lower, the trial must then stop at the futility bounds, and the bounds of
+#' the other hypotheses do not change. The futility bounds can leave no
+#' trial at a level to continue past an interim look (a futility bound not
+#' below the efficacy bound of the level there) or leave a probability under
+#' the null hypothesis of continuing to a look that is not larger than the
+#' alpha to spend there, cases in which \code{\link{gsbound_fast}} stops with
+#' an error. The efficacy bounds of the level are then \code{-Inf} from the
+#' next look, or from that look, on: a trial that reaches such a look with
+#' this level is rejected, which spends at most the alpha of the level, and
+#' it reaches the look with this level only when its statistics at the
+#' earlier looks stayed above the futility bounds while the hypothesis had
+#' smaller levels, so that the group sequential test at this level has
+#' rejected by then. Binding futility bounds are given on the Z scale and
+#' need \code{info.type = "planned"}. Futility bounds given as
 #' hazard ratios (\code{scale = "hr"}) are converted in each trial at each
 #' look with the observed number of events \code{d} of the hypothesis there
 #' (its column \code{n.event}), \code{z = -log(hr) sqrt(p0 p1 d)}, where
@@ -100,7 +120,9 @@
 #'   columns \code{sim}, \code{look}, \code{cutoff} (calendar time of the
 #'   look; without this column the looks with the same number are taken as
 #'   one analysis) and the statistic. All elements must hold the same
-#'   simulated trials. The output of \code{\link{pairwise_fast}} with two or
+#'   simulated trials. A statistic that is \code{NA}, or a look of a trial
+#'   without a row, is not tested (it never crosses a bound); this leaves out,
+#'   for example, the looks after a treatment group was dropped. The output of \code{\link{pairwise_fast}} with two or
 #'   more arms gives one hypothesis per arm, named by the arm (\code{"2"},
 #'   \code{"3"}); in a named list, an element with two or more arms gives
 #'   hypotheses named \code{"<name>.<arm>"}. For the output of
@@ -137,7 +159,9 @@
 #'   (\code{"z"}, the default, for bounds on the scale on which a large value
 #'   favors the treatment, or \code{"hr"} for hazard ratios; see Details)
 #'   and \code{alloc} (allocation ratio of the control and the treatment
-#'   group for \code{scale = "hr"}; default \code{c(1, 1)}).
+#'   group for \code{scale = "hr"}; default \code{c(1, 1)}) and
+#'   \code{binding} (\code{FALSE}, the default, or \code{TRUE} for binding
+#'   futility bounds; see Details).
 #' @param info.type \code{"planned"} (default) for the bounds at the
 #'   information fractions \code{info.frac}, the same in every trial, or
 #'   \code{"observed"} for the bounds at the information observed in each
@@ -428,6 +452,7 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
   # Futility rule: the bounds of each trial at the looks of the hypothesis
   fut_hyp <- -1L
   fut.bound <- matrix(numeric(0), 0L, 0L)
+  fut_binding <- FALSE
   if (!is.null(futility)) {
     if (!is.list(futility) || !all(c("hypothesis", "bound") %in% names(futility)) ||
         !is.character(futility$hypothesis) || length(futility$hypothesis) != 1L ||
@@ -435,7 +460,7 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
       stop("'futility' must be a list with a hypothesis of 'graph' and its bounds.",
            call. = FALSE)
     }
-    extra <- setdiff(names(futility), c("hypothesis", "bound", "scale", "alloc"))
+    extra <- setdiff(names(futility), c("hypothesis", "bound", "scale", "alloc", "binding"))
     if (length(extra) > 0L) {
       stop(sprintf("Unknown elements of 'futility': %s.", paste(extra, collapse = ", ")),
            call. = FALSE)
@@ -458,12 +483,21 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
     if (!is.numeric(falloc) || length(falloc) != 2L || anyNA(falloc) || any(falloc <= 0)) {
       stop("'futility$alloc' must be two positive numbers.", call. = FALSE)
     }
+    fut_binding <- if (is.null(futility[["binding"]])) FALSE else futility[["binding"]]
+    if (!is.logical(fut_binding) || length(fut_binding) != 1L || is.na(fut_binding)) {
+      stop("'futility$binding' must be TRUE or FALSE.", call. = FALSE)
+    }
+    if (fut_binding && (fscale != "z" || observed)) {
+      stop(paste0("Binding futility bounds must be given on the Z scale (futility$scale = ",
+                  "\"z\") with info.type = \"planned\"."), call. = FALSE)
+    }
     fb <- as.numeric(fb)
     fut_hyp <- f - 1L
     fut.bound <- matrix(-Inf, nsim, nlook[f])
     if (fscale == "z") {
       fb[is.na(fb)] <- -Inf
       fut.bound[, seq_len(nlook[f] - 1L)] <- rep(fb, each = nsim)
+      fut_z <- fb
     } else {
       if (any(fb <= 0, na.rm = TRUE)) {
         stop("The futility bounds must be positive on the hazard ratio scale.",
@@ -531,6 +565,11 @@ graphtest_fast <- function(data, graph, alpha = 0.025, col = "logrank.z",
         } else {
           matrix(Inf, nsim, nlook[i])
         }
+      } else if (level > 0 && fut_binding && i == fut_hyp + 1L) {
+        # binding futility bounds (planned information only)
+        .gs_bounds_binding(info.frac[[i]], alpha = level, sf.eff = sf_use[i],
+                           param.eff = par_use[[i]], futility = "fixed",
+                           fut.bound = fut_z)$upper
       } else if (level > 0) {
         .gs_bounds(info.frac[[i]], alpha = level, sf.eff = sf_use[i],
                    param.eff = par_use[[i]])$upper

@@ -20,7 +20,8 @@
 Prints the solution of \code{\link{size_fast}} with its interval from the
 Monte Carlo error, the power of the target and the design at the
 solution (sample size, end of accrual, final number of events,
-follow-up), the looks and the probabilities of rejection.
+follow-up), the looks, the futility bounds by beta spending (when there
+are any) and the probabilities of rejection.
 }
 \examples{
 gen <- list(nsim = 500, n = c(100, 100), a.time = c(0, 10), a.rate = 20,

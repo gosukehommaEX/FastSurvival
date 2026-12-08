@@ -36,9 +36,10 @@ R's generator, \code{solve.for} must be \code{"events"} or
 than \code{data} and \code{info.frac}: \code{graph} (defaults to one
 hypothesis \code{"H1"} with weight 1), \code{alpha} (default 0.025),
 \code{col}, \code{scale}, \code{direction}, \code{sf.eff},
-\code{param.eff}, \code{look.back}, \code{futility} and \code{info.type}
-(\code{"observed"} for the bounds at the numbers of events of each
-trial; see Details).}
+\code{param.eff}, \code{look.back}, \code{futility} (fixed bounds as in
+\code{\link{graphtest_fast}}, or beta spending; see Details) and
+\code{info.type} (\code{"observed"} for the bounds at the numbers of
+events of each trial; see Details).}
 
 \item{power}{Target power.}
 
@@ -81,14 +82,19 @@ An object of class \code{"size_fast"}: a list with
   \code{\link{graphtest_fast}} at the solution), \code{looks} (the
   targets, mean cutoffs, shares of trials reaching the looks and mean
   numbers of events of the hypotheses) and \code{bounds} at the solution
-  (\code{NULL} with \code{test$info.type = "observed"});
+  (\code{NULL} with \code{test$info.type = "observed"}); \code{futility},
+  the futility bounds by beta spending at the solution (a data frame with
+  \code{look}, \code{info.frac}, the mean statistic \code{z.mean}, the
+  cumulative \code{beta.spent} and the futility bound \code{lower},
+  \code{NA} where there is none; \code{NULL} without beta spending);
   the design at the solution: the sample size \code{n} as passed to
   \code{\link{simdata_fast}}, the final number of events \code{events}
   (\code{NA} with calendar looks), the end of accrual \code{accrual.end}
   and the \code{followup}; \code{curve}, a data frame of the evaluated
-  candidates (\code{value}, \code{events}, \code{power}, \code{se});
-  and \code{target}, \code{target.power}, \code{conf.level},
-  \code{nsim} and \code{seed}.
+  candidates (\code{value}, \code{events}, \code{power}, \code{se},
+  and \code{followup} with \code{solve.for = "followup"}; drawn by
+  \code{\link{plot.size_fast}}); and \code{target}, \code{target.power},
+  \code{conf.level}, \code{nsim} and \code{seed}.
 }
 \description{
 Solves by simulation for one design parameter so that the simulated
@@ -159,10 +165,33 @@ search range).
 With two or more hypotheses, \code{target} chooses the quantity that
 reaches \code{power}: the power of one hypothesis (its name), the smallest
 of the powers of the hypotheses (\code{"each"}), the probability of
-rejecting at least one (\code{"any"}) or all (\code{"all"}). Futility
-bounds can be given in \code{test} as in \code{\link{graphtest_fast}}
-(non-binding); bounds from beta spending, which depend on the power, are
-not available.
+rejecting at least one (\code{"any"}) or all (\code{"all"}).
+
+Futility bounds can be given in \code{test$futility} as in
+\code{\link{graphtest_fast}} (fixed bounds, non-binding or binding), or by
+beta spending: \code{list(hypothesis = , sf.fut = , param.fut = ,
+binding = )} gives the futility bounds of the hypothesis at its interim
+looks with the beta spending function \code{sf.fut} and its parameter
+\code{param.fut} (see \code{\link{gsspend_fast}}) and the total beta
+\code{1 - power}. They are computed again for each candidate design, as
+\code{\link{gsbound_fast}} with \code{futility = "beta"} computes them,
+with the information fractions of the hypothesis in the candidate, its
+efficacy bounds at its initial level (\code{alpha} times its initial
+weight, which must be positive), the correlations \code{sqrt(t_j / t_k)},
+and as the mean under the alternative the mean of its statistic (on the
+scale on which a large value favors the treatment) at each look over the
+simulated trials of the candidate. This is the counterpart of
+\code{ms_size()} of DesignComplexSurvival with \code{ms_test(futility =
+"beta")}, which takes \code{1 - power} as the beta and the expected
+statistics as the mean (with its default \code{variance = "null"}). The
+bounds at the solution are returned in \code{futility}. With
+\code{binding = TRUE} the futility bounds are binding (see
+\code{\link{graphtest_fast}}); when a futility bound reaches the efficacy
+bound at an interim look, typically in a candidate whose power is far
+above the target, every trial of the candidate stops at that look, and
+the later looks have no futility bound. With \code{info.type =
+"observed"} the futility bounds are computed from the information
+fractions of the mean numbers of events and must be non-binding.
 
 With \code{test$info.type = "observed"} the bounds of each trial are
 computed at its numbers of events (\code{\link{graphtest_fast}} with
@@ -188,6 +217,13 @@ size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8)
 size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
           solve.for = "n", followup = 12)
 
+# Number of events with binding futility bounds by beta spending
+# (Hwang-Shih-DeCani type, gamma -2), solved again for each candidate
+res <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
+                 test = list(futility = list(hypothesis = "H1", sf.fut = "HSD",
+                                             param.fut = -2, binding = TRUE)))
+res$futility
+
 # PFS and OS of an illness-death model, with the looks at the PFS events
 # and both tested in this order (fixed sequence); total sample size for a
 # probability of 80 per cent of rejecting at least one
@@ -207,6 +243,6 @@ size_fast(g2, looks = list(fraction = 1), test = list(graph = gr),
 
 }
 \seealso{
-\code{\link{eventtime_fast}}, \code{\link{graphtest_fast}},
-  \code{\link{gsbound_fast}}
+\code{\link{plot.size_fast}}, \code{\link{eventtime_fast}},
+  \code{\link{graphtest_fast}}, \code{\link{gsbound_fast}}
 }

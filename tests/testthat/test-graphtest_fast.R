@@ -41,6 +41,35 @@ test_that("graphtest_fast gives the decisions of the reference in a fixed design
   expect_identical(r$trials$n.rejected, c(2, 2, 3, 0, 0, 0))
 })
 
+test_that("graphtest_fast does not test a missing statistic", {
+  # Fixed design, weights 0.5 and 0.5 with full recycling: the bounds are
+  # qnorm(1 - 0.0125) = 2.24 and qnorm(1 - 0.025) = 1.96. Trial 1: H2 is
+  # missing, H1 (2.1) stays below 2.24. Trial 2: H2 (3) is rejected and H1
+  # is rejected at the level 0.025. Trial 3: H1 (2.5) is rejected and passes
+  # its level to H2, which is missing.
+  g <- graph_fast(c(0.5, 0.5), rbind(c(0, 1), c(1, 0)))
+  dat <- list(H1 = gt_data(cbind(c(2.1, 2.1, 2.5))), H2 = gt_data(cbind(c(NA, 3, NA))))
+  r <- graphtest_fast(dat, g, info.frac = 1)
+  rej <- matrix(r$decisions$rejected, 3, 2, byrow = TRUE)
+  expect_identical(rej, rbind(c(FALSE, FALSE), c(TRUE, TRUE), c(TRUE, FALSE)))
+  lev <- matrix(r$decisions$level, 3, 2, byrow = TRUE)
+  expect_equal(lev[2:3, 1], c(0.025, 0.0125))
+  # Two looks: a missing statistic and a look without a row give the same
+  # result (H2 is not tested at look 2 of trials 1 and 3)
+  z1 <- rbind(c(1.0, 2.1), c(1.0, 2.1), c(1.0, 2.5), c(3.5, 1.0))
+  z2 <- rbind(c(1.0, 3.0), c(1.0, 3.0), c(1.0, 3.0), c(1.0, 3.0))
+  d2 <- gt_data(z2)
+  d2$logrank.z[d2$look == 2 & d2$sim %in% c(1, 3)] <- NA
+  r_na <- graphtest_fast(list(H1 = gt_data(z1), H2 = d2), g, info.frac = c(0.5, 1))
+  r_row <- graphtest_fast(list(H1 = gt_data(z1), H2 = d2[!is.na(d2$logrank.z), ]), g,
+                          info.frac = c(0.5, 1))
+  expect_identical(r_na$decisions[c("sim", "hypothesis", "rejected", "look", "level")],
+                   r_row$decisions[c("sim", "hypothesis", "rejected", "look", "level")])
+  expect_identical(r_na$summary, r_row$summary)
+  expect_identical(r_na$decisions$rejected[r_na$decisions$hypothesis == "H2"],
+                   c(FALSE, TRUE, FALSE, TRUE))
+})
+
 test_that("graphtest_fast tests again after recycling and looks back on request", {
   # Two hypotheses with two looks at the same analyses, Pocock type spending,
   # weights 0.5 and full recycling. Columns: H1 look 1, H1 look 2, H2 look 1,
@@ -450,4 +479,93 @@ test_that("graphtest_fast checks the arguments of info.type = 'observed'", {
                fixed = TRUE)
   expect_s3_class(graphtest_fast(list(H1 = hc), g1, info.type = "observed", info.max = 100),
                   "graphtest_fast")
+})
+
+test_that("graphtest_fast computes the bounds with binding futility bounds", {
+  # Expected bounds: tools/graphtest/test_expected_binding.py (quadrature in
+  # Python), cases G1 and G2 (H1 with its binding futility bound 0.5 at the
+  # levels 0.0125 and 0.025) and N1 and N2 (H2, without futility bounds).
+  # The statistics are at least 0.006 away from the bounds.
+  g1b <- c(3.3446186303340726, 2.231494215825162)
+  g2b <- c(2.962588042727561, 1.9408323990606728)
+  n1b <- c(3.3446186303340726, 2.245744621983345)
+  n2b <- c(2.962588042727561, 1.968595640637435)
+  # Columns: H1 look 1, H1 look 2, H2 look 1, H2 look 2 (benefit-positive)
+  z <- rbind(c(1.0, 2.238, 0.0, 0.0), c(0.4, 3.0, 3.0, 3.0), c(0.6, 1.95, 3.4, 0.0))
+  dat <- list(H1 = gt_data(z[, 1:2], look_value = c(50, 100)),
+              H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
+  g <- graph_fast(c(H1 = 0.5, H2 = 0.5), matrix(c(0, 1, 1, 0), 2))
+  r <- graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0.5, binding = TRUE))
+  d <- r$decisions
+  expect_identical(matrix(d$rejected, 3, 2, byrow = TRUE),
+                   rbind(c(TRUE, FALSE), c(FALSE, FALSE), c(TRUE, TRUE)))
+  expect_identical(matrix(d$look, 3, 2, byrow = TRUE),
+                   rbind(c(2L, NA), c(NA, NA), c(2L, 1L)))
+  expect_equal(matrix(d$level, 3, 2, byrow = TRUE),
+               rbind(c(0.0125, NA), c(NA, NA), c(0.025, 0.0125)))
+  expect_lt(max(abs(d$bound[d$rejected] - c(g1b[2], g2b[2], n1b[1]))), 1e-6)
+  expect_identical(r$trials$stop.futility, c(FALSE, TRUE, FALSE))
+  expect_identical(r$bounds$hypothesis, rep(c("H1", "H2"), each = 4))
+  expect_lt(max(abs(r$bounds$upper - c(g1b, g2b, n1b, n2b))), 1e-6)
+  # non-binding: the bounds of H1 are those of H2
+  r0 <- graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0.5))
+  expect_identical(matrix(r0$decisions$rejected, 3, 2, byrow = TRUE),
+                   rbind(c(FALSE, FALSE), c(FALSE, FALSE), c(FALSE, TRUE)))
+  expect_identical(r0$trials$stop.futility, c(FALSE, TRUE, FALSE))
+  r1 <- graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0.5, binding = FALSE))
+  expect_identical(r1, r0)
+})
+
+test_that("graphtest_fast rejects at the looks that binding futility bounds leave no alpha for", {
+  # Expected bounds: tools/graphtest/test_expected_binding.py, cases S1 and S2
+  # (the binding futility bound 3 of H1). At the level 0.0125 the
+  # probability of continuing to look 2 (0.00094) is below the alpha to spend
+  # there (0.0121), and at the level 0.025 the futility bound is above the
+  # efficacy bound of look 1, so that look 2 has the bound -Inf at both levels.
+  s1b <- c(3.3446186303340726, -Inf)
+  s2b <- c(2.962588042727561, -Inf)
+  n2b <- c(2.962588042727561, 1.968595640637435)
+  z <- rbind(c(3.1, -1.0, 0.0, 0.0), c(2.0, 5.0, 0.0, 0.0), c(3.1, -1.0, 3.4, 0.0))
+  dat <- list(H1 = gt_data(z[, 1:2], look_value = c(50, 100)),
+              H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
+  g <- graph_fast(c(H1 = 0.5, H2 = 0.5), matrix(c(0, 1, 1, 0), 2))
+  r <- graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 3, binding = TRUE))
+  d <- r$decisions
+  expect_identical(matrix(d$rejected, 3, 2, byrow = TRUE),
+                   rbind(c(TRUE, FALSE), c(FALSE, FALSE), c(TRUE, TRUE)))
+  expect_identical(matrix(d$look, 3, 2, byrow = TRUE),
+                   rbind(c(2L, NA), c(NA, NA), c(1L, 1L)))
+  expect_equal(matrix(d$level, 3, 2, byrow = TRUE),
+               rbind(c(0.0125, NA), c(NA, NA), c(0.025, 0.0125)))
+  expect_identical(d$bound[1], -Inf)
+  expect_lt(abs(d$bound[5] - s2b[1]), 1e-6)
+  expect_identical(r$trials$stop.futility, c(FALSE, TRUE, FALSE))
+  b1 <- r$bounds[r$bounds$hypothesis == "H1", ]
+  expect_lt(max(abs(b1$upper[c(1, 3)] - c(s1b[1], s2b[1]))), 1e-6)
+  expect_identical(b1$upper[c(2, 4)], c(-Inf, -Inf))
+  expect_identical(b1$nominal.p[c(2, 4)], c(1, 1))
+  expect_lt(max(abs(r$bounds$upper[r$bounds$hypothesis == "H2" & r$bounds$level == 0.025] -
+                      n2b)), 1e-6)
+})
+
+test_that("graphtest_fast checks binding futility bounds", {
+  z <- rbind(c(1, 2, 1, 2), c(2, 1, 2, 1))
+  dat <- list(H1 = gt_data(z[, 1:2], look_value = c(50, 100)),
+              H2 = gt_data(z[, 3:4], look_value = c(50, 100)))
+  g <- graph_fast(c(H1 = 0.5, H2 = 0.5), matrix(c(0, 1, 1, 0), 2))
+  expect_error(graphtest_fast(dat, g, futility = list(hypothesis = "H1", bound = 0,
+                                                      binding = NA)),
+               "'futility$binding' must be TRUE or FALSE.", fixed = TRUE)
+  msg <- paste0("Binding futility bounds must be given on the Z scale (futility$scale = ",
+                "\"z\") with info.type = \"planned\".")
+  dh <- lapply(dat, function(d) {
+    d$n.event <- d$look.value
+    d
+  })
+  expect_error(graphtest_fast(dh, g, futility = list(hypothesis = "H1", bound = 1,
+                                                     scale = "hr", binding = TRUE)),
+               msg, fixed = TRUE)
+  expect_error(graphtest_fast(dh, g, info.type = "observed",
+                              futility = list(hypothesis = "H1", bound = 0, binding = TRUE)),
+               msg, fixed = TRUE)
 })

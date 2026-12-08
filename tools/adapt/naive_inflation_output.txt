@@ -11,3 +11,5 @@ c1. Two groups, 100 events at the interim analysis
 c2. Three arms and a control, selection of the best arm, global null hypothesis
   selected arm alone, combination test: 0.05250 (Monte Carlo SE 0.00011; +51.7 SE from the limit)
   selected arm alone, pooled statistic: 0.04848 (+43.6 SE from the limit)
+  Fisher critical values (Pocock type spending): c1 = 0.01550286, c2 = 0.00227928
+  selected arm alone, Fisher combination test: 0.05568 (+58.1 SE from the limit)

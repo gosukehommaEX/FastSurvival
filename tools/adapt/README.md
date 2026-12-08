@@ -10,8 +10,8 @@ generation after the cutoff. The files in this folder prepared it.
 |------|---------|
 | `time_rpact.R` | Run in R from the package root: the time of `rpact::getSimulationMultiArmSurvival(simulationType = "patientWise")` and of `rpact::getClosedCombinationTestResults()`, the fields of their results, the recruitment times and the allocation of rpact, and the steps of FastSurvival for design A1 of the validation with the rules of the rpact simulation applied (no verdict) |
 | `time_rpact_output.txt` | Its output (2026-11-30; R 4.6.1, rpact 5.0.0) |
-| `naive_inflation.py` | Expected type I errors of the invalid tests of the self-checks of part c under the normal approximation (bounds from scipy) |
-| `naive_inflation_output.txt` | Its output (2026-11-30; Python 3.13, numpy 2.5.3, scipy 1.18.1) |
+| `naive_inflation.py` | Expected type I errors of the invalid tests of the self-checks of part c under the normal approximation (bounds from scipy; the Fisher combination test from its closed-form critical values, added on 2026-12-08) |
+| `naive_inflation_output.txt` | Its output (2026-12-08; Python 3.13.18, numpy 2.5.3, scipy 1.18.1; 3.8 seconds) |
 | `cyclic_order.py` | Simulates designs A1 and A2 of part a with the cyclic allocation of rpact and the random allocation of FastSurvival (100000 trials per design, scenario and order, early stopping of each intersection test) and writes the mean numbers of events of each group in each stage, their differences and standard errors to `inst/validation/reference/adapt_cyclic_order.csv`, with `adapt_cyclic_order_info.txt` (versions, settings, MD5), the reference of E8 of `inst/validation/explained.csv` |
 | `cyclic_order_output.txt` | Its output (2026-12-01; Python 3.13.18, numpy 2.5.3, scipy 1.18.1; 2.8 minutes) |
 

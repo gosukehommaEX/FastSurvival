@@ -2,7 +2,8 @@
 #'
 #' @description
 #' Applies the inverse normal combination test with weights fixed in advance
-#' (Lehmacher and Wassmer 1999; Wassmer 2006) to the log-rank statistics of
+#' (Lehmacher and Wassmer 1999; Wassmer 2006), or the Fisher combination test
+#' (Bauer and Koehne 1994; Wassmer 1999), to the log-rank statistics of
 #' every simulated trial, so that the number of events, the groups, or the
 #' population can be changed at the interim looks, for example by
 #' \code{\link{adapt_fast}}, under control of the type I error. With
@@ -45,6 +46,24 @@
 #' same for all the hypotheses (Wassmer 2006, equation 3.4). With these
 #' weights, a trial whose numbers of events are the planned ones has combined
 #' statistics equal to its cumulative statistics.
+#'
+#' With \code{combination = "fisher"}, the stage-wise p-values are combined
+#' into the product \code{prod_(i <= k) p_i^(v_i)} with the exponents
+#' \code{v_i = w_i / w_1}, as in \code{getDesignFisher()} of the rpact
+#' package (where they are \code{sqrt((t_i - t_(i-1)) / t_1)}, the default
+#' weights above divided by the first), and an intersection is rejected at
+#' look k when the product is at most the critical value \code{c_k} of
+#' \code{bounds}. The p-values are not truncated, as in rpact. Critical values
+#' can be given, or computed from the cumulative type I error spent at the
+#' looks (the column \code{alpha.spent} of \code{bounds}): with independent
+#' uniform stage-wise p-values, \code{-log(p_i)} are independent standard
+#' exponential variables, and the probability of the first rejection at each
+#' look is a one-dimensional integral over the trials that continue, computed
+#' with Gauss-Legendre rules of 16 points on panels of width at most 0.5. As
+#' in rpact, the critical values must not increase over the looks, so that an
+#' alpha spending of O'Brien-Fleming type, which spends little at the first
+#' looks, is refused; spending of Pocock type gave decreasing critical values
+#' in all the designs of the validation (\code{inst/validation/validate_adapt.R}).
 #'
 #' With \code{bounds}, every intersection of the hypotheses is tested with the
 #' same bounds by the combination test, and the hypotheses are tested by the
@@ -108,7 +127,13 @@
 #'   efficacy bounds of the looks on the benefit-positive scale for the closed
 #'   test: a numeric vector, or a data frame with the column \code{upper},
 #'   such as the result of \code{\link{gsbound_fast}}, whose column
-#'   \code{info.frac} then gives the default weights.
+#'   \code{info.frac} then gives the default weights. For the Fisher
+#'   combination test: the critical values of the products, numbers in
+#'   \code{(0, 1]}, or a data frame with the column \code{alpha.spent} (the
+#'   cumulative type I error spent at the looks), such as the result of
+#'   \code{\link{gsbound_fast}} with \code{sf.eff = "Pocock"}, from which the
+#'   critical values are computed, and whose column \code{info.frac} then gives
+#'   the default weights.
 #' @param weights Positive weights of the stages, one per look, fixed in
 #'   advance. Defaults to the weights from the information fractions of
 #'   \code{bounds} or from the column \code{look.value} (the planned numbers
@@ -140,6 +165,9 @@
 #'   \code{"n.event"}.
 #' @param details Whether the result also holds the test of every
 #'   intersection at every look (with \code{bounds}).
+#' @param combination The combination test (with \code{bounds}):
+#'   \code{"normal"} (default), the inverse normal combination test, or
+#'   \code{"fisher"}, the Fisher combination test.
 #'
 #' @return Without \code{bounds}, the list of the data frames of \code{data}
 #'   with the columns \code{stage.z} (the stage-wise statistic) and
@@ -166,13 +194,19 @@
 #'     one row per simulated trial, intersection (named by its hypotheses,
 #'     separated by commas) and look: \code{sim}, \code{intersection},
 #'     \code{look}, \code{n.tested} (the number of selected hypotheses), the
-#'     stage-wise p-value \code{p}, the combined statistic \code{z}, and
+#'     stage-wise p-value \code{p}, the combined statistic \code{z}
+#'     (\code{product} for the Fisher combination test), and
 #'     \code{rejected} (at that look or before).}
 #'   \item{\code{weights}, \code{info.frac}, \code{bounds},
-#'     \code{intersection}, \code{alloc}, \code{nsim}}{The settings.}
+#'     \code{combination}, \code{intersection}, \code{alloc}, \code{nsim}}{The
+#'     settings; \code{bounds} holds the critical values for the Fisher
+#'     combination test.}
 #' }
 #'
 #' @references
+#' Bauer P, Koehne K (1994). Evaluation of experiments with adaptive interim
+#' analyses. Biometrics 50:1029-1041.
+#'
 #' Bauer P, Kieser M (1999). Combining different phases in the development of
 #' medical treatments within a single trial. Statistics in Medicine
 #' 18:1833-1848.
@@ -194,6 +228,9 @@
 #'
 #' Simes RJ (1986). An improved Bonferroni procedure for multiple tests of
 #' significance. Biometrika 73:751-754.
+#'
+#' Wassmer G (1999). Multistage adaptive test procedures based on Fisher's
+#' product criterion. Biometrical Journal 41:279-293.
 #'
 #' Wassmer G (2006). Planning and analyzing adaptive group sequential survival
 #' trials. Biometrical Journal 48:714-729.
@@ -221,6 +258,12 @@
 #'                      bounds = b, selected = keep, intersection = "dunnett")
 #' res
 #'
+#' # The Fisher combination test, with critical values from an alpha spending
+#' # function of Pocock type
+#' bf <- gsbound_fast(c(0.5, 1), sf.eff = "Pocock")
+#' combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]), bounds = bf,
+#'               selected = keep, intersection = "dunnett", combination = "fisher")
+#'
 #' # Combined statistics without closed testing
 #' cs <- combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]),
 #'                     weights = c(1, 1))
@@ -237,8 +280,10 @@
 combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
                           intersection = c("bonferroni", "simes", "sidak", "dunnett"),
                           alloc = NULL, increments = TRUE, col = "logrank.z",
-                          direction = "lower", info.col = "n.event", details = FALSE) {
+                          direction = "lower", info.col = "n.event", details = FALSE,
+                          combination = c("normal", "fisher")) {
   intersection <- match.arg(intersection)
+  combination <- match.arg(combination)
   # The output of pairwise_fast(): one hypothesis per arm (for a chain with |>)
   data <- .split_arms(data)
   if (is.data.frame(data)) {
@@ -342,7 +387,33 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
   # Bounds and weights
   upper <- NULL
   bnd_frac <- NULL
-  if (!is.null(bounds)) {
+  spent <- NULL
+  if (is.null(bounds) && combination == "fisher") {
+    stop("The Fisher combination test needs 'bounds' (closed testing).", call. = FALSE)
+  }
+  if (!is.null(bounds) && combination == "fisher") {
+    # Critical values of the products, or the cumulative type I error spent
+    msg_f <- sprintf(paste0("For the Fisher combination test, 'bounds' must be the critical ",
+                            "values of the looks (%d numbers in (0, 1]) or a data frame with ",
+                            "the column 'alpha.spent' (the cumulative type I error spent at ",
+                            "the looks, such as the result of gsbound_fast())."), nlook)
+    if (is.data.frame(bounds)) {
+      spent <- bounds$alpha.spent
+      if (!is.numeric(spent) || length(spent) != nlook || anyNA(spent)) {
+        stop(msg_f, call. = FALSE)
+      }
+      spent <- as.numeric(spent)
+      if ("info.frac" %in% names(bounds)) {
+        bnd_frac <- as.numeric(bounds$info.frac)
+      }
+    } else {
+      if (!is.numeric(bounds) || length(bounds) != nlook || anyNA(bounds) ||
+          any(bounds <= 0) || any(bounds > 1)) {
+        stop(msg_f, call. = FALSE)
+      }
+      upper <- as.numeric(bounds)
+    }
+  } else if (!is.null(bounds)) {
     msg_b <- sprintf(paste0("'bounds' must be a numeric vector or a data frame with the ",
                             "column 'upper' (such as the result of gsbound_fast()), with one ",
                             "bound per look (%d) and no missing value."), nlook)
@@ -395,6 +466,11 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
   }
   cw <- cumsum(w^2)
   info.frac <- cw / cw[nlook]
+  # Exponents of the stage-wise p-values in the Fisher combination test
+  v_f <- w / w[1L]
+  if (!is.null(spent)) {
+    upper <- .fisher_crit(spent, v_f)
+  }
 
   # Other arguments that are used only with bounds
   if (is.null(bounds)) {
@@ -491,7 +567,19 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
     return(out)
   }
 
-  # Closed testing: every intersection of the hypotheses
+  # Closed testing: every intersection of the hypotheses, from the largest to
+  # the smallest, for blocks of trials. Without details, a trial is not
+  # computed for an intersection each of whose hypotheses belongs to an
+  # intersection already found not rejected at any look in that trial (none
+  # of them can then be rejected), nor at the looks after the rejection of the
+  # intersection (which is kept). With Dunnett intersections, the matrices of
+  # pnorm(log.p = TRUE) of each look are computed once, after the global
+  # intersection and for the trials still needed, and shared by the other
+  # intersections (.dunnett_lp()); the blocks keep them below about 2^24
+  # numbers. Each intersection, trial and look that is computed gets the same
+  # arithmetic as when every intersection is computed on its own over all the
+  # trials, so that the results do not change
+  # (tools/combtest/shared_same_values.R).
   zs <- array(NA_real_, c(nsim, m, nlook))
   for (i in seq_len(m)) {
     zs[, i, ] <- stage_z[[i]]
@@ -503,29 +591,100 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
   bits <- 2^(seq_len(m) - 1L)
   n_int <- 2^m - 1
   rej_int <- matrix(NA_integer_, nsim, n_int)
-  det <- vector("list", if (details) n_int * nlook else 0L)
-  for (s in seq_len(n_int)) {
-    mem <- which(bitwAnd(s, bits) > 0L)
-    h <- length(mem)
-    acc <- numeric(nsim)
-    rl <- rep(NA_integer_, nsim)
-    for (k in seq_len(nlook)) {
-      sk <- matrix(sel[, mem, k], nsim, h)
-      p_int <- .intersection_p(matrix(ps[, mem, k], nsim, h), matrix(zs[, mem, k], nsim, h),
-                               sk, intersection, lambda[mem], gh)
-      zq <- stats::qnorm(p_int, lower.tail = FALSE)
-      zq <- pmin(pmax(zq, -qmax), qmax)
-      acc <- acc + w[k] * zq
-      comb <- acc / sqrt(cw[k])
-      rl[!is.na(comb) & comb >= upper[k] & is.na(rl)] <- k
-      if (details) {
-        det[[(s - 1L) * nlook + k]] <- data.frame(
-          sim = sims, intersection = paste(hyp_names[mem], collapse = ","), look = k,
-          n.tested = as.integer(rowSums(sk)), p = p_int, z = comb, rejected = !is.na(rl),
-          stringsAsFactors = FALSE)
+  if (details) {
+    det_n <- array(NA_integer_, c(nsim, n_int, nlook))
+    det_p <- array(NA_real_, c(nsim, n_int, nlook))
+    det_z <- det_p
+    det_r <- array(NA, c(nsim, n_int, nlook))
+  }
+  n_mem <- vapply(seq_len(n_int), function(s) sum(bitwAnd(s, bits) > 0L), integer(1))
+  ord <- order(-n_mem, seq_len(n_int))
+  block <- if (intersection == "dunnett" && m > 1L) {
+    max(256L, as.integer(2^24 %/% (length(gh$x) * m * length(unique(lambda)) * nlook)))
+  } else {
+    nsim
+  }
+  for (b0 in seq(1L, nsim, by = block)) {
+    blk <- b0:min(nsim, b0 + block - 1L)
+    nb <- length(blk)
+    # Hypotheses of each trial that can still be rejected
+    alive <- matrix(TRUE, nb, m)
+    lp_k <- vector("list", nlook)
+    keep <- NULL
+    for (s in ord) {
+      mem <- which(bitwAnd(s, bits) > 0L)
+      h <- length(mem)
+      need <- if (details) rep(TRUE, nb) else rowSums(alive[, mem, drop = FALSE]) > 0L
+      if (!any(need)) {
+        next
+      }
+      shared <- intersection == "dunnett" && s != n_int
+      if (shared && is.null(keep)) {
+        # Trials still needed after the global intersection
+        keep <- which(rowSums(alive) > 0L)
+        pos_keep <- integer(nb)
+        pos_keep[keep] <- seq_along(keep)
+      }
+      acc <- if (combination == "normal") numeric(nb) else rep(1, nb)
+      for (k in seq_len(nlook)) {
+        todo <- if (details) which(need) else which(need & is.na(rej_int[blk, s]))
+        if (length(todo) == 0L) {
+          break
+        }
+        rows <- blk[todo]
+        nt <- length(rows)
+        sk <- matrix(sel[rows, mem, k], nt, h)
+        get_s <- NULL
+        if (shared) {
+          if (is.null(lp_k[[k]])) {
+            nk <- length(keep)
+            lp_k[[k]] <- .dunnett_lp(matrix(zs[blk[keep], , k], nk, m),
+                                     matrix(sel[blk[keep], , k], nk, m), lambda, gh)
+          }
+          lp_get <- lp_k[[k]]
+          get_s <- function(lam, i, top) lp_get(lam, pos_keep[todo[i]], mem[top])
+        }
+        p_int <- .intersection_p(matrix(ps[rows, mem, k], nt, h),
+                                 matrix(zs[rows, mem, k], nt, h), sk, intersection,
+                                 lambda[mem], gh, get_s)
+        if (combination == "normal") {
+          zq <- stats::qnorm(p_int, lower.tail = FALSE)
+          zq <- pmin(pmax(zq, -qmax), qmax)
+          acc[todo] <- acc[todo] + w[k] * zq
+          comb <- acc[todo] / sqrt(cw[k])
+          hit <- comb >= upper[k]
+        } else {
+          # Fisher: the product of the p-values with exponents, not truncated
+          acc[todo] <- acc[todo] * p_int^v_f[k]
+          comb <- acc[todo]
+          hit <- comb <= upper[k]
+        }
+        rl <- rej_int[rows, s]
+        rl[!is.na(comb) & hit & is.na(rl)] <- k
+        rej_int[rows, s] <- rl
+        if (details) {
+          det_n[rows, s, k] <- as.integer(rowSums(sk))
+          det_p[rows, s, k] <- p_int
+          det_z[rows, s, k] <- comb
+          det_r[rows, s, k] <- !is.na(rl)
+        }
+      }
+      if (!details) {
+        alive[need & is.na(rej_int[blk, s]), mem] <- FALSE
       }
     }
-    rej_int[, s] <- rl
+  }
+  det <- vector("list", if (details) n_int * nlook else 0L)
+  if (details) {
+    for (s in seq_len(n_int)) {
+      mem <- which(bitwAnd(s, bits) > 0L)
+      for (k in seq_len(nlook)) {
+        det[[(s - 1L) * nlook + k]] <- data.frame(
+          sim = sims, intersection = paste(hyp_names[mem], collapse = ","), look = k,
+          n.tested = det_n[, s, k], p = det_p[, s, k], z = det_z[, s, k],
+          rejected = det_r[, s, k], stringsAsFactors = FALSE)
+      }
+    }
   }
 
   # A hypothesis is rejected when all its intersections have been rejected
@@ -566,11 +725,15 @@ combtest_fast <- function(data, bounds = NULL, weights = NULL, selected = NULL,
     inter <- inter[order(match(inter$sim, sims), rep(seq_len(n_int), each = nsim * nlook),
                          inter$look), ]
     rownames(inter) <- NULL
+    if (combination == "fisher") {
+      names(inter)[names(inter) == "z"] <- "product"
+    }
     res$intersections <- inter
   }
   res$weights <- w
   res$info.frac <- info.frac
   res$bounds <- upper
+  res$combination <- combination
   res$intersection <- intersection
   res$alloc <- if (intersection == "dunnett") r_alloc else NULL
   res$nsim <- nsim

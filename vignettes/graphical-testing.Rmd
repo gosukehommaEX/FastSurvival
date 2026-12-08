@@ -42,8 +42,8 @@ errors. This vignette takes a two-group trial with PFS and OS, compares the
 simulated operating characteristics with the normal approximation of the
 DesignComplexSurvival package, computes the bounds at the numbers of events
 observed in each trial, checks the familywise error rate under null
-hypotheses, and extends the design to two experimental groups with four
-hypotheses.
+hypotheses, makes the futility bound binding, and extends the design to two
+experimental groups with four hypotheses.
 
 ## Graphs
 
@@ -316,6 +316,67 @@ Under the null hypotheses the numbers of OS events at the second analysis
 differ from those of the alternative hypothesis, from which the planned
 information fraction of OS was taken; the bounds at the observed numbers of
 events follow each trial.
+
+### Binding futility bounds
+
+The futility rule above is non-binding: the bounds of PFS are computed without
+it, so that the familywise error rate is controlled whether or not the trial
+stops at the futility bound. With `binding = TRUE` in `futility`, the bounds of
+PFS at each of its levels are computed with the futility bound as a binding
+bound, the rule of `ms_test(binding = TRUE)` of DesignComplexSurvival. The
+bounds at the looks after the futility bound are then lower, and the trial
+must stop at the futility bound. The bounds of PFS at its initial level and at
+the full level after the rejection of OS:
+
+```{r binding}
+fut_bind <- c(futility, binding = TRUE)
+gt2_b <- res |>
+  graphtest_fast(g2, alpha = alpha, sf.eff = c("OF", "Pocock"),
+                 info.frac = info2, futility = fut_bind)
+pfs_bounds <- function(gt) {
+  gt$bounds[gt$bounds$hypothesis == "PFS", c("level", "look", "upper")]
+}
+merge(pfs_bounds(gt2), pfs_bounds(gt2_b), by = c("level", "look"),
+      suffixes = c(".non_binding", ".binding"))
+```
+
+The probabilities of rejection with the non-binding and the binding bounds, and
+the familywise error rates with the binding bounds under the two null
+hypotheses above:
+
+```{r binding-prob}
+prob_b <- rbind(non_binding = gt2$summary$probability, binding = gt2_b$summary$probability)
+colnames(prob_b) <- gt2$summary$quantity
+round(prob_b, 4)
+c(PFS_and_OS = reject_rate(null_global, "any", fut_bind),
+  OS = reject_rate(null_os, "OS", fut_bind))
+```
+
+`ms_power()` with `ms_test(binding = TRUE)` gives the probabilities with the
+binding bounds:
+
+```{r binding-dcs, eval = has_dcs}
+ts_b <- DesignComplexSurvival::ms_test(endpoints = c("pfs", "os"), sf_eff = c("OF", "Pocock"),
+                                       mtp = "bonferroni", weights = c(0.8, 0.2),
+                                       transition = c(1, 1), futility = "fixed",
+                                       fut_bound = 0, binding = TRUE)
+pw_b <- DesignComplexSurvival::ms_power(fl, n = 2 * n_group, looks = lk, test = ts_b,
+                                        events = c(pfs = pfs_looks[2], os = os_final))
+fs_pb <- stats::setNames(gt2_b$summary$probability, gt2_b$summary$quantity)[keys]
+fs_seb <- stats::setNames(gt2_b$summary$se, gt2_b$summary$quantity)[keys]
+dcs_pb <- c(pw_b$power[c("pfs", "os", "both", "any")],
+            sum(pw_b$looks$prob_lower[pw_b$looks$endpoint == "pfs"]))
+knitr::kable(data.frame(quantity = cmp2$quantity, FastSurvival = unname(fs_pb),
+                        se = unname(fs_seb), DesignComplexSurvival = unname(dcs_pb),
+                        z = unname((fs_pb - dcs_pb) / fs_seb)),
+             digits = c(0, 4, 4, 4, 1))
+```
+
+Binding futility bounds can leave no trial at a level to continue past an
+interim look, for example a futility bound that is not below the efficacy
+bound of the level there. The efficacy bounds of that level are then `-Inf`
+at the later looks, where `gsbound_fast()` and DesignComplexSurvival stop with
+an error; see `?graphtest_fast`.
 
 ## Two experimental groups
 

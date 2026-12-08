@@ -30,8 +30,8 @@ population that is enrolled. FastSurvival simulates such trials in three steps.
 changed, `adapt_fast()` generates them again after the interim analysis with
 the changes decided in each trial (the patients enrolled by the interim
 analysis keep their data, and the later patients keep their random numbers),
-and `combtest_fast()` tests the hypotheses with the inverse normal combination
-test, with closed testing when there are several hypotheses. The decisions are
+and `combtest_fast()` tests the hypotheses with the inverse normal or the Fisher
+combination test, with closed testing when there are several hypotheses. The decisions are
 given as vectors and matrices over the simulated trials, so that each step is
 one call for all of them.
 
@@ -276,6 +276,29 @@ three groups is selected; the closed Dunnett test gives
 `r sprintf("%.4f", fwer_sel[["dunnett"]])`, with a Monte Carlo standard error of about
 `r sprintf("%.4f", sqrt(alpha * (1 - alpha) / nsim_sel0))`.
 
+With `combination = "fisher"`, the stage-wise p-values are combined by their
+product, the Fisher combination test (Bauer and Köhne, 1994; Wassmer, 1999),
+instead of the inverse normal combination. Its critical values are computed
+from the alpha spent at the looks. `combtest_fast()`, like rpact, computes them
+only when they do not increase over the looks; the O'Brien-Fleming type
+spending of `b` spends too little at the interim analysis for this, so a
+spending function of Pocock type is used:
+
+```{r select-fisher}
+bf <- gsbound_fast(c(0.5, 1), alpha = alpha, sf.eff = "Pocock")
+fisher_sel <- combtest_fast(res_sel, bounds = bf, selected = unname(keep[, -1]),
+                            intersection = "dunnett", combination = "fisher")
+fisher_sel
+fisher0 <- combtest_fast(res_sel0, bounds = bf, selected = unname(keep0[, -1]),
+                         intersection = "dunnett", combination = "fisher")
+fisher0$summary
+```
+
+The printed critical values are those of the products of the p-values. Under
+the global null hypothesis the closed Fisher combination test gives a
+familywise error rate of
+`r sprintf("%.4f", fisher0$summary$probability[fisher0$summary$quantity == "any"])`.
+
 ## Enrichment
 
 Two groups of 200 patients are enrolled at 10 per month, half of them positive
@@ -355,6 +378,9 @@ switching).
 
 ## References
 
+Bauer, P., & Köhne, K. (1994). Evaluation of experiments with adaptive interim
+analyses. *Biometrics*, 50(4), 1029-1041.
+
 Bauer, P., & Kieser, M. (1999). Combining different phases in the development of
 medical treatments within a single trial. *Statistics in Medicine*, 18(14),
 1833-1848.
@@ -383,6 +409,9 @@ Medicine*, 30(28), 3267-3284.
 
 Simes, R. J. (1986). An improved Bonferroni procedure for multiple tests of
 significance. *Biometrika*, 73(3), 751-754.
+
+Wassmer, G. (1999). Multistage adaptive test procedures based on Fisher's
+product criterion. *Biometrical Journal*, 41(3), 279-293.
 
 Wassmer, G. (2006). Planning and analyzing adaptive group sequential survival
 trials. *Biometrical Journal*, 48(4), 714-729.

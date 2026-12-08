@@ -15,7 +15,8 @@ combtest_fast(
   col = "logrank.z",
   direction = "lower",
   info.col = "n.event",
-  details = FALSE
+  details = FALSE,
+  combination = c("normal", "fisher")
 )
 }
 \arguments{
@@ -34,7 +35,13 @@ arms gives hypotheses named \code{"<name>.<arm>"}.}
 efficacy bounds of the looks on the benefit-positive scale for the closed
 test: a numeric vector, or a data frame with the column \code{upper},
 such as the result of \code{\link{gsbound_fast}}, whose column
-\code{info.frac} then gives the default weights.}
+\code{info.frac} then gives the default weights. For the Fisher
+combination test: the critical values of the products, numbers in
+\code{(0, 1]}, or a data frame with the column \code{alpha.spent} (the
+cumulative type I error spent at the looks), such as the result of
+\code{\link{gsbound_fast}} with \code{sf.eff = "Pocock"}, from which the
+critical values are computed, and whose column \code{info.frac} then gives
+the default weights.}
 
 \item{weights}{Positive weights of the stages, one per look, fixed in
 advance. Defaults to the weights from the information fractions of
@@ -75,6 +82,10 @@ or one per hypothesis.}
 
 \item{details}{Whether the result also holds the test of every
 intersection at every look (with \code{bounds}).}
+
+\item{combination}{The combination test (with \code{bounds}):
+\code{"normal"} (default), the inverse normal combination test, or
+\code{"fisher"}, the Fisher combination test.}
 }
 \value{
 Without \code{bounds}, the list of the data frames of \code{data}
@@ -102,15 +113,19 @@ Without \code{bounds}, the list of the data frames of \code{data}
     one row per simulated trial, intersection (named by its hypotheses,
     separated by commas) and look: \code{sim}, \code{intersection},
     \code{look}, \code{n.tested} (the number of selected hypotheses), the
-    stage-wise p-value \code{p}, the combined statistic \code{z}, and
+    stage-wise p-value \code{p}, the combined statistic \code{z}
+    (\code{product} for the Fisher combination test), and
     \code{rejected} (at that look or before).}
   \item{\code{weights}, \code{info.frac}, \code{bounds},
-    \code{intersection}, \code{alloc}, \code{nsim}}{The settings.}
+    \code{combination}, \code{intersection}, \code{alloc}, \code{nsim}}{The
+    settings; \code{bounds} holds the critical values for the Fisher
+    combination test.}
 }
 }
 \description{
 Applies the inverse normal combination test with weights fixed in advance
-(Lehmacher and Wassmer 1999; Wassmer 2006) to the log-rank statistics of
+(Lehmacher and Wassmer 1999; Wassmer 2006), or the Fisher combination test
+(Bauer and Koehne 1994; Wassmer 1999), to the log-rank statistics of
 every simulated trial, so that the number of events, the groups, or the
 population can be changed at the interim looks, for example by
 \code{\link{adapt_fast}}, under control of the type I error. With
@@ -153,6 +168,24 @@ events \code{n_k} in the column \code{look.value}, which must then be the
 same for all the hypotheses (Wassmer 2006, equation 3.4). With these
 weights, a trial whose numbers of events are the planned ones has combined
 statistics equal to its cumulative statistics.
+
+With \code{combination = "fisher"}, the stage-wise p-values are combined
+into the product \code{prod_(i <= k) p_i^(v_i)} with the exponents
+\code{v_i = w_i / w_1}, as in \code{getDesignFisher()} of the rpact
+package (where they are \code{sqrt((t_i - t_(i-1)) / t_1)}, the default
+weights above divided by the first), and an intersection is rejected at
+look k when the product is at most the critical value \code{c_k} of
+\code{bounds}. The p-values are not truncated, as in rpact. Critical values
+can be given, or computed from the cumulative type I error spent at the
+looks (the column \code{alpha.spent} of \code{bounds}): with independent
+uniform stage-wise p-values, \code{-log(p_i)} are independent standard
+exponential variables, and the probability of the first rejection at each
+look is a one-dimensional integral over the trials that continue, computed
+with Gauss-Legendre rules of 16 points on panels of width at most 0.5. As
+in rpact, the critical values must not increase over the looks, so that an
+alpha spending of O'Brien-Fleming type, which spends little at the first
+looks, is refused; spending of Pocock type gave decreasing critical values
+in all the designs of the validation (\code{inst/validation/validate_adapt.R}).
 
 With \code{bounds}, every intersection of the hypotheses is tested with the
 same bounds by the combination test, and the hypotheses are tested by the
@@ -222,6 +255,12 @@ res <- combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]),
                      bounds = b, selected = keep, intersection = "dunnett")
 res
 
+# The Fisher combination test, with critical values from an alpha spending
+# function of Pocock type
+bf <- gsbound_fast(c(0.5, 1), sf.eff = "Pocock")
+combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]), bounds = bf,
+              selected = keep, intersection = "dunnett", combination = "fisher")
+
 # Combined statistics without closed testing
 cs <- combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]),
                     weights = c(1, 1))
@@ -236,6 +275,9 @@ r |> combtest_fast(weights = c(1, 1)) |> graphtest_fast(g)
 
 }
 \references{
+Bauer P, Koehne K (1994). Evaluation of experiments with adaptive interim
+analyses. Biometrics 50:1029-1041.
+
 Bauer P, Kieser M (1999). Combining different phases in the development of
 medical treatments within a single trial. Statistics in Medicine
 18:1833-1848.
@@ -257,6 +299,9 @@ sequential trials. Biometrics 55:1286-1290.
 
 Simes RJ (1986). An improved Bonferroni procedure for multiple tests of
 significance. Biometrika 73:751-754.
+
+Wassmer G (1999). Multistage adaptive test procedures based on Fisher's
+product criterion. Biometrical Journal 41:279-293.
 
 Wassmer G (2006). Planning and analyzing adaptive group sequential survival
 trials. Biometrical Journal 48:714-729.

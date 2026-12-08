@@ -15,8 +15,10 @@
   bm <- bounds[o, , drop = FALSE]
   for (k in seq_len(ncol(bm))) {
     v <- bm[, k]
-    fin <- is.finite(v)
-    if (any(diff(v[fin]) > 1e-8)) {
+    # bounds Inf (nothing spent) are left out; bounds -Inf (binding futility
+    # bounds that stop every trial, see .gs_bounds_binding()) are compared
+    use <- !is.na(v) & v < Inf
+    if (any(diff(v[use]) > 1e-8, na.rm = TRUE)) {
       stop(sprintf(paste("The efficacy bound of %s at its look %d is larger at a larger",
                          "level, so that the bounds are not nested in the level (Maurer",
                          "and Bretz 2013, Section 3.1); use another spending function or",

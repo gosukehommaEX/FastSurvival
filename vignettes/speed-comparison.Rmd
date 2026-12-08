@@ -304,7 +304,7 @@ iteration.
 The per-call gains carry over to complete simulation studies. The scripts in
 `tools/paper/` of the package's GitHub repository run the same designs with
 FastSurvival and with other simulation packages and record the operating
-characteristics and the elapsed time. For a two-arm group-sequential design
+characteristics and the elapsed time. For a two-arm group sequential design
 with 600 subjects and two event-driven log-rank analyses, the time per
 simulated trial was about two orders of magnitude longer with simtrial and
 with TrialSimulator than with FastSurvival, and for a crossover after a

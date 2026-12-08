@@ -19,8 +19,9 @@
 \description{
 Prints the probabilities of rejecting each hypothesis, at least one and
 all of them, estimated by \code{\link{combtest_fast}}, with their Monte
-Carlo standard errors, after the intersection test, the weights, the
-information fractions, and the bounds.
+Carlo standard errors, after the combination test, the intersection test,
+the weights, the information fractions, and the bounds (the critical values
+for the Fisher combination test).
 }
 \examples{
 z <- data.frame(sim = rep(1:4, each = 2), look = rep(1:2, 4),

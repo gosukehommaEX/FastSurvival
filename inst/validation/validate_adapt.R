@@ -1,13 +1,16 @@
 # Validation of the changes of simulated trials at an interim analysis
 # (adapt_fast(), cutoff_fast() with event.subset) and of the closed
-# combination test of combtest_fast() (FastSurvival 2.1.0) against rpact and
-# against the type I error rate.
+# combination test of combtest_fast() (FastSurvival 2.1.0), with the inverse
+# normal and the Fisher combination tests, against rpact, against an
+# independent computation of the Fisher critical values, and against the
+# type I error rate.
 #
 # Run from the package root with the version to be validated loaded with
 # devtools::load_all() (or installed), with rpact installed:
 #   source("inst/validation/validate_adapt.R")
-# The run takes about 30 minutes (31.4 minutes measured on 2026-12-01: part
-# a 7.9, part b 14.6, part c 8.8); the time of each part is reported.
+# The run took 31.4 minutes on 2026-12-01 (part a 7.9, part b 14.6, part c
+# 8.8), before the Fisher combination test was added to parts b and c and
+# part e; the time of each part is reported.
 # A quick run with fewer simulated trials, to check that the script runs
 # (its verdicts and self-checks are not meaningful, and the summary says
 # so), takes a few minutes:
@@ -112,8 +115,22 @@
 #    Dunnett p-value that differs from rpact by more than 1e-6 is EXPLAINED
 #    (E7 of inst/validation/explained.csv) when combtest_fast() agrees with
 #    stats::integrate() within 1e-9, and a difference in a rejection by the
-#    Dunnett test would be EXPLAINED (E9, if registered) when a combined
-#    statistic of the data set lies within 1e-4 of a bound.
+#    Dunnett test would be EXPLAINED (E11, if registered) when a combined
+#    statistic of the data set lies within 1e-4 of a bound, or the logarithm
+#    of a product of the Fisher combination test within 1e-4 of that of the
+#    critical value.
+#    The same data sets are tested with the Fisher combination test:
+#    rpact::getDesignFisher(method = "userDefinedAlpha") with the cumulative
+#    alpha of the Lan-DeMets spending function of Pocock type at the
+#    information rates of the data set, and getClosedCombinationTestResults()
+#    of that design, against combtest_fast(combination = "fisher") with the
+#    critical values of rpact: the logarithms of the products of the
+#    intersections (PASS within 1e-8; INFO for the Dunnett test, whose
+#    p-values rpact computes with an accuracy of 1e-6) and the rejections of
+#    the intersections and of the hypotheses (PASS when none differs); and
+#    the critical values that combtest_fast() computes from the same alpha
+#    spending (bounds with the columns alpha.spent and info.frac) against
+#    those of rpact (logarithms, PASS within 1e-8).
 #    rpact::getDataset() of rpact 5.0.0 treats the last of three or more
 #    groups as a control (.assertIsValidTreatmentArmArgumentDefined()) and
 #    requires another group with values at all stages, so that a data set in
@@ -133,7 +150,9 @@
 #    c2. Design A1 with the hazard ratios 1, 1, 1; 1, 1, 0.7; and 1, 0.7, 0.7
 #        and the four intersection tests: the probability of rejecting a
 #        true null hypothesis (familywise error rate). n_c2 simulated trials
-#        per scenario.
+#        per scenario. The same trials are also tested with the Fisher
+#        combination test, with the critical values computed from the alpha
+#        spent by gsbound_fast(c(0.5, 1), sf.eff = "Pocock").
 #    The pooled statistics of rule P are INFO (expected 0.0242 under the
 #    normal approximation, tools/adapt/naive_inflation_output.txt).
 # d. The generation after the cutoff (FastSurvival only):
@@ -158,6 +177,29 @@
 #        of both groups after month 6.
 #    The p-values of the Kolmogorov-Smirnov tests: PASS when at least
 #    0.01 / k for the k tests of part d.
+# e. The critical values of the Fisher combination test that
+#    combtest_fast() computes from an alpha spending (bounds with the
+#    columns alpha.spent and info.frac), for two to six looks at equally
+#    spaced information rates, at the rates 0.3, 0.45, ..., 0.9, 1 (six
+#    looks), and at five random sets of rates for each number of looks, and
+#    for the spending functions of gsspend_fast() of Pocock type, of
+#    Hwang-Shih-DeCani type with gamma -4, -2 and 1, of power type with rho
+#    1 and 2, and of O'Brien-Fleming type (alpha = 0.025). The reference
+#    computes, for given critical values, the probability of the first
+#    rejection at each look under independent uniform p-values by the
+#    trapezoidal rule on a uniform grid of the sum S_k of the exponents
+#    times -log(p_i) (steps 0.002 and 0.001, Richardson extrapolation), a
+#    method that is neither the Gauss-Legendre panels of combtest_fast() nor
+#    the method of rpact. Compared, for each spending function: the
+#    probabilities of the reference at the critical values of
+#    combtest_fast() against the alpha spent at each look (largest relative
+#    difference, PASS within 1e-6); the critical values against those of
+#    rpact::getDesignFisher(method = "userDefinedAlpha") (logarithms, PASS
+#    within 1e-6; a difference is EXPLAINED (E10) when the reference gives
+#    the critical values of rpact a relative error of the alpha spent above
+#    1e-6 and those of combtest_fast() one of at most 1e-6); and whether
+#    both refuse the alpha spending because a critical value would increase
+#    (PASS when they agree in every case).
 # Rows of rpact are INFO when rpact is not installed. The warnings of all the
 # parts are recorded, muffled, and listed in the summary.
 #
@@ -168,15 +210,20 @@
 # sizes), applied to design A1 with the Bonferroni test under the
 # alternative, gives at least one FAIL that E8 does not explain, and every
 # mean of events EXPLAINED by E8 would FAIL with the differences d of the
-# reference negated; (3) part b, with the p-values and
-# statistics of combtest_fast() increased by 1e-6 (Dunnett p-values by
-# 1e-5) and its rejections negated, every comparison that was PASS is FAIL;
+# reference negated; (3) part b, with the p-values, the
+# statistics and the logarithms of the Fisher products and critical values
+# of combtest_fast() increased by 1e-6 (Dunnett p-values by 1e-5) and its
+# rejections negated, every comparison that was PASS is FAIL;
 # (4) part c, the pooled statistic of rule I (expected 0.0396), and the
 # selected arm of c2 under the global null hypothesis tested alone with its
-# combined statistic (expected 0.0525) and with its pooled statistic
-# (expected 0.0485), exceed the limit; (5) part d, the survival times of
+# combined statistic (expected 0.0525), with its pooled statistic
+# (expected 0.0485), and with the Fisher combination test (expected
+# 0.0557), exceed the limit; (5) part d, the survival times of
 # group 4 tested against the median of group 3, the group sizes against the
-# planned sizes plus 1, and the proportion of cell 1 against 0.3, give FAIL.
+# planned sizes plus 1, and the proportion of cell 1 against 0.3, give FAIL;
+# (6) part e, with the critical values of combtest_fast() multiplied by
+# 1 + 1e-5, every comparison with the reference and with rpact that was
+# PASS is FAIL.
 
 if (!"FastSurvival" %in% loadedNamespaces()) library(FastSurvival)
 stopifnot(exists("adapt_fast", envir = asNamespace("FastSurvival")),
@@ -188,10 +235,11 @@ res_dir <- file.path(val_dir, "results")
 dir.create(res_dir, showWarnings = FALSE, recursive = TRUE)
 explained <- utils::read.csv(file.path(val_dir, "explained.csv"), stringsAsFactors = FALSE)
 explained <- explained[explained$script == "validate_adapt.R", ]
-stopifnot(all(explained$id %in% c("E7", "E8", "E9")))
+stopifnot(all(explained$id %in% c("E7", "E8", "E10", "E11")))
 has_e7 <- "E7" %in% explained$id
 has_e8 <- "E8" %in% explained$id
-has_e9 <- "E9" %in% explained$id
+has_e10 <- "E10" %in% explained$id
+has_e11 <- "E11" %in% explained$id
 has_rpact <- requireNamespace("rpact", quietly = TRUE)
 ref_dir <- file.path(val_dir, "reference")
 info_lines <- readLines(file.path(ref_dir, "adapt_cyclic_order_info.txt"))
@@ -219,6 +267,7 @@ n_b    <- if (quick) 100L else 2000L
 n_c1   <- if (quick) 4000L else 100000L
 n_c2   <- if (quick) 2000L else 50000L
 n_d    <- if (quick) 200L else 2000L
+n_e    <- if (quick) 1L else 5L
 hyp    <- c("H1", "H2", "H3")
 times  <- numeric(0)
 elapsed <- function() as.numeric(difftime(Sys.time(), t_start, units = "mins"))
@@ -239,8 +288,9 @@ add <- function(part, case, quantity, fs, ref = NA_real_, se = NA_real_, z = NA_
     abs_diff = abs(fs - ref), se = se, z = z, criterion = criterion, verdict = verdict,
     explained_id = eid, note = note, stringsAsFactors = FALSE)
 }
-n_warn <- c(a = 0L, b = 0L, c = 0L, d = 0L)
-warn_msgs <- list(a = character(0), b = character(0), c = character(0), d = character(0))
+n_warn <- c(a = 0L, b = 0L, c = 0L, d = 0L, e = 0L)
+warn_msgs <- list(a = character(0), b = character(0), c = character(0), d = character(0),
+                  e = character(0))
 count_warnings <- function(part, expr) {
   withCallingHandlers(expr, warning = function(w) {
     n_warn[[part]] <<- n_warn[[part]] + 1L
@@ -726,11 +776,56 @@ compare_set <- function(s, st) {
     extra$rp <- extra$ref2
     out <- rbind(out, extra)
   }
+  # The Fisher combination test, with the alpha spending of Pocock type
+  tt <- c(st$rates, 1)
+  sp_f <- gsspend_fast(tt, alpha = alpha, type = "Pocock")
+  sp_f[st$k] <- alpha
+  design_f <- rpact::getDesignFisher(kMax = st$k, alpha = alpha, method = "userDefinedAlpha",
+                                     userAlphaSpending = sp_f, informationRates = tt)
+  sr_f <- rpact::getStageResults(design_f, dataInput = ds, stage = st$k, directionUpper = TRUE,
+                                 intersectionTest = st$test)
+  ct_f <- rpact::getClosedCombinationTestResults(sr_f)
+  args_f <- list(fs_in, selected = lapply(2:st$k, function(j) st$sel[, j]),
+                 intersection = tolower(st$test),
+                 alloc = if (st$test == "Dunnett") st$r_alloc else NULL, col = "z",
+                 direction = "upper", combination = "fisher")
+  fs_f <- do.call(combtest_fast, c(args_f, list(bounds = design_f$criticalValues,
+                                                weights = sqrt(diff(c(0, tt))), details = TRUE)))
+  crit_f <- do.call(combtest_fast, c(args_f, list(bounds = data.frame(alpha.spent = sp_f,
+                                                                      info.frac = tt))))$bounds
+  it_f <- fs_f$intersections
+  fs_f_val <- function(name, look, col) {
+    it_f[[col]][match(paste(name, look), paste(it_f$intersection, it_f$look))]
+  }
+  out_f <- list(data.frame(quantity = "Fisher: critical value (logarithm) from the alpha spending",
+                           item = "critical value", stage = seq_len(st$k), fs = log(crit_f),
+                           rp = log(as.numeric(design_f$criticalValues))))
+  for (k in seq_len(st$k)) {
+    out_f[[length(out_f) + 1L]] <- data.frame(
+      quantity = "Fisher: product (logarithm)", item = iname, stage = k,
+      fs = log(fs_f_val(iname, k, "product")),
+      rp = log(as.numeric(ct_f$overallAdjustedTestStatistics[, k])))
+    out_f[[length(out_f) + 1L]] <- data.frame(
+      quantity = "Fisher: rejection of an intersection", item = iname, stage = k,
+      fs = as.numeric(fs_f_val(iname, k, "rejected")),
+      rp = as.numeric(ct_f$rejectedIntersections[, k]))
+    dec_f <- fs_f$decisions
+    rj_f <- !is.na(dec_f$look) & dec_f$look <= k
+    out_f[[length(out_f) + 1L]] <- data.frame(
+      quantity = "Fisher: rejection of a hypothesis", item = hn, stage = k,
+      fs = as.numeric(rj_f[match(hn, dec_f$hypothesis)]), rp = as.numeric(ct_f$rejected[, k]))
+  }
+  out_f <- do.call(rbind, out_f)
+  out_f$trunc <- FALSE
+  out_f$ref2 <- NA_real_
+  out <- rbind(out, out_f)
   zs <- it$z[!is.na(it$z)]
   bnd <- design$criticalValues[it$look[!is.na(it$z)]]
+  lp <- log(it_f$product[!is.na(it_f$product)])
+  lc <- log(fs_f$bounds[it_f$look[!is.na(it_f$product)]])
   out$set <- s
   out$test <- st$test
-  out$near <- any(abs(zs - bnd) <= 1e-4)
+  out$near <- any(abs(zs - bnd) <= 1e-4) || any(abs(lp - lc) <= 1e-4)
   out
 }
 b_tab <- NULL
@@ -750,9 +845,12 @@ if (has_rpact) {
       criterion = "0", verdict = if (length(b_err) == 0L) "PASS" else "FAIL",
       note = paste(utils::head(b_err, 3), collapse = " | "))
   tol_of <- function(quantity, test) {
-    ifelse(quantity %in% c("rejection of an intersection", "rejection of a hypothesis"), 0,
+    rej_q <- c("rejection of an intersection", "rejection of a hypothesis",
+               "Fisher: rejection of an intersection", "Fisher: rejection of a hypothesis")
+    ifelse(quantity %in% rej_q, 0,
            ifelse(test == "Dunnett" & quantity == "adjusted stage-wise p-value", 1e-6,
-                  ifelse(test == "Dunnett" & quantity == "combined statistic", NA,
+                  ifelse(test == "Dunnett" & quantity %in% c("combined statistic",
+                                                             "Fisher: product (logarithm)"), NA,
                          ifelse(quantity == "Dunnett p-value against stats::integrate()", 1e-9,
                                 1e-8))))
   }
@@ -783,9 +881,9 @@ if (has_rpact) {
                    all(!is.na(x$ref2[x$bad]) & abs(x$fs[x$bad] - x$ref2[x$bad]) <= 1e-9)) {
           v <- "EXPLAINED"
           eid <- "E7"
-        } else if (has_e9 && test == "Dunnett" && tol == 0 && all(x$near[x$bad])) {
+        } else if (has_e11 && test == "Dunnett" && tol == 0 && all(x$near[x$bad])) {
           v <- "EXPLAINED"
-          eid <- "E9"
+          eid <- "E11"
         } else {
           v <- "FAIL"
         }
@@ -806,7 +904,10 @@ if (has_rpact) {
     } else {
       sprintf("max abs diff <= %g", bv$tol[j])
     }, verdict = bv$verdict[j],
-    note = if (is.na(bv$tol[j])) {
+    note = if (is.na(bv$tol[j]) && startsWith(bv$quantity[j], "Fisher")) {
+      sprintf(paste("%d values; the relative errors of the Dunnett p-values of rpact (AS 251,",
+                    "accuracy 1e-6) enter the products"), bv$n[j])
+    } else if (is.na(bv$tol[j])) {
       sprintf(paste("%d values; largest difference %.2e without and %.2e with (%d values) a",
                     "stage-wise p-value of 1 to double precision, where combtest_fast()",
                     "truncates qnorm() at -qnorm(1e-100) and rpact computes 1 - F with the",
@@ -836,6 +937,7 @@ times["b"] <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
 t0 <- Sys.time()
 b2 <- count_warnings("c", gsbound_fast(c(0.5, 1)))
 cv2 <- b2$upper
+bf2 <- count_warnings("c", gsbound_fast(c(0.5, 1), sf.eff = "Pocock"))
 limit_of <- function(n) alpha + 4 * sqrt(alpha * (1 - alpha) / n)
 say("part c1: ", n_c1, " trials")
 c1 <- list(P_comb = 0, P_pool = 0, I_comb = 0, I_pool = 0, P_zone = 0, I_zone = 0)
@@ -903,8 +1005,11 @@ for (si in seq_along(scen_c2)) {
   true_null <- hr == 1
   cnt <- setNames(numeric(4), tests_b)
   pow <- setNames(numeric(4), tests_b)
+  cnt_f <- setNames(numeric(4), tests_b)
+  pow_f <- setNames(numeric(4), tests_b)
   unadj_comb <- 0
   unadj_pool <- 0
+  unadj_fisher <- 0
   sizes <- n_batches(n_c2)
   for (b in seq_along(sizes)) {
     sr <- count_warnings("c", run_selection(sizes[b], designs_a$A1, hr, seed_of(3, 2, si, b)))
@@ -932,6 +1037,23 @@ for (si in seq_along(scen_c2)) {
         unadj_pool <- unadj_pool + sum(apply(sr$z1 >= cv2[1], 1, any) |
                                          (!is.na(z_sel) & z_sel >= cv2[2]))
       }
+      # The Fisher combination test
+      ctf <- count_warnings("c", combtest_fast(sr$dat, bounds = bf2, selected = sr$keep,
+                                                intersection = tolower(test),
+                                                details = (test == "Bonferroni" &&
+                                                             all(true_null)),
+                                                combination = "fisher"))
+      dec <- ctf$decisions
+      rej <- matrix(dec$rejected[order(match(dec$hypothesis, hyp), dec$sim)], ncol = 3)
+      cnt_f[test] <- cnt_f[test] + sum(rowSums(rej[, true_null, drop = FALSE]) > 0)
+      if (any(!true_null)) {
+        pow_f[test] <- pow_f[test] + sum(rowSums(rej[, !true_null, drop = FALSE]) > 0)
+      }
+      if (test == "Bonferroni" && all(true_null)) {
+        it <- ctf$intersections
+        single <- it[it$intersection %in% hyp & it$look == 2, ]
+        unadj_fisher <- unadj_fisher + sum(tapply(single$rejected, single$sim, any))
+      }
     }
   }
   case <- paste("c2 hazard ratios", paste(hr, collapse = ", "))
@@ -945,6 +1067,16 @@ for (si in seq_along(scen_c2)) {
           pow[[test]] / n_c2)
     }
   }
+  for (test in tests_b) {
+    fw <- cnt_f[[test]] / n_c2
+    add("c", case, paste("familywise error rate, Fisher combination test,", test), fw, lim2,
+        criterion = sprintf("<= %.5f", lim2), verdict = if (fw <= lim2) "PASS" else "FAIL",
+        note = sprintf("%d trials", n_c2))
+    if (any(!true_null)) {
+      add("c", case, paste("probability of rejecting a false null hypothesis, Fisher",
+                           "combination test,", test), pow_f[[test]] / n_c2)
+    }
+  }
   if (all(true_null)) {
     add("c", case, "type I error rate, selected arm alone, combined statistic",
         unadj_comb / n_c2, lim2, criterion = sprintf("self-check: > %.5f", lim2),
@@ -952,8 +1084,12 @@ for (si in seq_along(scen_c2)) {
     add("c", case, "type I error rate, selected arm alone, pooled statistic",
         unadj_pool / n_c2, lim2, criterion = sprintf("self-check: > %.5f", lim2),
         note = "expected 0.0485 (normal approximation)")
+    add("c", case, "type I error rate, selected arm alone, Fisher combination test",
+        unadj_fisher / n_c2, lim2, criterion = sprintf("self-check: > %.5f", lim2),
+        note = "expected 0.0557 (normal approximation)")
     self_c["c2_selected_alone_combined"] <- unadj_comb / n_c2 > lim2
     self_c["c2_selected_alone_pooled"] <- unadj_pool / n_c2 > lim2
+    self_c["c2_selected_alone_fisher"] <- unadj_fisher / n_c2 > lim2
   }
 }
 times["c"] <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
@@ -1073,6 +1209,137 @@ for (j in seq_len(nrow(dch))) {
 }
 times["d"] <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
 
+# ---------------------------------------------------------------- part e
+t0 <- Sys.time()
+# Reference: the probabilities of the first rejection at each look for the
+# critical values cr and the exponents v, by the trapezoidal rule with step h
+# on a grid of S = v_1 E_1 + ... + v_k E_k up to the bounds b = -log(cr), on
+# which the density of the trials that continue is carried from look to look
+# by J_k(s) = int_0^s exp(-(s - x) / v_k) f_(k-1)(x) dx.
+fisher_ref_prob <- function(cr, v, h) {
+  b <- -log(cr)
+  nk <- length(b)
+  out <- numeric(nk)
+  out[1L] <- exp(-b[1L])
+  if (nk == 1L) return(out)
+  x <- seq(0, b[1L], by = h)
+  if (x[length(x)] < b[1L]) x <- c(x, b[1L])
+  f <- exp(-x)
+  for (k in 2:nk) {
+    n <- length(x)
+    dx <- diff(x)
+    ed <- exp(-dx / v[k])
+    inc <- dx / 2 * (ed * f[-n] + f[-1L])
+    J <- numeric(n)
+    for (i in 2:n) J[i] <- ed[i - 1L] * J[i - 1L] + inc[i - 1L]
+    out[k] <- J[n] * exp(-(b[k] - b[k - 1L]) / v[k])
+    if (k < nk) {
+      xn <- numeric(0)
+      if (b[k] > b[k - 1L]) {
+        xn <- seq(b[k - 1L], b[k], by = h)
+        if (xn[length(xn)] < b[k]) xn <- c(xn, b[k])
+        xn <- xn[-1L]
+      }
+      f <- c(J / v[k], J[n] / v[k] * exp(-(xn - b[k - 1L]) / v[k]))
+      x <- c(x, xn)
+    }
+  }
+  out
+}
+fisher_ref <- function(cr, v) {
+  (4 * fisher_ref_prob(cr, v, 1e-3) - fisher_ref_prob(cr, v, 2e-3)) / 3
+}
+sf_e <- list("Pocock" = list("Pocock", NULL), "HSD -4" = list("HSD", -4),
+             "HSD -2" = list("HSD", -2), "HSD 1" = list("HSD", 1),
+             "power 1" = list("power", 1), "power 2" = list("power", 2),
+             "OF" = list("OF", NULL))
+say("part e: ", n_e, " random sets of information rates per number of looks")
+set.seed(20261208)
+t_sets <- list(c(0.3, 0.45, 0.6, 0.75, 0.9, 1))
+for (nk in 2:6) {
+  t_sets[[length(t_sets) + 1L]] <- seq_len(nk) / nk
+  for (r in seq_len(n_e)) {
+    repeat {
+      tt <- c(sort(stats::runif(nk - 1L, 0.1, 0.95)), 1)
+      if (all(diff(c(0, tt)) >= 0.05)) break
+    }
+    t_sets[[length(t_sets) + 1L]] <- tt
+  }
+}
+e_tab <- NULL
+for (tt in t_sets) {
+  nk <- length(tt)
+  for (sn in names(sf_e)) count_warnings("e", {
+    sp <- gsspend_fast(tt, alpha = alpha, type = sf_e[[sn]][[1L]], param = sf_e[[sn]][[2L]])
+    sp[nk] <- alpha
+    da <- diff(c(0, sp))
+    v <- sqrt(diff(c(0, tt)) / tt[1L])
+    x1 <- data.frame(sim = 1L, look = seq_len(nk), logrank.z = 0, n.event = 10 * seq_len(nk))
+    cf <- tryCatch(combtest_fast(x1, bounds = data.frame(alpha.spent = sp, info.frac = tt),
+                                 combination = "fisher")$bounds,
+                   error = function(e) conditionMessage(e))
+    fs_ok <- is.numeric(cf)
+    cr <- if (has_rpact) {
+      tryCatch(as.numeric(rpact::getDesignFisher(kMax = nk, alpha = alpha,
+                                                 method = "userDefinedAlpha",
+                                                 userAlphaSpending = sp,
+                                                 informationRates = tt)$criticalValues),
+               error = function(e) conditionMessage(e))
+    } else {
+      NA_character_
+    }
+    rp_ok <- is.numeric(cr)
+    err_fs <- if (fs_ok) max(abs(fisher_ref(cf, v) / da - 1)) else NA_real_
+    err_fs_shift <- if (fs_ok) max(abs(fisher_ref(cf * (1 + 1e-5), v) / da - 1)) else NA_real_
+    err_rp <- if (rp_ok) max(abs(fisher_ref(cr, v) / da - 1)) else NA_real_
+    d_rp <- if (fs_ok && rp_ok) max(abs(log(cf) - log(cr))) else NA_real_
+    d_rp_shift <- if (fs_ok && rp_ok) max(abs(log(cf * (1 + 1e-5)) - log(cr))) else NA_real_
+    e_tab <- rbind(e_tab, data.frame(
+      sf = sn, looks = nk, rates = paste(signif(tt, 3), collapse = ", "), fs_ok = fs_ok,
+      rp_ok = rp_ok, fs_msg = if (fs_ok) "" else cf, err_fs = err_fs,
+      err_fs_shift = err_fs_shift, err_rp = err_rp, d_rp = d_rp, d_rp_shift = d_rp_shift,
+      stringsAsFactors = FALSE))
+  })
+}
+self_e <- logical(0)
+for (sn in names(sf_e)) {
+  x <- e_tab[e_tab$sf == sn, ]
+  ok <- x$fs_ok
+  if (any(ok)) {
+    md_e <- max(x$err_fs[ok])
+    add("e", sn, "Fisher critical values: relative error of the alpha spent (reference)", md_e,
+        0, criterion = "max <= 1e-6", verdict = if (md_e <= 1e-6) "PASS" else "FAIL",
+        note = sprintf("%d sets of information rates with critical values", sum(ok)))
+    self_e[paste(sn, "reference")] <- if (md_e <= 1e-6) all(x$err_fs_shift[ok] > 1e-6) else TRUE
+  }
+  if (has_rpact) {
+    both <- x$fs_ok & x$rp_ok
+    if (any(both)) {
+      bad <- both & x$d_rp > 1e-6
+      expl <- bad & !is.na(x$err_rp) & x$err_rp > 1e-6 & x$err_fs <= 1e-6
+      v_e <- if (!any(bad)) "PASS" else if (has_e10 && all(expl[bad])) "EXPLAINED" else "FAIL"
+      add("e", sn, "Fisher critical values against rpact (logarithms)", max(x$d_rp[both]), 0,
+          criterion = "max abs diff <= 1e-6", verdict = v_e,
+          note = sprintf(paste("%d sets; %d differ beyond the tolerance; largest relative error",
+                               "of the alpha spent by the critical values of rpact %.2e"),
+                         sum(both), sum(bad), max(x$err_rp[both])),
+          eid = if (v_e == "EXPLAINED") "E10" else "")
+      if (v_e == "PASS") self_e[paste(sn, "rpact")] <- all(x$d_rp_shift[both] > 1e-6)
+    }
+    n_dis <- sum(x$fs_ok != x$rp_ok)
+    add("e", sn, "Fisher alpha spending refused by both (critical values would increase)",
+        n_dis, 0, criterion = "no disagreement", verdict = if (n_dis == 0L) "PASS" else "FAIL",
+        note = sprintf("%d of %d sets refused by combtest_fast(), %d by rpact", sum(!x$fs_ok),
+                       nrow(x), sum(!x$rp_ok)))
+  }
+}
+msg_e <- unique(e_tab$fs_msg[!e_tab$fs_ok])
+if (length(msg_e) > 0L && !all(grepl("too large for the Fisher combination test", msg_e))) {
+  add("e", "", "other errors of combtest_fast()", length(msg_e), 0, criterion = "0",
+      verdict = "FAIL", note = paste(utils::head(msg_e, 3), collapse = " | "))
+}
+times["e"] <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
+
 # ---------------------------------------------------------------- output
 res <- do.call(rbind, rows)
 mism <- if (!is.null(b_tab)) {
@@ -1086,21 +1353,23 @@ mism <- if (!is.null(b_tab)) {
 utils::write.csv(res, file.path(res_dir, "validate_adapt_results.csv"), row.names = FALSE)
 utils::write.csv(mism, file.path(res_dir, "validate_adapt_mismatches.csv"), row.names = FALSE)
 
-some_pass <- vapply(c("a", "b", "c", "d"), function(p) any(res$verdict[res$part == p] == "PASS"),
-                    logical(1))
+parts <- c("a", "b", "c", "d", "e")
+some_pass <- vapply(parts, function(p) any(res$verdict[res$part == p] == "PASS"), logical(1))
 if (!has_rpact) some_pass[c("a", "b")] <- TRUE
 self_check <- c(some_pass_each_part = all(some_pass),
                 a_changed_steps_fail = if (has_rpact) all(self_a) else NA,
                 a_e8_negated_fail = if (has_rpact) self_a_e8 else NA,
                 b_shifted_fail = if (has_rpact) self_b else NA,
                 c_invalid_tests_exceed = all(self_c),
-                d_wrong_specifications_fail = all(self_d))
+                d_wrong_specifications_fail = all(self_d),
+                e_shifted_fail = all(self_e))
 self_check_ok <- all(self_check, na.rm = TRUE)
 
-tab <- table(factor(res$part, levels = c("a", "b", "c", "d")),
+tab <- table(factor(res$part, levels = parts),
              factor(res$verdict, levels = c("PASS", "EXPLAINED", "FAIL", "INFO")))
 c_rows <- res[res$part == "c", ]
 d_rows <- res[res$part == "d", ]
+e_rows <- res[res$part == "e", ]
 a_fail <- res[res$part == "a" & res$verdict == "FAIL", ]
 md <- c(
   "# Validation of adapt_fast() and combtest_fast()",
@@ -1119,8 +1388,9 @@ md <- c(
   sprintf(paste("Simulated trials: part a %d iterations of rpact per design, test and scenario and",
                 "%d trials of FastSurvival per design and scenario; part b %d data sets;",
                 "part c1 %d",
-                "trials; part c2 %d trials per scenario; part d %d trials per scenario."),
-          n_rp, n_fs_a, n_b, n_c1, n_c2, n_d),
+                "trials; part c2 %d trials per scenario; part d %d trials per scenario;",
+                "part e %d sets of information rates."),
+          n_rp, n_fs_a, n_b, n_c1, n_c2, n_d, length(t_sets)),
   "",
   "| Part | PASS | EXPLAINED | FAIL | INFO |",
   "|---|---|---|---|---|",
@@ -1169,8 +1439,15 @@ md <- c(
   sprintf("| %s | %s | %.4g | %s | %s |", d_rows$case, d_rows$quantity, d_rows$fastsurvival,
           d_rows$criterion, d_rows$verdict),
   "",
-  sprintf("Warnings (recorded and muffled): part a %d, part b %d, part c %d, part d %d.",
-          n_warn[["a"]], n_warn[["b"]], n_warn[["c"]], n_warn[["d"]]),
+  "Part e (Fisher critical values):", "",
+  "| Spending function | Comparison | Value | Criterion | Verdict | Note |",
+  "|---|---|---|---|---|---|",
+  sprintf("| %s | %s | %.2e | %s | %s | %s |", e_rows$case, e_rows$quantity,
+          e_rows$fastsurvival, e_rows$criterion, e_rows$verdict, e_rows$note),
+  "",
+  sprintf(paste("Warnings (recorded and muffled): part a %d, part b %d, part c %d, part d %d,",
+                "part e %d."),
+          n_warn[["a"]], n_warn[["b"]], n_warn[["c"]], n_warn[["d"]], n_warn[["e"]]),
   unlist(lapply(names(warn_msgs), function(p) {
     m <- warn_msgs[[p]]
     if (length(m) == 0L) return(NULL)
@@ -1183,16 +1460,19 @@ md <- c(
                 "EXPLAINED by E8 FAILs with the order effects negated: %s; part b, shifted",
                 "values and negated rejections turn every PASS into FAIL: %s; part c, the",
                 "invalid tests exceed the limit: %s; part d, the wrong specifications give",
-                "FAIL: %s. Overall: %s."),
+                "FAIL: %s; part e, shifted critical values turn every PASS into FAIL: %s.",
+                "Overall: %s."),
           self_check[["some_pass_each_part"]], self_check[["a_changed_steps_fail"]],
           self_check[["a_e8_negated_fail"]],
           self_check[["b_shifted_fail"]], self_check[["c_invalid_tests_exceed"]],
-          self_check[["d_wrong_specifications_fail"]], if (self_check_ok) "OK" else "FAILED"),
+          self_check[["d_wrong_specifications_fail"]], self_check[["e_shifted_fail"]],
+          if (self_check_ok) "OK" else "FAILED"),
   "",
-  sprintf("Times (min): part a %.1f, part b %.1f, part c %.1f, part d %.1f; total %.1f.",
-          times[["a"]], times[["b"]], times[["c"]], times[["d"]], elapsed())
+  sprintf(paste("Times (min): part a %.1f, part b %.1f, part c %.1f, part d %.1f, part e %.1f;",
+                "total %.1f."),
+          times[["a"]], times[["b"]], times[["c"]], times[["d"]], times[["e"]], elapsed())
 )
-for (id in intersect(c("E7", "E8", "E9"), unique(res$explained_id))) {
+for (id in intersect(c("E7", "E8", "E10", "E11"), unique(res$explained_id))) {
   md <- c(md, "", sprintf("Comparisons EXPLAINED (%s of inst/validation/explained.csv): %s",
                           id, explained$reason[explained$id == id]))
 }

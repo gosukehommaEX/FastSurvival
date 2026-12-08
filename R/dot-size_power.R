@@ -21,14 +21,24 @@
 #' @param graph Object of class \code{"graph_fast"}.
 #' @param test_args Further arguments of \code{graphtest_fast()}.
 #' @param tte.col,event.col Columns of the trigger endpoint.
+#' @param fut_beta \code{NULL}, or the futility bounds by beta spending as
+#'   prepared by \code{size_fast()}: the hypothesis and its index, the beta
+#'   spending function and its parameter, \code{binding}, \code{beta}, the
+#'   initial level of the hypothesis, its alpha spending function and
+#'   parameter, and its \code{col}, \code{scale} and \code{direction}. The
+#'   futility bounds of the candidate are computed with the mean of the
+#'   statistic of the hypothesis at each look (benefit-positive scale, over
+#'   the trials that reach the look) as the mean under the alternative.
 #' @return A list with the \code{summary} of \code{graphtest_fast()}
 #'   (\code{NULL} when the mean numbers of events do not increase over the
-#'   looks, a design without power), its \code{bounds}, and a data frame
+#'   looks, a design without power), its \code{bounds}, a data frame
 #'   \code{looks} with the targets, the mean cutoffs, the share of trials
-#'   reaching each look and the mean numbers of events of each hypothesis.
+#'   reaching each look and the mean numbers of events of each hypothesis,
+#'   and \code{futility}, the futility bounds by beta spending (\code{NULL}
+#'   without them).
 #' @noRd
 .size_power <- function(data, ev_looks, time_looks, analyze, graph, test_args,
-                        tte.col, event.col) {
+                        tte.col, event.col, fut_beta = NULL) {
   hyp <- names(graph$weights)
   cut <- if (!is.null(ev_looks)) {
     cutoff_fast(data, event.looks = ev_looks, tte.col = tte.col, event.col = event.col)
@@ -73,7 +83,46 @@
     all(is.finite(f)) && all(f > 0) && (length(f) == 1L || all(diff(f) > 0))
   }, logical(1)))
   if (!usable) {
-    return(list(summary = NULL, bounds = NULL, looks = looks))
+    return(list(summary = NULL, bounds = NULL, looks = looks, futility = NULL))
+  }
+  fut_df <- NULL
+  if (!is.null(fut_beta)) {
+    # Mean statistic of the hypothesis at the looks (benefit-positive scale)
+    fi <- fut_beta$index
+    d <- res[[fi]]
+    if (!(fut_beta$col %in% names(d))) {
+      stop(sprintf("The analysis output of %s must have the column '%s'.", hyp[fi],
+                   fut_beta$col), call. = FALSE)
+    }
+    zz <- as.numeric(d[[fut_beta$col]])
+    if (fut_beta$scale == "p") {
+      zz <- stats::qnorm(zz, lower.tail = FALSE)
+    } else if (fut_beta$direction == "lower") {
+      zz <- -zz
+    }
+    ok <- !is.na(d$cutoff) & !is.na(zz)
+    zm <- as.numeric(tapply(zz[ok], factor(d$look[ok], levels = seq_len(nlook)), mean))
+    if (any(!is.finite(zm))) {
+      return(list(summary = NULL, bounds = NULL, looks = looks, futility = NULL))
+    }
+    tt <- ifr[[fi]]
+    if (fut_beta$binding) {
+      gb <- .gs_bounds_binding(tt, alpha = fut_beta$level, sf.eff = fut_beta$sf.eff,
+                               param.eff = fut_beta$param.eff, futility = "beta",
+                               sf.fut = fut_beta$sf.fut, param.fut = fut_beta$param.fut,
+                               beta = fut_beta$beta, mean = zm)
+    } else {
+      gb <- gsbound_fast(tt, alpha = fut_beta$level, sf.eff = fut_beta$sf.eff,
+                         param.eff = fut_beta$param.eff, futility = "beta",
+                         sf.fut = fut_beta$sf.fut, param.fut = fut_beta$param.fut,
+                         beta = fut_beta$beta, mean = zm)
+    }
+    fb <- gb$lower[seq_len(nlook - 1L)]
+    fb[!is.finite(fb)] <- NA_real_
+    test_args$futility <- list(hypothesis = fut_beta$hypothesis, bound = fb,
+                               binding = fut_beta$binding)
+    fut_df <- data.frame(look = seq_len(nlook), info.frac = tt, z.mean = zm,
+                         beta.spent = gb$beta.spent, lower = c(fb, NA_real_))
   }
   if (identical(test_args$info.type, "observed")) {
     # bounds at the numbers of events of each trial, with the maximum
@@ -85,5 +134,5 @@
     gt <- do.call(graphtest_fast, c(list(data = res, graph = graph, info.frac = ifr),
                                     test_args))
   }
-  list(summary = gt$summary, bounds = gt$bounds, looks = looks)
+  list(summary = gt$summary, bounds = gt$bounds, looks = looks, futility = fut_df)
 }

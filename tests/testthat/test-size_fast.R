@@ -203,3 +203,75 @@ test_that("size_fast computes the bounds at the observed numbers of events on re
   expect_identical(r$solution, r0$solution)
   expect_equal(r$curve, r0$curve)
 })
+
+test_that("size_fast solves again for futility bounds by beta spending", {
+  # The definition in ?size_fast: for each candidate, the futility bound of
+  # gsbound_fast(futility = "beta") with beta = 1 - power and the mean
+  # statistic of the trials as the mean, then graphtest_fast() with it
+  gen <- sz_gen()
+  d <- do.call(simdata_fast, c(gen, list(adaptable = TRUE)))
+  direct <- function(D, binding) {
+    cut <- cutoff_fast(d, event.looks = ceiling(c(0.5, 1) * D))
+    a <- analysis_fast(d, control = 1, cutoff.looks = cut)
+    ok <- !is.na(a$cutoff)
+    m <- as.numeric(tapply(a$n.event[ok], a$look[ok], mean))
+    zm <- -as.numeric(tapply(a$logrank.z[ok], a$look[ok], mean))
+    b <- gsbound_fast(m / m[2L], futility = "beta", sf.fut = "HSD", param.fut = -2,
+                      beta = 0.3, mean = zm, binding = binding)
+    g <- graphtest_fast(list(H1 = a), graph_fast(c(H1 = 1)), info.frac = list(m / m[2L]),
+                        futility = list(hypothesis = "H1", bound = b$lower[1L],
+                                        binding = binding))
+    list(summary = g$summary, bounds = g$bounds, b = b, zm = zm)
+  }
+  for (binding in c(FALSE, TRUE)) {
+    fut <- list(hypothesis = "H1", sf.fut = "HSD", param.fut = -2, binding = binding)
+    r <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7,
+                   test = list(futility = fut))
+    D <- r$solution
+    e <- direct(D, binding)
+    expect_equal(r$summary, e$summary)
+    expect_equal(r$bounds, e$bounds)
+    expect_equal(r$futility$z.mean, e$zm)
+    expect_equal(r$futility$lower, c(e$b$lower[1L], NA))
+    expect_equal(r$futility$beta.spent, e$b$beta.spent)
+    expect_gte(r$power, 0.7)
+    expect_lt(direct(D - 1, binding)$summary$probability[1L], 0.7)
+    expect_gt(r$summary$probability[r$summary$quantity == "futility"], 0)
+    expect_output(print(r), "Futility bounds by beta spending")
+    if (binding) {
+      # binding bounds: a lower efficacy bound at the final look
+      expect_lt(r$bounds$upper[2L], gsbound_fast(r$futility$info.frac)$upper[2L])
+    }
+  }
+  expect_null(size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.7)$futility)
+})
+
+test_that("size_fast checks the futility bounds by beta spending", {
+  gen <- sz_gen()
+  lk <- list(fraction = c(0.5, 1))
+  expect_error(size_fast(gen, looks = lk, test = list(futility = list(hypothesis = "H1",
+                                                                       sf.fut = "XX"))),
+               "'test$futility$sf.fut' must be one of", fixed = TRUE)
+  expect_error(size_fast(gen, looks = lk,
+                         test = list(futility = list(hypothesis = "H1", sf.fut = "OF",
+                                                     bound = 0))),
+               "takes the elements hypothesis, sf.fut, param.fut and binding (not bound)",
+               fixed = TRUE)
+  expect_error(size_fast(gen, looks = lk, test = list(futility = list(hypothesis = "H2",
+                                                                       sf.fut = "OF"))),
+               "'test$futility$hypothesis' must be a hypothesis of the graph.", fixed = TRUE)
+  expect_error(size_fast(gen, looks = lk,
+                         test = list(futility = list(hypothesis = "H1", sf.fut = "OF",
+                                                     binding = NA))),
+               "'test$futility$binding' must be TRUE or FALSE.", fixed = TRUE)
+  expect_error(size_fast(gen, looks = lk,
+                         test = list(info.type = "observed",
+                                     futility = list(hypothesis = "H1", sf.fut = "OF",
+                                                     binding = TRUE))),
+               "Binding futility bounds need info.type = \"planned\".", fixed = TRUE)
+  g0 <- graph_fast(c(A = 1, B = 0), matrix(c(0, 1, 0, 0), 2, byrow = TRUE))
+  expect_error(size_fast(gen, looks = lk,
+                         test = list(graph = g0, futility = list(hypothesis = "B",
+                                                                 sf.fut = "OF"))),
+               "need a positive initial weight of B", fixed = TRUE)
+})

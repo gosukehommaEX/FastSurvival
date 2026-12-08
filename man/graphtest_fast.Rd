@@ -28,7 +28,9 @@ or one arm of \code{\link{pairwise_fast}} (one population), with the
 columns \code{sim}, \code{look}, \code{cutoff} (calendar time of the
 look; without this column the looks with the same number are taken as
 one analysis) and the statistic. All elements must hold the same
-simulated trials. The output of \code{\link{pairwise_fast}} with two or
+simulated trials. A statistic that is \code{NA}, or a look of a trial
+without a row, is not tested (it never crosses a bound); this leaves out,
+for example, the looks after a treatment group was dropped. The output of \code{\link{pairwise_fast}} with two or
 more arms gives one hypothesis per arm, named by the arm (\code{"2"},
 \code{"3"}); in a named list, an element with two or more arms gives
 hypotheses named \code{"<name>.<arm>"}. For the output of
@@ -74,7 +76,9 @@ looks; \code{NA} for none at a look), and optionally \code{scale}
 (\code{"z"}, the default, for bounds on the scale on which a large value
 favors the treatment, or \code{"hr"} for hazard ratios; see Details)
 and \code{alloc} (allocation ratio of the control and the treatment
-group for \code{scale = "hr"}; default \code{c(1, 1)}).}
+group for \code{scale = "hr"}; default \code{c(1, 1)}) and
+\code{binding} (\code{FALSE}, the default, or \code{TRUE} for binding
+futility bounds; see Details).}
 
 \item{info.type}{\code{"planned"} (default) for the bounds at the
 information fractions \code{info.frac}, the same in every trial, or
@@ -174,8 +178,28 @@ hypothesis should be checked by simulation under the null hypothesis.
 The futility rule (\code{futility}) stops the trial at an interim look of
 the given hypothesis at which it has not been rejected and its statistic
 is below the futility bound, after the tests of that analysis; the
-rejections made before stay. The futility bounds are non-binding for the
-efficacy bounds, as in DesignComplexSurvival. Futility bounds given as
+rejections made before stay. By default the futility bounds are
+non-binding for the efficacy bounds, as in DesignComplexSurvival. With
+\code{futility$binding = TRUE} they are binding: the efficacy bounds of
+the hypothesis with the futility rule are computed at every level with
+its futility bounds as binding bounds, as \code{\link{gsbound_fast}} with
+\code{futility = "fixed"} and \code{binding = TRUE} does (the rule of
+\code{ms_test(binding = TRUE)} of DesignComplexSurvival, which computes
+the bounds of the level after recycling in this way). These bounds are
+lower, the trial must then stop at the futility bounds, and the bounds of
+the other hypotheses do not change. The futility bounds can leave no
+trial at a level to continue past an interim look (a futility bound not
+below the efficacy bound of the level there) or leave a probability under
+the null hypothesis of continuing to a look that is not larger than the
+alpha to spend there, cases in which \code{\link{gsbound_fast}} stops with
+an error. The efficacy bounds of the level are then \code{-Inf} from the
+next look, or from that look, on: a trial that reaches such a look with
+this level is rejected, which spends at most the alpha of the level, and
+it reaches the look with this level only when its statistics at the
+earlier looks stayed above the futility bounds while the hypothesis had
+smaller levels, so that the group sequential test at this level has
+rejected by then. Binding futility bounds are given on the Z scale and
+need \code{info.type = "planned"}. Futility bounds given as
 hazard ratios (\code{scale = "hr"}) are converted in each trial at each
 look with the observed number of events \code{d} of the hypothesis there
 (its column \code{n.event}), \code{z = -log(hr) sqrt(p0 p1 d)}, where

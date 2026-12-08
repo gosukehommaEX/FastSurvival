@@ -32,7 +32,8 @@ the observed information, bounds from trials simulated under the null
 hypothesis (`simbound_fast()`), the moments of the statistics and the conditional power
 of simulated trials (`zmoments_fast()`, `condpower_fast()`), the calendar times
 at which numbers of events are reached (`eventtime_fast()`), and the number of
-events or the sample size for a target power (`size_fast()`), and the helper
+events or the sample size for a target power (`size_fast()`), also with
+futility bounds by beta spending, binding or non-binding, and the helper
 functions that give the parameters of the simulation models (`pwexp_fast()`,
 `dropout_fast()`, `mixexp_fast()`). Where the
 DesignComplexSurvival package computes the same quantity without simulation
@@ -411,21 +412,64 @@ rbind(events = half_width(sz_ev), n = half_width(sz_n))
 With `r format(sz_n$nsim, big.mark = ",")` simulated trials instead of
 `r format(sz_ev$nsim, big.mark = ",")`, the standard error of the power is about
 `r round(sz_n$se / sz_ev$se, 1)` times as large, which widens the interval in the
-same proportion for a given slope; more trials narrow it. The evaluated
-candidates of the number of events show the
-power against the unknown, with intervals of plus or minus `qnorm(0.975)`
-standard errors:
+same proportion for a given slope; more trials narrow it. `plot()` draws the
+evaluated candidates of the number of events near the solution, with the
+power against the unknown and intervals of plus or minus `qnorm(0.975)`
+standard errors, the target power, the solution and its interval:
 
 ```{r size-plot}
-cv <- sz_ev$curve
-cv <- cv[cv$value >= 0.5 * sz_ev$solution & cv$value <= 1.5 * sz_ev$solution, ]
-plot(cv$value, cv$power, pch = 16, xlab = "Final number of events", ylab = "Power")
-graphics::arrows(cv$value, cv$power - stats::qnorm(0.975) * cv$se, cv$value,
-                 cv$power + stats::qnorm(0.975) * cv$se, angle = 90, code = 3,
-                 length = 0.03)
-graphics::abline(h = 0.9, lty = 2)
-graphics::abline(v = c(sz_ev$solution, sz_ev$interval), lty = c(1, 3, 3))
+plot(sz_ev)
 ```
+
+### Futility bounds by beta spending
+
+Futility bounds can be given as fixed values in `test$futility` (`bound`), or
+computed by beta spending: with a spending function for beta (`sf.fut`,
+`param.fut`), `size_fast()` computes the futility bounds of each candidate
+design again, with beta equal to 1 minus the target power, the information
+fractions of the mean numbers of events of its simulated trials, and the mean
+Z statistics of these trials at each look as the means under the alternative,
+as `ms_size()` of DesignComplexSurvival does with `ms_test(futility =
+"beta")`. With `binding = TRUE` the efficacy bounds are computed with the
+futility bounds as binding bounds, which lowers them. For scenario A with
+O'Brien-Fleming type spending of beta:
+
+```{r size-beta}
+fut_beta <- function(binding) {
+  list(futility = list(hypothesis = "H1", sf.fut = "OF", binding = binding))
+}
+sz_nb <- size_fast(gen_a(2000, 500, 73), looks = list(fraction = c(0.5, 1)),
+                   power = 0.9, test = fut_beta(FALSE))
+sz_b <- size_fast(gen_a(2000, 500, 73), looks = list(fraction = c(0.5, 1)),
+                  power = 0.9, test = fut_beta(TRUE))
+sz_b
+```
+
+The futility bounds of the solution are in `futility`. The two settings with
+the solutions of `ms_size()`:
+
+```{r size-beta-dcs, eval = has_dcs}
+dcs_beta <- lapply(c(FALSE, TRUE), function(binding) {
+  DesignComplexSurvival::ms_size(scn_a, looks = lk_a,
+                                 test = DesignComplexSurvival::ms_test(futility = "beta",
+                                                                       binding = binding),
+                                 power = 0.9, solve_for = "events", n = 500)
+})
+data.frame(binding = c(FALSE, TRUE),
+           events = c(sz_nb$solution, sz_b$solution),
+           lower = c(sz_nb$interval[["lower"]], sz_b$interval[["lower"]]),
+           upper = c(sz_nb$interval[["upper"]], sz_b$interval[["upper"]]),
+           final_bound = c(sz_nb$bounds$upper[2], sz_b$bounds$upper[2]),
+           futility = c(sz_nb$futility$lower[1], sz_b$futility$lower[1]),
+           events_dcs = vapply(dcs_beta, function(d) d$solution, numeric(1)),
+           futility_dcs = vapply(dcs_beta, function(d) d$looks$z_lower[1], numeric(1)))
+```
+
+The binding futility bounds lower the efficacy bound at the final look and
+the number of events needed a little; here the change is smaller than the
+Monte Carlo error of the solution. `inst/validation/validate_size.R` compares
+`size_fast()` with `ms_size()` for three designs with futility bounds by beta
+spending, binding and non-binding.
 
 ## Parameters of the simulation models
 
@@ -475,8 +519,7 @@ mixexp_fast(prop = c(0.3, 0.7), median = c(10, NA), overall = 8)
 ```
 
 `pfsos_fast()` gives the hazards of the illness-death model from the medians of
-PFS and OS (vignette *Group-sequential design with correlated PFS and OS under
-the Fleischer model*).
+PFS and OS (vignette *Correlated PFS and OS in a group sequential design*).
 
 ## References
 

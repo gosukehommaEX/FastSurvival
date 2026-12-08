@@ -32,6 +32,20 @@
 #       look at the OS events 12 months after the end of accrual, fixed
 #       sequence PFS then OS
 #   S6  sample size for power 0.9 with calendar looks at months 24 and 36
+#   S7  as S1 with non-binding futility bounds by beta spending (O'Brien-
+#       Fleming type, beta = 1 - power)
+#   S8  as S1 with three looks at 30, 60 and 100 per cent of the events and
+#       binding futility bounds by beta spending of Hwang-Shih-DeCani type
+#       (gamma -2)
+#   S9  sample size for power 0.9 of PFS with the PFS and OS of S5, looks at
+#       50 and 100 per cent of the OS events of the final analysis 12 months
+#       after the end of accrual, Bonferroni weights 0.8 and 0.2 with full
+#       recycling, and binding futility bounds of PFS by beta spending
+#       (O'Brien-Fleming type)
+# With futility bounds by beta spending, the bounds of each design are
+# computed as in ?size_fast (gsbound_fast() with the mean statistic of the
+# trials and beta = 1 - power), in the direct evaluations below
+# independently of size_fast().
 #
 # Comparisons:
 #   (a) definition (PASS/FAIL): the design at the solution of size_fast() is
@@ -47,13 +61,16 @@
 #       simulation as in (a); PASS when |power - target| / se <= z_crit, with
 #       z_crit = qnorm(1 - 0.01 / (2 K)) for the K comparisons (b).
 #   (c) INFO: the solutions of both packages, their relative difference, and
-#       whether the solution of ms_size() is in the interval of size_fast().
+#       whether the solution of ms_size() is in the interval of size_fast();
+#       for S7 to S9 also the futility bound of the first look of the
+#       solution of each package.
 # Self-checks: with the design of ms_size() solved for a power 0.05 below the
 # target (rows "s", INFO) in place of the design of (b), every comparison (b)
 # that PASSes becomes FAIL (a design scaled by a fixed factor changes the
 # power by very different amounts: the accrual duration of S4 changes it
-# little); and the comparisons (a) FAIL with the reported powers shifted by
-# 1e-3 or with the candidate below the solution taken as the solution.
+# little); and the comparisons (a) FAIL with the reported powers and futility
+# bounds shifted by 1e-3 or with the candidate below the solution taken as
+# the solution.
 
 if (!"FastSurvival" %in% loadedNamespaces()) library(FastSurvival)
 stopifnot(exists("size_fast", envir = asNamespace("FastSurvival")))
@@ -97,6 +114,7 @@ an_two <- function(d, cut) {
 }
 g_one <- graph_fast(c(H1 = 1))
 g_seq <- graph_fast(c(PFS = 1, OS = 0), matrix(c(0, 1, 0, 0), 2, byrow = TRUE))
+g_bon <- graph_fast(c(PFS = 0.8, OS = 0.2), matrix(c(0, 1, 1, 0), 2))
 designs <- list(
   S1 = list(solve_for = "events", gen = exp_gen(n_big, 500, 101), fraction = c(0.5, 1),
             power = 0.9, followup = NULL, target = "H1", graph = g_one,
@@ -125,7 +143,30 @@ designs <- list(
   S6 = list(solve_for = "n", gen = exp_gen(n_mid, 500, 106), time = c(24, 36), power = 0.9,
             followup = NULL, target = "H1", graph = g_one,
             scn = exp_scn(DCS$ms_accrual(rate = 20)), n = NULL,
-            looks = DCS$ms_looks("calendar", time = c(24, 36)), test = DCS$ms_test())
+            looks = DCS$ms_looks("calendar", time = c(24, 36)), test = DCS$ms_test()),
+  S7 = list(solve_for = "events", gen = exp_gen(n_mid, 500, 107), fraction = c(0.5, 1),
+            power = 0.9, followup = NULL, target = "H1", graph = g_one,
+            futility = list(hypothesis = "H1", sf.fut = "OF", binding = FALSE),
+            scn = exp_scn(DCS$ms_accrual(rate = 20)), n = 500,
+            looks = DCS$ms_looks("os", fraction = c(0.5, 1)),
+            test = DCS$ms_test(futility = "beta", sf_fut = "OF", binding = FALSE)),
+  S8 = list(solve_for = "events", gen = exp_gen(n_mid, 500, 108), fraction = c(0.3, 0.6, 1),
+            power = 0.9, followup = NULL, target = "H1", graph = g_one,
+            futility = list(hypothesis = "H1", sf.fut = "HSD", param.fut = -2, binding = TRUE),
+            scn = exp_scn(DCS$ms_accrual(rate = 20)), n = 500,
+            looks = DCS$ms_looks("os", fraction = c(0.3, 0.6, 1)),
+            test = DCS$ms_test(futility = "beta", sf_fut = "HSD", param_fut = -2,
+                               binding = TRUE)),
+  S9 = list(solve_for = "n", gen = fl_gen(n_mid, 500, 109), fraction = c(0.5, 1), power = 0.9,
+            followup = 12, target = "PFS", graph = g_bon, analyze = an_two,
+            tte.col = "e2_tte", event.col = "e2_event",
+            futility = list(hypothesis = "PFS", sf.fut = "OF", binding = TRUE),
+            scn = DCS$ms_scenario(DCS$ms_fleischer(4, 12), DCS$ms_fleischer(6, 16),
+                                  accrual = DCS$ms_accrual(rate = 25)),
+            n = NULL, looks = DCS$ms_looks("os", fraction = c(0.5, 1)),
+            test = DCS$ms_test(endpoints = c("pfs", "os"), mtp = "bonferroni",
+                               weights = c(0.8, 0.2), transition = c(1, 1), futility = "beta",
+                               sf_fut = "OF", binding = TRUE))
 )
 
 # Direct evaluation of a design (independent of the search of size_fast()):
@@ -161,13 +202,30 @@ eval_design <- function(ds, gen, D = NULL, accrual_end = NULL) {
     m <- as.numeric(tapply(a$n.event[ok], a$look[ok], mean))
     m / m[length(m)]
   })
-  s <- graphtest_fast(r, ds$graph, info.frac = ifr)$summary
+  # Futility bounds by beta spending: gsbound_fast() at the information
+  # fractions of the design and the initial level of the hypothesis, with its
+  # mean statistic (benefit-positive) as the mean and beta = 1 - power
+  fut <- NULL
+  fut_lower <- NA_real_
+  if (!is.null(ds$futility)) {
+    h <- ds$futility$hypothesis
+    a <- r[[h]]
+    ok <- !is.na(a$cutoff) & !is.na(a$logrank.z)
+    zm <- -as.numeric(tapply(a$logrank.z[ok], a$look[ok], mean))
+    b <- gsbound_fast(ifr[[h]], alpha = 0.025 * ds$graph$weights[[h]], futility = "beta",
+                      sf.fut = ds$futility$sf.fut, param.fut = ds$futility$param.fut,
+                      beta = 1 - ds$power, mean = zm, binding = ds$futility$binding)
+    fut <- list(hypothesis = h, bound = b$lower[seq_len(length(zm) - 1L)],
+                binding = ds$futility$binding)
+    fut_lower <- b$lower[1L]
+  }
+  s <- graphtest_fast(r, ds$graph, info.frac = ifr, futility = fut)$summary
   pw <- if (ds$target == "each") {
     min(s$probability[s$quantity %in% names(ds$graph$weights)])
   } else {
     s$probability[s$quantity == ds$target]
   }
-  list(power = pw, se = sqrt(pw * (1 - pw) / gen$nsim), D = D, d = d)
+  list(power = pw, se = sqrt(pw * (1 - pw) / gen$nsim), D = D, d = d, fut_lower = fut_lower)
 }
 # Arguments of simdata_fast() for a value of the unknown, as size_fast()
 # builds them (the same accrual and the same arithmetic)
@@ -205,7 +263,9 @@ for (nm in names(designs)) {
   t0 <- Sys.time()
   args <- list(gen = ds$gen, looks = if (is.null(ds$fraction)) list(time = ds$time) else
                  list(fraction = ds$fraction),
-               test = list(graph = ds$graph), power = ds$power, solve.for = ds$solve_for,
+               test = c(list(graph = ds$graph),
+                        if (!is.null(ds$futility)) list(futility = ds$futility)),
+               power = ds$power, solve.for = ds$solve_for,
                followup = ds$followup, target = ds$target)
   if (!is.null(ds$analyze)) args$analyze <- ds$analyze
   if (!is.null(ds$tte.col)) {
@@ -257,7 +317,8 @@ for (nm in names(designs)) {
                      target = if (ds$target == "each") "each" else "first")
     s0 <- as.numeric(r$solution)
     list(s = s0, x = switch(ds$solve_for, events = ceiling(s0 - 1e-8),
-                            n = step * ceiling(ceiling(s0 - 1e-8) / step), s0))
+                            n = step * ceiling(ceiling(s0 - 1e-8) / step), s0),
+         z_lower = r$looks$z_lower[1L])
   }
   sv <- dcs_solve(ds$power)
   s_dcs <- sv$s
@@ -287,6 +348,18 @@ for (nm in names(designs)) {
       "INFO", sprintf("size_fast() interval %s to %s; ms_size() solution %s the interval",
                       format(signif(lo, 6)), format(signif(hi, 6)),
                       if (!is.na(hi) && s_dcs >= lo && s_dcs <= hi) "in" else "not in"))
+  if (!is.null(ds$futility)) {
+    # the first row of the looks of ms_size() is the first look of the first
+    # endpoint (the endpoint with the futility bounds)
+    add(nm, "c", "futility bound at look 1 of each solution", fs$futility$lower[1L],
+        sv$z_lower, "info", fs$futility$lower[1L] - sv$z_lower, "INFO",
+        sprintf("direct evaluation at the solution of size_fast(): %s",
+                format(signif(e_sol$fut_lower, 8))))
+    add(nm, "a", "futility bound at the solution, direct evaluation minus size_fast()",
+        e_sol$fut_lower, fs$futility$lower[1L], "abs:1e-12",
+        e_sol$fut_lower - fs$futility$lower[1L],
+        if (abs(e_sol$fut_lower - fs$futility$lower[1L]) <= 1e-12) "PASS" else "FAIL")
+  }
   times[nm] <- as.numeric(difftime(Sys.time(), t0, units = "mins"))
 }
 
@@ -351,7 +424,7 @@ md <- c(
   sprintf("Versions: FastSurvival %s, DesignComplexSurvival %s.", ver("FastSurvival"),
           ver("DesignComplexSurvival")),
   "",
-  sprintf("Simulated trials: %d (S1, S2) and %d (S3 to S6) per design.", n_big, n_mid),
+  sprintf("Simulated trials: %d (S1, S2) and %d (S3 to S9) per design.", n_big, n_mid),
   "",
   "| Comparison | PASS | FAIL | INFO |",
   "|---|---|---|---|",
@@ -365,8 +438,9 @@ md <- c(
   "",
   sprintf(paste("Self-check: at least one PASS: %s; with the designs of ms_size() for a",
                 "power 0.05 below the target (rows s), every comparison (b) that PASSes is",
-                "FAIL: %s; with the powers of",
-                "size_fast() shifted by 1e-3, the comparisons (a) of the power FAIL: %s;",
+                "FAIL: %s; with the powers and futility bounds of",
+                "size_fast() shifted by 1e-3, the comparisons (a) with the direct",
+                "evaluation FAIL: %s;",
                 "the candidates below the solutions miss the target: %s. Overall: %s."),
           self_check[["some_pass"]], self_check[["shifted_designs_fail"]],
           self_check[["shifted_powers_fail"]], self_check[["below_is_not_solution"]],

@@ -3,8 +3,9 @@
 #' @description
 #' Prints the probabilities of rejecting each hypothesis, at least one and
 #' all of them, estimated by \code{\link{combtest_fast}}, with their Monte
-#' Carlo standard errors, after the intersection test, the weights, the
-#' information fractions, and the bounds.
+#' Carlo standard errors, after the combination test, the intersection test,
+#' the weights, the information fractions, and the bounds (the critical values
+#' for the Fisher combination test).
 #'
 #' @param x An object of class \code{"combtest_fast"}.
 #' @param digits Number of significant digits.
@@ -21,13 +22,15 @@
 #' @export
 print.combtest_fast <- function(x, digits = 4, ...) {
   nlook <- length(x$bounds)
-  cat(sprintf("Closed combination test (%s) applied to %d simulated trial%s with %d look%s\n",
-              x$intersection, x$nsim, if (x$nsim == 1L) "" else "s", nlook,
-              if (nlook == 1L) "" else "s"))
+  fisher <- identical(x$combination, "fisher")
+  cat(sprintf(paste0("Closed %s combination test (%s intersection tests) applied to %d ",
+                     "simulated trial%s with %d look%s\n"),
+              if (fisher) "Fisher" else "inverse normal", x$intersection, x$nsim,
+              if (x$nsim == 1L) "" else "s", nlook, if (nlook == 1L) "" else "s"))
   fmt <- function(v) paste(format(signif(v, digits)), collapse = ", ")
   cat(sprintf("Weights: %s\n", fmt(x$weights)))
   cat(sprintf("Information fractions: %s\n", fmt(x$info.frac)))
-  cat(sprintf("Bounds: %s\n", fmt(x$bounds)))
+  cat(sprintf("%s: %s\n", if (fisher) "Critical values" else "Bounds", fmt(x$bounds)))
   s <- x$summary
   s$probability <- signif(s$probability, digits)
   s$se <- signif(s$se, digits)

@@ -28,8 +28,10 @@ c2. Three arms and a shared control, 1:1:1:1, 100 events in all the groups
     control. The statistics of the three comparisons at the interim analysis
     have correlation 0.5. Without an adjustment the selected arm is tested
     alone: (i) with the inverse normal combination of its stage-wise
-    statistics and the bounds; (ii) with its pooled statistic. Monte Carlo
-    with 4 million draws of the normal approximation.
+    statistics and the bounds; (ii) with its pooled statistic; (iii) with
+    the Fisher combination test whose critical values are those of the alpha
+    spending of Lan-DeMets Pocock type (closed form for two looks with equal
+    exponents). Monte Carlo with 4 million draws of the normal approximation.
 
 Run: python3 -B naive_inflation.py > naive_inflation_output.txt
 """
@@ -128,6 +130,20 @@ def main():
           f"{(unadj_comb - limit) / se:+.1f} SE from the limit)")
     print(f"  selected arm alone, pooled statistic: {unadj_pooled:.5f} "
           f"({(unadj_pooled - limit) / se:+.1f} SE from the limit)")
+
+    # (iii) Fisher combination test with the alpha spending of Lan-DeMets
+    # Pocock type at the fractions 0.5 and 1 (exponents 1 and 1): c1 = alpha_1
+    # and, for E_i = -log(p_i) standard exponential, P(E_1 < b_1,
+    # E_1 + E_2 >= b_2) = b_1 exp(-b_2), so that c2 = (alpha - alpha_1) / b_1.
+    a1_p = ALPHA * np.log(1.0 + (np.e - 1.0) * 0.5)
+    f1 = a1_p
+    f2 = (ALPHA - a1_p) / (-np.log(a1_p))
+    p_best = stats.norm.sf(best)
+    p2 = stats.norm.sf(z2)
+    unadj_fisher = np.mean((p_best <= f1) | (p_best * p2 <= f2))
+    print(f"  Fisher critical values (Pocock type spending): c1 = {f1:.8f}, c2 = {f2:.8f}")
+    print(f"  selected arm alone, Fisher combination test: {unadj_fisher:.5f} "
+          f"({(unadj_fisher - limit) / se:+.1f} SE from the limit)")
 
 
 if __name__ == "__main__":

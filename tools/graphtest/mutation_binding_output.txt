@@ -1,0 +1,8 @@
+M1 (graphtest_fast() ignores binding = TRUE), test-graphtest_fast.R: 12 failed, 0 errors -> detected
+M2 (no bounds -Inf when the probability of continuing is too small), test-gs_bounds_binding.R: 0 failed, 1 errors -> detected
+M2 (no bounds -Inf when the probability of continuing is too small), test-graphtest_fast.R: 0 failed, 1 errors -> detected
+M3a (size_fast(): half the beta with binding bounds), test-size_fast.R: 4 failed, 0 errors -> detected
+M3b (size_fast(): half the beta with non-binding bounds), test-size_fast.R: 3 failed, 0 errors -> detected
+M4 (size_fast(): mean statistic not turned to the benefit-positive scale), test-size_fast.R: 10 failed, 0 errors -> detected
+M5 (no stop when a futility bound reaches the efficacy bound), test-gs_bounds_binding.R: 2 failed, 0 errors -> detected
+files in R/ restored: TRUE 

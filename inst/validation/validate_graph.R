@@ -5,8 +5,9 @@
 # Run from the package root with the version to be validated installed (for
 # example after devtools::install()) or loaded with devtools::load_all():
 #   source("inst/validation/validate_graph.R")
-# The run takes about 18 minutes, about 7 of them for graphicalMCP and 3 for
-# part 6 (the time of each part is reported). It writes to inst/validation/results/:
+# The run takes about 16 minutes, about 7 of them for graphicalMCP, 3 for
+# part 6 and less than 1 for part 7 (the time of each part is reported). It
+# writes to inst/validation/results/:
 #   validate_graph_results.csv     one row per comparison
 #   validate_graph_mismatches.csv  the trials whose decisions differ from a
 #                                  reference (only the header when none do)
@@ -131,18 +132,48 @@
 #       110): the familywise error rate with the bounds at the observed
 #       information and with the bounds at the information fractions of the
 #       mean numbers of events (PASS when at most alpha + 4 standard errors).
+# 7. Binding futility bounds (futility$binding = TRUE): two hypotheses H1 and
+#    H2 with the futility rule on H1, statistics as in part 3.
+#      B1  weights 0.5 and 0.5, full recycling, three analyses at the
+#          fractions 0.4, 0.7 and 1, O'Brien-Fleming type spending for both,
+#          futility bounds -0.2 and 0.6
+#      B2  weights 0.6 and 0.4, fractions 0.5 and 1 of the level passed on,
+#          H1 at analyses 1 and 2 (fractions 0.5 and 1, Pocock type
+#          spending, futility bound 0), H2 at analyses 1 to 3 (fractions 1/3,
+#          2/3 and 1, Hwang-Shih-DeCani spending with gamma -4)
+#      B3  as B1 with two analyses at the fractions 0.5 and 1 and the
+#          futility bound 3: the bounds of H1 at its second look are -Inf at
+#          both of its levels
+#    a. B1 and B2: the bounds that graphtest_fast() used against those of
+#       DesignComplexSurvival: gs_bounds(binding = TRUE) for H1 at its initial
+#       level, the bounds after recycling of ms_test(binding = TRUE) (its
+#       internal function .recycled_upper()) for H1 at the level after
+#       recycling, and gs_bounds() for H2 (PASS within 1e-8: the bounds of
+#       both packages come from the same recursion, ported from
+#       DesignComplexSurvival; the independent reference of the binding
+#       bounds is tools/graphtest/test_expected_binding.py of the development
+#       repository, whose values the tests of the package compare).
+#    b. B1 and B2: the probabilities of DesignComplexSurvival::gs_prob_mtp()
+#       with these bounds against the proportions of 100000 simulated trials,
+#       as in part 3.
+#    c. B3 (DesignComplexSurvival stops with an error): the probability of
+#       rejecting H1 under its null hypothesis with the bounds of H1 that
+#       graphtest_fast() used and its futility bound, evaluated directly,
+#       at each level of H1 (PASS when at most the level and the bound at the
+#       second look is -Inf).
+#    d. The familywise error rate of B1, B2 and B3 as in part 4.
 # A package that is not installed is reported as INFO.
 #
 # Self-check: (1) at least one comparison is PASS; (2) with the rejections of
 # graphtest_fast() negated, every comparison of decisions that was PASS or
 # EXPLAINED is FAIL; (3) without the tolerances of E6 and E9, every comparison
 # that was EXPLAINED is FAIL; (4) with the bounds of graphtest_fast()
-# increased by ten times their tolerance (1e-5 against Python, 1e-4 in 6b)
-# and its probabilities by 0.02, every comparison of bounds and of
-# probabilities with DesignComplexSurvival that was PASS is FAIL; (5) for
-# each design of 4, graphtest_fast() at the level 2 alpha, applied to the
-# trials of the set of true null hypotheses with the largest familywise error
-# rate, gives a familywise error rate above the limit of 4, and so does
+# increased by ten times their tolerance (1e-5 against Python, 1e-4 in 6b,
+# 1e-7 in 7a) and its probabilities by 0.02, every comparison of bounds and
+# of probabilities with DesignComplexSurvival that was PASS is FAIL; (5) for
+# each design of 4 and 7d, graphtest_fast() at the level 2 alpha, applied to
+# the trials of the set of true null hypotheses with the largest familywise
+# error rate, gives a familywise error rate above the limit of 4, and so does
 # graphtest_fast() at the level 2 alpha with the bounds at the observed
 # information for the trials of 6c.
 
@@ -286,7 +317,11 @@ fs_data <- function(des, z) {
 }
 fs_futility <- function(des) {
   f <- which(vapply(des$hyps, function(h) !is.null(h$futility), logical(1)))
-  if (!length(f)) NULL else list(hypothesis = des$names[f], bound = des$hyps[[f]]$futility)
+  if (!length(f)) {
+    return(NULL)
+  }
+  c(list(hypothesis = des$names[f], bound = des$hyps[[f]]$futility),
+    if (isTRUE(des$binding)) list(binding = TRUE))
 }
 fs_call <- function(des, dat, look_back, futility = TRUE, alpha = des$alpha) {
   graphtest_fast(dat, graph_fast(des$w, des$G, names = des$names), alpha = alpha,
@@ -755,11 +790,58 @@ dcs_designs <- list(
                              analyses = c(2L, 3L), info = c(0.6, 1), theta = 2.6,
                              load = 0.5, futility = NULL))))
 dcs_designs$M1$name <- "M1"
-add_prob <- function(des, cfg, quantity, fs_value, ref_value) {
+add_prob <- function(des, cfg, quantity, fs_value, ref_value,
+                     source = "DesignComplexSurvival") {
   se <- sqrt(max(ref_value * (1 - ref_value), 1 / n_dcs) / n_dcs)
-  add_row("DesignComplexSurvival", des$name, FALSE, cfg, quantity, n = n_dcs,
+  add_row(source, des$name, FALSE, cfg, quantity, n = n_dcs,
           value = fs_value, reference_value = ref_value, se = se, criterion = "4se",
           verdict = if (abs(fs_value - ref_value) <= 4 * se) "PASS" else "FAIL")
+}
+# Probabilities of gs_prob_mtp() with the efficacy bounds up (initial levels)
+# and upr (levels after recycling) against the proportions of the trials
+# simulated for each configuration of the means and tested with
+# graphtest_fast(); returns the bounds that graphtest_fast() used
+dcs_prob <- function(des, up, upr, source = "DesignComplexSurvival") {
+  h1 <- des$hyps[[1L]]
+  h2 <- des$hyps[[2L]]
+  lower <- if (is.null(h1$futility)) NULL else c(h1$futility, -Inf)
+  mo <- z_moments(des)
+  cs <- des_cols(des)
+  cfgs <- list(alternative = mo$mean, null = 0 * mo$mean,
+               null_first = replace(mo$mean, cs$hyp == 1L, 0),
+               null_second = replace(mo$mean, cs$hyp == 2L, 0))
+  ch <- chol(mo$sigma)
+  used <- NULL
+  for (ic in seq_along(cfgs)) {
+    cfg <- names(cfgs)[ic]
+    gp <- DesignComplexSurvival::gs_prob_mtp(up, lower = lower, mean = cfgs[[ic]],
+                                             sigma = mo$sigma,
+                                             analysis = list(h1$analyses, h2$analyses),
+                                             mtp = "bonferroni", upper_recycled = upr)
+    set.seed(des$seed + 10L * ic)
+    z <- matrix(stats::rnorm(n_dcs * length(mo$mean)), n_dcs) %*% ch
+    z <- sweep(z, 2L, cfgs[[ic]], "+")
+    fsr <- fs_run(des, z, FALSE)
+    used <- rbind(used, fsr$res$bounds)
+    lk <- gp$looks
+    for (q in seq_len(nrow(lk))) {
+      j <- lk$endpoint[q]
+      an <- lk$analysis[q]
+      add_prob(des, cfg, sprintf("reject %s at analysis %d", des$names[j], an),
+               mean(fsr$a[, j] == an), lk$prob_upper[q], source)
+      if (j == 1L && !is.null(lower) && lk$look[q] < length(h1$analyses)) {
+        add_prob(des, cfg, sprintf("futility stop at analysis %d", an),
+                 mean(fsr$fut == an), lk$prob_lower[q], source)
+      }
+    }
+    sim <- c(first = mean(fsr$a[, 1L] > 0L), second = mean(fsr$a[, 2L] > 0L),
+             both = mean(fsr$a[, 1L] > 0L & fsr$a[, 2L] > 0L),
+             any = mean(fsr$a[, 1L] > 0L | fsr$a[, 2L] > 0L))
+    for (q in names(sim)) {
+      add_prob(des, cfg, paste("reject", q), sim[[q]], gp$reject[[q]], source)
+    }
+  }
+  unique(used)
 }
 if (has("DesignComplexSurvival")) {
   message("3. Probabilities against DesignComplexSurvival::gs_prob_mtp() ...")
@@ -775,41 +857,7 @@ if (has("DesignComplexSurvival")) {
     up <- list(bnd(h1, a0 * des$w[1L]), bnd(h2, a0 * des$w[2L]))
     upr <- list(bnd(h1, a0 * (des$w[1L] + des$w[2L] * des$G[2L, 1L])),
                 bnd(h2, a0 * (des$w[2L] + des$w[1L] * des$G[1L, 2L])))
-    lower <- if (is.null(h1$futility)) NULL else c(h1$futility, -Inf)
-    mo <- z_moments(des)
-    cs <- des_cols(des)
-    cfgs <- list(alternative = mo$mean, null = 0 * mo$mean,
-                 null_first = replace(mo$mean, cs$hyp == 1L, 0),
-                 null_second = replace(mo$mean, cs$hyp == 2L, 0))
-    ch <- chol(mo$sigma)
-    for (ic in seq_along(cfgs)) {
-      cfg <- names(cfgs)[ic]
-      gp <- DesignComplexSurvival::gs_prob_mtp(up, lower = lower, mean = cfgs[[ic]],
-                                               sigma = mo$sigma,
-                                               analysis = list(h1$analyses, h2$analyses),
-                                               mtp = "bonferroni", upper_recycled = upr)
-      set.seed(des$seed + 10L * ic)
-      z <- matrix(stats::rnorm(n_dcs * length(mo$mean)), n_dcs) %*% ch
-      z <- sweep(z, 2L, cfgs[[ic]], "+")
-      fsr <- fs_run(des, z, FALSE)
-      lk <- gp$looks
-      for (q in seq_len(nrow(lk))) {
-        j <- lk$endpoint[q]
-        an <- lk$analysis[q]
-        add_prob(des, cfg, sprintf("reject %s at analysis %d", des$names[j], an),
-                 mean(fsr$a[, j] == an), lk$prob_upper[q])
-        if (j == 1L && !is.null(lower) && lk$look[q] < length(h1$analyses)) {
-          add_prob(des, cfg, sprintf("futility stop at analysis %d", an),
-                   mean(fsr$fut == an), lk$prob_lower[q])
-        }
-      }
-      sim <- c(first = mean(fsr$a[, 1L] > 0L), second = mean(fsr$a[, 2L] > 0L),
-               both = mean(fsr$a[, 1L] > 0L & fsr$a[, 2L] > 0L),
-               any = mean(fsr$a[, 1L] > 0L | fsr$a[, 2L] > 0L))
-      for (q in names(sim)) {
-        add_prob(des, cfg, paste("reject", q), sim[[q]], gp$reject[[q]])
-      }
-    }
+    dcs_prob(des, up, upr)
     message(sprintf("   %s: %.0f seconds", des$name, elapsed() - t_d))
   }
 } else {
@@ -820,9 +868,9 @@ if (has("DesignComplexSurvival")) {
 # 4. Familywise error rate -----------------------------------------------------------
 message("4. Familywise error rate ...")
 fwer_check <- list()
-for (dn in c("D1", "D2", "D3")) {
+fwer_design <- function(des, source = "FWER") {
   t_d <- elapsed()
-  des <- designs[[dn]]
+  dn <- des$name
   m <- length(des$hyps)
   first_t <- vapply(des$hyps, function(h) h$info[1L], numeric(1))
   se0 <- sqrt(des$alpha * (1 - des$alpha) / n_fwer)
@@ -836,7 +884,7 @@ for (dn in c("D1", "D2", "D3")) {
     for (lb in c(FALSE, TRUE)) {
       fsr <- fs_run(des, z, lb)
       v <- mean(rowSums(fsr$a[, null, drop = FALSE] > 0L) > 0L)
-      add_row("FWER", dn, lb, paste(des$names[null], collapse = "+"),
+      add_row(source, dn, lb, paste(des$names[null], collapse = "+"),
               "familywise error rate", n = n_fwer, value = v,
               reference_value = des$alpha, se = se0,
               criterion = "<= alpha + 4se", verdict = if (v <= limit) "PASS" else "FAIL")
@@ -846,9 +894,12 @@ for (dn in c("D1", "D2", "D3")) {
     }
   }
   fs2 <- fs_run(des, worst$z, FALSE, alpha = 2 * des$alpha)
-  fwer_check[[dn]] <- mean(rowSums(fs2$a[, worst$null, drop = FALSE] > 0L) > 0L) > limit
+  fwer_check[[dn]] <<- mean(rowSums(fs2$a[, worst$null, drop = FALSE] > 0L) > 0L) > limit
   message(sprintf("   %s: %d sets of true null hypotheses in %.0f seconds", dn,
                   2L^m - 1L, elapsed() - t_d))
+}
+for (dn in c("D1", "D2", "D3")) {
+  fwer_design(designs[[dn]])
 }
 
 # 5. Speed -----------------------------------------------------------------------------
@@ -1092,6 +1143,133 @@ fwer_check[["O3"]] <- r05$summary$probability[r05$summary$quantity == "any"] > l
 t_obs <- elapsed() - t_obs
 message(sprintf("   part 6 in %.0f seconds", t_obs))
 
+# 7. Binding futility bounds ------------------------------------------------------------
+message("7. Binding futility bounds ...")
+t_bind <- elapsed()
+src_bind <- "DesignComplexSurvival, binding futility"
+tol_bind <- 1e-8
+bind_designs <- list(
+  B1 = list(name = "B1", alpha = 0.025, seed = 20261209L, names = c("H1", "H2"),
+            w = c(0.5, 0.5), G = rbind(c(0, 1), c(1, 0)), binding = TRUE,
+            hyps = list(list(name = "H1", w = 0.5, sf = "OF", param = NULL,
+                             analyses = 1:3, info = c(0.4, 0.7, 1), theta = 2.5,
+                             load = 0.5, futility = c(-0.2, 0.6)),
+                        list(name = "H2", w = 0.5, sf = "OF", param = NULL,
+                             analyses = 1:3, info = c(0.4, 0.7, 1), theta = 2.3,
+                             load = 0.5, futility = NULL))),
+  B2 = list(name = "B2", alpha = 0.025, seed = 20261210L, names = c("H1", "H2"),
+            w = c(0.6, 0.4), G = rbind(c(0, 0.5), c(1, 0)), binding = TRUE,
+            hyps = list(list(name = "H1", w = 0.6, sf = "Pocock", param = NULL,
+                             analyses = 1:2, info = c(0.5, 1), theta = 2.6,
+                             load = 0.6, futility = 0),
+                        list(name = "H2", w = 0.4, sf = "HSD", param = -4,
+                             analyses = 1:3, info = c(1 / 3, 2 / 3, 1), theta = 2.4,
+                             load = 0.6, futility = NULL))),
+  B3 = list(name = "B3", alpha = 0.025, seed = 20261211L, names = c("H1", "H2"),
+            w = c(0.5, 0.5), G = rbind(c(0, 1), c(1, 0)), binding = TRUE,
+            hyps = list(list(name = "H1", w = 0.5, sf = "OF", param = NULL,
+                             analyses = 1:2, info = c(0.5, 1), theta = 2.5,
+                             load = 0.5, futility = 3),
+                        list(name = "H2", w = 0.5, sf = "OF", param = NULL,
+                             analyses = 1:2, info = c(0.5, 1), theta = 2.3,
+                             load = 0.5, futility = NULL))))
+
+# 7a and 7b. Bounds and probabilities against DesignComplexSurvival: the
+# bounds of the first hypothesis at its initial level as gs_bounds() with
+# binding = TRUE gives them, at its level after recycling as ms_test(binding
+# = TRUE) computes them (its internal function .recycled_upper()), and the
+# bounds of the second hypothesis without a futility rule
+if (has("DesignComplexSurvival")) {
+  recycled_upper <- utils::getFromNamespace(".recycled_upper", "DesignComplexSurvival")
+  for (dn in c("B1", "B2")) {
+    t_d <- elapsed()
+    des <- bind_designs[[dn]]
+    h1 <- des$hyps[[1L]]
+    h2 <- des$hyps[[2L]]
+    a0 <- des$alpha
+    lev <- list(a0 * c(des$w[1L], des$w[1L] + des$w[2L] * des$G[2L, 1L]),
+                a0 * c(des$w[2L], des$w[2L] + des$w[1L] * des$G[1L, 2L]))
+    ini <- DesignComplexSurvival::gs_bounds(h1$info, alpha = lev[[1L]][1L], sf_eff = h1$sf,
+                                            param_eff = h1$param, futility = "fixed",
+                                            fut_bound = h1$futility, binding = TRUE)
+    corr1 <- sqrt(outer(h1$info, h1$info, pmin) / outer(h1$info, h1$info, pmax))
+    rec <- recycled_upper(h1$info, lev[[1L]][2L], h1$sf, h1$param, corr1, ini$upper,
+                          ini$lower, h1$name)
+    bnd2 <- function(level) {
+      DesignComplexSurvival::gs_bounds(h2$info, alpha = level, sf_eff = h2$sf,
+                                       param_eff = h2$param)$upper
+    }
+    ref <- list(list(ini$upper, rec), list(bnd2(lev[[2L]][1L]), bnd2(lev[[2L]][2L])))
+    used <- dcs_prob(des, list(ref[[1L]][[1L]], ref[[2L]][[1L]]),
+                     list(ref[[1L]][[2L]], ref[[2L]][[2L]]), src_bind)
+    used <- used[used$level > 0, ]
+    hyp <- match(used$hypothesis, des$names)
+    diffs <- vapply(seq_len(nrow(used)), function(q) {
+      j <- which(abs(lev[[hyp[q]]] - used$level[q]) <= 1e-12 * used$level[q])
+      if (length(j) != 1L) {
+        return(NA_real_)
+      }
+      used$upper[q] - ref[[hyp[q]]][[j]][used$look[q]]
+    }, numeric(1))
+    bad <- sum(is.na(diffs))
+    add_row(src_bind, dn, FALSE, "", "bounds", n = length(diffs),
+            value = if (bad < length(diffs)) max(abs(diffs), na.rm = TRUE) else NA_real_,
+            reference_value = 0, criterion = sprintf("abs:%g", tol_bind),
+            verdict = if (bad == 0L && all(abs(diffs) <= tol_bind)) "PASS" else "FAIL",
+            note = paste(c(sprintf("bounds of H1 at the level %s: %s", signif(lev[[1L]], 7),
+                                   vapply(ref[[1L]], function(b) {
+                                     paste(signif(b, 7), collapse = ", ")
+                                   }, character(1))),
+                           if (bad > 0L) sprintf("%d levels are not levels of the graph", bad)),
+                         collapse = "; "))
+    bound_store[[length(bound_store) + 1L]] <- list(row = length(rows), diffs = diffs,
+                                                    tol = tol_bind)
+    message(sprintf("   %s: %.0f seconds", dn, elapsed() - t_d))
+  }
+} else {
+  add_row(src_bind, "B1, B2", quantity = "bounds and probabilities", verdict = "INFO",
+          note = "DesignComplexSurvival is not installed")
+}
+
+# 7c. The bounds -Inf of B3: the futility bound 3 of H1 at its first look is
+# not below the efficacy bound there at the level 0.025, and at the level
+# 0.0125 the probability under the null hypothesis of continuing to its
+# second look is smaller than the alpha to spend there, so that the second
+# look has the bound -Inf at both levels (DesignComplexSurvival stops with an
+# error). The probability of rejecting H1 under its null hypothesis with these
+# bounds and the futility bound, evaluated directly, against the level.
+des <- bind_designs$B3
+set.seed(des$seed)
+z <- draw_z(des, 1000L, c(0, 8 / sqrt(des$hyps[[2L]]$info[1L])), c(0, 0))
+b3 <- fs_run(des, z, FALSE)$res$bounds
+b3 <- b3[b3$hypothesis == "H1" & b3$level > 0, ]
+fb3 <- des$hyps[[1L]]$futility
+r3 <- sqrt(des$hyps[[1L]]$info[1L] / des$hyps[[1L]]$info[2L])
+for (lv in sort(unique(b3$level))) {
+  u <- b3$upper[b3$level == lv][order(b3$look[b3$level == lv])]
+  cont <- if (u[1L] > fb3) c(fb3, u[1L]) else c(u[1L], u[1L])
+  spent <- stats::pnorm(u[1L], lower.tail = FALSE) +
+    if (u[2L] == -Inf) {
+      stats::pnorm(cont[2L]) - stats::pnorm(cont[1L])
+    } else {
+      mvtnorm::pmvnorm(lower = c(cont[1L], u[2L]), upper = c(cont[2L], Inf),
+                       corr = rbind(c(1, r3), c(r3, 1)),
+                       algorithm = mvtnorm::Miwa(steps = 128L))[1L]
+    }
+  add_row("binding futility, bounds -Inf", "B3", FALSE, sprintf("level %g", lv),
+          "probability of rejecting H1 under its null hypothesis (direct evaluation)",
+          value = spent, reference_value = lv, criterion = "<= level; -Inf at look 2",
+          verdict = if (spent <= lv * (1 + 1e-8) && u[2L] == -Inf) "PASS" else "FAIL",
+          note = sprintf("bounds of H1: %s", paste(signif(u, 7), collapse = ", ")))
+}
+
+# 7d. Familywise error rate of B1, B2 and B3 as in part 4
+for (dn in names(bind_designs)) {
+  fwer_design(bind_designs[[dn]], "FWER, binding futility")
+}
+t_bind <- elapsed() - t_bind
+message(sprintf("   part 7 in %.0f seconds", t_bind))
+
 # Verdicts and self-check --------------------------------------------------------------
 res <- do.call(rbind, rows)
 res$explained_id <- ifelse(res$verdict != "EXPLAINED", "",
@@ -1114,7 +1292,8 @@ shift_bound_fail <- vapply(bound_store, function(s) {
   }
   any(abs(s$diffs + 10 * s$tol) > s$tol)
 }, logical(1))
-pb <- which(res$source == "DesignComplexSurvival" & res$verdict == "PASS")
+pb <- which(res$source %in% c("DesignComplexSurvival", src_bind) & res$verdict == "PASS" &
+              !is.na(res$se))
 shift_prob_fail <- abs(res$value[pb] + 0.02 - res$reference_value[pb]) > 4 * res$se[pb]
 self_check <- c(some_pass = any(res$verdict == "PASS"),
                 negated_fail = all(negated_fail),
@@ -1147,6 +1326,10 @@ rb <- res[res$source == "Python" & res$quantity == "bounds", ]
 rb6 <- res[res$source == "gsbound_fast" & res$quantity == "bounds at the rejections", ]
 rp <- res[res$source == "DesignComplexSurvival" & !is.na(res$se), ]
 rf <- res[res$source == "FWER", ]
+rb7 <- res[res$source == src_bind & res$quantity == "bounds", ]
+rp7 <- res[res$source == src_bind & !is.na(res$se), ]
+ri7 <- res[res$source == "binding futility, bounds -Inf", ]
+rf7 <- res[res$source == "FWER, binding futility", ]
 info_rows <- res[res$verdict == "INFO" & nzchar(res$note), ]
 used_ids <- unique(res$explained_id[nzchar(res$explained_id)])
 used_explained <- explained[explained$id %in% used_ids, ]
@@ -1211,6 +1394,35 @@ md <- c(
                 "events (alpha 0.025, limit %.4f)."),
           n_obs_fwer, fwer3[["observed"]], fwer3[["planned"]], limit3),
   sprintf("Time of part 6: %.1f minutes.", t_obs / 60),
+  "",
+  if (nrow(rb7)) {
+    sprintf(paste("Binding futility bounds (part 7), bounds of graphtest_fast() against",
+                  "DesignComplexSurvival::gs_bounds(binding = TRUE) and the bounds after",
+                  "recycling of ms_test(binding = TRUE) (B1 and B2): %d values, largest",
+                  "absolute difference %.2e."),
+            sum(rb7$n), max(rb7$value))
+  },
+  if (nrow(rp7)) {
+    sprintf(paste("Binding futility bounds, DesignComplexSurvival::gs_prob_mtp(): %d",
+                  "probabilities, largest absolute difference %.4f, largest difference",
+                  "divided by its standard error %.2f."),
+            nrow(rp7), max(abs(rp7$value - rp7$reference_value)),
+            max(abs(rp7$value - rp7$reference_value) / rp7$se))
+  },
+  if (nrow(ri7)) {
+    sprintf("Binding futility bounds with the bounds -Inf (B3): %s.",
+            paste(sprintf(paste("at the %s, probability of rejecting H1 under its null",
+                                "hypothesis %.5f (%s)"), ri7$set, ri7$value, ri7$note),
+                  collapse = "; "))
+  },
+  if (nrow(rf7)) {
+    sprintf(paste("Familywise error rate with binding futility bounds (B1 to B3): largest",
+                  "%.4f (alpha %.3f, limit %.4f) over %d sets of true null hypotheses and",
+                  "both settings of look_back."),
+            max(rf7$value), rf7$reference_value[1L], rf7$reference_value[1L] + 4 * rf7$se[1L],
+            nrow(rf7) / 2L)
+  },
+  sprintf("Time of part 7: %.1f minutes.", t_bind / 60),
   if (nrow(used_explained)) {
     c("", sprintf("Comparisons EXPLAINED (%s of inst/validation/explained.csv): %s",
                   used_explained$id, used_explained$reason))

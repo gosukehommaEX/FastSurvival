@@ -4,7 +4,8 @@
 #' Prints the solution of \code{\link{size_fast}} with its interval from the
 #' Monte Carlo error, the power of the target and the design at the
 #' solution (sample size, end of accrual, final number of events,
-#' follow-up), the looks and the probabilities of rejection.
+#' follow-up), the looks, the futility bounds by beta spending (when there
+#' are any) and the probabilities of rejection.
 #'
 #' @param x An object of class \code{"size_fast"}.
 #' @param digits Number of significant digits.
@@ -40,6 +41,13 @@ print.size_fast <- function(x, digits = 4, ...) {
   num <- vapply(lk, is.numeric, logical(1))
   lk[num] <- lapply(lk[num], function(v) signif(v, digits))
   print(lk, row.names = FALSE)
+  if (!is.null(x$futility)) {
+    cat("Futility bounds by beta spending:\n")
+    fu <- x$futility
+    num <- vapply(fu, is.numeric, logical(1))
+    fu[num] <- lapply(fu[num], function(v) signif(v, digits))
+    print(fu, row.names = FALSE)
+  }
   cat("Probabilities:\n")
   s <- x$summary
   s$probability <- signif(s$probability, digits)
