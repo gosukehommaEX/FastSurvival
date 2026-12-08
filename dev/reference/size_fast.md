@@ -50,9 +50,11 @@ size_fast(
   [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
   other than `data` and `info.frac`: `graph` (defaults to one hypothesis
   `"H1"` with weight 1), `alpha` (default 0.025), `col`, `scale`,
-  `direction`, `sf.eff`, `param.eff`, `look.back`, `futility` and
-  `info.type` (`"observed"` for the bounds at the numbers of events of
-  each trial; see Details).
+  `direction`, `sf.eff`, `param.eff`, `look.back`, `futility` (fixed
+  bounds as in
+  [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md),
+  or beta spending; see Details) and `info.type` (`"observed"` for the
+  bounds at the numbers of events of each trial; see Details).
 
 - power:
 
@@ -111,12 +113,18 @@ An object of class `"size_fast"`: a list with `solve.for`; the
 at the solution), `looks` (the targets, mean cutoffs, shares of trials
 reaching the looks and mean numbers of events of the hypotheses) and
 `bounds` at the solution (`NULL` with `test$info.type = "observed"`);
-the design at the solution: the sample size `n` as passed to
+`futility`, the futility bounds by beta spending at the solution (a data
+frame with `look`, `info.frac`, the mean statistic `z.mean`, the
+cumulative `beta.spent` and the futility bound `lower`, `NA` where there
+is none; `NULL` without beta spending); the design at the solution: the
+sample size `n` as passed to
 [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md),
 the final number of events `events` (`NA` with calendar looks), the end
 of accrual `accrual.end` and the `followup`; `curve`, a data frame of
-the evaluated candidates (`value`, `events`, `power`, `se`); and
-`target`, `target.power`, `conf.level`, `nsim` and `seed`.
+the evaluated candidates (`value`, `events`, `power`, `se`, and
+`followup` with `solve.for = "followup"`; drawn by
+[`plot.size_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.size_fast.md));
+and `target`, `target.power`, `conf.level`, `nsim` and `seed`.
 
 ## Details
 
@@ -184,11 +192,36 @@ range).
 With two or more hypotheses, `target` chooses the quantity that reaches
 `power`: the power of one hypothesis (its name), the smallest of the
 powers of the hypotheses (`"each"`), the probability of rejecting at
-least one (`"any"`) or all (`"all"`). Futility bounds can be given in
-`test` as in
+least one (`"any"`) or all (`"all"`).
+
+Futility bounds can be given in `test$futility` as in
 [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
-(non-binding); bounds from beta spending, which depend on the power, are
-not available.
+(fixed bounds, non-binding or binding), or by beta spending:
+`list(hypothesis = , sf.fut = , param.fut = , binding = )` gives the
+futility bounds of the hypothesis at its interim looks with the beta
+spending function `sf.fut` and its parameter `param.fut` (see
+[`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsspend_fast.md))
+and the total beta `1 - power`. They are computed again for each
+candidate design, as
+[`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+with `futility = "beta"` computes them, with the information fractions
+of the hypothesis in the candidate, its efficacy bounds at its initial
+level (`alpha` times its initial weight, which must be positive), the
+correlations `sqrt(t_j / t_k)`, and as the mean under the alternative
+the mean of its statistic (on the scale on which a large value favors
+the treatment) at each look over the simulated trials of the candidate.
+This is the counterpart of `ms_size()` of DesignComplexSurvival with
+`ms_test(futility = "beta")`, which takes `1 - power` as the beta and
+the expected statistics as the mean (with its default
+`variance = "null"`). The bounds at the solution are returned in
+`futility`. With `binding = TRUE` the futility bounds are binding (see
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md));
+when a futility bound reaches the efficacy bound at an interim look,
+typically in a candidate whose power is far above the target, every
+trial of the candidate stops at that look, and the later looks have no
+futility bound. With `info.type = "observed"` the futility bounds are
+computed from the information fractions of the mean numbers of events
+and must be non-binding.
 
 With `test$info.type = "observed"` the bounds of each trial are computed
 at its numbers of events
@@ -205,6 +238,7 @@ the evaluations are kept and reused (`curve`).
 
 ## See also
 
+[`plot.size_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.size_fast.md),
 [`eventtime_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md),
 [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md),
 [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
@@ -250,6 +284,16 @@ size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
 #>       any         0.8 0.02828
 #>       all         0.8 0.02828
 #>  futility         0.0 0.00000
+
+# Number of events with binding futility bounds by beta spending
+# (Hwang-Shih-DeCani type, gamma -2), solved again for each candidate
+res <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
+                 test = list(futility = list(hypothesis = "H1", sf.fut = "HSD",
+                                             param.fut = -2, binding = TRUE)))
+res$futility
+#>   look info.frac   z.mean beta.spent     lower
+#> 1    1 0.5028249 2.034888 0.05427039 0.4301013
+#> 2    2 1.0000000 2.816501 0.20000000        NA
 
 # PFS and OS of an illness-death model, with the looks at the PFS events
 # and both tested in this order (fixed sequence); total sample size for a

@@ -1,4 +1,4 @@
-# Multi-arm trials: K-arm generation and pairwise comparisons against a shared control
+# Multi-arm trials with a shared control
 
 ## Overview
 

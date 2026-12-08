@@ -685,16 +685,16 @@ scripts are not counted.
 | script | reference | judged | PASS | EXPLAINED | FAIL |
 |:---|:---|---:|---:|---:|---:|
 | validate_bounds.R | gsDesign, gsDesign2, rpact, lrstat, TrialSimulator, DesignComplexSurvival | 1,121 | 1,117 | 4 | 0 |
-| validate_graph.R | graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival, Python | 217 | 217 | 0 | 0 |
+| validate_graph.R | graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival, Python | 327 | 327 | 0 | 0 |
 | validate_condpower.R | gsDesign, DesignComplexSurvival | 240 | 240 | 0 | 0 |
-| validate_size.R | DesignComplexSurvival, direct evaluation | 24 | 24 | 0 | 0 |
-| validate_adapt.R | rpact, type I error rate | 316 | 300 | 16 | 0 |
+| validate_size.R | DesignComplexSurvival, direct evaluation | 39 | 39 | 0 | 0 |
+| validate_adapt.R | rpact, independent integration, type I error rate | 362 | 340 | 22 | 0 |
 | validate_generation.R | DesignComplexSurvival, the two generation paths | 450 | 450 | 0 | 0 |
 | validate_helpers.R | DesignComplexSurvival, TrialSimulator, simulation | 68 | 68 | 0 | 0 |
 | validate_switching.R | DesignComplexSurvival, Python | 1,260 | 1,260 | 0 | 0 |
 | validate_coxph.R | survival | 9,186 | 8,505 | 681 | 0 |
 
-Of the 12,882 judged comparisons, 0 are FAIL.
+Of the 13,053 judged comparisons, 0 are FAIL.
 
 ## Summary
 

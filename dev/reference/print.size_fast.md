@@ -4,8 +4,8 @@ Prints the solution of
 [`size_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
 with its interval from the Monte Carlo error, the power of the target
 and the design at the solution (sample size, end of accrual, final
-number of events, follow-up), the looks and the probabilities of
-rejection.
+number of events, follow-up), the looks, the futility bounds by beta
+spending (when there are any) and the probabilities of rejection.
 
 ## Usage
 

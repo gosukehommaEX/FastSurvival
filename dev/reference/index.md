@@ -111,6 +111,9 @@ reached.
 - [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
   : Number of Events, Sample Size, Accrual Duration or Follow-Up for a
   Target Power
+- [`plot(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/plot.size_fast.md)
+  : Plot the Power of the Candidate Designs of a Design Solved by
+  Simulation
 - [`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md)
   : Calendar Times at Which Numbers of Events Are Reached
 

@@ -61,18 +61,19 @@
   can be endpoints, comparisons of arms with a common control, or
   populations, each with its own statistic (a Z statistic or a one-sided
   p-value), its own spending function and its own analyses, which are
-  ordered by their calendar times in each trial. The bounds of each
-  level are computed once, and the decisions are made in C++. The
-  procedure with recycling between two endpoints of
-  DesignComplexSurvival is a special case, and the tests compare the
-  rejection probabilities with its `gs_prob_mtp()`.
+  ordered by their calendar times in each trial. A missing statistic is
+  not tested, so that a group dropped at an interim look is left out at
+  the later looks. The bounds of each level are computed once, and the
+  decisions are made in C++. The procedure with recycling between two
+  endpoints of DesignComplexSurvival is a special case, and the tests
+  compare the rejection probabilities with its `gs_prob_mtp()`.
 - `inst/validation/validate_graph.R` compares the decisions of
   [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
   in every simulated trial with graphicalMCP, lrstat, gMCPLite and an
   independent implementation in Python, compares the rejection
   probabilities with `gs_prob_mtp()` of DesignComplexSurvival, and
   checks the familywise error rate for every set of true null
-  hypotheses.
+  hypotheses, also with binding futility bounds.
 - New arguments of
   [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simdata_fast.md)
   for the data generation. In the illness-death model, `d1.hazard`,
@@ -128,7 +129,11 @@
   the combined statistics of each hypothesis can be passed to
   [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md).
   The decisions are checked against an independent implementation in
-  Python in `tools/combtest/` of the development repository.
+  Python in `tools/combtest/` of the development repository. With
+  `combination = "fisher"`, the closed test uses the Fisher combination
+  test (Bauer and Koehne 1994; Wassmer 1999) with the exponents of
+  rpact, and its critical values are given or computed from the alpha
+  spent at the looks.
 - `inst/validation/validate_adapt.R` compares trials with three arms and
   a shared control in which the best arm is selected at an interim
   analysis, simulated with
@@ -139,12 +144,14 @@
   [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md),
   with `getSimulationMultiArmSurvival()` of rpact; compares the closed
   tests of
-  [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
-  with `getClosedCombinationTestResults()` of rpact; checks the type I
-  error rate of the combination test after changes of the number of
-  events and of the sample size at an interim analysis and after the
-  selection of an arm; and checks the patients generated after the
-  cutoff by
+  [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md),
+  with the inverse normal and the Fisher combination tests, with
+  `getClosedCombinationTestResults()` of rpact; compares the critical
+  values of the Fisher combination test with rpact and with an
+  independent numerical integration; checks the type I error rate of the
+  combination tests after changes of the number of events and of the
+  sample size at an interim analysis and after the selection of an arm;
+  and checks the patients generated after the cutoff by
   [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md).
 - Design by simulation.
   [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
@@ -161,17 +168,40 @@
   with two or more hypotheses the target is the power of one hypothesis,
   of each, of at least one, or of all. The result has the Monte Carlo
   standard error of the power, an interval for the solution, and the
-  evaluated candidates, with a
-  [`print()`](https://rdrr.io/r/base/print.html) method.
+  evaluated candidates, with
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods (the
+  plot shows the power of the candidates with their intervals, the
+  target power, the solution and its interval).
   [`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md)
   gives the calendar time at which the mean number of events of the
   simulated trials reaches a target, as `ms_event_time()` of
   DesignComplexSurvival does for the expected number of events, and the
   distribution of the times at which the trials reach it.
+- Binding futility bounds and beta spending. The futility rule of
+  [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
+  takes `binding = TRUE`: the efficacy bounds of the hypothesis with the
+  futility rule are then computed at every level with the futility
+  bounds as binding bounds, the rule of `ms_test(binding = TRUE)` of
+  DesignComplexSurvival. Where the futility bounds leave no trial at a
+  level to continue past an interim look, or leave a probability of
+  continuing to a look that is not larger than the alpha to spend there
+  (cases in which
+  [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+  stops with an error), the efficacy bounds of the level are `-Inf` from
+  there on, which spends at most the alpha of the level.
+  [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
+  takes futility bounds by beta spending (`test$futility` with `sf.fut`,
+  `param.fut` and `binding`): the bounds of each candidate design are
+  computed with beta equal to 1 minus the target power, from the mean
+  numbers of events and the mean Z statistics of its simulated trials,
+  as `ms_size()` with `ms_test(futility = "beta")` does. The futility
+  bounds of the solution are returned in `futility` and printed.
 - `inst/validation/validate_size.R` checks the solutions of
   [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
   by direct evaluations of the designs and compares them with
-  `ms_size()` of DesignComplexSurvival.
+  `ms_size()` of DesignComplexSurvival, also for designs with futility
+  bounds by beta spending, binding and non-binding.
 - [`pairwise_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)
   has the argument `cutoff.by`: with `"each"` and `event.looks`, every
   contrast is analyzed at the events of its own two arms instead of at
@@ -337,10 +367,11 @@
   and
   [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md),
   compares the probabilities of rejection with DesignComplexSurvival,
-  and checks the familywise error rate under null hypotheses. “Adaptive
-  designs” re-estimates the number of events in the promising zone,
-  selects the best of three experimental groups, and enriches a subgroup
-  at an interim analysis with
+  and checks the familywise error rate under null hypotheses, with
+  non-binding and binding futility bounds. “Adaptive designs”
+  re-estimates the number of events in the promising zone, selects the
+  best of three experimental groups, and enriches a subgroup at an
+  interim analysis with
   [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/adapt_fast.md),
   tests the trials with
   [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md),
@@ -349,7 +380,8 @@
   test from simulated trials, the moments of the statistics and the
   conditional power, the calendar times of the analyses, and
   [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md),
-  with the values of DesignComplexSurvival alongside.
+  also with futility bounds by beta spending, with the values of
+  DesignComplexSurvival alongside.
 - The group sequential design vignette computes the bounds with
   [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
   and the crossing probabilities of the closed form with
@@ -391,6 +423,11 @@
   PFS and OS vignette simulates the design again with the Markov
   illness-death model and the Gumbel copula from
   [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md).
+- The articles of the website are grouped into five sections (Basics,
+  Design and testing, Trial settings, Comparing methods, Validation and
+  speed), and three vignettes have shorter titles: “Multi-arm trials
+  with a shared control”, “Correlated PFS and OS in a group sequential
+  design” and “Regional consistency in multiregional trials”.
 
 ### Other changes
 

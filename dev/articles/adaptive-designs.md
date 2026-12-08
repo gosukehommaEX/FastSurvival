@@ -17,10 +17,10 @@ generates them again after the interim analysis with the changes decided
 in each trial (the patients enrolled by the interim analysis keep their
 data, and the later patients keep their random numbers), and
 [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
-tests the hypotheses with the inverse normal combination test, with
-closed testing when there are several hypotheses. The decisions are
-given as vectors and matrices over the simulated trials, so that each
-step is one call for all of them.
+tests the hypotheses with the inverse normal or the Fisher combination
+test, with closed testing when there are several hypotheses. The
+decisions are given as vectors and matrices over the simulated trials,
+so that each step is one call for all of them.
 
 A change that depends on the interim data can inflate the type I error
 of the conventional log-rank test. The combination test with weights
@@ -313,6 +313,47 @@ Testing the selected group alone gives a familywise error rate of
 the closed Dunnett test gives 0.0247, with a Monte Carlo standard error
 of about 0.0029.
 
+With `combination = "fisher"`, the stage-wise p-values are combined by
+their product, the Fisher combination test (Bauer and Köhne, 1994;
+Wassmer, 1999), instead of the inverse normal combination. Its critical
+values are computed from the alpha spent at the looks.
+[`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md),
+like rpact, computes them only when they do not increase over the looks;
+the O’Brien-Fleming type spending of `b` spends too little at the
+interim analysis for this, so a spending function of Pocock type is
+used:
+
+``` r
+
+bf <- gsbound_fast(c(0.5, 1), alpha = alpha, sf.eff = "Pocock")
+fisher_sel <- combtest_fast(res_sel, bounds = bf, selected = unname(keep[, -1]),
+                            intersection = "dunnett", combination = "fisher")
+fisher_sel
+#> Closed Fisher combination test (dunnett intersection tests) applied to 2000 simulated trials with 2 looks
+#> Weights: 0.7071, 0.7071
+#> Information fractions: 0.5, 1.0
+#> Critical values: 0.015500, 0.002279
+#>  quantity probability       se
+#>         2      0.0510 0.004919
+#>         3      0.1575 0.008145
+#>         4      0.4900 0.011180
+#>       any      0.6290 0.010800
+#>       all      0.0150 0.002718
+fisher0 <- combtest_fast(res_sel0, bounds = bf, selected = unname(keep0[, -1]),
+                         intersection = "dunnett", combination = "fisher")
+fisher0$summary
+#>   quantity  probability           se
+#> 1        2 0.0076666667 0.0015924707
+#> 2        3 0.0090000000 0.0017242390
+#> 3        4 0.0086666667 0.0016922919
+#> 4      any 0.0236666667 0.0027752811
+#> 5      all 0.0003333333 0.0003332778
+```
+
+The printed critical values are those of the products of the p-values.
+Under the global null hypothesis the closed Fisher combination test
+gives a familywise error rate of 0.0237.
+
 ## Enrichment
 
 Two groups of 200 patients are enrolled at 10 per month, half of them
@@ -367,7 +408,7 @@ combtest_fast(list(F = r_e[r_e$population == "overall", ],
                    S = r_e[r_e$population == "subgroup_2", ]),
               bounds = b, selected = cbind(F = !enrich, S = TRUE),
               intersection = "simes")
-#> Closed combination test (simes) applied to 2000 simulated trials with 2 looks
+#> Closed inverse normal combination test (simes intersection tests) applied to 2000 simulated trials with 2 looks
 #> Weights: 0.7071, 0.7071
 #> Information fractions: 0.5, 1.0
 #> Bounds: 2.963, 1.969
@@ -422,6 +463,9 @@ analysis, is applied to the data by
 
 ## References
 
+Bauer, P., & Köhne, K. (1994). Evaluation of experiments with adaptive
+interim analyses. *Biometrics*, 50(4), 1029-1041.
+
 Bauer, P., & Kieser, M. (1999). Combining different phases in the
 development of medical treatments within a single trial. *Statistics in
 Medicine*, 18(14), 1833-1848.
@@ -451,6 +495,9 @@ when interim results are promising: A practical guide with examples.
 
 Simes, R. J. (1986). An improved Bonferroni procedure for multiple tests
 of significance. *Biometrika*, 73(3), 751-754.
+
+Wassmer, G. (1999). Multistage adaptive test procedures based on
+Fisher’s product criterion. *Biometrical Journal*, 41(3), 279-293.
 
 Wassmer, G. (2006). Planning and analyzing adaptive group sequential
 survival trials. *Biometrical Journal*, 48(4), 714-729.

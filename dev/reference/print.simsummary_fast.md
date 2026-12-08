@@ -2,7 +2,7 @@
 
 Formats an object returned by
 [`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.md)
-in the style of a group-sequential design report. After a header with
+in the style of a group sequential design report. After a header with
 the simulation count and the boundary settings, two look-by-look tables
 are shown: a stopping-boundary table (information fraction, events,
 sample size, the efficacy and futility boundaries, and the cumulative
@@ -41,7 +41,7 @@ The object `x`, invisibly.
 
 ## Details
 
-Column labels follow the convention of group-sequential design software:
+Column labels follow the convention of group sequential design software:
 `Events (s)`, `Sample (n)`, `Dropouts (d)`, `Pipeline` (the enrolled
 count minus events minus dropouts), `Analysis Time` (mean calendar
 time), and `Info. Frac.` (the information fraction, computed as the mean

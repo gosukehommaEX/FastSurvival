@@ -35,20 +35,30 @@ decisions of the procedure for that trial."><meta property="og:image" content="h
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
-    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
     <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
     <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
-    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
     <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
+    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -109,7 +119,9 @@ or one arm of <code><a href="pairwise_fast.html">pairwise_fast</a></code> (one p
 columns <code>sim</code>, <code>look</code>, <code>cutoff</code> (calendar time of the
 look; without this column the looks with the same number are taken as
 one analysis) and the statistic. All elements must hold the same
-simulated trials. The output of <code><a href="pairwise_fast.html">pairwise_fast</a></code> with two or
+simulated trials. A statistic that is <code>NA</code>, or a look of a trial
+without a row, is not tested (it never crosses a bound); this leaves out,
+for example, the looks after a treatment group was dropped. The output of <code><a href="pairwise_fast.html">pairwise_fast</a></code> with two or
 more arms gives one hypothesis per arm, named by the arm (<code>"2"</code>,
 <code>"3"</code>); in a named list, an element with two or more arms gives
 hypotheses named <code>"&lt;name&gt;.&lt;arm&gt;"</code>. For the output of
@@ -173,7 +185,9 @@ looks; <code>NA</code> for none at a look), and optionally <code>scale</code>
 (<code>"z"</code>, the default, for bounds on the scale on which a large value
 favors the treatment, or <code>"hr"</code> for hazard ratios; see Details)
 and <code>alloc</code> (allocation ratio of the control and the treatment
-group for <code>scale = "hr"</code>; default <code>c(1, 1)</code>).</p></dd>
+group for <code>scale = "hr"</code>; default <code>c(1, 1)</code>) and
+<code>binding</code> (<code>FALSE</code>, the default, or <code>TRUE</code> for binding
+futility bounds; see Details).</p></dd>
 
 
 <dt id="arg-info-type">info.type<a class="anchor" aria-label="anchor" href="#arg-info-type"></a></dt>
@@ -276,8 +290,28 @@ hypothesis should be checked by simulation under the null hypothesis.</p>
 <p>The futility rule (<code>futility</code>) stops the trial at an interim look of
 the given hypothesis at which it has not been rejected and its statistic
 is below the futility bound, after the tests of that analysis; the
-rejections made before stay. The futility bounds are non-binding for the
-efficacy bounds, as in DesignComplexSurvival. Futility bounds given as
+rejections made before stay. By default the futility bounds are
+non-binding for the efficacy bounds, as in DesignComplexSurvival. With
+<code>futility$binding = TRUE</code> they are binding: the efficacy bounds of
+the hypothesis with the futility rule are computed at every level with
+its futility bounds as binding bounds, as <code><a href="gsbound_fast.html">gsbound_fast</a></code> with
+<code>futility = "fixed"</code> and <code>binding = TRUE</code> does (the rule of
+<code>ms_test(binding = TRUE)</code> of DesignComplexSurvival, which computes
+the bounds of the level after recycling in this way). These bounds are
+lower, the trial must then stop at the futility bounds, and the bounds of
+the other hypotheses do not change. The futility bounds can leave no
+trial at a level to continue past an interim look (a futility bound not
+below the efficacy bound of the level there) or leave a probability under
+the null hypothesis of continuing to a look that is not larger than the
+alpha to spend there, cases in which <code><a href="gsbound_fast.html">gsbound_fast</a></code> stops with
+an error. The efficacy bounds of the level are then <code>-Inf</code> from the
+next look, or from that look, on: a trial that reaches such a look with
+this level is rejected, which spends at most the alpha of the level, and
+it reaches the look with this level only when its statistics at the
+earlier looks stayed above the futility bounds while the hypothesis had
+smaller levels, so that the group sequential test at this level has
+rejected by then. Binding futility bounds are given on the Z scale and
+need <code>info.type = "planned"</code>. Futility bounds given as
 hazard ratios (<code>scale = "hr"</code>) are converted in each trial at each
 look with the observed number of events <code>d</code> of the hypothesis there
 (its column <code>n.event</code>), <code>z = -log(hr) sqrt(p0 p1 d)</code>, where

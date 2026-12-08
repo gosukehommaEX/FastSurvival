@@ -39,20 +39,30 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
-    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
     <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
     <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
-    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
     <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
+    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -98,8 +108,9 @@ conditional power of simulated trials (<code><a href="../reference/zmoments_fast
 <code><a href="../reference/condpower_fast.html">condpower_fast()</a></code>), the calendar times at which numbers of
 events are reached (<code><a href="../reference/eventtime_fast.html">eventtime_fast()</a></code>), and the number of
 events or the sample size for a target power (<code><a href="../reference/size_fast.html">size_fast()</a></code>),
-and the helper functions that give the parameters of the simulation
-models (<code><a href="../reference/pwexp_fast.html">pwexp_fast()</a></code>, <code><a href="../reference/dropout_fast.html">dropout_fast()</a></code>,
+also with futility bounds by beta spending, binding or non-binding, and
+the helper functions that give the parameters of the simulation models
+(<code><a href="../reference/pwexp_fast.html">pwexp_fast()</a></code>, <code><a href="../reference/dropout_fast.html">dropout_fast()</a></code>,
 <code><a href="../reference/mixexp_fast.html">mixexp_fast()</a></code>). Where the DesignComplexSurvival package
 computes the same quantity without simulation (<code>gs_bounds()</code>,
 <code>ms_event_time()</code>, <code>ms_size()</code>), its value is
@@ -536,20 +547,83 @@ gives</p>
 <span><span class="co">#&gt; n      0.0006469622 0.009444522  28.61206       28</span></span></code></pre></div>
 <p>With 1,000 simulated trials instead of 2,000, the standard error of
 the power is about 1.4 times as large, which widens the interval in the
-same proportion for a given slope; more trials narrow it. The evaluated
-candidates of the number of events show the power against the unknown,
-with intervals of plus or minus <code>qnorm(0.975)</code> standard
-errors:</p>
+same proportion for a given slope; more trials narrow it.
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> draws the evaluated candidates of the number of
+events near the solution, with the power against the unknown and
+intervals of plus or minus <code>qnorm(0.975)</code> standard errors,
+the target power, the solution and its interval:</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="va">sz_ev</span><span class="op">$</span><span class="va">curve</span></span>
-<span><span class="va">cv</span> <span class="op">&lt;-</span> <span class="va">cv</span><span class="op">[</span><span class="va">cv</span><span class="op">$</span><span class="va">value</span> <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">sz_ev</span><span class="op">$</span><span class="va">solution</span> <span class="op">&amp;</span> <span class="va">cv</span><span class="op">$</span><span class="va">value</span> <span class="op">&lt;=</span> <span class="fl">1.5</span> <span class="op">*</span> <span class="va">sz_ev</span><span class="op">$</span><span class="va">solution</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cv</span><span class="op">$</span><span class="va">value</span>, <span class="va">cv</span><span class="op">$</span><span class="va">power</span>, pch <span class="op">=</span> <span class="fl">16</span>, xlab <span class="op">=</span> <span class="st">"Final number of events"</span>, ylab <span class="op">=</span> <span class="st">"Power"</span><span class="op">)</span></span>
-<span><span class="fu">graphics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="va">cv</span><span class="op">$</span><span class="va">value</span>, <span class="va">cv</span><span class="op">$</span><span class="va">power</span> <span class="op">-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fl">0.975</span><span class="op">)</span> <span class="op">*</span> <span class="va">cv</span><span class="op">$</span><span class="va">se</span>, <span class="va">cv</span><span class="op">$</span><span class="va">value</span>,</span>
-<span>                 <span class="va">cv</span><span class="op">$</span><span class="va">power</span> <span class="op">+</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">qnorm</a></span><span class="op">(</span><span class="fl">0.975</span><span class="op">)</span> <span class="op">*</span> <span class="va">cv</span><span class="op">$</span><span class="va">se</span>, angle <span class="op">=</span> <span class="fl">90</span>, code <span class="op">=</span> <span class="fl">3</span>,</span>
-<span>                 length <span class="op">=</span> <span class="fl">0.03</span><span class="op">)</span></span>
-<span><span class="fu">graphics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0.9</span>, lty <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu">graphics</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sz_ev</span><span class="op">$</span><span class="va">solution</span>, <span class="va">sz_ev</span><span class="op">$</span><span class="va">interval</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">sz_ev</span><span class="op">)</span></span></code></pre></div>
 <p><img src="design-calculations_files/figure-html/size-plot-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
+<div class="section level3">
+<h3 id="futility-bounds-by-beta-spending">Futility bounds by beta spending<a class="anchor" aria-label="anchor" href="#futility-bounds-by-beta-spending"></a>
+</h3>
+<p>Futility bounds can be given as fixed values in
+<code>test$futility</code> (<code>bound</code>), or computed by beta
+spending: with a spending function for beta (<code>sf.fut</code>,
+<code>param.fut</code>), <code><a href="../reference/size_fast.html">size_fast()</a></code> computes the futility
+bounds of each candidate design again, with beta equal to 1 minus the
+target power, the information fractions of the mean numbers of events of
+its simulated trials, and the mean Z statistics of these trials at each
+look as the means under the alternative, as <code>ms_size()</code> of
+DesignComplexSurvival does with <code>ms_test(futility = "beta")</code>.
+With <code>binding = TRUE</code> the efficacy bounds are computed with
+the futility bounds as binding bounds, which lowers them. For scenario A
+with O’Brien-Fleming type spending of beta:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fut_beta</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">binding</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>futility <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hypothesis <span class="op">=</span> <span class="st">"H1"</span>, sf.fut <span class="op">=</span> <span class="st">"OF"</span>, binding <span class="op">=</span> <span class="va">binding</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">sz_nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/size_fast.html">size_fast</a></span><span class="op">(</span><span class="fu">gen_a</span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">500</span>, <span class="fl">73</span><span class="op">)</span>, looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                   power <span class="op">=</span> <span class="fl">0.9</span>, test <span class="op">=</span> <span class="fu">fut_beta</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sz_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/size_fast.html">size_fast</a></span><span class="op">(</span><span class="fu">gen_a</span><span class="op">(</span><span class="fl">2000</span>, <span class="fl">500</span>, <span class="fl">73</span><span class="op">)</span>, looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                  power <span class="op">=</span> <span class="fl">0.9</span>, test <span class="op">=</span> <span class="fu">fut_beta</span><span class="op">(</span><span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">sz_b</span></span>
+<span><span class="co">#&gt; Design solved by simulation for the final number of events (2000 simulated trials)</span></span>
+<span><span class="co">#&gt; Solution: 334 (95% interval from the Monte Carlo error: 321 to 356)</span></span>
+<span><span class="co">#&gt; Power for H1: 0.9005 (target 0.9, standard error 0.006693)</span></span>
+<span><span class="co">#&gt; Sample size: 250 + 250; end of accrual: 25; final number of events: 334; follow-up: -</span></span>
+<span><span class="co">#&gt; Looks:</span></span>
+<span><span class="co">#&gt;  look events time cutoff.mean reached n.event.H1</span></span>
+<span><span class="co">#&gt;     1    167   NA       21.75       1        167</span></span>
+<span><span class="co">#&gt;     2    334   NA       36.54       1        334</span></span>
+<span><span class="co">#&gt; Futility bounds by beta spending:</span></span>
+<span><span class="co">#&gt;  look info.frac z.mean beta.spent lower</span></span>
+<span><span class="co">#&gt;     1       0.5  2.331    0.02001 0.277</span></span>
+<span><span class="co">#&gt;     2       1.0  3.294    0.10000    NA</span></span>
+<span><span class="co">#&gt; Probabilities:</span></span>
+<span><span class="co">#&gt;  quantity probability       se</span></span>
+<span><span class="co">#&gt;        H1      0.9005 0.006693</span></span>
+<span><span class="co">#&gt;       any      0.9005 0.006693</span></span>
+<span><span class="co">#&gt;       all      0.9005 0.006693</span></span>
+<span><span class="co">#&gt;  futility      0.0235 0.003387</span></span></code></pre></div>
+<p>The futility bounds of the solution are in <code>futility</code>. The
+two settings with the solutions of <code>ms_size()</code>:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">dcs_beta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">binding</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_size.html" class="external-link">ms_size</a></span><span class="op">(</span><span class="va">scn_a</span>, looks <span class="op">=</span> <span class="va">lk_a</span>,</span>
+<span>                                 test <span class="op">=</span> <span class="fu">DesignComplexSurvival</span><span class="fu">::</span><span class="fu"><a href="https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_test.html" class="external-link">ms_test</a></span><span class="op">(</span>futility <span class="op">=</span> <span class="st">"beta"</span>,</span>
+<span>                                                                       binding <span class="op">=</span> <span class="va">binding</span><span class="op">)</span>,</span>
+<span>                                 power <span class="op">=</span> <span class="fl">0.9</span>, solve_for <span class="op">=</span> <span class="st">"events"</span>, n <span class="op">=</span> <span class="fl">500</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>binding <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>           events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sz_nb</span><span class="op">$</span><span class="va">solution</span>, <span class="va">sz_b</span><span class="op">$</span><span class="va">solution</span><span class="op">)</span>,</span>
+<span>           lower <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sz_nb</span><span class="op">$</span><span class="va">interval</span><span class="op">[[</span><span class="st">"lower"</span><span class="op">]</span><span class="op">]</span>, <span class="va">sz_b</span><span class="op">$</span><span class="va">interval</span><span class="op">[[</span><span class="st">"lower"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>           upper <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sz_nb</span><span class="op">$</span><span class="va">interval</span><span class="op">[[</span><span class="st">"upper"</span><span class="op">]</span><span class="op">]</span>, <span class="va">sz_b</span><span class="op">$</span><span class="va">interval</span><span class="op">[[</span><span class="st">"upper"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>           final_bound <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sz_nb</span><span class="op">$</span><span class="va">bounds</span><span class="op">$</span><span class="va">upper</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">sz_b</span><span class="op">$</span><span class="va">bounds</span><span class="op">$</span><span class="va">upper</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>           futility <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sz_nb</span><span class="op">$</span><span class="va">futility</span><span class="op">$</span><span class="va">lower</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">sz_b</span><span class="op">$</span><span class="va">futility</span><span class="op">$</span><span class="va">lower</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>           events_dcs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">dcs_beta</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="va">d</span><span class="op">$</span><span class="va">solution</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>           futility_dcs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">dcs_beta</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="va">d</span><span class="op">$</span><span class="va">looks</span><span class="op">$</span><span class="va">z_lower</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   binding events lower upper final_bound  futility events_dcs futility_dcs</span></span>
+<span><span class="co">#&gt; 1   FALSE    339   324   358    1.968731 0.3009574   339.3181    0.2637757</span></span>
+<span><span class="co">#&gt; 2    TRUE    334   321   356    1.954642 0.2769975   336.7047    0.2534833</span></span></code></pre></div>
+<p>The binding futility bounds lower the efficacy bound at the final
+look and the number of events needed a little; here the change is
+smaller than the Monte Carlo error of the solution.
+<code>inst/validation/validate_size.R</code> compares
+<code><a href="../reference/size_fast.html">size_fast()</a></code> with <code>ms_size()</code> for three designs
+with futility bounds by beta spending, binding and non-binding.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="parameters-of-the-simulation-models">Parameters of the simulation models<a class="anchor" aria-label="anchor" href="#parameters-of-the-simulation-models"></a>
@@ -562,7 +636,7 @@ Helper functions convert them into arguments of
 exponential hazards through survival probabilities at given times, here
 a control group with survival probabilities of 0.8 and 0.5 at 6 and 12
 months and a treatment group with 0.85 and 0.6:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pw</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/pwexp_fast.html">pwexp_fast</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span>, <span class="fl">12</span><span class="op">)</span>, surv <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.8</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.85</span>, <span class="fl">0.6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">pw</span></span>
 <span><span class="co">#&gt; Arguments of simdata_fast() from pwexp_fast(prefix = "e")</span></span>
@@ -579,7 +653,7 @@ proportions of dropout at given times, here a Weibull distribution with
 5 percent of dropout by month 12 and 15 percent by month 24
 (<code>dist = "exponential"</code> and <code>"piecewise"</code> give the
 other distributions):</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/dropout_fast.html">dropout_fast</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">24</span><span class="op">)</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.15</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">dr</span></span>
 <span><span class="co">#&gt; Arguments of simdata_fast() from dropout_fast(dist = "weibull")</span></span>
@@ -591,7 +665,7 @@ other distributions):</p>
 <span><span class="co">#&gt;     12  0.05    24  0.15 1.664 71.53  57.39</span></span></code></pre></div>
 <p>A large simulated trial reproduces the survival probabilities of each
 group and the proportions of dropout:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">simdata_fast</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">1</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20000</span>, <span class="fl">20000</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>                                    a.rate <span class="op">=</span> <span class="fl">40000</span>, seed <span class="op">=</span> <span class="fl">81</span><span class="op">)</span>, <span class="va">pw</span>, <span class="va">dr</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span>surv_6 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="va">d_h</span><span class="op">$</span><span class="va">surv_time</span> <span class="op">&gt;</span> <span class="fl">6</span>, <span class="va">d_h</span><span class="op">$</span><span class="va">group</span>, <span class="va">mean</span><span class="op">)</span>,</span>
@@ -608,14 +682,14 @@ subgroups with exponential survival, or the median of one subgroup for a
 given median of the population, for example when 30 percent of the
 patients have a median of 10 months and the others a median of 6
 months:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mixexp_fast.html">mixexp_fast</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 6.928296</span></span>
 <span><span class="fu"><a href="../reference/mixexp_fast.html">mixexp_fast</a></span><span class="op">(</span>prop <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.7</span><span class="op">)</span>, median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="cn">NA</span><span class="op">)</span>, overall <span class="op">=</span> <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 10.000000  7.305935</span></span></code></pre></div>
 <p><code><a href="../reference/pfsos_fast.html">pfsos_fast()</a></code> gives the hazards of the illness-death
-model from the medians of PFS and OS (vignette <em>Group-sequential
-design with correlated PFS and OS under the Fleischer model</em>).</p>
+model from the medians of PFS and OS (vignette <em>Correlated PFS and OS
+in a group sequential design</em>).</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

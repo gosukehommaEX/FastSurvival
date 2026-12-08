@@ -1,4 +1,4 @@
-# MRCT with complex survival analysis design
+# Regional consistency in multiregional trials
 
 ``` r
 
@@ -24,7 +24,7 @@ binary outcomes Homma (2024) showed by simulation that these formulas
 are inaccurate and gave alternative formulas. Closed-form formulas are
 convenient but they assume a fixed design, a single final analysis, and
 balanced, simultaneous accrual across regions. Real oncology MRCTs
-routinely break those assumptions: the design is group-sequential with
+routinely break those assumptions: the design is group sequential with
 interim looks, and one region (here, Japan) starts enrolling later than
 the others, so its information accrues on a different calendar. When the
 assumptions behind the closed-form formulas no longer hold, simulation
@@ -40,7 +40,7 @@ and
 [`simsummary_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.md),
 can be composed to evaluate the conditional regional consistency
 probabilities of Method 1 and Method 2 at every interim and final
-analysis, under a group-sequential design with a late-enrolling region.
+analysis, under a group sequential design with a late-enrolling region.
 The only piece written by hand is a short post-processing layer in base
 R that applies the consistency criteria to the per-region estimates the
 trio returns.
@@ -60,7 +60,7 @@ for all `s`, equivalently that every regional hazard ratio fall below 1.
 
 The *conditional* regional consistency probability is the probability of
 meeting the criterion given a statistically significant overall result.
-In a group-sequential design the natural counterpart is, at each look,
+In a group sequential design the natural counterpart is, at each look,
 the probability of meeting the criterion among the trials that stop for
 efficacy at that look.
 
@@ -89,7 +89,7 @@ PI      <- 0.5         # effect-retention fraction for Method 1
 E     <- c(142, 248, 354)  # target total events at the three looks
 ```
 
-The design is group-sequential with three looks at roughly 40%, 70%, and
+The design is group sequential with three looks at roughly 40%, 70%, and
 100% of the final event count. The first look is futility-only, the
 second is efficacy-only, and the final look tests both. Boundaries are
 on the overall log-rank `Z` scale, where treatment benefit is a negative
@@ -156,8 +156,8 @@ head(data_all)
 
 [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md)
 with `event.looks` cuts each simulated trial at the calendar time of the
-target event over the whole trial population, exactly the timing a
-group-sequential MRCT uses. With `by.subgroup = TRUE` the same cutoff is
+target event over the whole trial population, exactly the timing a group
+sequential MRCT uses. With `by.subgroup = TRUE` the same cutoff is
 reused for the overall analysis and for each region, so the regional
 estimates are taken at the identical data cut as the overall test. We
 request the log-rank statistic for the overall efficacy decision and the
@@ -218,7 +218,7 @@ ov$M1[is.na(ov$M1)] <- 0L
 ov$M2[is.na(ov$M2)] <- 0L
 ```
 
-## Step 4: apply the group-sequential boundaries
+## Step 4: apply the group sequential boundaries
 
 The looks are arranged into a simulation-by-look matrix and the
 boundaries are applied in sequence. Each trial stops at its first
@@ -320,7 +320,7 @@ assume a single final analysis and simultaneous accrual, cannot capture.
 The third trio function,
 [`simsummary_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.md),
 summarizes the same boundaries on the overall population to give the
-usual group-sequential operating characteristics, here as an independent
+usual group sequential operating characteristics, here as an independent
 check on the efficacy column above.
 
 ``` r
@@ -379,7 +379,7 @@ To use a criterion on the log hazard ratio scale instead, replace
 `cox.hr` with `cox.coef` and test `cox.coef_1 < PI * cox.coef_overall`
 for Method 1 and `cox.coef_s < 0` for all regions for Method 2. The
 conditional probability here is defined on the first efficacy-stopping
-look, which is the standard group-sequential interpretation; the joint
+look, which is the standard group sequential interpretation; the joint
 and marginal columns are provided alongside so other conditioning
 conventions are easy to derive.
 

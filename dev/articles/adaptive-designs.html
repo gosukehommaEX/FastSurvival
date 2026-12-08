@@ -39,20 +39,30 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
-    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
     <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
     <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
-    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
     <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
+    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -97,10 +107,10 @@ generates the trials so that they can be changed,
 analysis with the changes decided in each trial (the patients enrolled
 by the interim analysis keep their data, and the later patients keep
 their random numbers), and <code><a href="../reference/combtest_fast.html">combtest_fast()</a></code> tests the
-hypotheses with the inverse normal combination test, with closed testing
-when there are several hypotheses. The decisions are given as vectors
-and matrices over the simulated trials, so that each step is one call
-for all of them.</p>
+hypotheses with the inverse normal or the Fisher combination test, with
+closed testing when there are several hypotheses. The decisions are
+given as vectors and matrices over the simulated trials, so that each
+step is one call for all of them.</p>
 <p>A change that depends on the interim data can inflate the type I
 error of the conventional log-rank test. The combination test with
 weights fixed in advance (Lehmacher and Wassmer, 1999; Wassmer, 2006)
@@ -351,6 +361,41 @@ experimental group:</p>
 0.0447, well above 0.025, because the best of three groups is selected;
 the closed Dunnett test gives 0.0247, with a Monte Carlo standard error
 of about 0.0029.</p>
+<p>With <code>combination = "fisher"</code>, the stage-wise p-values are
+combined by their product, the Fisher combination test (Bauer and Köhne,
+1994; Wassmer, 1999), instead of the inverse normal combination. Its
+critical values are computed from the alpha spent at the looks.
+<code><a href="../reference/combtest_fast.html">combtest_fast()</a></code>, like rpact, computes them only when they
+do not increase over the looks; the O’Brien-Fleming type spending of
+<code>b</code> spends too little at the interim analysis for this, so a
+spending function of Pocock type is used:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gsbound_fast.html">gsbound_fast</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span>, alpha <span class="op">=</span> <span class="va">alpha</span>, sf.eff <span class="op">=</span> <span class="st">"Pocock"</span><span class="op">)</span></span>
+<span><span class="va">fisher_sel</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/combtest_fast.html">combtest_fast</a></span><span class="op">(</span><span class="va">res_sel</span>, bounds <span class="op">=</span> <span class="va">bf</span>, selected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">keep</span><span class="op">[</span>, <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                            intersection <span class="op">=</span> <span class="st">"dunnett"</span>, combination <span class="op">=</span> <span class="st">"fisher"</span><span class="op">)</span></span>
+<span><span class="va">fisher_sel</span></span>
+<span><span class="co">#&gt; Closed Fisher combination test (dunnett intersection tests) applied to 2000 simulated trials with 2 looks</span></span>
+<span><span class="co">#&gt; Weights: 0.7071, 0.7071</span></span>
+<span><span class="co">#&gt; Information fractions: 0.5, 1.0</span></span>
+<span><span class="co">#&gt; Critical values: 0.015500, 0.002279</span></span>
+<span><span class="co">#&gt;  quantity probability       se</span></span>
+<span><span class="co">#&gt;         2      0.0510 0.004919</span></span>
+<span><span class="co">#&gt;         3      0.1575 0.008145</span></span>
+<span><span class="co">#&gt;         4      0.4900 0.011180</span></span>
+<span><span class="co">#&gt;       any      0.6290 0.010800</span></span>
+<span><span class="co">#&gt;       all      0.0150 0.002718</span></span>
+<span><span class="va">fisher0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/combtest_fast.html">combtest_fast</a></span><span class="op">(</span><span class="va">res_sel0</span>, bounds <span class="op">=</span> <span class="va">bf</span>, selected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">keep0</span><span class="op">[</span>, <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>                         intersection <span class="op">=</span> <span class="st">"dunnett"</span>, combination <span class="op">=</span> <span class="st">"fisher"</span><span class="op">)</span></span>
+<span><span class="va">fisher0</span><span class="op">$</span><span class="va">summary</span></span>
+<span><span class="co">#&gt;   quantity  probability           se</span></span>
+<span><span class="co">#&gt; 1        2 0.0076666667 0.0015924707</span></span>
+<span><span class="co">#&gt; 2        3 0.0090000000 0.0017242390</span></span>
+<span><span class="co">#&gt; 3        4 0.0086666667 0.0016922919</span></span>
+<span><span class="co">#&gt; 4      any 0.0236666667 0.0027752811</span></span>
+<span><span class="co">#&gt; 5      all 0.0003333333 0.0003332778</span></span></code></pre></div>
+<p>The printed critical values are those of the products of the
+p-values. Under the global null hypothesis the closed Fisher combination
+test gives a familywise error rate of 0.0237.</p>
 </div>
 <div class="section level2">
 <h2 id="enrichment">Enrichment<a class="anchor" aria-label="anchor" href="#enrichment"></a>
@@ -362,7 +407,7 @@ which the negative patients show no benefit (log-rank statistic of the
 negative subgroup not in favor of the treatment) enrolls only positive
 patients from then on (<code>cells</code>), at half the accrual rate
 (<code>a.rate</code>); the group sizes stay at 200.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nsim_e</span> <span class="op">&lt;-</span> <span class="fl">2000</span></span>
 <span><span class="va">d_e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simdata_fast.html">simdata_fast</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="va">nsim_e</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">200</span>, <span class="fl">200</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">40</span><span class="op">)</span>, a.rate <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>                    e.median <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fl">12</span>, <span class="fl">18</span><span class="op">)</span><span class="op">)</span>, prevalence <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
@@ -393,7 +438,7 @@ the interim analysis and at the 200th event with the closed combination
 test; the enriched trials drop F after the interim analysis. With two
 hypotheses the Simes test of the intersection is the test of Jenkins,
 Stone, and Jennison (2011).</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r_e</span> <span class="op">&lt;-</span> <span class="va">a_e</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/analysis_fast.html">analysis_fast</a></span><span class="op">(</span>control <span class="op">=</span> <span class="fl">1</span>, cutoff.looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">cut_e</span>, <span class="fu"><a href="../reference/cutoff_fast.html">cutoff_fast</a></span><span class="op">(</span><span class="va">a_e</span>, event.looks <span class="op">=</span> <span class="fl">200</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                by.subgroup <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -401,7 +446,7 @@ Stone, and Jennison (2011).</p>
 <span>                   S <span class="op">=</span> <span class="va">r_e</span><span class="op">[</span><span class="va">r_e</span><span class="op">$</span><span class="va">population</span> <span class="op">==</span> <span class="st">"subgroup_2"</span>, <span class="op">]</span><span class="op">)</span>,</span>
 <span>              bounds <span class="op">=</span> <span class="va">b</span>, selected <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span>F <span class="op">=</span> <span class="op">!</span><span class="va">enrich</span>, S <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>              intersection <span class="op">=</span> <span class="st">"simes"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Closed combination test (simes) applied to 2000 simulated trials with 2 looks</span></span>
+<span><span class="co">#&gt; Closed inverse normal combination test (simes intersection tests) applied to 2000 simulated trials with 2 looks</span></span>
 <span><span class="co">#&gt; Weights: 0.7071, 0.7071</span></span>
 <span><span class="co">#&gt; Information fractions: 0.5, 1.0</span></span>
 <span><span class="co">#&gt; Bounds: 2.963, 1.969</span></span>
@@ -423,7 +468,7 @@ survival of 16 months after the switch. <code><a href="../reference/statediagram
 draws the states and transitions of the control group in each stage
 (<code>stage = 0</code> before and <code>stage = 1</code> after the
 change).</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">l2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">d_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/simdata_fast.html">simdata_fast</a></span><span class="op">(</span>nsim <span class="op">=</span> <span class="fl">200</span>, n <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">150</span><span class="op">)</span>, a.time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">12</span><span class="op">)</span>, a.rate <span class="op">=</span> <span class="fl">25</span>,</span>
 <span>                    h01.hazard <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">l2</span> <span class="op">/</span> <span class="fl">4</span> <span class="op">-</span> <span class="va">l2</span> <span class="op">/</span> <span class="fl">12</span>, <span class="va">l2</span> <span class="op">/</span> <span class="fl">6</span> <span class="op">-</span> <span class="va">l2</span> <span class="op">/</span> <span class="fl">16</span><span class="op">)</span>,</span>
@@ -437,7 +482,7 @@ change).</p>
 <span><span class="fu"><a href="../reference/statediagram_fast.html">statediagram_fast</a></span><span class="op">(</span><span class="va">a_x</span>, stage <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>group <span class="op">=</span> <span class="fl">1</span>, labels <span class="op">=</span> <span class="va">states</span>, main <span class="op">=</span> <span class="st">"Enrolled after month 6"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="adaptive-designs_files/figure-html/later-patients-1.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;"></p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
 <p>Switching of patients already enrolled, for example after an interim
 analysis, is applied to the data by <code><a href="../reference/switch_fast.html">switch_fast()</a></code> (see the
@@ -446,6 +491,8 @@ vignette on treatment switching).</p>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
+<p>Bauer, P., &amp; Köhne, K. (1994). Evaluation of experiments with
+adaptive interim analyses. <em>Biometrics</em>, 50(4), 1029-1041.</p>
 <p>Bauer, P., &amp; Kieser, M. (1999). Combining different phases in the
 development of medical treatments within a single trial. <em>Statistics
 in Medicine</em>, 18(14), 1833-1848.</p>
@@ -471,6 +518,9 @@ size when interim results are promising: A practical guide with
 examples. <em>Statistics in Medicine</em>, 30(28), 3267-3284.</p>
 <p>Simes, R. J. (1986). An improved Bonferroni procedure for multiple
 tests of significance. <em>Biometrika</em>, 73(3), 751-754.</p>
+<p>Wassmer, G. (1999). Multistage adaptive test procedures based on
+Fisher’s product criterion. <em>Biometrical Journal</em>, 41(3),
+279-293.</p>
 <p>Wassmer, G. (2006). Planning and analyzing adaptive group sequential
 survival trials. <em>Biometrical Journal</em>, 48(4), 714-729.</p>
 </div>

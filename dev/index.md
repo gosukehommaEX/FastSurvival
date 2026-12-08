@@ -71,7 +71,7 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 
 | Function | Description |
 |----|----|
-| [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md) | Final number of events, follow-up, sample size, or accrual duration for a target power (of one hypothesis, of each, of at least one, or of all), solved by simulation with common random numbers, with the Monte Carlo standard error of the power and an interval for the solution; the counterpart of `ms_size()` of DesignComplexSurvival. |
+| [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md) | Final number of events, follow-up, sample size, or accrual duration for a target power (of one hypothesis, of each, of at least one, or of all), solved by simulation with common random numbers, with fixed futility bounds or futility bounds by beta spending (binding or non-binding), the Monte Carlo standard error of the power, and an interval for the solution, with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods; the counterpart of `ms_size()` of DesignComplexSurvival. |
 | [`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md) | Calendar time at which the mean number of events of the simulated trials reaches a target, and the distribution of the times at which the trials reach it; the counterpart of `ms_event_time()` of DesignComplexSurvival. |
 
 ### Model parameters
@@ -88,8 +88,8 @@ is available at <https://gosukehommaEX.github.io/FastSurvival/>.
 | Function | Description |
 |----|----|
 | [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md) | Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases), with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (the graph with its weights) methods. |
-| [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md) | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses, and bounds at the planned information fractions or at the observed information of each trial, with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (the graph with the probabilities of rejection) methods. |
-| [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md) | Closed combination test of every simulated trial with changes at the interim looks: inverse normal combination of the stage-wise increments of the log-rank statistics with weights fixed in advance, intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and hypotheses dropped at interim looks; or the combined statistics of each hypothesis for [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md). |
+| [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md) | The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses, a non-binding or binding futility rule, and bounds at the planned information fractions or at the observed information of each trial, with [`print()`](https://rdrr.io/r/base/print.html) and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) (the graph with the probabilities of rejection) methods. |
+| [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md) | Closed combination test of every simulated trial with changes at the interim looks: inverse normal or Fisher combination of the stage-wise increments of the log-rank statistics with weights fixed in advance, intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and hypotheses dropped at interim looks; or the combined statistics of each hypothesis for [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md). |
 
 ### Visualization
 
@@ -472,7 +472,7 @@ looks.
 [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md)
 into operating characteristics: the rejection rate, the
 futility-stopping rate, the distribution of the stopping look, and the
-expected analysis timing. It consumes group-sequential boundaries
+expected analysis timing. It consumes group sequential boundaries
 computed elsewhere (for example by gsDesign or rpact) and estimates the
 stopping probabilities by Monte Carlo over the simulated trials; it does
 not compute or spend alpha itself.
@@ -566,9 +566,12 @@ The candidate designs are generated by `simdata_fast(adaptable = TRUE)`,
 so that the patient in a given place of the enrollment order gets the
 same random numbers in all of them (common random numbers), and the
 result has the Monte Carlo standard error of the power and an interval
-for the solution. **eventtime_fast** gives the calendar time at which
-the mean number of events of the simulated trials reaches a target, and
-the distribution of the times at which the trials reach it.
+for the solution. Futility bounds by beta spending, binding or
+non-binding, are computed for each candidate design from the mean
+statistics of its simulated trials. **eventtime_fast** gives the
+calendar time at which the mean number of events of the simulated trials
+reaches a target, and the distribution of the times at which the trials
+reach it.
 
 **graph_fast**, **graphtest_fast**, and **combtest_fast** control the
 familywise error rate over several hypotheses.
@@ -584,7 +587,9 @@ are tested again at the same analysis. The hypotheses can be endpoints,
 arms compared with a common control, or populations, each with its own
 statistic, spending function, and analyses, and the bounds of each level
 are computed once for all the trials or, with `info.type = "observed"`,
-at the numbers of events of each trial.
+at the numbers of events of each trial. A futility rule on one
+hypothesis can be non-binding or binding; binding futility bounds lower
+the efficacy bounds of that hypothesis at every level.
 [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/combtest_fast.md)
 applies the inverse normal combination test with weights fixed in
 advance (Lehmacher and Wassmer, 1999; Wassmer, 2006) to the increments
@@ -594,8 +599,10 @@ keep the type I error; with bounds, it tests the hypotheses by the
 closed testing principle with intersection tests of Bonferroni, Simes,
 Sidak, or Dunnett type, and without bounds it gives the combined
 statistics of each hypothesis for
-[`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md).
-The [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods of
+[`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md);
+with `combination = "fisher"` the closed test uses the Fisher
+combination test (Bauer and Köhne, 1994; Wassmer, 1999). The
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods of
 [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graph_fast.md)
 and
 [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/graphtest_fast.md)
@@ -873,6 +880,12 @@ in group sequential trials. *Biometrics*, 55, 1286-1290.
 
 Wassmer, G. (2006). Planning and analyzing adaptive group sequential
 survival trials. *Biometrical Journal*, 48(4), 714-729.
+
+Bauer, P., & Köhne, K. (1994). Evaluation of experiments with adaptive
+interim analyses. *Biometrics*, 50(4), 1029-1041.
+
+Wassmer, G. (1999). Multistage adaptive test procedures based on
+Fisher’s product criterion. *Biometrical Journal*, 41(3), 279-293.
 
 ## License
 

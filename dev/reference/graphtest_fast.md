@@ -44,7 +44,10 @@ graphtest_fast(
   (one population), with the columns `sim`, `look`, `cutoff` (calendar
   time of the look; without this column the looks with the same number
   are taken as one analysis) and the statistic. All elements must hold
-  the same simulated trials. The output of
+  the same simulated trials. A statistic that is `NA`, or a look of a
+  trial without a row, is not tested (it never crosses a bound); this
+  leaves out, for example, the looks after a treatment group was
+  dropped. The output of
   [`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pairwise_fast.md)
   with two or more arms gives one hypothesis per arm, named by the arm
   (`"2"`, `"3"`); in a named list, an element with two or more arms
@@ -111,8 +114,9 @@ graphtest_fast(
   look), and optionally `scale` (`"z"`, the default, for bounds on the
   scale on which a large value favors the treatment, or `"hr"` for
   hazard ratios; see Details) and `alloc` (allocation ratio of the
-  control and the treatment group for `scale = "hr"`; default
-  `c(1, 1)`).
+  control and the treatment group for `scale = "hr"`; default `c(1, 1)`)
+  and `binding` (`FALSE`, the default, or `TRUE` for binding futility
+  bounds; see Details).
 
 - info.type:
 
@@ -219,15 +223,37 @@ simulation under the null hypothesis.
 The futility rule (`futility`) stops the trial at an interim look of the
 given hypothesis at which it has not been rejected and its statistic is
 below the futility bound, after the tests of that analysis; the
-rejections made before stay. The futility bounds are non-binding for the
-efficacy bounds, as in DesignComplexSurvival. Futility bounds given as
-hazard ratios (`scale = "hr"`) are converted in each trial at each look
-with the observed number of events `d` of the hypothesis there (its
-column `n.event`), `z = -log(hr) sqrt(p0 p1 d)`, where `p0` and `p1` are
-the allocation proportions of `alloc`, since the rule is applied to the
-data of the trial; at a look driven by the events of the hypothesis this
-is the conversion of `ms_test(fut_scale = "hr")` of
-DesignComplexSurvival with the planned number of events.
+rejections made before stay. By default the futility bounds are
+non-binding for the efficacy bounds, as in DesignComplexSurvival. With
+`futility$binding = TRUE` they are binding: the efficacy bounds of the
+hypothesis with the futility rule are computed at every level with its
+futility bounds as binding bounds, as
+[`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+with `futility = "fixed"` and `binding = TRUE` does (the rule of
+`ms_test(binding = TRUE)` of DesignComplexSurvival, which computes the
+bounds of the level after recycling in this way). These bounds are
+lower, the trial must then stop at the futility bounds, and the bounds
+of the other hypotheses do not change. The futility bounds can leave no
+trial at a level to continue past an interim look (a futility bound not
+below the efficacy bound of the level there) or leave a probability
+under the null hypothesis of continuing to a look that is not larger
+than the alpha to spend there, cases in which
+[`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+stops with an error. The efficacy bounds of the level are then `-Inf`
+from the next look, or from that look, on: a trial that reaches such a
+look with this level is rejected, which spends at most the alpha of the
+level, and it reaches the look with this level only when its statistics
+at the earlier looks stayed above the futility bounds while the
+hypothesis had smaller levels, so that the group sequential test at this
+level has rejected by then. Binding futility bounds are given on the Z
+scale and need `info.type = "planned"`. Futility bounds given as hazard
+ratios (`scale = "hr"`) are converted in each trial at each look with
+the observed number of events `d` of the hypothesis there (its column
+`n.event`), `z = -log(hr) sqrt(p0 p1 d)`, where `p0` and `p1` are the
+allocation proportions of `alloc`, since the rule is applied to the data
+of the trial; at a look driven by the events of the hypothesis this is
+the conversion of `ms_test(fut_scale = "hr")` of DesignComplexSurvival
+with the planned number of events.
 
 With `info.type = "observed"` the bounds of each trial are computed at
 the information observed in that trial (the column `info.col` of each

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Group-sequential design with correlated PFS and OS under the Fleischer model • FastSurvival</title>
+<title>Correlated PFS and OS in a group sequential design • FastSurvival</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Group-sequential design with correlated PFS and OS under the Fleischer model">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Correlated PFS and OS in a group sequential design">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -39,20 +39,30 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
-    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
     <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
     <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
-    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
     <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
+    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,7 +84,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Group-sequential design with correlated PFS and OS under the Fleischer model</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Correlated PFS and OS in a group sequential design</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/main/vignettes/correlated-pfs-os-gsd.Rmd" class="external-link"><code>vignettes/correlated-pfs-os-gsd.Rmd</code></a></small>
@@ -99,7 +109,7 @@ procedure.</p>
 <code>simdata_fast</code>, <code>analysis_fast</code>, and
 <code>simsummary_fast</code>. It generates correlated PFS and OS times
 from the Fleischer maximal-independence model, runs an event-driven
-group-sequential design with one futility analysis followed by two
+group sequential design with one futility analysis followed by two
 efficacy analyses, evaluates the power of each endpoint under the
 alternative, and estimates the correlation of the standardized log-rank
 statistics <code>Corr(Z_PFS, Z_OS)</code>. This correlation is the input
@@ -569,7 +579,7 @@ hypotheses.</p>
 <span><span class="va">g_seq</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span>alpha <span class="op">=</span> <span class="va">alpha_total</span><span class="op">)</span></span></code></pre></div>
 <p><img src="correlated-pfs-os-gsd_files/figure-html/graph-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
 <p><code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code> applies the graph to every simulated
-trial, with group-sequential tests of each hypothesis at its current
+trial, with group sequential tests of each hypothesis at its current
 level (Maurer and Bretz, 2013). The spending functions, the information
 fractions, and the futility rule are those above; the futility bound is
 given on the scale on which a large value favors the treatment.</p>
@@ -643,7 +653,7 @@ the PFS-by-OS block.</p>
 <span><span class="co">#&gt; 2    2      0.601</span></span>
 <span><span class="co">#&gt; 3    3      0.572</span></span></code></pre></div>
 <p>The within-endpoint correlation across looks follows the canonical
-group-sequential form, in which the correlation between two looks of the
+group sequential form, in which the correlation between two looks of the
 same endpoint is the square root of the ratio of their event counts,
 <code>sqrt(d_min / d_max)</code>. The empirical values reproduce this
 closed form, with the PFS event counts equal to the exact targets and
@@ -791,7 +801,7 @@ matures. This cross-endpoint correlation is the input a sequential
 PFS-then-OS procedure needs to characterize its joint operating
 characteristics, and the simulation estimates it together with the power
 of the procedure. The within-endpoint correlations match the canonical
-group-sequential form to simulation error, which serves as a check on
+group sequential form to simulation error, which serves as a check on
 the event-driven timing and the shared-cutoff OS analysis.</p>
 <p>The simulation uses the validated Rcpp primitives behind
 <code>analysis_fast</code> for every log-rank computation, so the entire

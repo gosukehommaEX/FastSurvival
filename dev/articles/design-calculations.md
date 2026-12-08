@@ -24,8 +24,8 @@ the calendar times at which numbers of events are reached
 ([`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/eventtime_fast.md)),
 and the number of events or the sample size for a target power
 ([`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)),
-and the helper functions that give the parameters of the simulation
-models
+also with futility bounds by beta spending, binding or non-binding, and
+the helper functions that give the parameters of the simulation models
 ([`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pwexp_fast.md),
 [`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/dropout_fast.md),
 [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/mixexp_fast.md)).
@@ -559,23 +559,95 @@ rbind(events = half_width(sz_ev), n = half_width(sz_n))
 
 With 1,000 simulated trials instead of 2,000, the standard error of the
 power is about 1.4 times as large, which widens the interval in the same
-proportion for a given slope; more trials narrow it. The evaluated
-candidates of the number of events show the power against the unknown,
-with intervals of plus or minus `qnorm(0.975)` standard errors:
+proportion for a given slope; more trials narrow it.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) draws the
+evaluated candidates of the number of events near the solution, with the
+power against the unknown and intervals of plus or minus `qnorm(0.975)`
+standard errors, the target power, the solution and its interval:
 
 ``` r
 
-cv <- sz_ev$curve
-cv <- cv[cv$value >= 0.5 * sz_ev$solution & cv$value <= 1.5 * sz_ev$solution, ]
-plot(cv$value, cv$power, pch = 16, xlab = "Final number of events", ylab = "Power")
-graphics::arrows(cv$value, cv$power - stats::qnorm(0.975) * cv$se, cv$value,
-                 cv$power + stats::qnorm(0.975) * cv$se, angle = 90, code = 3,
-                 length = 0.03)
-graphics::abline(h = 0.9, lty = 2)
-graphics::abline(v = c(sz_ev$solution, sz_ev$interval), lty = c(1, 3, 3))
+plot(sz_ev)
 ```
 
 ![](design-calculations_files/figure-html/size-plot-1.png)
+
+### Futility bounds by beta spending
+
+Futility bounds can be given as fixed values in `test$futility`
+(`bound`), or computed by beta spending: with a spending function for
+beta (`sf.fut`, `param.fut`),
+[`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
+computes the futility bounds of each candidate design again, with beta
+equal to 1 minus the target power, the information fractions of the mean
+numbers of events of its simulated trials, and the mean Z statistics of
+these trials at each look as the means under the alternative, as
+`ms_size()` of DesignComplexSurvival does with
+`ms_test(futility = "beta")`. With `binding = TRUE` the efficacy bounds
+are computed with the futility bounds as binding bounds, which lowers
+them. For scenario A with O’Brien-Fleming type spending of beta:
+
+``` r
+
+fut_beta <- function(binding) {
+  list(futility = list(hypothesis = "H1", sf.fut = "OF", binding = binding))
+}
+sz_nb <- size_fast(gen_a(2000, 500, 73), looks = list(fraction = c(0.5, 1)),
+                   power = 0.9, test = fut_beta(FALSE))
+sz_b <- size_fast(gen_a(2000, 500, 73), looks = list(fraction = c(0.5, 1)),
+                  power = 0.9, test = fut_beta(TRUE))
+sz_b
+#> Design solved by simulation for the final number of events (2000 simulated trials)
+#> Solution: 334 (95% interval from the Monte Carlo error: 321 to 356)
+#> Power for H1: 0.9005 (target 0.9, standard error 0.006693)
+#> Sample size: 250 + 250; end of accrual: 25; final number of events: 334; follow-up: -
+#> Looks:
+#>  look events time cutoff.mean reached n.event.H1
+#>     1    167   NA       21.75       1        167
+#>     2    334   NA       36.54       1        334
+#> Futility bounds by beta spending:
+#>  look info.frac z.mean beta.spent lower
+#>     1       0.5  2.331    0.02001 0.277
+#>     2       1.0  3.294    0.10000    NA
+#> Probabilities:
+#>  quantity probability       se
+#>        H1      0.9005 0.006693
+#>       any      0.9005 0.006693
+#>       all      0.9005 0.006693
+#>  futility      0.0235 0.003387
+```
+
+The futility bounds of the solution are in `futility`. The two settings
+with the solutions of `ms_size()`:
+
+``` r
+
+dcs_beta <- lapply(c(FALSE, TRUE), function(binding) {
+  DesignComplexSurvival::ms_size(scn_a, looks = lk_a,
+                                 test = DesignComplexSurvival::ms_test(futility = "beta",
+                                                                       binding = binding),
+                                 power = 0.9, solve_for = "events", n = 500)
+})
+data.frame(binding = c(FALSE, TRUE),
+           events = c(sz_nb$solution, sz_b$solution),
+           lower = c(sz_nb$interval[["lower"]], sz_b$interval[["lower"]]),
+           upper = c(sz_nb$interval[["upper"]], sz_b$interval[["upper"]]),
+           final_bound = c(sz_nb$bounds$upper[2], sz_b$bounds$upper[2]),
+           futility = c(sz_nb$futility$lower[1], sz_b$futility$lower[1]),
+           events_dcs = vapply(dcs_beta, function(d) d$solution, numeric(1)),
+           futility_dcs = vapply(dcs_beta, function(d) d$looks$z_lower[1], numeric(1)))
+#>   binding events lower upper final_bound  futility events_dcs futility_dcs
+#> 1   FALSE    339   324   358    1.968731 0.3009574   339.3181    0.2637757
+#> 2    TRUE    334   321   356    1.954642 0.2769975   336.7047    0.2534833
+```
+
+The binding futility bounds lower the efficacy bound at the final look
+and the number of events needed a little; here the change is smaller
+than the Monte Carlo error of the solution.
+`inst/validation/validate_size.R` compares
+[`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/size_fast.md)
+with `ms_size()` for three designs with futility bounds by beta
+spending, binding and non-binding.
 
 ## Parameters of the simulation models
 
@@ -659,8 +731,7 @@ mixexp_fast(prop = c(0.3, 0.7), median = c(10, NA), overall = 8)
 
 [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/pfsos_fast.md)
 gives the hazards of the illness-death model from the medians of PFS and
-OS (vignette *Group-sequential design with correlated PFS and OS under
-the Fleischer model*).
+OS (vignette *Correlated PFS and OS in a group sequential design*).
 
 ## References
 

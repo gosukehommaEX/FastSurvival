@@ -4,8 +4,8 @@ Aggregates the per-simulation, per-look output of
 [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/analysis_fast.md)
 into operating characteristics: the rejection rate, the
 futility-stopping rate, the distribution of the stopping look, and the
-expected analysis timing (events and calendar time at stopping). A
-group-sequential design is summarized by applying the supplied per-look
+expected analysis timing (events and calendar time at stopping). A group
+sequential design is summarized by applying the supplied per-look
 boundaries in sequence, and a fixed design is the single-look (`K = 1`)
 degenerate case of the same logic. This function consumes boundaries
 computed elsewhere (for example by
@@ -144,11 +144,11 @@ final look without crossing the efficacy boundary does not reject.
 Each look's `prob.stop.efficacy` is the marginal probability of stopping
 for efficacy for the first time at that look, that is the probability of
 not stopping at any earlier look and crossing the efficacy boundary at
-this one. This is the stage-wise rejection contribution of a
-group-sequential design; the cumulative sum `cum.reject` is the
-cumulative power up to and including that look, and the total over all
-looks is `rejection.rate`. These are the same quantities that gsDesign
-and rpact report, estimated here by simulation.
+this one. This is the stage-wise rejection contribution of a group
+sequential design; the cumulative sum `cum.reject` is the cumulative
+power up to and including that look, and the total over all looks is
+`rejection.rate`. These are the same quantities that gsDesign and rpact
+report, estimated here by simulation.
 
 A simulation whose event target was not reached at a look
 (`reached = FALSE` in

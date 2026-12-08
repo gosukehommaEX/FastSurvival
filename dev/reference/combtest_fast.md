@@ -1,7 +1,8 @@
 # Closed Combination Test of Simulated Adaptive Trials
 
 Applies the inverse normal combination test with weights fixed in
-advance (Lehmacher and Wassmer 1999; Wassmer 2006) to the log-rank
+advance (Lehmacher and Wassmer 1999; Wassmer 2006), or the Fisher
+combination test (Bauer and Koehne 1994; Wassmer 1999), to the log-rank
 statistics of every simulated trial, so that the number of events, the
 groups, or the population can be changed at the interim looks, for
 example by
@@ -27,7 +28,8 @@ combtest_fast(
   col = "logrank.z",
   direction = "lower",
   info.col = "n.event",
-  details = FALSE
+  details = FALSE,
+  combination = c("normal", "fisher")
 )
 ```
 
@@ -56,7 +58,13 @@ combtest_fast(
   a numeric vector, or a data frame with the column `upper`, such as the
   result of
   [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md),
-  whose column `info.frac` then gives the default weights.
+  whose column `info.frac` then gives the default weights. For the
+  Fisher combination test: the critical values of the products, numbers
+  in `(0, 1]`, or a data frame with the column `alpha.spent` (the
+  cumulative type I error spent at the looks), such as the result of
+  [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/gsbound_fast.md)
+  with `sf.eff = "Pocock"`, from which the critical values are computed,
+  and whose column `info.frac` then gives the default weights.
 
 - weights:
 
@@ -113,6 +121,12 @@ combtest_fast(
   Whether the result also holds the test of every intersection at every
   look (with `bounds`).
 
+- combination:
+
+  The combination test (with `bounds`): `"normal"` (default), the
+  inverse normal combination test, or `"fisher"`, the Fisher combination
+  test.
+
 ## Value
 
 Without `bounds`, the list of the data frames of `data` with the columns
@@ -147,12 +161,15 @@ With `bounds`, an object of class `"combtest_fast"`: a list
   With `details = TRUE`, a data frame with one row per simulated trial,
   intersection (named by its hypotheses, separated by commas) and look:
   `sim`, `intersection`, `look`, `n.tested` (the number of selected
-  hypotheses), the stage-wise p-value `p`, the combined statistic `z`,
-  and `rejected` (at that look or before).
+  hypotheses), the stage-wise p-value `p`, the combined statistic `z`
+  (`product` for the Fisher combination test), and `rejected` (at that
+  look or before).
 
-- `weights`, `info.frac`, `bounds`, `intersection`, `alloc`, `nsim`:
+- `weights`, `info.frac`, `bounds`, `combination`, `intersection`,
+  `alloc`, `nsim`:
 
-  The settings.
+  The settings; `bounds` holds the critical values for the Fisher
+  combination test.
 
 ## Details
 
@@ -190,6 +207,25 @@ planned numbers of events `n_k` in the column `look.value`, which must
 then be the same for all the hypotheses (Wassmer 2006, equation 3.4).
 With these weights, a trial whose numbers of events are the planned ones
 has combined statistics equal to its cumulative statistics.
+
+With `combination = "fisher"`, the stage-wise p-values are combined into
+the product `prod_(i <= k) p_i^(v_i)` with the exponents
+`v_i = w_i / w_1`, as in `getDesignFisher()` of the rpact package (where
+they are `sqrt((t_i - t_(i-1)) / t_1)`, the default weights above
+divided by the first), and an intersection is rejected at look k when
+the product is at most the critical value `c_k` of `bounds`. The
+p-values are not truncated, as in rpact. Critical values can be given,
+or computed from the cumulative type I error spent at the looks (the
+column `alpha.spent` of `bounds`): with independent uniform stage-wise
+p-values, `-log(p_i)` are independent standard exponential variables,
+and the probability of the first rejection at each look is a
+one-dimensional integral over the trials that continue, computed with
+Gauss-Legendre rules of 16 points on panels of width at most 0.5. As in
+rpact, the critical values must not increase over the looks, so that an
+alpha spending of O'Brien-Fleming type, which spends little at the first
+looks, is refused; spending of Pocock type gave decreasing critical
+values in all the designs of the validation
+(`inst/validation/validate_adapt.R`).
 
 With `bounds`, every intersection of the hypotheses is tested with the
 same bounds by the combination test, and the hypotheses are tested by
@@ -244,6 +280,9 @@ at the cutoffs of
 
 ## References
 
+Bauer P, Koehne K (1994). Evaluation of experiments with adaptive
+interim analyses. Biometrics 50:1029-1041.
+
 Bauer P, Kieser M (1999). Combining different phases in the development
 of medical treatments within a single trial. Statistics in Medicine
 18:1833-1848.
@@ -265,6 +304,9 @@ group sequential trials. Biometrics 55:1286-1290.
 
 Simes RJ (1986). An improved Bonferroni procedure for multiple tests of
 significance. Biometrika 73:751-754.
+
+Wassmer G (1999). Multistage adaptive test procedures based on Fisher's
+product criterion. Biometrical Journal 41:279-293.
 
 Wassmer G (2006). Planning and analyzing adaptive group sequential
 survival trials. Biometrical Journal 48:714-729.
@@ -297,7 +339,7 @@ b <- gsbound_fast(c(0.5, 1))
 res <- combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]),
                      bounds = b, selected = keep, intersection = "dunnett")
 res
-#> Closed combination test (dunnett) applied to 100 simulated trials with 2 looks
+#> Closed inverse normal combination test (dunnett intersection tests) applied to 100 simulated trials with 2 looks
 #> Weights: 0.7071, 0.7071
 #> Information fractions: 0.5, 1.0
 #> Bounds: 2.963, 1.969
@@ -306,6 +348,21 @@ res
 #>        H3        0.56 0.04964
 #>       any        0.68 0.04665
 #>       all        0.02 0.01400
+
+# The Fisher combination test, with critical values from an alpha spending
+# function of Pocock type
+bf <- gsbound_fast(c(0.5, 1), sf.eff = "Pocock")
+combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]), bounds = bf,
+              selected = keep, intersection = "dunnett", combination = "fisher")
+#> Closed Fisher combination test (dunnett intersection tests) applied to 100 simulated trials with 2 looks
+#> Weights: 0.7071, 0.7071
+#> Information fractions: 0.5, 1.0
+#> Critical values: 0.015500, 0.002279
+#>  quantity probability      se
+#>        H2        0.19 0.03923
+#>        H3        0.55 0.04975
+#>       any        0.63 0.04828
+#>       all        0.11 0.03129
 
 # Combined statistics without closed testing
 cs <- combtest_fast(list(H2 = r[r$arm == 2, ], H3 = r[r$arm == 3, ]),
@@ -323,7 +380,7 @@ head(cs$H2[, c("sim", "look", "logrank.z", "stage.z", "comb.z")])
 # and the combined statistics can be tested by a graphical procedure
 r |> combtest_fast(bounds = b, selected = unname(keep),
                    intersection = "dunnett")
-#> Closed combination test (dunnett) applied to 100 simulated trials with 2 looks
+#> Closed inverse normal combination test (dunnett intersection tests) applied to 100 simulated trials with 2 looks
 #> Weights: 0.7071, 0.7071
 #> Information fractions: 0.5, 1.0
 #> Bounds: 2.963, 1.969

@@ -29,20 +29,30 @@ the power and an interval for the solution."><meta property="og:image" content="
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
-    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
     <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
     <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
-    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
     <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
+    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -112,9 +122,10 @@ R's generator, <code>solve.for</code> must be <code>"events"</code> or
 than <code>data</code> and <code>info.frac</code>: <code>graph</code> (defaults to one
 hypothesis <code>"H1"</code> with weight 1), <code>alpha</code> (default 0.025),
 <code>col</code>, <code>scale</code>, <code>direction</code>, <code>sf.eff</code>,
-<code>param.eff</code>, <code>look.back</code>, <code>futility</code> and <code>info.type</code>
-(<code>"observed"</code> for the bounds at the numbers of events of each
-trial; see Details).</p></dd>
+<code>param.eff</code>, <code>look.back</code>, <code>futility</code> (fixed bounds as in
+<code><a href="graphtest_fast.html">graphtest_fast</a></code>, or beta spending; see Details) and
+<code>info.type</code> (<code>"observed"</code> for the bounds at the numbers of
+events of each trial; see Details).</p></dd>
 
 
 <dt id="arg-power">power<a class="anchor" aria-label="anchor" href="#arg-power"></a></dt>
@@ -175,14 +186,19 @@ looks. Default to <code>"tte"</code> and <code>"event"</code>.</p></dd>
   <code><a href="graphtest_fast.html">graphtest_fast</a></code> at the solution), <code>looks</code> (the
   targets, mean cutoffs, shares of trials reaching the looks and mean
   numbers of events of the hypotheses) and <code>bounds</code> at the solution
-  (<code>NULL</code> with <code>test$info.type = "observed"</code>);
+  (<code>NULL</code> with <code>test$info.type = "observed"</code>); <code>futility</code>,
+  the futility bounds by beta spending at the solution (a data frame with
+  <code>look</code>, <code>info.frac</code>, the mean statistic <code>z.mean</code>, the
+  cumulative <code>beta.spent</code> and the futility bound <code>lower</code>,
+  <code>NA</code> where there is none; <code>NULL</code> without beta spending);
   the design at the solution: the sample size <code>n</code> as passed to
   <code><a href="simdata_fast.html">simdata_fast</a></code>, the final number of events <code>events</code>
   (<code>NA</code> with calendar looks), the end of accrual <code>accrual.end</code>
   and the <code>followup</code>; <code>curve</code>, a data frame of the evaluated
-  candidates (<code>value</code>, <code>events</code>, <code>power</code>, <code>se</code>);
-  and <code>target</code>, <code>target.power</code>, <code>conf.level</code>,
-  <code>nsim</code> and <code>seed</code>.</p>
+  candidates (<code>value</code>, <code>events</code>, <code>power</code>, <code>se</code>,
+  and <code>followup</code> with <code>solve.for = "followup"</code>; drawn by
+  <code><a href="plot.size_fast.html">plot.size_fast</a></code>); and <code>target</code>, <code>target.power</code>,
+  <code>conf.level</code>, <code>nsim</code> and <code>seed</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -240,10 +256,32 @@ search range).</p>
 <p>With two or more hypotheses, <code>target</code> chooses the quantity that
 reaches <code>power</code>: the power of one hypothesis (its name), the smallest
 of the powers of the hypotheses (<code>"each"</code>), the probability of
-rejecting at least one (<code>"any"</code>) or all (<code>"all"</code>). Futility
-bounds can be given in <code>test</code> as in <code><a href="graphtest_fast.html">graphtest_fast</a></code>
-(non-binding); bounds from beta spending, which depend on the power, are
-not available.</p>
+rejecting at least one (<code>"any"</code>) or all (<code>"all"</code>).</p>
+<p>Futility bounds can be given in <code>test$futility</code> as in
+<code><a href="graphtest_fast.html">graphtest_fast</a></code> (fixed bounds, non-binding or binding), or by
+beta spending: <code>list(hypothesis = , sf.fut = , param.fut = ,
+binding = )</code> gives the futility bounds of the hypothesis at its interim
+looks with the beta spending function <code>sf.fut</code> and its parameter
+<code>param.fut</code> (see <code><a href="gsspend_fast.html">gsspend_fast</a></code>) and the total beta
+<code>1 - power</code>. They are computed again for each candidate design, as
+<code><a href="gsbound_fast.html">gsbound_fast</a></code> with <code>futility = "beta"</code> computes them,
+with the information fractions of the hypothesis in the candidate, its
+efficacy bounds at its initial level (<code>alpha</code> times its initial
+weight, which must be positive), the correlations <code>sqrt(t_j / t_k)</code>,
+and as the mean under the alternative the mean of its statistic (on the
+scale on which a large value favors the treatment) at each look over the
+simulated trials of the candidate. This is the counterpart of
+<code>ms_size()</code> of DesignComplexSurvival with <code>ms_test(futility =
+"beta")</code>, which takes <code>1 - power</code> as the beta and the expected
+statistics as the mean (with its default <code>variance = "null"</code>). The
+bounds at the solution are returned in <code>futility</code>. With
+<code>binding = TRUE</code> the futility bounds are binding (see
+<code><a href="graphtest_fast.html">graphtest_fast</a></code>); when a futility bound reaches the efficacy
+bound at an interim look, typically in a candidate whose power is far
+above the target, every trial of the candidate stops at that look, and
+the later looks have no futility bound. With <code>info.type =
+"observed"</code> the futility bounds are computed from the information
+fractions of the mean numbers of events and must be non-binding.</p>
 <p>With <code>test$info.type = "observed"</code> the bounds of each trial are
 computed at its numbers of events (<code><a href="graphtest_fast.html">graphtest_fast</a></code> with
 <code>info.type = "observed"</code>), with the maximum information of each
@@ -257,8 +295,8 @@ evaluations are kept and reused (<code>curve</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="eventtime_fast.html">eventtime_fast</a></code>, <code><a href="graphtest_fast.html">graphtest_fast</a></code>,
-  <code><a href="gsbound_fast.html">gsbound_fast</a></code></p></div>
+    <div class="dont-index"><p><code><a href="plot.size_fast.html">plot.size_fast</a></code>, <code><a href="eventtime_fast.html">eventtime_fast</a></code>,
+  <code><a href="graphtest_fast.html">graphtest_fast</a></code>, <code><a href="gsbound_fast.html">gsbound_fast</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -301,6 +339,16 @@ evaluations are kept and reused (<code>curve</code>).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       any         0.8 0.02828</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       all         0.8 0.02828</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  futility         0.0 0.00000</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Number of events with binding futility bounds by beta spending</span></span></span>
+<span class="r-in"><span><span class="co"># (Hwang-Shih-DeCani type, gamma -2), solved again for each candidate</span></span></span>
+<span class="r-in"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">size_fast</span><span class="op">(</span><span class="va">gen</span>, looks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>fraction <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, power <span class="op">=</span> <span class="fl">0.8</span>,</span></span>
+<span class="r-in"><span>                 test <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>futility <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>hypothesis <span class="op">=</span> <span class="st">"H1"</span>, sf.fut <span class="op">=</span> <span class="st">"HSD"</span>,</span></span>
+<span class="r-in"><span>                                             param.fut <span class="op">=</span> <span class="op">-</span><span class="fl">2</span>, binding <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">res</span><span class="op">$</span><span class="va">futility</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   look info.frac   z.mean beta.spent     lower</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1 0.5028249 2.034888 0.05427039 0.4301013</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    2 1.0000000 2.816501 0.20000000        NA</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># PFS and OS of an illness-death model, with the looks at the PFS events</span></span></span>
 <span class="r-in"><span><span class="co"># and both tested in this order (fixed sequence); total sample size for a</span></span></span>

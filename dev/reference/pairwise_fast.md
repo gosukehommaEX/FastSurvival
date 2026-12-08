@@ -180,7 +180,7 @@ boundary.
 The Bonferroni option multiplies each p-value by the number of contrasts
 and caps it at one, controlling the family-wise error rate across the
 control-versus-arm comparisons at each look. Multiplicity across looks
-is a separate matter handled by group-sequential boundaries in
+is a separate matter handled by group sequential boundaries in
 [`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/dev/reference/simsummary_fast.md),
 not by this adjustment; given the output of this function,
 `simsummary_fast` summarizes each arm separately (the

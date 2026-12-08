@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>MRCT with complex survival analysis design • FastSurvival</title>
+<title>Regional consistency in multiregional trials • FastSurvival</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="MRCT with complex survival analysis design">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Regional consistency in multiregional trials">
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -39,20 +39,30 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
-    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
-    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
     <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
     <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
     <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
-    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
     <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
+    <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,7 +84,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>MRCT with complex survival analysis design</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Regional consistency in multiregional trials</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/main/vignettes/mrct-regional-consistency.Rmd" class="external-link"><code>vignettes/mrct-regional-consistency.Rmd</code></a></small>
@@ -104,7 +114,7 @@ binary outcomes Homma (2024) showed by simulation that these formulas
 are inaccurate and gave alternative formulas. Closed-form formulas are
 convenient but they assume a fixed design, a single final analysis, and
 balanced, simultaneous accrual across regions. Real oncology MRCTs
-routinely break those assumptions: the design is group-sequential with
+routinely break those assumptions: the design is group sequential with
 interim looks, and one region (here, Japan) starts enrolling later than
 the others, so its information accrues on a different calendar. When the
 assumptions behind the closed-form formulas no longer hold, simulation
@@ -116,7 +126,7 @@ that the existing simulation trio, <code><a href="../reference/simdata_fast.html
 <code><a href="../reference/analysis_fast.html">analysis_fast()</a></code>, and <code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code>, can be
 composed to evaluate the conditional regional consistency probabilities
 of Method 1 and Method 2 at every interim and final analysis, under a
-group-sequential design with a late-enrolling region. The only piece
+group sequential design with a late-enrolling region. The only piece
 written by hand is a short post-processing layer in base R that applies
 the consistency criteria to the per-region estimates the trio
 returns.</p>
@@ -138,7 +148,7 @@ effect trend in the benefit direction in every region,
 every regional hazard ratio fall below 1.</p>
 <p>The <em>conditional</em> regional consistency probability is the
 probability of meeting the criterion given a statistically significant
-overall result. In a group-sequential design the natural counterpart is,
+overall result. In a group sequential design the natural counterpart is,
 at each look, the probability of meeting the criterion among the trials
 that stop for efficacy at that look.</p>
 </div>
@@ -164,7 +174,7 @@ starts three months after the other regions. Enrollment runs over a
 <span><span class="va">PI</span>      <span class="op">&lt;-</span> <span class="fl">0.5</span>         <span class="co"># effect-retention fraction for Method 1</span></span>
 <span></span>
 <span><span class="va">E</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">142</span>, <span class="fl">248</span>, <span class="fl">354</span><span class="op">)</span>  <span class="co"># target total events at the three looks</span></span></code></pre></div>
-<p>The design is group-sequential with three looks at roughly 40%, 70%,
+<p>The design is group sequential with three looks at roughly 40%, 70%,
 and 100% of the final event count. The first look is futility-only, the
 second is efficacy-only, and the final look tests both. Boundaries are
 on the overall log-rank <code>Z</code> scale, where treatment benefit is
@@ -227,7 +237,7 @@ simulation.</p>
 </h2>
 <p><code><a href="../reference/analysis_fast.html">analysis_fast()</a></code> with <code>event.looks</code> cuts each
 simulated trial at the calendar time of the target event over the whole
-trial population, exactly the timing a group-sequential MRCT uses. With
+trial population, exactly the timing a group sequential MRCT uses. With
 <code>by.subgroup = TRUE</code> the same cutoff is reused for the
 overall analysis and for each region, so the regional estimates are
 taken at the identical data cut as the overall test. We request the
@@ -287,7 +297,7 @@ met.</p>
 <span><span class="va">ov</span><span class="op">$</span><span class="va">M2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ov</span><span class="op">$</span><span class="va">M2</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">0L</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="step-4-apply-the-group-sequential-boundaries">Step 4: apply the group-sequential boundaries<a class="anchor" aria-label="anchor" href="#step-4-apply-the-group-sequential-boundaries"></a>
+<h2 id="step-4-apply-the-group-sequential-boundaries">Step 4: apply the group sequential boundaries<a class="anchor" aria-label="anchor" href="#step-4-apply-the-group-sequential-boundaries"></a>
 </h2>
 <p>The looks are arranged into a simulation-by-look matrix and the
 boundaries are applied in sequence. Each trial stops at its first
@@ -385,9 +395,9 @@ simultaneous accrual, cannot capture.</p>
 <h2 id="tying-back-to-the-trio-standard-operating-characteristics">Tying back to the trio: standard operating characteristics<a class="anchor" aria-label="anchor" href="#tying-back-to-the-trio-standard-operating-characteristics"></a>
 </h2>
 <p>The third trio function, <code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code>, summarizes
-the same boundaries on the overall population to give the usual
-group-sequential operating characteristics, here as an independent check
-on the efficacy column above.</p>
+the same boundaries on the overall population to give the usual group
+sequential operating characteristics, here as an independent check on
+the efficacy column above.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gs</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">[</span><span class="va">res</span><span class="op">$</span><span class="va">population</span> <span class="op">==</span> <span class="st">"overall"</span>, <span class="op">]</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/simsummary_fast.html">simsummary_fast</a></span><span class="op">(</span></span>
@@ -441,7 +451,7 @@ hazard ratio scale instead, replace <code>cox.hr</code> with
 <code>cox.coef_1 &lt; PI * cox.coef_overall</code> for Method 1 and
 <code>cox.coef_s &lt; 0</code> for all regions for Method 2. The
 conditional probability here is defined on the first efficacy-stopping
-look, which is the standard group-sequential interpretation; the joint
+look, which is the standard group sequential interpretation; the joint
 and marginal columns are provided alongside so other conditioning
 conventions are easy to derive.</p>
 <p>The same composition extends naturally. More regions are added by
