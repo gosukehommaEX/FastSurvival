@@ -123,11 +123,11 @@ of allocation ratios, random selection, missing statistics, with and
 without details), also with small blocks of trials, and on the calls (c)
 and (d) of `tools/timings/time_adapt_combtest.R`; a change of one unit in
 the last place and two changed copies of the new code are found. In the
-run on the development computer (2026-12-08, R 4.6.1 with the reference
-BLAS; medians of three alternate runs of 10000 trials and two looks without
-details) the time went from 1.78 s to 1.33 s with three hypotheses, from
-11.8 s to 2.9 s with five, and from 27.7 s to 7.6 s with five and no
-selection; the check took 5.6 minutes.
+run recorded in `shared_same_values_R_output.txt` (development computer,
+2026-12-08 16:11, R 4.6.1; medians of three alternate runs of 10000 trials
+and two looks without details) the time went from 1.60 s to 1.11 s with
+three hypotheses, from 9.67 s to 2.36 s with five, and from 18.26 s to
+5.13 s with five and no selection; the check took 4.5 minutes.
 
 Fisher combination test (J2, 2026-12-08): `combination = "fisher"` combines
 the stage-wise p-values of the intersections into the product with the
