@@ -430,18 +430,18 @@ test_that("simdata_fast: stream gives reproducible and distinct batches", {
   expect_identical(b1b, b1)
   expect_false(isTRUE(all.equal(b1$surv_time, b2$surv_time)))
   # Without 'stream' the seeding of the versions before 'stream' existed is
-  # unchanged: the first rows below were printed by the mrct-regional-
-  # consistency vignette of FastSurvival 1.0.0 on CRAN (seed = 2; the accrual
-  # times are drawn for all simulated trials before the survival times, so
-  # nsim must be 10000).
+  # unchanged: the accrual times of the first group are the first uniform
+  # draws of dqrng after dqset.seed(seed), and its survival times are the
+  # exponential draws that follow (the accrual times are drawn for all
+  # simulated trials before the survival times). The values themselves are
+  # compared with FastSurvival 1.0.0 in the next test.
   old <- simdata_fast(nsim = 10000, n = c(25, 25), a.time = c(3, 12.5),
                       a.prop = 1, e.median = list(4.3, 5.811), seed = 2)
-  expect_equal(head(old$accrual_time, 6),
-               c(8.314255, 10.349985, 5.726526, 7.179403, 5.562820, 9.503599),
-               tolerance = 1e-6)
-  expect_equal(head(old$surv_time, 6),
-               c(1.589398, 1.604216, 3.582047, 3.952740, 1.644677, 15.446380),
-               tolerance = 1e-6)
+  dqrng::dqset.seed(2)
+  u <- dqrng::dqrunif(10000 * 25)
+  e <- dqrng::dqrexp(6)
+  expect_equal(head(old$accrual_time, 6), 3 + 9.5 * u[1:6], tolerance = 1e-12)
+  expect_equal(head(old$surv_time, 6), e * 4.3 / log(2), tolerance = 1e-12)
   # The illness-death and multi-arm modes use the same stream mechanism.
   id_args <- list(nsim = 3, n = c(40, 40), a.time = c(0, 6), a.rate = 80 / 6,
                   h01.hazard = list(0.10, 0.07), h02.hazard = list(0.05, 0.04),
@@ -461,6 +461,23 @@ test_that("simdata_fast: stream gives reproducible and distinct batches", {
                "non-negative whole number")
   expect_error(do.call(simdata_fast, c(args, list(stream = 1.5))),
                "non-negative whole number")
+})
+
+test_that("simdata_fast without stream gives the data of FastSurvival 1.0.0", {
+  # The first rows below were printed by the mrct-regional-consistency
+  # vignette of FastSurvival 1.0.0 on CRAN (seed = 2; nsim must be 10000, see
+  # the test above). The survival times depend on the exponential draws of
+  # the installed build of dqrng, which differed on the R-devel Windows
+  # machine of win-builder in December 2026, so they are compared off CRAN.
+  skip_on_cran()
+  old <- simdata_fast(nsim = 10000, n = c(25, 25), a.time = c(3, 12.5),
+                      a.prop = 1, e.median = list(4.3, 5.811), seed = 2)
+  expect_equal(head(old$accrual_time, 6),
+               c(8.314255, 10.349985, 5.726526, 7.179403, 5.562820, 9.503599),
+               tolerance = 1e-6)
+  expect_equal(head(old$surv_time, 6),
+               c(1.589398, 1.604216, 3.582047, 3.952740, 1.644677, 15.446380),
+               tolerance = 1e-6)
 })
 
 test_that("simdata_fast: a subject without a finite event or dropout time is censored", {

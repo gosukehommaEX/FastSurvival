@@ -358,6 +358,7 @@ test_that("graphtest_fast with info.type = 'observed' uses the bounds of each tr
   r <- graphtest_fast(dat, g, info.type = "observed", info.max = im)
   dec <- r$decisions
   n_inf <- 0
+  used <- character(0)
   for (s in seq_len(30)) {
     z <- vapply(dat, function(x) -x$logrank.z[x$sim == s], numeric(3))
     ev <- vapply(dat, function(x) x$n.event[x$sim == s], numeric(3))
@@ -399,16 +400,24 @@ test_that("graphtest_fast with info.type = 'observed' uses the bounds of each tr
     expect_equal(ds$level, unname(lv))
     expect_lt(max(abs(ds$bound - unname(bd)), 0, na.rm = TRUE), 1e-5)
     expect_identical(is.na(ds$bound), is.na(unname(bd)))
+    used <- union(used, names(bl))
   }
   expect_gt(n_inf, 15)
   expect_gt(sum(dec$rejected & dec$level == 0.025), 5)
   expect_null(r$bounds)
   expect_identical(r$info.type, "observed")
-  expect_identical(r$levels$hypothesis, c("PFS", "PFS", "OS", "OS"))
-  expect_equal(r$levels$info.max, c(150, 150, 90, 90))
+  # The levels are those at which the procedure above needed bounds in some
+  # trial, which depend on the simulated data.
+  used_h <- sub(" .*", "", used)
+  used_l <- as.numeric(sub(".* ", "", used))
+  o <- order(match(used_h, names(im)), used_l)
+  expect_gt(length(used), 2)
+  expect_identical(r$levels$hypothesis, used_h[o])
+  expect_equal(r$levels$level, used_l[o])
+  expect_equal(r$levels$info.max, unname(im[used_h[o]]))
   out <- capture.output(print(r))
-  expect_true(any(grepl("Bounds at the observed information of each trial, at 4 levels", out,
-                        fixed = TRUE)))
+  expect_true(any(grepl(sprintf("Bounds at the observed information of each trial, at %d levels",
+                                length(used)), out, fixed = TRUE)))
   # info.col: the information in another column, here the numbers of events
   # divided by 4 with the maximum information divided by 4 (the bounds
   # depend on the ratios of the information only)
