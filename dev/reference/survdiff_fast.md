@@ -406,12 +406,12 @@ if (requireNamespace("microbenchmark", quietly = TRUE)) {
     survdiff_fast = survdiff_fast(ovarian$futime, ovarian$fustat,
                                   ovarian$rx, 2, side = 2),
     survdiff      = survdiff(Surv(futime, fustat) ~ rx, data = ovarian),
-    times = 1000
+    times = 100
   )
 }
 #> Unit: microseconds
-#>           expr     min       lq      mean   median      uq        max neval cld
-#>  survdiff_fast  29.914  41.2905  53.20875  55.7515  64.258    202.236  1000  a 
-#>       survdiff 621.492 667.3660 915.15323 688.1840 710.222 194904.304  1000   b
+#>           expr     min       lq     mean  median       uq      max neval cld
+#>  survdiff_fast  47.811  52.0625  65.2196  67.630  73.6395  193.457   100  a 
+#>       survdiff 794.518 841.8225 867.8306 857.466 870.3705 1459.795   100   b
 # }
 ```

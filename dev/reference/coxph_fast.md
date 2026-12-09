@@ -347,15 +347,12 @@ if (requireNamespace("microbenchmark", quietly = TRUE)) {
   microbenchmark::microbenchmark(
     coxph_fast = coxph_fast(ovarian$futime, ovarian$fustat, ovarian$rx, 1),
     coxph      = coxph(Surv(futime, fustat) ~ rx, data = ovarian),
-    times = 1000
+    times = 100
   )
 }
 #> Unit: microseconds
-#>        expr      min        lq       mean    median        uq        max neval
-#>  coxph_fast   35.811   52.0735   69.69895   78.5885   86.2575    135.759  1000
-#>       coxph 1081.034 1129.6510 1375.70115 1155.5265 1194.1120 174827.339  1000
-#>  cld
-#>   a 
-#>    b
+#>        expr      min       lq       mean   median        uq      max neval cld
+#>  coxph_fast   56.955   62.763   84.09552   88.932   98.5365  151.164   100  a 
+#>       coxph 1353.047 1391.698 1430.20906 1405.729 1427.2405 2583.411   100   b
 # }
 ```
