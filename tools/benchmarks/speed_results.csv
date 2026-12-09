@@ -1,13 +1,13 @@
 "method","replaces","fast_ms","ref_ms","speedup"
-"survfit_fast()","survfit() + summary()",0.0883,2.7901,31.6
-"survdiff_fast()","survdiff()",0.079,1.8465,23.4
-"coxph_fast()","coxph()",0.1253,2.8304,22.6
-"rmst_fast()","survRM2::rmst2()",0.1129,3.3328,29.5
-"survdiff_fast(weight = ""fh"")","nph::logrank.test()",0.1488,39.8576,267.9
-"wmst_fast()","survWMST::wmst()",0.3247,245.442,755.9
-"milestone_fast()","survfit() + summary()",0.2051,3.4145,16.7
-"medsurv_fast()","nph::nphparams()",0.3057,10.7095,35
-"maxcombo_fast()","nph::logrank.maxtest()",0.4245,133.8966,315.4
-"rmw_fast()","nphRCT::wlrt() (two components)",0.2558,20.3612,79.6
-"ahsw_fast()","survAH::ah2()",0.1598,60.7558,380.2
-"ahr_fast()","AHR::ahrKM()",0.3624,62.1577,171.5
+"survfit_fast()","survfit() + summary()",0.0959,3.2073,33.4
+"survdiff_fast()","survdiff()",0.0894,2.1697,24.3
+"coxph_fast()","coxph()",0.1311,3.4342,26.2
+"rmst_fast()","survRM2::rmst2()",0.1222,4.1406,33.9
+"survdiff_fast(weight = ""fh"")","nph::logrank.test()",0.1505,38.5238,256
+"wmst_fast()","survWMST::wmst()",0.3194,258.759,810.1
+"milestone_fast()","survfit() + summary()",0.2824,5.222,18.5
+"medsurv_fast()","nph::nphparams()",0.3766,13.3492,35.5
+"maxcombo_fast()","nph::logrank.maxtest()",0.4462,154.25,345.7
+"rmw_fast()","nphRCT::wlrt() (two components)",0.2673,20.1577,75.4
+"ahsw_fast()","survAH::ah2()",0.1591,65.5488,412
+"ahr_fast()","AHR::ahrKM()",0.3516,67.2644,191.3

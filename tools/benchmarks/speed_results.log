@@ -1,5 +1,5 @@
 FastSurvival speed benchmark
-Run started: 2026-11-15 02:17:25
+Run started: 2026-12-08 23:13:25
 n = 500, events = 500, tau = 32, replicates = 1000
 Skipped wkm_fast benchmark (nphsim not installed).
 Wrote speed_results.csv and speed_results.rds
