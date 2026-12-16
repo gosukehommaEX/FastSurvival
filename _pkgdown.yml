@@ -1,9 +1,7 @@
 url: https://gosukehommaEX.github.io/FastSurvival/
 
 development:
-  # devel until 2.1.0 is on CRAN (the top of the site keeps the
-  # released version), then auto again
-  mode: devel
+  mode: auto
 
 template:
   bootstrap: 5
