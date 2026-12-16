@@ -58,7 +58,21 @@ simdata_fast(
   h02.switch.hazard = NULL,
   h02.switch.median = NULL,
   h02.switch.time = NULL,
-  e1.censor.switch = FALSE
+  e1.censor.switch = FALSE,
+  d1.hazard = NULL,
+  d1.median = NULL,
+  d1.time = NULL,
+  switch.start = 0,
+  e.dist = "exponential",
+  e.shape = NULL,
+  e.scale = NULL,
+  e.fun = NULL,
+  adaptable = FALSE,
+  alloc.method = "permuted",
+  d.dist = "exponential",
+  d.shape = NULL,
+  d.scale = NULL,
+  gumbel.theta = NULL
 )
 ```
 
@@ -73,8 +87,9 @@ simdata_fast(
   Either a single total sample size (split by `alloc`), a length-two
   vector of per-group sample sizes, or, for a multi-arm trial, a vector
   of length greater than two giving the per-arm sample sizes (which
-  requires a per-arm `e.hazard` or `e.median` list). When `n` is a
-  per-arm vector, `alloc` is ignored.
+  requires a per-arm `e.hazard` or `e.median` list, or, with subgroups
+  or the illness-death model, uses the generation in one enrollment
+  stream). When `n` is a per-arm vector, `alloc` is ignored.
 
 - alloc:
 
@@ -124,7 +139,7 @@ simdata_fast(
 
 - d.hazard:
 
-  Dropout hazard(s), same structure as `e.hazard`.
+  Dropout hazard(s), same structure as `e.hazard`. See also `d.dist`.
 
 - d.median:
 
@@ -348,6 +363,122 @@ simdata_fast(
   which the first endpoint is followed up to the intermediate or
   terminal event after such a switch.
 
+- d1.hazard:
+
+  Hazard(s) of a censoring of the first endpoint only in the
+  illness-death model (for example the end of tumor assessments, which
+  censors progression-free survival but not overall survival), measured
+  from randomization and independent of everything else, as
+  `dropout_pfs` of
+  [`DesignComplexSurvival::ms_model()`](https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_model.html).
+  Same group, subgroup, and piecewise conventions as `d.hazard`. It does
+  not change the switching rules (a switch at the intermediate event
+  requires the event to be on or before `dropout_time` only). When it is
+  given the output has the column `e1_dropout_time`, and `e1_tte` is the
+  minimum of the time of the first endpoint, `dropout_time`, and
+  `e1_dropout_time`.
+
+- d1.median:
+
+  Median(s) of the censoring of the first endpoint only; an alternative
+  to `d1.hazard`.
+
+- d1.time:
+
+  Breakpoints for a piecewise `d1.hazard` (last element `Inf`).
+
+- switch.start:
+
+  Calendar time (time since the start of accrual) before which nobody
+  switches treatment after the intermediate event, for example when
+  switching is allowed only after an interim analysis, as `switch_start`
+  of
+  [`DesignComplexSurvival::ms_scenario()`](https://gosukehommaEX.github.io/DesignComplexSurvival/reference/ms_scenario.html).
+  A subject enrolled at time \\e\\ can switch from the follow-up time
+  \\o = \max(s - e, 0)\\ on, where \\s\\ is `switch.start`: an
+  intermediate event before \\o\\ does not lead to a switch at it
+  (`switch.prop`), and the switching hazard `h1s.*` after it starts at
+  \\o\\. A single non-negative value shared by all groups; the default 0
+  means that switching is possible from randomization. It cannot be
+  combined with switching before the intermediate event (`h0s.*`).
+
+- e.dist:
+
+  Distribution of the survival time of the single endpoint:
+  `"exponential"` (default; piecewise exponential with `e.hazard` or
+  `e.median`), `"weibull"`, `"lognormal"`, or `"loglogistic"` (with
+  `e.shape` and `e.scale`; see Details). A single value shared by all
+  groups.
+
+- e.shape, e.scale:
+
+  Shape and scale of the distribution given by `e.dist` (see Details),
+  with the structure of `e.hazard`: shared, a list with one element per
+  group, or per subgroup cell.
+
+- e.fun:
+
+  A function that returns the survival times of all subjects of all
+  simulated trials at once, for a single endpoint. It is called once as
+  `e.fun(group = , subgroup = , n = )`, where `group` is the group of
+  every row of the output (1 to the number of groups), `subgroup` is the
+  subgroup cell of every row (cells numbered as the per-cell lists of
+  `e.hazard`; `NULL` without subgroups), and `n` is the number of rows,
+  and it must return `n` non-negative times (`Inf` is allowed). The
+  other columns are those of the same call with `e.hazard = 1`. A
+  function that draws random numbers uses R's generator, so
+  [`set.seed()`](https://rdrr.io/r/base/Random.html) is needed for
+  reproducible times. Cannot be combined with `e.hazard`, `e.median`,
+  `e.time`, `e.dist`, `e.shape`, and `e.scale`.
+
+- adaptable:
+
+  Logical; when `TRUE` the data are generated in one enrollment stream
+  per simulated trial, from random numbers of each simulated trial and
+  patient (see the section on that generation), for data that are to be
+  modified after an interim analysis by
+  [`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md).
+  The output then has the attribute `"generator"` with the seed and the
+  arguments of the call. Defaults to `FALSE`, which keeps the generation
+  of the other paths.
+
+- alloc.method:
+
+  Allocation to the groups in the generation in one enrollment stream:
+  `"permuted"` (default; the group sizes are fixed and given to the
+  patients in the order of a random key of each patient, a random order
+  in every simulated trial) or `"simple"` (simple randomization with
+  probabilities proportional to the group sizes, so that the group sizes
+  vary between the simulated trials).
+
+- d.dist:
+
+  Distribution of the dropout time: `"exponential"` (default; piecewise
+  exponential with `d.hazard` or `d.median`), `"weibull"`,
+  `"lognormal"`, or `"loglogistic"` (with `d.shape` and `d.scale`, as
+  the distributions of `e.dist`; see Details). A single value shared by
+  all groups.
+  [`dropout_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/dropout_fast.md)
+  gives these arguments from the proportions of dropout at given times.
+
+- d.shape, d.scale:
+
+  Shape and scale of the distribution given by `d.dist`, with the
+  structure of `d.hazard`: shared, a list with one element per group, or
+  per subgroup cell.
+
+- gumbel.theta:
+
+  Optional parameter \\\theta \ge 1\\ of a Gumbel copula of the latent
+  times of the illness-death model (see the section on the Gumbel
+  copula), with the structure of `switch.prop`: shared, a list with one
+  element per group, or per subgroup cell. With it, `h01.*` and `h02.*`
+  are the marginal hazards of the latent times, and `h12.*` and the
+  switching rules cannot be given.
+  [`pfsos_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pfsos_fast.md)
+  with `model = "gumbel"` gives `h01.hazard`, `h02.hazard`, and
+  `gumbel.theta` from the medians of PFS and OS and Kendall's tau.
+
 ## Value
 
 A `data.frame` with `nsim * sum(n)` rows. The columns are `sim`,
@@ -367,7 +498,14 @@ would occur after dropout; the observed intermediate event is
 switch (`switched == 1`, at `switch_time`, the intermediate-event time)
 occurs only at an observed intermediate event; with `h1s.*` or `h0s.*`,
 `switch_time` can also be after or before it (see the section on
-switching rules).
+switching rules). With `d1.*` the column `e1_dropout_time` follows
+`dropout_time`. With `adaptable = TRUE` the data frame has the attribute
+`"generator"`, a list with the `seed` and `stream` that were used, the
+group sizes `n`, and the arguments `args` of the call, from which
+[`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md)
+generates the data again; with `e.fun` the list also has `e.fun = TRUE`,
+and the data cannot be changed by
+[`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md).
 
 ## Details
 
@@ -399,6 +537,32 @@ element must be `Inf`. Group-specific parameters are supplied as a
 two-element list (control first, treatment second). The times are
 generated by applying the inverse of the cumulative hazard to a unit
 exponential variable (Bender, Augustin, and Blettner, 2005).
+
+With `e.dist` the survival time of the single endpoint can instead
+follow a Weibull distribution, with survival function \\S(t) =
+\exp(-(t/b)^a)\\ (as `pweibull(t, shape = a, scale = b)`), a lognormal
+distribution, with \\\log T\\ normal with mean \\\log b\\ and standard
+deviation \\a\\ (as `plnorm(t, log(b), a)`), or a log-logistic
+distribution, with \\S(t) = 1/(1 + (t/b)^a)\\, where \\a\\ is `e.shape`
+and \\b\\ is `e.scale` (the median for the lognormal and log-logistic
+distributions). The time is obtained from the same unit exponential
+variable \\E\\ as the exponential time, by solving \\S(T) = \exp(-E)\\,
+so the random numbers are used in the same way. `e.shape` and `e.scale`
+follow the structure of `e.hazard` (shared, per group, or per subgroup
+cell), and `e.dist` applies to all groups. With `e.fun` the survival
+times are instead returned by a function of the user (see the argument),
+and the accrual, the groups, the subgroups, and the dropout are
+generated as with an exponential survival time with hazard 1.
+
+With `d.dist` the dropout time can follow the same Weibull, lognormal,
+or log-logistic distributions, with `d.shape` and `d.scale` in the roles
+of `e.shape` and `e.scale`. The time is obtained from the same unit
+exponential variable as the exponential dropout time, so a call with
+`d.dist` draws the same random numbers as the call with `d.hazard` (only
+the dropout times differ). `d.dist` is used by all the paths (one, two
+or more groups, subgroups, the illness-death model, and the generation
+in one enrollment stream) and applies to all groups; the censoring of
+the first endpoint only (`d1.*`) remains piecewise exponential.
 
 When `prevalence` is supplied the trial has subgroups. A numeric vector
 defines a single factor; a list of numeric vectors defines several
@@ -444,8 +608,11 @@ one other arm and calling
 [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
 once per contrast, which
 [`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
-does for every experimental arm. Multi-arm mode does not support
-subgroups or the illness-death model, which remain two-group.
+does for every experimental arm. A multi-arm trial with subgroups or
+with the illness-death model is generated in one enrollment stream (see
+the section on that generation); the per-arm specifications are then
+shared or lists with one element per arm, and the element of an arm can
+be a per-cell list. The prevalence is shared by the arms.
 
 The illness-death model (activated by `h01.*` or `h02.*`) also accepts
 `prevalence` and `fixed.alloc`. The transition hazards (`h01.*`,
@@ -462,6 +629,51 @@ prevalence. This gives a mixture of illness-death models without
 generating the subgroups separately and adjusting their accrual rates.
 With a single cell (for example `prevalence = 1`) the data equal those
 without `prevalence`, with the subgroup column added.
+
+## Gumbel copula of the latent times
+
+In the illness-death model the latent time \\T\_{01}\\ of the
+intermediate event and the latent time \\T\_{02}\\ of the terminal event
+are independent, and after the intermediate event the terminal event
+follows `h12.*`. With `gumbel.theta` they are instead dependent, with
+the joint survival function \$\$P(T\_{01} \> s, T\_{02} \> t) =
+\exp\[-\\H\_{01}(s)^\theta + H\_{02}(t)^\theta\\^{1/\theta}\],\$\$ where
+\\H\_{01}\\ and \\H\_{02}\\ are the cumulative hazards of `h01.*` and
+`h02.*` (piecewise exponential), the marginal hazards of the latent
+times. This is the Gumbel-Hougaard copula (Hougaard 1986; Nelsen 2006,
+family 4.2.4 of Table 4.1), under which Kendall's tau of the latent
+times is \\1 - 1/\theta\\ (Nelsen 2006, Example 5.4). The first endpoint
+(for example PFS) is \\\min(T\_{01}, T\_{02})\\, the terminal endpoint
+(for example OS) is \\T\_{02}\\ whether or not the intermediate event
+occurs, and the intermediate event occurs when \\T\_{01} \< T\_{02}\\,
+so that PFS is never longer than OS. With \\\theta = 1\\ the latent
+times are independent and the data equal those of the model without
+`gumbel.theta` and without `h12.*` (\\h\_{12} = h\_{02}\\) in
+distribution, and the first endpoint, the intermediate event, and the
+terminal event of the subjects without an intermediate event are the
+same numbers. A larger \\\theta\\ gives a stronger dependence. With
+constant hazards, PFS is exponential with hazard \\(h\_{01}^\theta +
+h\_{02}^\theta)^{1/\theta}\\, and Kendall's tau of PFS and OS is \\1 -
+(1 - r^\theta)/\theta\\, where \\r\\ is the ratio of the medians of PFS
+and OS.
+
+The times are made by the mixture construction of Marshall and Olkin
+(1988, Section 5 and Example 4.1) from \\V\\, a positive stable variable
+with the Laplace transform \\\exp(-s^{1/\theta})\\ (the frailty of
+Hougaard 1986): \\H\_{01}(T\_{01}) = (E_1/V)^{1/\theta}\\ and
+\\H\_{02}(T\_{02}) = (E_2/V)^{1/\theta}\\, where \\E_1\\ and \\E_2\\ are
+the unit exponential variables of the latent times without the copula.
+\\V\\ is made by the representation of Kanter (1975, Corollary 4.1; see
+also Chambers, Mallows and Stuck 1976, equation 2.2) from the uniform
+variable of the switch at the intermediate event and the unit
+exponential variable of the time after it, which are drawn for every
+subject. So the call draws the same random numbers as the call without
+`gumbel.theta`, and the accrual, the groups, the subgroups, and the
+dropout are the same. The copula cannot be combined with `h12.*` and the
+switching rules, and can be combined with the dropout (`d.*` and
+`d.dist`), `d1.*`, subgroups, more than two groups, `adaptable = TRUE`,
+and
+[`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md).
 
 ## Switching rules in the illness-death model
 
@@ -492,9 +704,20 @@ switch, or after the intermediate event on the forward clock, by the
 inverse of the cumulative hazard given survival to that time (Bender,
 Augustin, and Blettner, 2005). The rules follow the multistate model of
 the DesignComplexSurvival package
-(<https://github.com/gosukehommaEX/DesignComplexSurvival>), and the
+(<https://CRAN.R-project.org/package=DesignComplexSurvival>), and the
 script `validation/validate_switching.R` of the installed package
 compares the simulated data with its analytic values.
+
+With `switch.start`, switching after the intermediate event is possible
+only from that calendar time on (the rule of `switch_start` of
+DesignComplexSurvival): a subject enrolled at time \\e\\ whose
+intermediate event comes before the follow-up time \\o = \max(s - e,
+0)\\, where \\s\\ is `switch.start`, does not switch at it, and can
+switch with hazard `h1s.*` from \\o\\ on, given no switch before (on the
+clock of `switch.clock`, whose value at \\o\\ is \\o - t_1\\ for an
+intermediate event at \\t_1\\ with the reset clock and \\o\\ with the
+forward clock). The censoring of the first endpoint only (`d1.*`) does
+not change these rules.
 
 The columns `switched` and `switch_time` record all three kinds of
 switch: `switch_time` is before `e1_surv_time` for a switch before the
@@ -506,6 +729,44 @@ endpoint (`e1_tte`, `e1_event`, and `e1_calendar_time`) are censored at
 a switch before the intermediate event. The random numbers of these
 rules are drawn after the others and only in the groups (and subgroup
 cells) that use them, so the data of a call without them are unchanged.
+
+## Generation in one enrollment stream
+
+With `adaptable = TRUE`, and for more than two groups with subgroups or
+the illness-death model, every simulated trial is generated as one
+stream of `sum(n)` patients in the order of enrollment, who are then
+allocated to the groups. The \\k\\-th patient (\\k = 1, 2, \ldots\\) is
+enrolled at \\A^{-1}(k - 1 + u_k)\\, where \\A\\ is the expected
+cumulative number enrolled given by `a.time` and `a.rate` (or `a.prop`)
+and \\u_k\\ is uniform, so that the accrual follows the same expected
+curve as in the other paths. The groups are allocated by `alloc.method`,
+and the subgroup cells are drawn from the prevalence or, with
+`fixed.alloc`, given in fixed numbers within each group. Fixed numbers
+(the group sizes with `alloc.method = "permuted"`, and the subgroup
+counts with `fixed.alloc`) are given in the order of a random key of
+each patient: the `n[1]` patients with the smallest keys form the first
+group, the next `n[2]` the second, and so on, so that a group size
+larger by one changes the group of at most one of the other patients.
+The rows of a simulated trial are in the order of the groups and, within
+a group, of enrollment.
+
+The random numbers do not come from the `dqrng` stream of the session:
+every simulated trial has a generator of its own (Xoroshiro128++, the
+default generator of `dqrng`), whose state is made from `seed`,
+`stream`, and the number of the simulated trial by splitmix64, so that a
+simulated trial gets the same data whatever the value of `nsim`. Every
+patient receives the same number of random numbers, used in a fixed
+order whatever the rules that use them, so that the patient in a given
+place of the enrollment order gets the same random numbers when the
+sample size, the allocation, or the rules change (common random
+numbers); with accrual rates (`a.rate`) the entry times of the first
+patients do not depend on the total either. Without `seed` the seed is
+taken from the current state of the `dqrng` generator. The data are
+therefore not the same as those of the other paths for the same `seed`.
+They follow the same model, except that the entry times are spread
+evenly along the expected accrual curve (one patient in each unit of the
+expected cumulative number) instead of independently within each accrual
+interval, so that the number enrolled by a calendar time varies less.
 
 ## Batches and parallel execution
 
@@ -537,16 +798,34 @@ Bender, R., Augustin, T., & Blettner, M. (2005). Generating survival
 times to simulate Cox proportional hazards models. *Statistics in
 Medicine*, *24*(11), 1713-1723.
 
+Chambers, J. M., Mallows, C. L., & Stuck, B. W. (1976). A method for
+simulating stable random variables. *Journal of the American Statistical
+Association*, *71*(354), 340-344.
+
 Fleischer, F., Gaschler-Markefski, B., & Bluhmki, E. (2009). A
 statistical model for the dependence between progression-free survival
 and overall survival. *Statistics in Medicine*, *28*(21), 2669-2686.
+
+Hougaard, P. (1986). A class of multivariate failure time distributions.
+*Biometrika*, *73*(3), 671-678.
+
+Kanter, M. (1975). Stable densities under change of scale and total
+variation inequalities. *The Annals of Probability*, *3*(4), 697-707.
+
+Marshall, A. W., & Olkin, I. (1988). Families of multivariate
+distributions. *Journal of the American Statistical Association*,
+*83*(403), 834-841.
+
+Nelsen, R. B. (2006). *An Introduction to Copulas* (2nd ed.). Springer,
+New York.
 
 ## See also
 
 [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
 [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md),
 [`switch_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/switch_fast.md),
-[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
+[`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md),
+[`dropout_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/dropout_fast.md)
 
 ## Examples
 
@@ -847,6 +1126,16 @@ table(dfsg$group, dfsg$subgroup) / 100
 #>   1 59.63 90.37
 #>   2 60.12 89.88
 
+# PFS and OS from a Gumbel copula with medians of 6 and 18 months and a
+# Kendall's tau of 0.6 (pfsos_fast() gives h01.hazard, h02.hazard, and
+# gumbel.theta)
+gb <- pfsos_fast(median.pfs = 6, median.os = 18, model = "gumbel", tau = 0.6)
+dfgb <- do.call(simdata_fast, c(list(nsim = 20, n = c(150, 150),
+                                     a.time = c(0, 12), a.rate = 300 / 12,
+                                     seed = 15), gb))
+c(median(dfgb$e1_surv_time), median(dfgb$e2_surv_time))
+#> [1]  6.020822 17.871271
+
 # Three-arm trial (one control and two treatment arms) analyzed as pairwise
 # contrasts against the shared control.
 dfk <- simdata_fast(
@@ -875,4 +1164,75 @@ head(res12)
 #> 4 -2.1927002    4.80793424 0.01416449
 #> 5  0.2683545    0.07201412 0.60578676
 #> 6 -1.9520367    3.81044737 0.02546692
+
+# Censoring of PFS only (the end of tumor assessments) and switching in the
+# control group that is possible only from month 15
+dfd1 <- simdata_fast(
+  nsim              = 20,
+  n                 = c(150, 150),
+  a.time            = c(0, 12),
+  a.rate            = 300 / 12,
+  h01.median        = list(8, 12),
+  h02.median        = list(24, 30),
+  switch.prop       = list(0.4, 0),
+  h1s.hazard        = list(0.03, 0),
+  h12.switch.median = list(36, 36),
+  d1.hazard         = 0.01,
+  switch.start      = 15,
+  seed              = 10
+)
+summary(dfd1$switch_time[dfd1$switched == 1])
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#>    3.03   12.81   19.59   24.82   31.72  145.59 
+
+# Weibull survival times with a decreasing hazard (shape below 1)
+dfw <- simdata_fast(nsim = 20, n = c(100, 100), a.time = c(0, 12),
+                    a.rate = 200 / 12, e.dist = "weibull", e.shape = 0.8,
+                    e.scale = list(15, 20), seed = 11)
+tapply(dfw$surv_time, dfw$group, median)
+#>        1        2 
+#>  8.95785 13.43055 
+
+# Weibull dropout with 5 percent of dropout by month 12 and 15 percent by
+# month 24 (dropout_fast() gives d.dist, d.shape, and d.scale)
+dw <- dropout_fast(time = c(12, 24), prob = c(0.05, 0.15))
+dfdw <- do.call(simdata_fast, c(list(nsim = 20, n = c(100, 100),
+                                     a.time = c(0, 12), a.rate = 200 / 12,
+                                     e.median = list(12, 16), seed = 14),
+                                dw))
+mean(dfdw$dropout_time <= 12)
+#> [1] 0.048
+
+# Survival times from a function of the user (a cure fraction of 20 percent
+# in group 2)
+set.seed(12)
+cure <- function(group, subgroup, n) {
+  t <- stats::rexp(n, log(2) / 12)
+  t[group == 2 & stats::runif(n) < 0.2] <- Inf
+  t
+}
+dff <- simdata_fast(nsim = 20, n = c(100, 100), a.time = c(0, 12),
+                    a.rate = 200 / 12, e.fun = cure, seed = 12)
+tapply(is.infinite(dff$surv_time), dff$group, mean)
+#>     1     2 
+#> 0.000 0.202 
+
+# Three arms with the illness-death model and two subgroups, generated in
+# one enrollment stream per trial
+dfk3 <- simdata_fast(
+  nsim       = 20,
+  n          = c(100, 100, 100),
+  a.time     = c(0, 12),
+  a.rate     = 300 / 12,
+  h01.median = list(8, 10, list(10, 14)),
+  h02.median = 30,
+  prevalence = c(0.4, 0.6),
+  seed       = 13
+)
+table(dfk3$group, dfk3$subgroup) / 20
+#>    
+#>         1     2
+#>   1 40.35 59.65
+#>   2 40.10 59.90
+#>   3 41.40 58.60
 ```

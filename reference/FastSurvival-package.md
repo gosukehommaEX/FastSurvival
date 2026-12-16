@@ -111,14 +111,24 @@ Simulation and sequential analysis:
 
   Individual patient data simulator for one-group, two-group, and K-arm
   time-to-event trials. Supports piecewise uniform accrual, piecewise
-  exponential survival and dropout times, subgroups, and correlated
-  two-endpoint illness-death generation. Random number generation uses
-  dqrng.
+  exponential survival and dropout times, Weibull, lognormal,
+  log-logistic, and user-supplied survival times, subgroups, and
+  correlated two-endpoint illness-death generation with treatment
+  switching, and the generation in one enrollment stream for
+  [`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md).
+  Random number generation uses dqrng.
 
 - [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md):
 
   Per-simulation calendar cutoffs of the analysis looks from combined
   event, calendar-time, and enrollment trigger rules.
+
+- [`adapt_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md):
+
+  Modification of simulated trials after an interim analysis at
+  per-simulation cutoffs (dropping or adding groups, sample size,
+  allocation, accrual, enrichment, new hazards), with the same random
+  numbers for every patient.
 
 - [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md):
 
@@ -140,9 +150,90 @@ Simulation and sequential analysis:
 - [`simsummary_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md):
 
   Aggregation of replicate-level results into operating characteristics,
-  given efficacy and futility boundaries computed elsewhere, with
+  given efficacy and futility boundaries, with
   [`print()`](https://rdrr.io/r/base/print.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+
+Model parameters:
+
+- [`pfsos_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pfsos_fast.md):
+
+  Transition hazards of the illness-death model from the medians of PFS
+  and OS.
+
+- [`pwexp_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pwexp_fast.md):
+
+  Piecewise exponential hazards from survival probabilities.
+
+- [`mixexp_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/mixexp_fast.md):
+
+  Medians of a mixture of exponential distributions.
+
+- [`dropout_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/dropout_fast.md):
+
+  Weibull, exponential, or piecewise exponential dropout from
+  proportions of dropout.
+
+Group sequential bounds:
+
+- [`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/gsspend_fast.md):
+
+  Error spending functions.
+
+- [`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/gsbound_fast.md):
+
+  Efficacy bounds by alpha spending and fixed (Z or hazard ratio scale)
+  or beta-spending futility bounds, and bounds of Haybittle-Peto type,
+  with [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+
+- [`gsprob_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/gsprob_fast.md):
+
+  Probabilities of stopping at each look.
+
+- [`simbound_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simbound_fast.md):
+
+  Efficacy bounds from trials simulated under the null hypothesis.
+
+Conditional power:
+
+- [`condpower_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/condpower_fast.md):
+
+  Conditional power of every simulated trial at an interim look.
+
+- [`zmoments_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/zmoments_fast.md):
+
+  Moments of the Z statistics of simulated trials.
+
+Multiple testing:
+
+- [`graph_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graph_fast.md):
+
+  Graph of a Bonferroni-based graphical multiple testing procedure, with
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+
+- [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md):
+
+  The graphical procedure with group sequential tests applied to every
+  simulated trial, with [`print()`](https://rdrr.io/r/base/print.html)
+  and [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
+
+- [`combtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/combtest_fast.md):
+
+  Closed combination test of simulated trials with changes at the
+  interim looks.
+
+Design by simulation:
+
+- [`size_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/size_fast.md):
+
+  Number of events, follow-up, sample size or accrual duration for a
+  target power, solved by simulation.
+
+- [`eventtime_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/eventtime_fast.md):
+
+  Calendar times at which numbers of events are reached.
 
 Visualization:
 
@@ -151,6 +242,12 @@ Visualization:
   Design-stage assembly of survival, dropout, and accrual scenarios,
   with [`plot()`](https://rdrr.io/r/graphics/plot.default.html) and
   [`print()`](https://rdrr.io/r/base/print.html) methods.
+
+- [`statediagram_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/statediagram_fast.md):
+
+  States and transitions of the data generation of each group, with
+  [`print()`](https://rdrr.io/r/base/print.html) and
+  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods.
 
 - [`kmcurve_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/kmcurve_fast.md):
 

@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Fast Survival Analysis and Simulation for Clinical Trials">
-<meta name="description" content="Provides fast alternatives to standard survival analysis functions in the survival package, together with tools for time-to-event trial simulation and sequential analysis. The estimation and testing functions cover a single-time-point Kaplan-Meier estimator (survfit_fast()), log-rank tests including weighted and stratified variants (survdiff_fast()), the two-group Cox proportional hazards model (coxph_fast()), restricted mean survival time (rmst_fast()), window mean survival time (wmst_fast()), milestone survival comparison (milestone_fast()), median survival time (medsurv_fast()), the max-combo test (maxcombo_fast()), the robust modestly-weighted log-rank test (rmw_fast()), the weighted Kaplan-Meier (Pepe-Fleming) test (wkm_fast()), the average hazard with survival weight (ahsw_fast()), and the Kalbfleisch-Prentice average hazard ratio (ahr_fast()). Besides vectors, these functions accept a model formula with a data frame, and their results can be returned as data frames. The simulation layer generates individual patient data (simdata_fast()), determines the calendar time of each analysis from combined event and calendar-time rules (cutoff_fast()), performs interim or sequential analyses (analysis_fast()), compares several experimental arms with a shared control (pairwise_fast()), applies treatment switching at progression or after an interim analysis (switch_fast()), and aggregates operating characteristics (simsummary_fast()). A visualization layer assembles design-stage scenarios (gen_scenario_fast()) and builds analysis-stage Kaplan-Meier curves (kmcurve_fast()), each with plot and print methods. All functions are designed for repeated evaluation inside large simulation loops, such as adaptive sample-size re-estimation, probability-of-success calculations, and regional consistency evaluation in multi-regional trials. Core computations are implemented in C++ via Rcpp for maximum performance. Methodological background is described in Collett (2023, ISBN:9781032252858).">
-<meta property="og:description" content="Provides fast alternatives to standard survival analysis functions in the survival package, together with tools for time-to-event trial simulation and sequential analysis. The estimation and testing functions cover a single-time-point Kaplan-Meier estimator (survfit_fast()), log-rank tests including weighted and stratified variants (survdiff_fast()), the two-group Cox proportional hazards model (coxph_fast()), restricted mean survival time (rmst_fast()), window mean survival time (wmst_fast()), milestone survival comparison (milestone_fast()), median survival time (medsurv_fast()), the max-combo test (maxcombo_fast()), the robust modestly-weighted log-rank test (rmw_fast()), the weighted Kaplan-Meier (Pepe-Fleming) test (wkm_fast()), the average hazard with survival weight (ahsw_fast()), and the Kalbfleisch-Prentice average hazard ratio (ahr_fast()). Besides vectors, these functions accept a model formula with a data frame, and their results can be returned as data frames. The simulation layer generates individual patient data (simdata_fast()), determines the calendar time of each analysis from combined event and calendar-time rules (cutoff_fast()), performs interim or sequential analyses (analysis_fast()), compares several experimental arms with a shared control (pairwise_fast()), applies treatment switching at progression or after an interim analysis (switch_fast()), and aggregates operating characteristics (simsummary_fast()). A visualization layer assembles design-stage scenarios (gen_scenario_fast()) and builds analysis-stage Kaplan-Meier curves (kmcurve_fast()), each with plot and print methods. All functions are designed for repeated evaluation inside large simulation loops, such as adaptive sample-size re-estimation, probability-of-success calculations, and regional consistency evaluation in multi-regional trials. Core computations are implemented in C++ via Rcpp for maximum performance. Methodological background is described in Collett (2023, ISBN:9781032252858).">
+<meta name="description" content="Provides fast alternatives to standard survival analysis functions in the survival package, together with tools for time-to-event trial simulation and sequential analysis. The estimation and testing functions cover a single-time-point Kaplan-Meier estimator (survfit_fast()), log-rank tests including weighted and stratified variants (survdiff_fast()), the two-group Cox proportional hazards model (coxph_fast()), restricted mean survival time (rmst_fast()), window mean survival time (wmst_fast()), milestone survival comparison (milestone_fast()), median survival time (medsurv_fast()), the max-combo test (maxcombo_fast()), the robust modestly-weighted log-rank test (rmw_fast()), the weighted Kaplan-Meier (Pepe-Fleming) test (wkm_fast()), the average hazard with survival weight (ahsw_fast()), and the Kalbfleisch-Prentice average hazard ratio (ahr_fast()). Besides vectors, these functions accept a model formula with a data frame, and their results can be returned as data frames. The simulation layer generates individual patient data (simdata_fast()) with exponential, piecewise exponential, Weibull, lognormal, log-logistic, or user-supplied survival times, or with two correlated endpoints from an illness-death model with treatment switching or a Gumbel copula, with parameters given by helper functions from medians, survival probabilities, correlations, and proportions of dropout (pfsos_fast(), pwexp_fast(), mixexp_fast(), dropout_fast()), determines the calendar time of each analysis from combined event and calendar-time rules (cutoff_fast()), changes the simulated trials after an interim analysis by dropping or adding arms, changing the sample size, or enriching subgroups (adapt_fast()), performs interim or sequential analyses (analysis_fast()), compares several experimental arms with a shared control (pairwise_fast()), applies treatment switching at progression or after an interim analysis (switch_fast()), and aggregates operating characteristics (simsummary_fast()). Group sequential efficacy and futility bounds are computed by alpha and beta spending (gsspend_fast(), gsbound_fast()), at the planned or the observed information, also from trials simulated under the null hypothesis (simbound_fast()), together with their stopping probabilities (gsprob_fast()). The conditional power of every simulated trial at an interim look (condpower_fast()) is computed under the current trend, a hazard ratio, the null hypothesis, or the moments of the statistics estimated from simulated trials (zmoments_fast()). A graphical multiple testing procedure with group sequential tests and non-binding or binding futility bounds (graph_fast(), graphtest_fast()) is applied to every simulated trial, for several endpoints, arms, or populations, and the inverse normal or Fisher combination test with closed testing (combtest_fast()) to trials changed at interim looks. The number of events, the follow-up, the sample size, or the accrual duration that gives a target power is solved by simulation with common random numbers (size_fast()), also with futility bounds by beta spending, together with the calendar times at which numbers of events are reached (eventtime_fast()). A visualization layer assembles design-stage scenarios (gen_scenario_fast()), describes the states and transitions of the data generation (statediagram_fast()), and builds analysis-stage Kaplan-Meier curves (kmcurve_fast()), each with plot and print methods; the graphs of the multiple testing procedures also have plot methods. All functions are designed for repeated evaluation inside large simulation loops, such as adaptive sample-size re-estimation, probability-of-success calculations, and regional consistency evaluation in multi-regional trials. Core computations are implemented in C++ via Rcpp for maximum performance. Methodological background is described in Collett (2023, ISBN:9781032252858).">
+<meta property="og:description" content="Provides fast alternatives to standard survival analysis functions in the survival package, together with tools for time-to-event trial simulation and sequential analysis. The estimation and testing functions cover a single-time-point Kaplan-Meier estimator (survfit_fast()), log-rank tests including weighted and stratified variants (survdiff_fast()), the two-group Cox proportional hazards model (coxph_fast()), restricted mean survival time (rmst_fast()), window mean survival time (wmst_fast()), milestone survival comparison (milestone_fast()), median survival time (medsurv_fast()), the max-combo test (maxcombo_fast()), the robust modestly-weighted log-rank test (rmw_fast()), the weighted Kaplan-Meier (Pepe-Fleming) test (wkm_fast()), the average hazard with survival weight (ahsw_fast()), and the Kalbfleisch-Prentice average hazard ratio (ahr_fast()). Besides vectors, these functions accept a model formula with a data frame, and their results can be returned as data frames. The simulation layer generates individual patient data (simdata_fast()) with exponential, piecewise exponential, Weibull, lognormal, log-logistic, or user-supplied survival times, or with two correlated endpoints from an illness-death model with treatment switching or a Gumbel copula, with parameters given by helper functions from medians, survival probabilities, correlations, and proportions of dropout (pfsos_fast(), pwexp_fast(), mixexp_fast(), dropout_fast()), determines the calendar time of each analysis from combined event and calendar-time rules (cutoff_fast()), changes the simulated trials after an interim analysis by dropping or adding arms, changing the sample size, or enriching subgroups (adapt_fast()), performs interim or sequential analyses (analysis_fast()), compares several experimental arms with a shared control (pairwise_fast()), applies treatment switching at progression or after an interim analysis (switch_fast()), and aggregates operating characteristics (simsummary_fast()). Group sequential efficacy and futility bounds are computed by alpha and beta spending (gsspend_fast(), gsbound_fast()), at the planned or the observed information, also from trials simulated under the null hypothesis (simbound_fast()), together with their stopping probabilities (gsprob_fast()). The conditional power of every simulated trial at an interim look (condpower_fast()) is computed under the current trend, a hazard ratio, the null hypothesis, or the moments of the statistics estimated from simulated trials (zmoments_fast()). A graphical multiple testing procedure with group sequential tests and non-binding or binding futility bounds (graph_fast(), graphtest_fast()) is applied to every simulated trial, for several endpoints, arms, or populations, and the inverse normal or Fisher combination test with closed testing (combtest_fast()) to trials changed at interim looks. The number of events, the follow-up, the sample size, or the accrual duration that gives a target power is solved by simulation with common random numbers (size_fast()), also with futility bounds by beta spending, together with the calendar times at which numbers of events are reached (eventtime_fast()). A visualization layer assembles design-stage scenarios (gen_scenario_fast()), describes the states and transitions of the data generation (statediagram_fast()), and builds analysis-stage Kaplan-Meier curves (kmcurve_fast()), each with plot and print methods; the graphs of the multiple testing procedures also have plot methods. All functions are designed for repeated evaluation inside large simulation loops, such as adaptive sample-size re-estimation, probability-of-success calculations, and regional consistency evaluation in multi-regional trials. Core computations are implemented in C++ via Rcpp for maximum performance. Methodological background is described in Collett (2023, ISBN:9781032252858).">
 <meta property="og:image" content="https://gosukehommaEX.github.io/FastSurvival/logo.png">
 </head>
 <body>
@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">FastSurvival</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,17 +41,30 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
+    <li><a class="dropdown-item" href="articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="articles/design-calculations.html">Design calculations</a></li>
+    <li><a class="dropdown-item" href="articles/graphical-testing.html">Graphical multiple testing</a></li>
+    <li><a class="dropdown-item" href="articles/adaptive-designs.html">Adaptive designs</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
+    <li><a class="dropdown-item" href="articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
+    <li><a class="dropdown-item" href="articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
     <li><a class="dropdown-item" href="articles/validation.html">Validation of FastSurvival</a></li>
     <li><a class="dropdown-item" href="articles/speed-comparison.html">Speed comparison</a></li>
-    <li><a class="dropdown-item" href="articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
-    <li><a class="dropdown-item" href="articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
-    <li><a class="dropdown-item" href="articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="articles/external-data.html">Using your own data generator</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -159,11 +172,15 @@
 <tbody>
 <tr>
 <td><code><a href="reference/simdata_fast.html">simdata_fast()</a></code></td>
-<td>Individual patient data simulator for one-, two-, or multi-arm trials, with piecewise-uniform accrual, piecewise-exponential survival and dropout, optional subgroups, and two correlated endpoints from an illness-death model, which can also be combined with subgroups.</td>
+<td>Individual patient data simulator for one-, two-, or multi-arm trials, with piecewise-uniform accrual, piecewise-exponential, Weibull, lognormal, log-logistic, or user-supplied survival times, piecewise-exponential, Weibull, lognormal, or log-logistic dropout, optional subgroups, and two correlated endpoints from an illness-death model with treatment switching before, at, or after the intermediate event or with a Gumbel copula of the latent times, which can also be combined with subgroups; with <code>adaptable = TRUE</code>, the trials can be changed after an interim analysis by <code><a href="reference/adapt_fast.html">adapt_fast()</a></code>.</td>
 </tr>
 <tr>
 <td><code><a href="reference/cutoff_fast.html">cutoff_fast()</a></code></td>
 <td>Per-simulation calendar cutoffs of the analysis looks from combined trigger rules (target events, planned and maximum calendar times, minimum time after the previous look, minimum follow-up after a number of enrolled subjects).</td>
+</tr>
+<tr>
+<td><code><a href="reference/adapt_fast.html">adapt_fast()</a></code></td>
+<td>Modification of the simulated trials after an interim analysis at per-simulation cutoffs (dropping or adding groups, sample size, allocation ratios, accrual rate, enrichment of subgroups, stopped follow-up, new hazards), with the same random numbers for every patient.</td>
 </tr>
 <tr>
 <td><code><a href="reference/analysis_fast.html">analysis_fast()</a></code></td>
@@ -180,6 +197,146 @@
 <tr>
 <td><code><a href="reference/simsummary_fast.html">simsummary_fast()</a></code></td>
 <td>Operating-characteristic summary (rejection and futility rates, stopping-look distribution, expected timing) from <code><a href="reference/analysis_fast.html">analysis_fast()</a></code> output and supplied boundaries, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="group-sequential-bounds">Group sequential bounds<a class="anchor" aria-label="anchor" href="#group-sequential-bounds"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="43%">
+<col width="56%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/gsspend_fast.html">gsspend_fast()</a></code></td>
+<td>Error spending functions: Lan-DeMets O’Brien-Fleming and Pocock type, Hwang-Shih-DeCani, Kim-DeMets power, and user-defined cumulative proportions.</td>
+</tr>
+<tr>
+<td><code><a href="reference/gsbound_fast.html">gsbound_fast()</a></code></td>
+<td>Efficacy bounds by alpha spending and fixed (Z or hazard ratio scale) or beta-spending futility bounds (binding or non-binding), bounds of Haybittle-Peto type, and efficacy bounds at the observed information, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods; the same computation as <code>gs_bounds()</code> of DesignComplexSurvival.</td>
+</tr>
+<tr>
+<td><code><a href="reference/gsprob_fast.html">gsprob_fast()</a></code></td>
+<td>Probabilities of stopping for efficacy and for futility at each look for statistics with a multivariate normal distribution.</td>
+</tr>
+<tr>
+<td><code><a href="reference/simbound_fast.html">simbound_fast()</a></code></td>
+<td>Efficacy bounds by alpha spending determined from trials simulated under the null hypothesis, for statistics that are not jointly normal, such as the max-combo test.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="conditional-power">Conditional power<a class="anchor" aria-label="anchor" href="#conditional-power"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="43%">
+<col width="56%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/condpower_fast.html">condpower_fast()</a></code></td>
+<td>Conditional power of every simulated trial at an interim look under the current trend, a hazard ratio, the null hypothesis, or a given mean and covariance, with and without the later futility bounds; the same definition as <code>gsCP()</code> of gsDesign and <code>ms_cond_power()</code> of DesignComplexSurvival.</td>
+</tr>
+<tr>
+<td><code><a href="reference/zmoments_fast.html">zmoments_fast()</a></code></td>
+<td>Mean, standard deviation and correlations of the Z statistics of simulated trials across looks and hypotheses, with Monte Carlo standard errors.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="design-by-simulation">Design by simulation<a class="anchor" aria-label="anchor" href="#design-by-simulation"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="43%">
+<col width="56%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/size_fast.html">size_fast()</a></code></td>
+<td>Final number of events, follow-up, sample size, or accrual duration for a target power (of one hypothesis, of each, of at least one, or of all), solved by simulation with common random numbers, with fixed futility bounds or futility bounds by beta spending (binding or non-binding), the Monte Carlo standard error of the power, and an interval for the solution, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods; the counterpart of <code>ms_size()</code> of DesignComplexSurvival.</td>
+</tr>
+<tr>
+<td><code><a href="reference/eventtime_fast.html">eventtime_fast()</a></code></td>
+<td>Calendar time at which the mean number of events of the simulated trials reaches a target, and the distribution of the times at which the trials reach it; the counterpart of <code>ms_event_time()</code> of DesignComplexSurvival.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="model-parameters">Model parameters<a class="anchor" aria-label="anchor" href="#model-parameters"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="43%">
+<col width="56%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/pfsos_fast.html">pfsos_fast()</a></code></td>
+<td>Constant transition hazards of the illness-death model of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> from the medians of PFS and OS, for the model of Fleischer et al. (2009) or the Markov model with a given hazard of death after progression or a given Pearson correlation of PFS and OS, or the parameters of a Gumbel copula of PFS and OS with a given Kendall’s tau; the counterparts of <code>ms_fleischer()</code> of DesignComplexSurvival and <code>solveThreeStateModel()</code> and <code>CorrelatedPfsAndOs2()</code> of TrialSimulator.</td>
+</tr>
+<tr>
+<td><code><a href="reference/pwexp_fast.html">pwexp_fast()</a></code></td>
+<td>Piecewise exponential hazards from survival probabilities at given times, as arguments of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> for the survival, the dropout, or a transition of the illness-death model.</td>
+</tr>
+<tr>
+<td><code><a href="reference/mixexp_fast.html">mixexp_fast()</a></code></td>
+<td>Median of a mixture of exponential distributions, or the median of one component for a given median of the mixture, for the subgroup cells of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code>.</td>
+</tr>
+<tr>
+<td><code><a href="reference/dropout_fast.html">dropout_fast()</a></code></td>
+<td>Weibull, exponential, or piecewise exponential dropout of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> from the cumulative proportions of dropout at given times; the Weibull distribution is that of <code>weibullDropout()</code> of TrialSimulator.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="multiple-testing">Multiple testing<a class="anchor" aria-label="anchor" href="#multiple-testing"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="43%">
+<col width="56%">
+</colgroup>
+<thead><tr>
+<th>Function</th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/graph_fast.html">graph_fast()</a></code></td>
+<td>Initial weights and transition matrix of a Bonferroni-based graphical multiple testing procedure (Holm, fixed sequence, fallback, gatekeeping, and recycling between endpoints as special cases), with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (the graph with its weights) methods.</td>
+</tr>
+<tr>
+<td><code><a href="reference/graphtest_fast.html">graphtest_fast()</a></code></td>
+<td>The graphical procedure with group sequential tests of each hypothesis applied to every simulated trial (or to one observed trial): rejection probabilities of each hypothesis, of at least one, and of all, with hypothesis-specific statistics, spending functions, and analyses, a non-binding or binding futility rule, and bounds at the planned information fractions or at the observed information of each trial, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (the graph with the probabilities of rejection) methods.</td>
+</tr>
+<tr>
+<td><code><a href="reference/combtest_fast.html">combtest_fast()</a></code></td>
+<td>Closed combination test of every simulated trial with changes at the interim looks: inverse normal or Fisher combination of the stage-wise increments of the log-rank statistics with weights fixed in advance, intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and hypotheses dropped at interim looks; or the combined statistics of each hypothesis for <code><a href="reference/graphtest_fast.html">graphtest_fast()</a></code>.</td>
 </tr>
 </tbody>
 </table>
@@ -205,6 +362,10 @@
 <td><code><a href="reference/kmcurve_fast.html">kmcurve_fast()</a></code></td>
 <td>Build the Kaplan-Meier curves of a single trial realization into a <code>kmcurve_fast</code> object, with <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (curves, confidence limits or band, restricted-mean shading, a smoothed time-varying hazard-ratio panel, and a number-at-risk table), <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, and <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> methods.</td>
 </tr>
+<tr>
+<td><code><a href="reference/statediagram_fast.html">statediagram_fast()</a></code></td>
+<td>States and transitions by which <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> generates the data of each group (a single endpoint, or the illness-death model with its switching rules), with the arguments and values of each transition, from the arguments of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code>, a scenario of <code><a href="reference/gen_scenario_fast.html">gen_scenario_fast()</a></code>, or the data of <code>simdata_fast(adaptable = TRUE)</code> and each stage of <code><a href="reference/adapt_fast.html">adapt_fast()</a></code>, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> (a diagram of each group) methods.</td>
+</tr>
 </tbody>
 </table>
 <p>The estimation and testing functions return S3-class objects with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> methods that display the results in a format similar to the corresponding <code>survival</code> package functions. Besides vectors, they accept a model formula <code>Surv(time, event) ~ group</code> with a data frame (see <code><a href="reference/formula_interface.html">?formula_interface</a></code>), and <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns any of their results as a data frame with the same columns, while <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> and <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">confint()</a></code> give the estimates and their confidence limits (see <code><a href="reference/as.data.frame.fastsurv.html">?as.data.frame.fastsurv</a></code>).</p>
@@ -220,6 +381,7 @@
 <span><span class="co"># Or install the development version from GitHub</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"gosukehommaEX/FastSurvival"</span><span class="op">)</span></span></code></pre></div>
+<p>The version on GitHub is the development version, whose version number ends in <code>.9000</code> (for example 2.0.0.9000 while the next release is prepared), and the version on CRAN is the released version. The documentation site shows the released version at <a href="https://gosukehommaEX.github.io/FastSurvival/" class="uri">https://gosukehommaEX.github.io/FastSurvival/</a> and the development version at <a href="https://gosukehommaEX.github.io/FastSurvival/dev/" class="uri">https://gosukehommaEX.github.io/FastSurvival/dev/</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
@@ -329,14 +491,21 @@
 <p><strong>wkm_fast</strong> computes the weighted Kaplan-Meier test of Pepe and Fleming (1989), the weighted integral of the difference between the two Kaplan-Meier curves, standardized to a Wald z statistic. Unlike weighted log-rank tests it targets the integrated difference in survival and remains sensitive when the hazards cross. The default Pepe-Fleming combined weight, built from the censoring distributions of the two groups, gives less weight to regions with heavy censoring; square-root and constant weights are also available. The single C++ scan evaluates the per-group Kaplan-Meier curves, the censoring weights, and the pooled variance estimator of Pepe and Fleming (1989) over the pooled event grid. Without censoring the test reduces to the two-sample z test, as Pepe and Fleming (1989) note.</p>
 <p><strong>ahsw_fast</strong> computes the average hazard with survival weight of Uno and Horiguchi for two groups. The average hazard on the window up to a horizon is the ratio of the cumulative event probability to the restricted mean survival time, both from the Kaplan-Meier estimate. The function returns the per-group average hazard, the ratio of average hazards (RAH) on the log scale, and the difference of average hazards (DAH) on the identity scale, each with a confidence interval and a two-sided test.</p>
 <p><strong>ahr_fast</strong> computes the average hazard ratio of Kalbfleisch and Prentice (1981) between two groups over a restricted interval, the estimator used by Dormuth et al. (2024) for sample-size calculation under non-proportional hazards. Writing the two survival functions as S0 and S1, each group’s share of the total hazard is obtained by integrating one survival curve against the increments of the other; the average hazard ratio is the ratio of the two shares, and equals the true hazard ratio under proportional hazards. A C++ backend builds both Kaplan-Meier curves and their Greenwood variances on the pooled event grid, then evaluates the shares, their direct variances, and the double-integral covariance terms in linear scans. The primary test is on the group-share scale, as in the source method, with an equivalent test and a confidence interval reported on the log scale.</p>
-<p><strong>simdata_fast</strong> generates individual patient data for one-group, two-group, or multi-arm time-to-event trials. Accrual times follow a piecewise-uniform distribution, and survival and dropout times follow either a simple or piecewise exponential distribution, selected automatically based on whether a scalar or vector hazard is supplied. Optional subgroups are defined by a prevalence specification. It can also generate two correlated time-to-event endpoints, such as progression-free and overall survival, from an illness-death model with transition hazards for the intermediate event, the direct terminal event, and the post-event terminal event, and with optional treatment switching. The entire generation pipeline runs in a single C++ kernel that materializes the output data frame once, avoiding intermediate R-level vector operations and copies, and random-number generation uses <a href="https://cran.r-project.org/package=dqrng" class="external-link">dqrng</a> for speed. With the <code>stream</code> argument a large study can be generated in batches from independent random-number streams, sequentially or in parallel, with results that do not depend on how the batches are distributed.</p>
+<p><strong>simdata_fast</strong> generates individual patient data for one-group, two-group, or multi-arm time-to-event trials. Accrual times follow a piecewise-uniform distribution, and survival and dropout times follow either a simple or piecewise exponential distribution, selected automatically based on whether a scalar or vector hazard is supplied. Optional subgroups are defined by a prevalence specification. It can also generate two correlated time-to-event endpoints, such as progression-free and overall survival, from an illness-death model with transition hazards for the intermediate event, the direct terminal event, and the post-event terminal event, and with optional treatment switching. A subject can switch before, at, or after the intermediate event, with hazards of its own or an accelerated-failure-time effect after the switch, and switching after the intermediate event can be allowed only from a calendar time on (<code>switch.start</code>); the first endpoint can also be censored on its own (<code>d1.hazard</code>, for example at the end of tumor assessments). Instead of the hazard after the intermediate event, the latent times of the intermediate and the terminal event can be joined by a Gumbel copula (<code>gumbel.theta</code>), so that OS is the latent time of death and PFS is never longer than OS. For a single endpoint, Weibull, lognormal, and log-logistic survival times (<code>e.dist</code>) are made from the same random numbers as the exponential times, and <code>e.fun</code> takes the survival times from a function of the user. The dropout times can follow the same distributions (<code>d.dist</code>), also in the illness-death model. With <code>adaptable = TRUE</code>, the patients of each trial are enrolled in one stream and then allocated to the groups, and every patient receives the same random numbers whatever the sample size and the rules, so that <code><a href="reference/adapt_fast.html">adapt_fast()</a></code> can change the trials after an interim analysis and <code><a href="reference/size_fast.html">size_fast()</a></code> can compare designs with common random numbers. The entire generation pipeline runs in a single C++ kernel that materializes the output data frame once, avoiding intermediate R-level vector operations and copies, and random-number generation uses <a href="https://cran.r-project.org/package=dqrng" class="external-link">dqrng</a> for speed. With the <code>stream</code> argument a large study can be generated in batches from independent random-number streams, sequentially or in parallel, with results that do not depend on how the batches are distributed.</p>
 <p><strong>cutoff_fast</strong> determines the calendar time of every analysis look in every simulated trial in a single C++ pass, from a target number of events (on the whole trial, a subset of subjects, or another endpoint), a planned calendar time, a maximum calendar time, a minimum time after the previous look, and a minimum follow-up after a given number of enrolled subjects, combined as in <code>get_analysis_date()</code> of the <a href="https://cran.r-project.org/package=simtrial" class="external-link">simtrial</a> package. The resulting cutoffs are passed to <code><a href="reference/analysis_fast.html">analysis_fast()</a></code>, <code><a href="reference/pairwise_fast.html">pairwise_fast()</a></code>, and <code><a href="reference/switch_fast.html">switch_fast()</a></code>, so that the same analysis times can drive several endpoints, several contrasts, and a modification of the data after an interim analysis.</p>
 <p><strong>analysis_fast</strong> performs interim or sequential analyses of simulated two-group data at one or more looks, defined by a target cumulative number of events, by a calendar time, or by per-simulation cutoffs from <code><a href="reference/cutoff_fast.html">cutoff_fast()</a></code>. At every look the data are administratively censored at the corresponding calendar cutoff, and the requested statistics are computed for each simulated trial. The censoring, time sorting, and per-cell statistics are handled by a fused C++ kernel that reuses the same analysis cores as the standalone functions, so the same results are obtained without the per-iteration overhead of repeated wrapper calls. Statistics can also be reported within each subgroup. The max-combo p-value, a multivariate normal integral per trial and look, dominates the computing time; when only the decisions at nominal levels are needed, <code>mc.alpha</code> integrates only the p-values that the Bonferroni bounds do not already place on one side of the level; the decisions that the bounds settle are those of the exact p-values.</p>
 <p><strong>pairwise_fast</strong> compares each experimental arm against a shared control on multi-arm data by running <code><a href="reference/analysis_fast.html">analysis_fast()</a></code> once per contrast and stacking the results with an <code>arm</code> column. With fixed calendar looks every contrast shares the same data cutoff. With an event-driven design a designated primary contrast fixes the per-simulation calendar cutoff at which all contrasts are analyzed, reproducing the standard rule that the primary analysis defines a single data cutoff. Per-simulation cutoffs from <code><a href="reference/cutoff_fast.html">cutoff_fast()</a></code> can also be supplied directly. An optional Bonferroni adjustment controls the family-wise error rate across the contrasts at each look.</p>
 <p><strong>switch_fast</strong> applies a treatment-switching rule to simulated data by changing only the outcomes after each subject’s switch: switching at the intermediate event of an illness-death simulation (for example at progression), at an opening time after an interim analysis (crossover at a milestone), or at the later of the two, with the remaining time to the terminal event multiplied by an acceleration factor (the causal model of the rank-preserving structural failure time method of Robins and Tsiatis, 1991) or redrawn from a new hazard. Because the history before the switch is kept, an interim analysis is unaffected, so a crossover decided by an interim result is simulated for all trials at once: analyze the interim, select the trials, switch, and analyze the later looks.</p>
-<p><strong>simsummary_fast</strong> aggregates the per-simulation, per-look output of <code><a href="reference/analysis_fast.html">analysis_fast()</a></code> into operating characteristics: the rejection rate, the futility-stopping rate, the distribution of the stopping look, and the expected analysis timing. It consumes group-sequential boundaries computed elsewhere (for example by gsDesign or rpact) and estimates the stopping probabilities by Monte Carlo over the simulated trials; it does not compute or spend alpha itself.</p>
+<p><strong>simsummary_fast</strong> aggregates the per-simulation, per-look output of <code><a href="reference/analysis_fast.html">analysis_fast()</a></code> into operating characteristics: the rejection rate, the futility-stopping rate, the distribution of the stopping look, and the expected analysis timing. It consumes group sequential boundaries computed elsewhere (for example by gsDesign or rpact) and estimates the stopping probabilities by Monte Carlo over the simulated trials; it does not compute or spend alpha itself.</p>
 <p><strong>gen_scenario_fast</strong> assembles one or more two-group scenarios, each a complete set of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> arguments, into a single object for design-stage exploration. Its <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method draws, for every scenario, the analytic control and experimental survival curves with the piecewise-constant hazard ratio on a secondary axis, computed directly from the piecewise-exponential parameters without simulation, and its <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> method summarizes the medians, the hazard ratio at the start and end of the window, and whether the curves cross. The same object can be passed to <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> to generate the data.</p>
 <p><strong>kmcurve_fast</strong> builds the Kaplan-Meier step functions of a single realized data set, for example one replicate from <code><a href="reference/simdata_fast.html">simdata_fast()</a></code>, for both the two-group and single-group cases. Its <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method draws the curves and can shade the area under each curve up to a truncation time to visualize the restricted mean survival time, and can add a second panel showing the smoothed time-varying hazard ratio, a kernel-smoothed Nelson-Aalen estimate, together with the constant Cox proportional-hazards estimate. Its <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> method reports the sample sizes, events, and medians, with the Cox hazard ratio in the two-group case.</p>
+<p><strong>adapt_fast</strong> generates the simulated trials of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> with <code>adaptable = TRUE</code> again, with changes after an interim analysis at a calendar time of each trial (for example the cutoffs of <code><a href="reference/cutoff_fast.html">cutoff_fast()</a></code>): groups dropped or added, the sample size, the allocation ratios, the accrual rate, the subgroup cells that are enrolled (enrichment), the follow-up of some groups stopped at the cutoff, and the specifications of the patients enrolled after it. The patients enrolled by the cutoff keep their data, and the others are generated again in C++ with the random numbers that they had in the original data. All the trials are changed in one call, with values per trial for the interim decisions, which can also be given as functions of the data and the cutoff in a chain with <code>|&gt;</code>.</p>
+<p><strong>gsspend_fast</strong>, <strong>gsbound_fast</strong>, <strong>gsprob_fast</strong>, and <strong>simbound_fast</strong> give group sequential bounds. <code><a href="reference/gsspend_fast.html">gsspend_fast()</a></code> gives the Lan-DeMets spending functions of O’Brien-Fleming and Pocock type, the Hwang-Shih-DeCani and Kim-DeMets power families, and user-defined cumulative proportions. <code><a href="reference/gsbound_fast.html">gsbound_fast()</a></code> computes efficacy bounds by alpha spending and fixed (on the Z or the hazard ratio scale) or beta-spending futility bounds, binding or non-binding, for standardized statistics with a multivariate normal distribution whose mean may take any value at each look, so that non-proportional hazards are allowed, and bounds of Haybittle-Peto type (<code>sf.eff = "HP"</code>). With <code>info</code> and <code>info.max</code> it computes the efficacy bounds at the information observed at the looks, with the rest of alpha spent at the final look, as in the boundary update of rpact. <code><a href="reference/gsprob_fast.html">gsprob_fast()</a></code> gives the probabilities of stopping for efficacy and for futility at each look. The computation is that of <code>gs_spend()</code>, <code>gs_bounds()</code>, and <code>gs_prob()</code> of the DesignComplexSurvival package, which has the same author. <code><a href="reference/simbound_fast.html">simbound_fast()</a></code> determines efficacy bounds by alpha spending from the statistics of trials simulated under the null hypothesis instead, for statistics whose values at the looks are not jointly normal with the correlation of independent increments, such as the max-combo test.</p>
+<p><strong>condpower_fast</strong> computes, for every simulated trial, the conditional power at an interim look, with and without the futility bounds of the later looks, under the current trend, a given hazard ratio, the null hypothesis, or a given mean and covariance of the statistics; this is the conditional power of <code>gsCP()</code> of gsDesign and of <code>ms_cond_power()</code> of DesignComplexSurvival, applied trial by trial, for example to re-estimate the number of events. <strong>zmoments_fast</strong> estimates the mean, the standard deviation, and the correlations of the Z statistics of simulated trials, with their Monte Carlo standard errors, for <code><a href="reference/condpower_fast.html">condpower_fast()</a></code>.</p>
+<p><strong>size_fast</strong> solves by simulation for the final number of events, the follow-up after the end of accrual, the sample size, or the accrual duration that gives a target power, with the other design parameters fixed, as <code>ms_size()</code> of DesignComplexSurvival does without simulation. The candidate designs are generated by <code>simdata_fast(adaptable = TRUE)</code>, so that the patient in a given place of the enrollment order gets the same random numbers in all of them (common random numbers), and the result has the Monte Carlo standard error of the power and an interval for the solution. Futility bounds by beta spending, binding or non-binding, are computed for each candidate design from the mean statistics of its simulated trials. <strong>eventtime_fast</strong> gives the calendar time at which the mean number of events of the simulated trials reaches a target, and the distribution of the times at which the trials reach it.</p>
+<p><strong>graph_fast</strong>, <strong>graphtest_fast</strong>, and <strong>combtest_fast</strong> control the familywise error rate over several hypotheses. <code><a href="reference/graph_fast.html">graph_fast()</a></code> defines the initial weights and the transition matrix of a Bonferroni-based graphical procedure (Bretz et al., 2009), and <code><a href="reference/graphtest_fast.html">graphtest_fast()</a></code> applies the procedure with group sequential tests of each hypothesis (Maurer and Bretz, 2013) to every simulated trial: the analyses are taken in the order of their calendar times, the level of a rejected hypothesis is passed on along the graph, and the remaining hypotheses are tested again at the same analysis. The hypotheses can be endpoints, arms compared with a common control, or populations, each with its own statistic, spending function, and analyses, and the bounds of each level are computed once for all the trials or, with <code>info.type = "observed"</code>, at the numbers of events of each trial. A futility rule on one hypothesis can be non-binding or binding; binding futility bounds lower the efficacy bounds of that hypothesis at every level. <code><a href="reference/combtest_fast.html">combtest_fast()</a></code> applies the inverse normal combination test with weights fixed in advance (Lehmacher and Wassmer, 1999; Wassmer, 2006) to the increments of the log-rank statistics, so that trials changed by <code><a href="reference/adapt_fast.html">adapt_fast()</a></code> keep the type I error; with bounds, it tests the hypotheses by the closed testing principle with intersection tests of Bonferroni, Simes, Sidak, or Dunnett type, and without bounds it gives the combined statistics of each hypothesis for <code><a href="reference/graphtest_fast.html">graphtest_fast()</a></code>; with <code>combination = "fisher"</code> the closed test uses the Fisher combination test (Bauer and Köhne, 1994; Wassmer, 1999). The <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods of <code><a href="reference/graph_fast.html">graph_fast()</a></code> and <code><a href="reference/graphtest_fast.html">graphtest_fast()</a></code> draw the graph with its weights and the probabilities of rejection.</p>
+<p><strong>statediagram_fast</strong> describes the states and transitions by which <code><a href="reference/simdata_fast.html">simdata_fast()</a></code> generates the data of each group (a single endpoint, or the illness-death model with its switching rules), with the argument and the value that give each transition and notes on the censoring and the clocks, from the arguments of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code>, a scenario of <code><a href="reference/gen_scenario_fast.html">gen_scenario_fast()</a></code>, or the data of <code>simdata_fast(adaptable = TRUE)</code> and each stage of <code><a href="reference/adapt_fast.html">adapt_fast()</a></code>. Its <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method draws one diagram per group; nothing is simulated.</p>
+<p><strong>pfsos_fast</strong>, <strong>pwexp_fast</strong>, <strong>mixexp_fast</strong>, and <strong>dropout_fast</strong> give the parameters of the simulation models from quantities that are easier to specify. With constant transition hazards, <code><a href="reference/pfsos_fast.html">pfsos_fast()</a></code> finds the hazards of the illness-death model from the medians of PFS and OS, either with the hazard of death unchanged at progression (Fleischer, Gaschler-Markefski, and Bluhmki, 2009) or with a given hazard of death after progression or a given Pearson correlation of PFS and OS, which has a closed form (OS is PFS plus an exponential time after a progression), so that the same input always gives the same hazards; it also gives the parameters of a Gumbel copula of PFS and OS from the medians and Kendall’s tau of PFS and OS, which also has a closed form. <code><a href="reference/pwexp_fast.html">pwexp_fast()</a></code> turns survival probabilities at given times into piecewise exponential hazards, and <code><a href="reference/mixexp_fast.html">mixexp_fast()</a></code> relates the medians of subgroups to the median of the population. <code><a href="reference/dropout_fast.html">dropout_fast()</a></code> turns the proportions of dropout at given times into a Weibull, exponential, or piecewise exponential dropout. <code><a href="reference/pfsos_fast.html">pfsos_fast()</a></code>, <code><a href="reference/pwexp_fast.html">pwexp_fast()</a></code>, and <code><a href="reference/dropout_fast.html">dropout_fast()</a></code> return lists of arguments of <code><a href="reference/simdata_fast.html">simdata_fast()</a></code>, for one or more groups and subgroup cells, to be combined with the other arguments by <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="using-the-functions-together">Using the functions together<a class="anchor" aria-label="anchor" href="#using-the-functions-together"></a>
@@ -436,6 +605,12 @@
 <p>Robins, J. M., &amp; Tsiatis, A. A. (1991). Correcting for non-compliance in randomized trials using rank preserving structural failure time models. <em>Communications in Statistics - Theory and Methods</em>, 20(8), 2609-2631.</p>
 <p>Ramlau-Hansen, H. (1983). Smoothing counting process intensities by means of kernel functions. <em>The Annals of Statistics</em>, 11(2), 453-466.</p>
 <p>Collett, D. (2023). <em>Modelling Survival Data in Medical Research</em> (4th ed.). Chapman and Hall/CRC.</p>
+<p>Bretz, F., Maurer, W., Brannath, W., &amp; Posch, M. (2009). A graphical approach to sequentially rejective multiple test procedures. <em>Statistics in Medicine</em>, 28, 586-604.</p>
+<p>Maurer, W., &amp; Bretz, F. (2013). Multiple testing in group sequential trials using graphical approaches. <em>Statistics in Biopharmaceutical Research</em>, 5(4), 311-320.</p>
+<p>Lehmacher, W., &amp; Wassmer, G. (1999). Adaptive sample size calculations in group sequential trials. <em>Biometrics</em>, 55, 1286-1290.</p>
+<p>Wassmer, G. (2006). Planning and analyzing adaptive group sequential survival trials. <em>Biometrical Journal</em>, 48(4), 714-729.</p>
+<p>Bauer, P., &amp; Köhne, K. (1994). Evaluation of experiments with adaptive interim analyses. <em>Biometrics</em>, 50(4), 1029-1041.</p>
+<p>Wassmer, G. (1999). Multistage adaptive test procedures based on Fisher’s product criterion. <em>Biometrical Journal</em>, 41(3), 279-293.</p>
 </div>
 <div class="section level2">
 <h2 id="license">License<a class="anchor" aria-label="anchor" href="#license"></a>
@@ -475,18 +650,7 @@
 </ul>
 </div>
 
-<div class="dev-status">
-<h2 data-toc-skip>Dev status</h2>
-<ul class="list-unstyled">
-<li><a href="https://github.com/gosukehommaEX/FastSurvival/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/gosukehommaEX/FastSurvival/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
-<li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a></li>
-<li><a href="https://CRAN.R-project.org/package=FastSurvival" class="external-link"><img src="https://www.r-pkg.org/badges/version/FastSurvival" alt="CRAN status"></a></li>
-<li><a href="https://cran.r-project.org/package=FastSurvival" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/FastSurvival" alt="CRAN downloads"></a></li>
-<li><a href="https://cran.r-project.org/package=FastSurvival" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/FastSurvival" alt="CRAN downloads total"></a></li>
-<li><a href="https://gosukehommaEX.github.io/FastSurvival/"><img src="https://img.shields.io/badge/docs-pkgdown-blue.svg" alt="pkgdown site"></a></li>
-<li><a href="https://app.codecov.io/gh/gosukehommaEX/FastSurvival" class="external-link"><img src="https://codecov.io/gh/gosukehommaEX/FastSurvival/graph/badge.svg" alt="Codecov test coverage"></a></li>
-</ul>
-</div>
+
 
   </aside>
 </div>

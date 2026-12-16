@@ -18,7 +18,7 @@ library(FastSurvival)
 
 ## Function families
 
-The package has two families of functions. Collett (2023) gives the
+The package has three families of functions. Collett (2023) gives the
 methodological background of the standard methods they implement.
 
 The estimation and testing functions operate on a single dataset and
@@ -52,7 +52,14 @@ the Kalbfleisch-Prentice average hazard ratio.
 The simulation functions support a full simulation study.
 [`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
 generates individual patient data for one-group, two-group, or multi-arm
-trials.
+trials, and
+[`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/pfsos_fast.md),
+[`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/pwexp_fast.md),
+[`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/mixexp_fast.md),
+and
+[`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/dropout_fast.md)
+give its arguments from medians, survival probabilities, correlations,
+and proportions of dropout.
 [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
 determines the calendar time of every analysis look in every simulated
 trial from combined event and calendar-time rules.
@@ -69,6 +76,58 @@ control.
 [`simsummary_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md)
 aggregates the operating characteristics from the analysis output
 against supplied boundaries.
+
+The design and testing functions work with group sequential designs and
+with the simulated trials.
+[`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gsspend_fast.md)
+gives the error spending functions,
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gsbound_fast.md)
+the bounds of a group sequential design, at the planned or the observed
+information,
+[`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gsprob_fast.md)
+the probabilities of stopping at each look, and
+[`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simbound_fast.md)
+bounds from trials simulated under the null hypothesis.
+[`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/zmoments_fast.md)
+estimates the moments of the Z statistics of simulated trials,
+[`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/condpower_fast.md)
+the conditional power at an interim look,
+[`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/eventtime_fast.md)
+the calendar times at which numbers of events are reached, and
+[`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/size_fast.md)
+the number of events, sample size, accrual duration, or follow-up for a
+target power.
+[`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/graph_fast.md)
+defines a graphical multiple testing procedure and
+[`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md)
+applies it with group sequential tests of the hypotheses.
+[`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md)
+modifies the simulated trials after an interim analysis, for example
+their sample size or their arms, and
+[`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/combtest_fast.md)
+applies a closed combination test to the modified trials.
+[`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/statediagram_fast.md)
+describes the states and transitions by which
+[`simdata_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
+generates the data.
+
+Several results have a
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) method, drawn
+with base graphics: the Kaplan-Meier curves of
+[`kmcurve_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/kmcurve_fast.md),
+the scenarios of
+[`gen_scenario_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gen_scenario_fast.md),
+the operating characteristics of
+[`simsummary_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md),
+the bounds of
+[`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gsbound_fast.md),
+the graphs of
+[`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/graph_fast.md)
+and
+[`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md),
+and the diagrams of
+[`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/statediagram_fast.md).
+The vignettes listed at the end show each of them where it is used.
 
 ## A minimal example
 
@@ -241,11 +300,13 @@ sequential design with the simulation trio* demonstrates
 [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md),
 and
 [`simsummary_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simsummary_fast.md)
-against a gsDesign reference. Further applied vignettes work the
-simulation functions through nonproportional-hazards, correlated
-multiple-endpoint, multi-arm, multiregional, and treatment-switching
-settings, and *Using your own data generator* analyzes data generated
-outside the package with the same functions.
+against a closed-form reference. *Graphical multiple testing*, *Adaptive
+designs*, and *Design calculations* cover the design and testing
+functions. Further applied vignettes work the simulation functions
+through nonproportional-hazards, correlated multiple-endpoint,
+multi-arm, multiregional, and treatment-switching settings, and *Using
+your own data generator* analyzes data generated outside the package
+with the same functions.
 
 ## References
 

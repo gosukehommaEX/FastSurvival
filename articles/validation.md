@@ -670,6 +670,32 @@ control subjects). The vignette on treatment switching also checks the
 switching model with the rank-preserving structural failure time
 estimator of the rpsftm package.
 
+## Validation scripts
+
+The comparisons above use one data set. The folder `validation` of the
+installed package holds scripts that compare the simulation and design
+functions with other packages, with analytic values, and with
+independent implementations in Python, together with their results in
+`validation/results`. Each comparison is judged PASS, EXPLAINED (a
+difference with a documented reason), or FAIL. The table counts the
+judged comparisons of each script from the first table of its summary;
+the comparisons reported for information and the self-checks of the
+scripts are not counted.
+
+| script | reference | judged | PASS | EXPLAINED | FAIL |
+|:---|:---|---:|---:|---:|---:|
+| validate_bounds.R | gsDesign, gsDesign2, rpact, lrstat, TrialSimulator, DesignComplexSurvival | 1,121 | 1,117 | 4 | 0 |
+| validate_graph.R | graphicalMCP, gMCPLite, lrstat, DesignComplexSurvival, Python | 327 | 327 | 0 | 0 |
+| validate_condpower.R | gsDesign, DesignComplexSurvival | 240 | 240 | 0 | 0 |
+| validate_size.R | DesignComplexSurvival, direct evaluation | 39 | 39 | 0 | 0 |
+| validate_adapt.R | rpact, independent integration, type I error rate | 362 | 340 | 22 | 0 |
+| validate_generation.R | DesignComplexSurvival, the two generation paths | 450 | 450 | 0 | 0 |
+| validate_helpers.R | DesignComplexSurvival, TrialSimulator, simulation | 68 | 68 | 0 | 0 |
+| validate_switching.R | DesignComplexSurvival, Python | 1,260 | 1,260 | 0 | 0 |
+| validate_coxph.R | survival | 9,186 | 8,505 | 681 | 0 |
+
+Of the 13,053 judged comparisons, 0 are FAIL.
+
 ## Summary
 
 Across all functions the FastSurvival results reproduce the reference
@@ -684,8 +710,10 @@ error, with or without strata and with either handling of tied event
 times, agree with
 [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) to rounding
 error. In the simulation layer, the analysis cutoffs agree with simtrial
-and the switched survival times follow their analytic distribution. This
-agreement is verified continuously by the package test suite.
+and the switched survival times follow their analytic distribution. The
+scripts in the folder `validation` extend these comparisons to the
+simulation and design functions, and the package test suite checks the
+agreement continuously.
 
 ## References
 

@@ -134,10 +134,10 @@ analysis_fast(
   (see Details). For log-rank and Cox the benefit direction is a
   negative Z (the one-sided p-value is the lower tail `pnorm(z)`); for
   RMST it is a positive Z (the upper tail `pnorm(-z)`). The other
-  statistics follow the benefit directions given in Details. For
-  group-sequential boundary comparisons (for example with gsDesign or
-  rpact), align the sign of the reported Z with the boundary convention
-  before comparing.
+  statistics follow the benefit directions given in Details. For group
+  sequential boundary comparisons (for example with gsDesign or rpact),
+  align the sign of the reported Z with the boundary convention before
+  comparing.
 
 - by.subgroup:
 

@@ -19,7 +19,7 @@ computations are implemented in C++ via Rcpp."><meta property="og:image" content
 
     <a class="navbar-brand me-2" href="../index.html">FastSurvival</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,17 +31,30 @@ computations are implemented in C++ via Rcpp."><meta property="og:image" content
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
+    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
+    <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
+    <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
+    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
     <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
-    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
-    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -55,7 +68,7 @@ computations are implemented in C++ via Rcpp."><meta property="og:image" content
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>FastSurvival: Fast Survival Analysis and Simulation for Clinical Trials</h1>
-      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/v2.0.0/R/FastSurvival-package.R" class="external-link"><code>R/FastSurvival-package.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/main/R/FastSurvival-package.R" class="external-link"><code>R/FastSurvival-package.R</code></a></small>
       <div class="d-none name"><code>FastSurvival-package.Rd</code></div>
     </div>
 
@@ -154,13 +167,22 @@ accept a model formula <code>Surv(time, event) ~ group</code> with a data frame
 <dd><p>Individual patient data simulator for
     one-group, two-group, and K-arm time-to-event trials. Supports
     piecewise uniform accrual, piecewise exponential survival and dropout
+    times, Weibull, lognormal, log-logistic, and user-supplied survival
     times, subgroups, and correlated two-endpoint illness-death
-    generation. Random number generation uses <span class="pkg">dqrng</span>.</p></dd>
+    generation with treatment switching, and the generation in one
+    enrollment stream for <code><a href="adapt_fast.html">adapt_fast</a></code>. Random number
+    generation uses <span class="pkg">dqrng</span>.</p></dd>
 
   <dt><code><a href="cutoff_fast.html">cutoff_fast</a></code></dt>
 <dd><p>Per-simulation calendar cutoffs of
     the analysis looks from combined event, calendar-time, and enrollment
     trigger rules.</p></dd>
+
+  <dt><code><a href="adapt_fast.html">adapt_fast</a></code></dt>
+<dd><p>Modification of simulated trials after
+    an interim analysis at per-simulation cutoffs (dropping or adding
+    groups, sample size, allocation, accrual, enrichment, new hazards),
+    with the same random numbers for every patient.</p></dd>
 
   <dt><code><a href="analysis_fast.html">analysis_fast</a></code></dt>
 <dd><p>Interim and final analyses of
@@ -180,13 +202,84 @@ accept a model formula <code>Surv(time, event) ~ group</code> with a data frame
   <dt><code><a href="simsummary_fast.html">simsummary_fast</a></code></dt>
 <dd><p>Aggregation of replicate-level
     results into operating characteristics, given efficacy and futility
-    boundaries computed elsewhere, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
+    boundaries, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.</p></dd>
+
+
+</dl><p>Model parameters:</p><dl><dt><code><a href="pfsos_fast.html">pfsos_fast</a></code></dt>
+<dd><p>Transition hazards of the illness-death
+    model from the medians of PFS and OS.</p></dd>
+
+  <dt><code><a href="pwexp_fast.html">pwexp_fast</a></code></dt>
+<dd><p>Piecewise exponential hazards from
+    survival probabilities.</p></dd>
+
+  <dt><code><a href="mixexp_fast.html">mixexp_fast</a></code></dt>
+<dd><p>Medians of a mixture of exponential
+    distributions.</p></dd>
+
+  <dt><code><a href="dropout_fast.html">dropout_fast</a></code></dt>
+<dd><p>Weibull, exponential, or piecewise
+    exponential dropout from proportions of dropout.</p></dd>
+
+
+</dl><p>Group sequential bounds:</p><dl><dt><code><a href="gsspend_fast.html">gsspend_fast</a></code></dt>
+<dd><p>Error spending functions.</p></dd>
+
+  <dt><code><a href="gsbound_fast.html">gsbound_fast</a></code></dt>
+<dd><p>Efficacy bounds by alpha spending and
+    fixed (Z or hazard ratio scale) or beta-spending futility bounds, and
+    bounds of Haybittle-Peto type, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
     methods.</p></dd>
+
+  <dt><code><a href="gsprob_fast.html">gsprob_fast</a></code></dt>
+<dd><p>Probabilities of stopping at each look.</p></dd>
+
+  <dt><code><a href="simbound_fast.html">simbound_fast</a></code></dt>
+<dd><p>Efficacy bounds from trials
+    simulated under the null hypothesis.</p></dd>
+
+
+</dl><p>Conditional power:</p><dl><dt><code><a href="condpower_fast.html">condpower_fast</a></code></dt>
+<dd><p>Conditional power of every simulated
+    trial at an interim look.</p></dd>
+
+  <dt><code><a href="zmoments_fast.html">zmoments_fast</a></code></dt>
+<dd><p>Moments of the Z statistics of
+    simulated trials.</p></dd>
+
+
+</dl><p>Multiple testing:</p><dl><dt><code><a href="graph_fast.html">graph_fast</a></code></dt>
+<dd><p>Graph of a Bonferroni-based graphical
+    multiple testing procedure, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
+    methods.</p></dd>
+
+  <dt><code><a href="graphtest_fast.html">graphtest_fast</a></code></dt>
+<dd><p>The graphical procedure with group
+    sequential tests applied to every simulated trial, with
+    <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods.</p></dd>
+
+  <dt><code><a href="combtest_fast.html">combtest_fast</a></code></dt>
+<dd><p>Closed combination test of simulated
+    trials with changes at the interim looks.</p></dd>
+
+
+</dl><p>Design by simulation:</p><dl><dt><code><a href="size_fast.html">size_fast</a></code></dt>
+<dd><p>Number of events, follow-up, sample size or
+    accrual duration for a target power, solved by simulation.</p></dd>
+
+  <dt><code><a href="eventtime_fast.html">eventtime_fast</a></code></dt>
+<dd><p>Calendar times at which numbers of
+    events are reached.</p></dd>
 
 
 </dl><p>Visualization:</p><dl><dt><code><a href="gen_scenario_fast.html">gen_scenario_fast</a></code></dt>
 <dd><p>Design-stage assembly of survival,
     dropout, and accrual scenarios, with <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> and <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
+    methods.</p></dd>
+
+  <dt><code><a href="statediagram_fast.html">statediagram_fast</a></code></dt>
+<dd><p>States and transitions of the
+    data generation of each group, with <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>
     methods.</p></dd>
 
   <dt><code><a href="kmcurve_fast.html">kmcurve_fast</a></code></dt>

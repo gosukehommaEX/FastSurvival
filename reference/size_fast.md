@@ -1,0 +1,328 @@
+# Number of Events, Sample Size, Accrual Duration or Follow-Up for a Target Power
+
+Solves by simulation for one design parameter so that the simulated
+trials have the target power, with the other parameters fixed: the final
+number of events, the follow-up after the end of accrual, the sample
+size or the accrual duration. This is the simulation counterpart of
+`ms_size()` of DesignComplexSurvival, with the Monte Carlo error of the
+power and an interval for the solution.
+
+## Usage
+
+``` r
+size_fast(
+  gen,
+  looks,
+  test = list(),
+  power = 0.9,
+  solve.for = c("events", "n", "a.duration", "followup"),
+  followup = NULL,
+  interval = NULL,
+  analyze = NULL,
+  target = NULL,
+  tte.col = "tte",
+  event.col = "event",
+  conf.level = 0.95
+)
+```
+
+## Arguments
+
+- gen:
+
+  A named list of arguments of
+  [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
+  with at least `nsim`, `n`, `seed` and the accrual (`a.time` with
+  `a.rate` or `a.prop`); `adaptable` is set to `TRUE`. With `e.fun`,
+  whose survival times come from R's generator, `solve.for` must be
+  `"events"` or `"followup"`: the candidate designs of `"n"` and
+  `"a.duration"` would not share their random numbers.
+
+- looks:
+
+  `list(fraction = ...)` for event-driven looks (strictly increasing,
+  positive and ending at 1) or `list(time = ...)` for calendar looks
+  (strictly increasing).
+
+- test:
+
+  A list of arguments of
+  [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md)
+  other than `data` and `info.frac`: `graph` (defaults to one hypothesis
+  `"H1"` with weight 1), `alpha` (default 0.025), `col`, `scale`,
+  `direction`, `sf.eff`, `param.eff`, `look.back`, `futility` (fixed
+  bounds as in
+  [`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md),
+  or beta spending; see Details) and `info.type` (`"observed"` for the
+  bounds at the numbers of events of each trial; see Details).
+
+- power:
+
+  Target power.
+
+- solve.for:
+
+  `"events"`, `"n"`, `"a.duration"` or `"followup"` (`solve_for` of
+  `ms_size()` of DesignComplexSurvival, where `"a.duration"` is
+  `"accrual_duration"`).
+
+- followup:
+
+  Time from the end of accrual to the final analysis, for `"n"` and
+  `"a.duration"` with event-driven looks.
+
+- interval:
+
+  Optional search range of the unknown: two increasing positive numbers
+  (a number of events, a follow-up, a total sample size or an accrual
+  duration).
+
+- analyze:
+
+  `NULL` (default: the log-rank test of group 2 against group 1 by
+  [`analysis_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
+  on the columns `tte.col` and `event.col`), or a function of the
+  generated data and the matrix of the cutoffs (from
+  [`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md))
+  that returns the analysis output of one hypothesis, or a list of them
+  named by the hypotheses of `test$graph` (for example the endpoints of
+  an illness-death model or the arms of
+  [`pairwise_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)),
+  with the columns `sim`, `look`, `cutoff`, `n.event` and the statistic.
+
+- target:
+
+  With two or more hypotheses, the name of a hypothesis, `"each"`,
+  `"any"` or `"all"` (see Details); defaults to the first hypothesis.
+
+- tte.col, event.col:
+
+  Columns of the endpoint whose events trigger the looks. Default to
+  `"tte"` and `"event"`.
+
+- conf.level:
+
+  Confidence level of the interval of the solution.
+
+## Value
+
+An object of class `"size_fast"`: a list with `solve.for`; the
+`solution`; its `interval`; the power of the target at the solution
+(`power`) and its standard error `se`; `summary` (the probabilities of
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md)
+at the solution), `looks` (the targets, mean cutoffs, shares of trials
+reaching the looks and mean numbers of events of the hypotheses) and
+`bounds` at the solution (`NULL` with `test$info.type = "observed"`);
+`futility`, the futility bounds by beta spending at the solution (a data
+frame with `look`, `info.frac`, the mean statistic `z.mean`, the
+cumulative `beta.spent` and the futility bound `lower`, `NA` where there
+is none; `NULL` without beta spending); the design at the solution: the
+sample size `n` as passed to
+[`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md),
+the final number of events `events` (`NA` with calendar looks), the end
+of accrual `accrual.end` and the `followup`; `curve`, a data frame of
+the evaluated candidates (`value`, `events`, `power`, `se`, and
+`followup` with `solve.for = "followup"`; drawn by
+[`plot.size_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.size_fast.md));
+and `target`, `target.power`, `conf.level`, `nsim` and `seed`.
+
+## Details
+
+The trials are generated by
+[`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md)
+with the arguments `gen` and `adaptable = TRUE`, so that the patient in
+a given place of the enrollment order gets the same random numbers in
+all the candidate designs (common random numbers), cut at the looks by
+[`cutoff_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md),
+analyzed by `analyze`, and tested by
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md)
+(one hypothesis with weight 1 unless `test` gives a graph). The
+information fractions of a hypothesis are its mean numbers of events at
+the looks divided by that at the last look, the counterpart of the
+spending time of DesignComplexSurvival by the expected numbers of
+events.
+
+With event-driven looks (`looks = list(fraction = ...)`) look `k` is at
+the `ceiling(fraction[k] * D)`-th event of the endpoint of `tte.col` and
+`event.col`, where `D` is the final number of events. The unknown is
+
+- `"events"`: `D`, with the sample size and the accrual of `gen`; all
+  candidates are evaluated on one set of generated trials, from the
+  number of events that makes the looks distinct to the smallest total
+  number of events of a trial;
+
+- `"followup"`: the time from the end of accrual to the final analysis,
+  with `D` the number of events that the mean number of events of the
+  trials exceeds at that time, rounded up (see
+  [`eventtime_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/eventtime_fast.md)),
+  so that `"events"` and `"followup"` give the same design, as in
+  DesignComplexSurvival; the solution is the first time at which `D`
+  reaches the solution for the events (the design reported is that of
+  the solution for the events);
+
+- `"n"`: the total sample size, with the accrual rates fixed (the last
+  accrual interval then ends when the sample size is reached) or, for an
+  accrual given by `a.prop`, the accrual duration fixed, and `D` given
+  by `followup` as above; the groups keep the ratio of the group sizes
+  in `gen` (so that the total moves in steps of `sum(n) / gcd(n)`), or a
+  total `n` of `gen` is split by `alloc` by
+  [`simdata_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/simdata_fast.md);
+
+- `"a.duration"`: the accrual duration of an accrual given by `a.prop`
+  (the breakpoints `a.time` are scaled), with `D` given by `followup`.
+
+With calendar looks (`looks = list(time = ...)`) only `"n"` can be
+solved, without `followup`: with calendar looks the power decreases with
+the accrual duration.
+
+The search halves or doubles the unknown until the power brackets the
+target and then bisects, assuming that the power increases with the
+unknown (common random numbers make the simulated power nearly
+monotone); the solution is the smallest whole number (events, sample
+size), or a value within 0.1 per cent of the first bracket (accrual
+duration), at which the power reaches the target. The sample size and
+the accrual duration are searched between 1/1024 (accrual duration) or
+the smallest possible value (sample size) and 8 times their values in
+`gen`, unless `interval` is given. The interval of the solution is found
+by the same search with the power plus and minus its Monte Carlo
+standard error times `qnorm(1 - (1 - conf.level) / 2)` in place of the
+power (`NA` at the upper end when that is not reached in the search
+range).
+
+With two or more hypotheses, `target` chooses the quantity that reaches
+`power`: the power of one hypothesis (its name), the smallest of the
+powers of the hypotheses (`"each"`), the probability of rejecting at
+least one (`"any"`) or all (`"all"`).
+
+Futility bounds can be given in `test$futility` as in
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md)
+(fixed bounds, non-binding or binding), or by beta spending:
+`list(hypothesis = , sf.fut = , param.fut = , binding = )` gives the
+futility bounds of the hypothesis at its interim looks with the beta
+spending function `sf.fut` and its parameter `param.fut` (see
+[`gsspend_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/gsspend_fast.md))
+and the total beta `1 - power`. They are computed again for each
+candidate design, as
+[`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/gsbound_fast.md)
+with `futility = "beta"` computes them, with the information fractions
+of the hypothesis in the candidate, its efficacy bounds at its initial
+level (`alpha` times its initial weight, which must be positive), the
+correlations `sqrt(t_j / t_k)`, and as the mean under the alternative
+the mean of its statistic (on the scale on which a large value favors
+the treatment) at each look over the simulated trials of the candidate.
+This is the counterpart of `ms_size()` of DesignComplexSurvival with
+`ms_test(futility = "beta")`, which takes `1 - power` as the beta and
+the expected statistics as the mean (with its default
+`variance = "null"`). The bounds at the solution are returned in
+`futility`. With `binding = TRUE` the futility bounds are binding (see
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md));
+when a futility bound reaches the efficacy bound at an interim look,
+typically in a candidate whose power is far above the target, every
+trial of the candidate stops at that look, and the later looks have no
+futility bound. With `info.type = "observed"` the futility bounds are
+computed from the information fractions of the mean numbers of events
+and must be non-binding.
+
+With `test$info.type = "observed"` the bounds of each trial are computed
+at its numbers of events
+([`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md)
+with `info.type = "observed"`), with the maximum information of each
+hypothesis taken as its mean number of events at the last look of the
+candidate design, the denominator of its information fractions. The
+value `bounds` is then `NULL`.
+
+Each candidate design is generated, analyzed and tested once for all the
+simulated trials; the number of candidates is about the base 2 logarithm
+of the range of the unknown, three times (solution and interval), and
+the evaluations are kept and reused (`curve`).
+
+## See also
+
+[`plot.size_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.size_fast.md),
+[`eventtime_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/eventtime_fast.md),
+[`graphtest_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md),
+[`gsbound_fast`](https://gosukehommaEX.github.io/FastSurvival/reference/gsbound_fast.md)
+
+## Examples
+
+``` r
+gen <- list(nsim = 200, n = c(150, 150), a.time = c(0, 15), a.rate = 20,
+            e.median = list(12, 12 / 0.65), seed = 1)
+# Number of events for a power of 80 per cent with an interim look at half
+# of the events (O'Brien-Fleming type bounds)
+size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8)
+#> Design solved by simulation for the final number of events (200 simulated trials)
+#> Solution: 177 (95% interval from the Monte Carlo error: 161 to 195)
+#> Power for H1: 0.81 (target 0.8, standard error 0.02774)
+#> Sample size: 150 + 150; end of accrual: 15; final number of events: 177; follow-up: -
+#> Looks:
+#>  look events time cutoff.mean reached n.event.H1
+#>     1     89   NA       15.48       1         89
+#>     2    177   NA       27.10       1        177
+#> Probabilities:
+#>  quantity probability      se
+#>        H1        0.81 0.02774
+#>       any        0.81 0.02774
+#>       all        0.81 0.02774
+#>  futility        0.00 0.00000
+
+# \donttest{
+# Sample size with the final analysis 12 months after the end of accrual
+size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
+          solve.for = "n", followup = 12)
+#> Design solved by simulation for the total sample size (200 simulated trials)
+#> Solution: 294 (95% interval from the Monte Carlo error: 258 to 334)
+#> Power for H1: 0.8 (target 0.8, standard error 0.02828)
+#> Sample size: 147 + 147; end of accrual: 14.7; final number of events: 173; follow-up: 12
+#> Looks:
+#>  look events time cutoff.mean reached n.event.H1
+#>     1     87   NA       15.29       1         87
+#>     2    173   NA       26.86       1        173
+#> Probabilities:
+#>  quantity probability      se
+#>        H1         0.8 0.02828
+#>       any         0.8 0.02828
+#>       all         0.8 0.02828
+#>  futility         0.0 0.00000
+
+# Number of events with binding futility bounds by beta spending
+# (Hwang-Shih-DeCani type, gamma -2), solved again for each candidate
+res <- size_fast(gen, looks = list(fraction = c(0.5, 1)), power = 0.8,
+                 test = list(futility = list(hypothesis = "H1", sf.fut = "HSD",
+                                             param.fut = -2, binding = TRUE)))
+res$futility
+#>   look info.frac   z.mean beta.spent     lower
+#> 1    1 0.5028249 2.034888 0.05427039 0.4301013
+#> 2    2 1.0000000 2.816501 0.20000000        NA
+
+# PFS and OS of an illness-death model, with the looks at the PFS events
+# and both tested in this order (fixed sequence); total sample size for a
+# probability of 80 per cent of rejecting at least one
+g2 <- list(nsim = 200, n = c(150, 150), a.time = c(0, 15), a.rate = 20,
+           h01.median = list(6, 9), h02.median = list(24, 30), seed = 2)
+an <- function(d, cut) {
+  list(PFS = analysis_fast(d, control = 1, cutoff.looks = cut,
+                           tte.col = "e1_tte", event.col = "e1_event"),
+       OS = analysis_fast(d, control = 1, cutoff.looks = cut,
+                          tte.col = "e2_tte", event.col = "e2_event"))
+}
+gr <- graph_fast(c(PFS = 1, OS = 0), matrix(c(0, 1, 0, 0), 2, byrow = TRUE))
+size_fast(g2, looks = list(fraction = 1), test = list(graph = gr),
+          power = 0.8, solve.for = "n", followup = 6, analyze = an,
+          target = "any", tte.col = "e1_tte", event.col = "e1_event")
+#> Design solved by simulation for the total sample size (200 simulated trials)
+#> Solution: 304 (95% interval from the Monte Carlo error: 268 to 336)
+#> Power for any: 0.815 (target 0.8, standard error 0.02746)
+#> Sample size: 152 + 152; end of accrual: 15.2; final number of events: 236; follow-up: 6
+#> Looks:
+#>  look events time cutoff.mean reached n.event.PFS n.event.OS
+#>     1    236   NA       21.26       1         236      89.09
+#> Probabilities:
+#>  quantity probability      se
+#>       PFS       0.815 0.02746
+#>        OS       0.205 0.02855
+#>       any       0.815 0.02746
+#>       all       0.205 0.02855
+#>  futility       0.000 0.00000
+# }
+```

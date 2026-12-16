@@ -19,7 +19,7 @@ arguments; it performs no simulation and no compiled computation."><meta propert
 
     <a class="navbar-brand me-2" href="../index.html">FastSurvival</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,17 +31,30 @@ arguments; it performs no simulation and no compiled computation."><meta propert
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
+    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
+    <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
+    <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
+    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
     <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
-    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
-    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -55,7 +68,7 @@ arguments; it performs no simulation and no compiled computation."><meta propert
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Build a Set of Two-Group Trial Scenarios for Design Exploration</h1>
-      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/v2.0.0/R/gen_scenario_fast.R" class="external-link"><code>R/gen_scenario_fast.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/main/R/gen_scenario_fast.R" class="external-link"><code>R/gen_scenario_fast.R</code></a></small>
       <div class="d-none name"><code>gen_scenario_fast.Rd</code></div>
     </div>
 
@@ -110,7 +123,11 @@ per scenario. A hazard and a median are alternative specifications of the
 same quantity, so a scenario that gives one of them also replaces the other
 in <code>shared</code>: <code>e.median</code> in a scenario removes a shared
 <code>e.hazard</code>, and likewise for <code>d.*</code>, <code>h01.*</code>, <code>h02.*</code>,
-<code>h12.*</code>, and <code>h12.switch.*</code>. The survival specification follows <code><a href="simdata_fast.html">simdata_fast</a></code>
+<code>h12.*</code>, and <code>h12.switch.*</code>. A dropout distribution of a
+scenario (<code>d.shape</code> and <code>d.scale</code> with <code>d.dist</code>) removes the
+shared dropout hazards, medians, and breakpoints, and dropout hazards or
+medians of a scenario remove a shared <code>d.dist</code>, <code>d.shape</code>, and
+<code>d.scale</code>. The survival specification follows <code><a href="simdata_fast.html">simdata_fast</a></code>
 exactly: <code>e.hazard</code> or <code>e.median</code> given as a two-element list
 (control first, treatment second) for the two groups, with <code>e.time</code>
 supplying the breakpoints of a piecewise-exponential hazard (last element

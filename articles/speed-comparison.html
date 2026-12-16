@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">FastSurvival</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,17 +38,30 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
+    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
+    <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
+    <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
+    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
     <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
-    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
-    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -73,7 +86,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Speed comparison</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/v2.0.0/vignettes/speed-comparison.Rmd" class="external-link"><code>vignettes/speed-comparison.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/main/vignettes/speed-comparison.Rmd" class="external-link"><code>vignettes/speed-comparison.Rmd</code></a></small>
       <div class="d-none name"><code>speed-comparison.Rmd</code></div>
     </div>
 
@@ -94,7 +107,7 @@ repository, which writes its results to <code>tools/benchmarks/</code>;
 the table below is written from them by
 <code>tools/update_speed_table.R</code>.</p>
 <p>The reported figures are median times of 1,000 microbenchmark
-replicates, measured on 2026-11-15 with R 4.6.1 on Windows 11 (x86_64)
+replicates, measured on 2026-12-08 with R 4.6.1 on Windows 11 (x86_64)
 for the data set of 500 subjects below, all of whom have an event. The
 FastSurvival functions are timed on presorted input, so the single sort
 of the data is excluded from their times, whereas the reference
@@ -356,7 +369,7 @@ because nphsim was not installed when the table was produced.</p>
 <td>
 <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit()</a></code> + <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> at one time
 point</td>
-<td>~30x</td>
+<td>~35x</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/survdiff_fast.html">survdiff_fast()</a></code></td>
@@ -372,7 +385,7 @@ point</td>
 <tr class="even">
 <td><code><a href="../reference/rmst_fast.html">rmst_fast()</a></code></td>
 <td><code><a href="https://rdrr.io/pkg/survRM2/man/rmst2.html" class="external-link">survRM2::rmst2()</a></code></td>
-<td>~30x</td>
+<td>~35x</td>
 </tr>
 <tr class="odd">
 <td><code>survdiff_fast(weight = "fh")</code></td>
@@ -382,13 +395,13 @@ point</td>
 <tr class="even">
 <td><code><a href="../reference/wmst_fast.html">wmst_fast()</a></code></td>
 <td><code>survWMST::wmst()</code></td>
-<td>~750x</td>
+<td>~800x</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/milestone_fast.html">milestone_fast()</a></code></td>
 <td>
 <code><a href="https://rdrr.io/pkg/survival/man/survfit.html" class="external-link">survfit()</a></code> + <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> at a milestone</td>
-<td>~15x</td>
+<td>~20x</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/medsurv_fast.html">medsurv_fast()</a></code></td>
@@ -398,13 +411,13 @@ point</td>
 <tr class="odd">
 <td><code><a href="../reference/maxcombo_fast.html">maxcombo_fast()</a></code></td>
 <td><code><a href="https://rdrr.io/pkg/nph/man/logrank.maxtest.html" class="external-link">nph::logrank.maxtest()</a></code></td>
-<td>~300x</td>
+<td>~350x</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/rmw_fast.html">rmw_fast()</a></code></td>
 <td>
 <code><a href="https://rdrr.io/pkg/nphRCT/man/wlrt.html" class="external-link">nphRCT::wlrt()</a></code> (two components)</td>
-<td>~80x</td>
+<td>~75x</td>
 </tr>
 <tr class="odd">
 <td><code><a href="../reference/ahsw_fast.html">ahsw_fast()</a></code></td>
@@ -414,7 +427,7 @@ point</td>
 <tr class="even">
 <td><code><a href="../reference/ahr_fast.html">ahr_fast()</a></code></td>
 <td><code>AHR::ahrKM()</code></td>
-<td>~150x</td>
+<td>~200x</td>
 </tr>
 </tbody>
 </table>
@@ -439,7 +452,7 @@ simulation loop these savings accumulate across every iteration.</p>
 scripts in <code>tools/paper/</code> of the package’s GitHub repository
 run the same designs with FastSurvival and with other simulation
 packages and record the operating characteristics and the elapsed time.
-For a two-arm group-sequential design with 600 subjects and two
+For a two-arm group sequential design with 600 subjects and two
 event-driven log-rank analyses, the time per simulated trial was about
 two orders of magnitude longer with simtrial and with TrialSimulator
 than with FastSurvival, and for a crossover after a positive

@@ -47,6 +47,8 @@ operating characteristics.
   : Fast Simulation of Two-Group Time-to-Event Trial Data
 - [`cutoff_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/cutoff_fast.md)
   : Fast Per-Simulation Analysis Cutoffs from Combined Trigger Rules
+- [`adapt_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/adapt_fast.md)
+  : Fast Modification of Simulated Trials After an Interim Analysis
 - [`analysis_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/analysis_fast.md)
   : Fast Sequential Analysis of Simulated Trial Data
 - [`pairwise_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/pairwise_fast.md)
@@ -59,6 +61,79 @@ operating characteristics.
 - [`plot(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.simsummary_fast.md)
   : Plot Method for Sequential Analysis Summaries
 
+## Model parameters
+
+Parameters of the simulation models from medians, correlations, survival
+probabilities, and proportions of dropout.
+
+- [`pfsos_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/pfsos_fast.md)
+  : Illness-Death Model from the Medians of PFS and OS
+- [`pwexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/pwexp_fast.md)
+  : Piecewise Exponential Hazards from Survival Probabilities
+- [`mixexp_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/mixexp_fast.md)
+  : Medians of a Mixture of Exponential Distributions
+- [`dropout_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/dropout_fast.md)
+  : Dropout Distribution from Proportions of Dropout
+
+## Group sequential bounds
+
+Spending functions, efficacy and futility bounds, and stopping
+probabilities, by numerical integration or from simulated trials.
+
+- [`gsspend_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gsspend_fast.md)
+  : Error Spending Functions of Group Sequential Designs
+- [`gsbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gsbound_fast.md)
+  : Bounds of a Group Sequential Design
+- [`gsprob_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/gsprob_fast.md)
+  : Stopping Probabilities of a Group Sequential Design
+- [`simbound_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/simbound_fast.md)
+  : Group Sequential Bounds from Simulated Trials under the Null
+  Hypothesis
+- [`plot(`*`<gsbound_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.gsbound_fast.md)
+  : Plot Group Sequential Bounds
+
+## Conditional power
+
+Conditional power of simulated trials at an interim look, and the
+moments of the statistics estimated from simulated trials.
+
+- [`condpower_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/condpower_fast.md)
+  : Conditional Power of Simulated Trials at an Interim Look
+- [`zmoments_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/zmoments_fast.md)
+  : Moments of the Z Statistics of Simulated Trials
+
+## Design by simulation
+
+Number of events, follow-up, sample size, or accrual duration for a
+target power, and the calendar times at which numbers of events are
+reached.
+
+- [`size_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/size_fast.md)
+  : Number of Events, Sample Size, Accrual Duration or Follow-Up for a
+  Target Power
+- [`plot(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.size_fast.md)
+  : Plot the Power of the Candidate Designs of a Design Solved by
+  Simulation
+- [`eventtime_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/eventtime_fast.md)
+  : Calendar Times at Which Numbers of Events Are Reached
+
+## Multiple testing
+
+Graphical multiple testing procedures with group sequential tests, and
+closed combination tests of trials changed at interim looks, applied to
+simulated trials.
+
+- [`graph_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/graph_fast.md)
+  : Graph of a Graphical Multiple Testing Procedure
+- [`graphtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/graphtest_fast.md)
+  : Graphical Multiple Testing in Simulated Group Sequential Trials
+- [`combtest_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/combtest_fast.md)
+  : Closed Combination Test of Simulated Adaptive Trials
+- [`plot(`*`<graph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.graph_fast.md)
+  : Plot the Graph of a Graphical Multiple Testing Procedure
+- [`plot(`*`<graphtest_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.graphtest_fast.md)
+  : Plot the Results of a Graphical Multiple Testing Procedure
+
 ## Design and visualization
 
 Assemble design-stage scenarios and build analysis-stage Kaplan-Meier
@@ -68,10 +143,14 @@ curves, each with plot and print methods.
   : Build a Set of Two-Group Trial Scenarios for Design Exploration
 - [`kmcurve_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/kmcurve_fast.md)
   : Build Kaplan-Meier Curves for One Trial Realization
+- [`statediagram_fast()`](https://gosukehommaEX.github.io/FastSurvival/reference/statediagram_fast.md)
+  : States and Transitions of the Data Generation
 - [`plot(`*`<scenario_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.scenario_fast.md)
   : Plot Method for Scenario Sets
 - [`plot(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.kmcurve_fast.md)
   : Plot Method for Kaplan-Meier Curves
+- [`plot(`*`<statediagram_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/plot.statediagram_fast.md)
+  : Plot the States and Transitions of the Data Generation
 - [`as.data.frame(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/as.data.frame.kmcurve_fast.md)
   : Kaplan-Meier Curves as a Data Frame
 
@@ -83,8 +162,16 @@ Display methods for the returned S3 objects.
   : Print an ahr_fast object
 - [`print(`*`<ahsw_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.ahsw_fast.md)
   : Print Method for ahsw_fast Objects
+- [`print(`*`<combtest_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.combtest_fast.md)
+  : Print the Results of a Closed Combination Test
 - [`print(`*`<coxph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.coxph_fast.md)
   : Print Method for coxph_fast Objects
+- [`print(`*`<graph_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.graph_fast.md)
+  : Print the Graph of a Graphical Multiple Testing Procedure
+- [`print(`*`<graphtest_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.graphtest_fast.md)
+  : Print the Results of a Graphical Multiple Testing Procedure
+- [`print(`*`<gsbound_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.gsbound_fast.md)
+  : Print Group Sequential Bounds
 - [`print(`*`<kmcurve_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.kmcurve_fast.md)
   : Print Method for Kaplan-Meier Curves
 - [`print(`*`<maxcombo_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.maxcombo_fast.md)
@@ -99,8 +186,14 @@ Display methods for the returned S3 objects.
   : Print Method for rmw_fast Objects
 - [`print(`*`<scenario_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.scenario_fast.md)
   : Print Method for Scenario Sets
+- [`print(`*`<simargs_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.simargs_fast.md)
+  : Print Arguments of simdata_fast()
 - [`print(`*`<simsummary_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.simsummary_fast.md)
   : Print Method for Sequential Analysis Summaries
+- [`print(`*`<size_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.size_fast.md)
+  : Print a Design Solved by Simulation
+- [`print(`*`<statediagram_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.statediagram_fast.md)
+  : Print the States and Transitions of the Data Generation
 - [`print(`*`<survdiff_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.survdiff_fast.md)
   : Print Method for survdiff_fast Objects
 - [`print(`*`<survfit_fast>`*`)`](https://gosukehommaEX.github.io/FastSurvival/reference/print.survfit_fast.md)

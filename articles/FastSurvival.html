@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">FastSurvival</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,17 +38,30 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+<li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
+    <li><a class="dropdown-item" href="../articles/simulation-pipe.html">Simulation studies with the native pipe</a></li>
+    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Design and testing</h6></li>
+    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
+    <li><a class="dropdown-item" href="../articles/design-calculations.html">Design calculations</a></li>
+    <li><a class="dropdown-item" href="../articles/graphical-testing.html">Graphical multiple testing</a></li>
+    <li><a class="dropdown-item" href="../articles/adaptive-designs.html">Adaptive designs</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Trial settings</h6></li>
+    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials with a shared control</a></li>
+    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Correlated PFS and OS in a group sequential design</a></li>
+    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
+    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">Regional consistency in multiregional trials</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Comparing methods</h6></li>
+    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
+    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Validation and speed</h6></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validation of FastSurvival</a></li>
     <li><a class="dropdown-item" href="../articles/speed-comparison.html">Speed comparison</a></li>
-    <li><a class="dropdown-item" href="../articles/group-sequential-design.html">Group sequential design with the simulation trio</a></li>
-    <li><a class="dropdown-item" href="../articles/investigate-freidlin-and-korn.html">Investigating the Freidlin and Korn strong null scenario</a></li>
-    <li><a class="dropdown-item" href="../articles/mrct-regional-consistency.html">MRCT with complex survival analysis design</a></li>
-    <li><a class="dropdown-item" href="../articles/compare-logrank-rmst.html">Comparing the log-rank test and RMST under nonproportional hazards</a></li>
-    <li><a class="dropdown-item" href="../articles/correlated-pfs-os-gsd.html">Group-sequential design with correlated PFS and OS under the Fleischer model</a></li>
-    <li><a class="dropdown-item" href="../articles/multi-arm-pairwise.html">Multi-arm trials: K-arm generation and pairwise comparisons against a shared control</a></li>
-    <li><a class="dropdown-item" href="../articles/treatment-switching.html">Treatment switching and crossover after an interim analysis</a></li>
-    <li><a class="dropdown-item" href="../articles/external-data.html">Using your own data generator</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -73,7 +86,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Introduction to FastSurvival</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/v2.0.0/vignettes/FastSurvival.Rmd" class="external-link"><code>vignettes/FastSurvival.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/gosukehommaEX/FastSurvival/blob/main/vignettes/FastSurvival.Rmd" class="external-link"><code>vignettes/FastSurvival.Rmd</code></a></small>
       <div class="d-none name"><code>FastSurvival.Rmd</code></div>
     </div>
 
@@ -95,7 +108,7 @@ computations are implemented in C++ via Rcpp.</p>
 <div class="section level2">
 <h2 id="function-families">Function families<a class="anchor" aria-label="anchor" href="#function-families"></a>
 </h2>
-<p>The package has two families of functions. Collett (2023) gives the
+<p>The package has three families of functions. Collett (2023) gives the
 methodological background of the standard methods they implement.</p>
 <p>The estimation and testing functions operate on a single dataset and
 return an S3 object with a <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> method.
@@ -115,18 +128,49 @@ weight, and <code><a href="../reference/ahr_fast.html">ahr_fast()</a></code> the
 hazard ratio.</p>
 <p>The simulation functions support a full simulation study.
 <code><a href="../reference/simdata_fast.html">simdata_fast()</a></code> generates individual patient data for
-one-group, two-group, or multi-arm trials. <code><a href="../reference/cutoff_fast.html">cutoff_fast()</a></code>
-determines the calendar time of every analysis look in every simulated
-trial from combined event and calendar-time rules.
-<code><a href="../reference/analysis_fast.html">analysis_fast()</a></code> performs interim or sequential analyses of
-the simulated data at one or more looks, and can compute any of the
-estimation and testing statistics above, optionally within subgroups.
-<code><a href="../reference/switch_fast.html">switch_fast()</a></code> applies treatment switching to the simulated
-data, at progression or after an interim analysis.
-<code><a href="../reference/pairwise_fast.html">pairwise_fast()</a></code> compares each experimental arm of a
-multi-arm trial with a shared control. <code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code>
-aggregates the operating characteristics from the analysis output
-against supplied boundaries.</p>
+one-group, two-group, or multi-arm trials, and
+<code><a href="../reference/pfsos_fast.html">pfsos_fast()</a></code>, <code><a href="../reference/pwexp_fast.html">pwexp_fast()</a></code>,
+<code><a href="../reference/mixexp_fast.html">mixexp_fast()</a></code>, and <code><a href="../reference/dropout_fast.html">dropout_fast()</a></code> give its
+arguments from medians, survival probabilities, correlations, and
+proportions of dropout. <code><a href="../reference/cutoff_fast.html">cutoff_fast()</a></code> determines the
+calendar time of every analysis look in every simulated trial from
+combined event and calendar-time rules. <code><a href="../reference/analysis_fast.html">analysis_fast()</a></code>
+performs interim or sequential analyses of the simulated data at one or
+more looks, and can compute any of the estimation and testing statistics
+above, optionally within subgroups. <code><a href="../reference/switch_fast.html">switch_fast()</a></code> applies
+treatment switching to the simulated data, at progression or after an
+interim analysis. <code><a href="../reference/pairwise_fast.html">pairwise_fast()</a></code> compares each
+experimental arm of a multi-arm trial with a shared control.
+<code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code> aggregates the operating characteristics
+from the analysis output against supplied boundaries.</p>
+<p>The design and testing functions work with group sequential designs
+and with the simulated trials. <code><a href="../reference/gsspend_fast.html">gsspend_fast()</a></code> gives the
+error spending functions, <code><a href="../reference/gsbound_fast.html">gsbound_fast()</a></code> the bounds of a
+group sequential design, at the planned or the observed information,
+<code><a href="../reference/gsprob_fast.html">gsprob_fast()</a></code> the probabilities of stopping at each look,
+and <code><a href="../reference/simbound_fast.html">simbound_fast()</a></code> bounds from trials simulated under the
+null hypothesis. <code><a href="../reference/zmoments_fast.html">zmoments_fast()</a></code> estimates the moments of
+the Z statistics of simulated trials, <code><a href="../reference/condpower_fast.html">condpower_fast()</a></code> the
+conditional power at an interim look, <code><a href="../reference/eventtime_fast.html">eventtime_fast()</a></code> the
+calendar times at which numbers of events are reached, and
+<code><a href="../reference/size_fast.html">size_fast()</a></code> the number of events, sample size, accrual
+duration, or follow-up for a target power. <code><a href="../reference/graph_fast.html">graph_fast()</a></code>
+defines a graphical multiple testing procedure and
+<code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code> applies it with group sequential tests of
+the hypotheses. <code><a href="../reference/adapt_fast.html">adapt_fast()</a></code> modifies the simulated trials
+after an interim analysis, for example their sample size or their arms,
+and <code><a href="../reference/combtest_fast.html">combtest_fast()</a></code> applies a closed combination test to
+the modified trials. <code><a href="../reference/statediagram_fast.html">statediagram_fast()</a></code> describes the
+states and transitions by which <code><a href="../reference/simdata_fast.html">simdata_fast()</a></code> generates
+the data.</p>
+<p>Several results have a <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> method, drawn with base
+graphics: the Kaplan-Meier curves of <code><a href="../reference/kmcurve_fast.html">kmcurve_fast()</a></code>, the
+scenarios of <code><a href="../reference/gen_scenario_fast.html">gen_scenario_fast()</a></code>, the operating
+characteristics of <code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code>, the bounds of
+<code><a href="../reference/gsbound_fast.html">gsbound_fast()</a></code>, the graphs of <code><a href="../reference/graph_fast.html">graph_fast()</a></code> and
+<code><a href="../reference/graphtest_fast.html">graphtest_fast()</a></code>, and the diagrams of
+<code><a href="../reference/statediagram_fast.html">statediagram_fast()</a></code>. The vignettes listed at the end show
+each of them where it is used.</p>
 </div>
 <div class="section level2">
 <h2 id="a-minimal-example">A minimal example<a class="anchor" aria-label="anchor" href="#a-minimal-example"></a>
@@ -282,11 +326,13 @@ clinical-trial dataset. <em>Speed comparison</em> quantifies the
 performance gain. <em>Group sequential design with the simulation
 trio</em> demonstrates <code><a href="../reference/simdata_fast.html">simdata_fast()</a></code>,
 <code><a href="../reference/analysis_fast.html">analysis_fast()</a></code>, and <code><a href="../reference/simsummary_fast.html">simsummary_fast()</a></code> against
-a gsDesign reference. Further applied vignettes work the simulation
-functions through nonproportional-hazards, correlated multiple-endpoint,
-multi-arm, multiregional, and treatment-switching settings, and
-<em>Using your own data generator</em> analyzes data generated outside
-the package with the same functions.</p>
+a closed-form reference. <em>Graphical multiple testing</em>,
+<em>Adaptive designs</em>, and <em>Design calculations</em> cover the
+design and testing functions. Further applied vignettes work the
+simulation functions through nonproportional-hazards, correlated
+multiple-endpoint, multi-arm, multiregional, and treatment-switching
+settings, and <em>Using your own data generator</em> analyzes data
+generated outside the package with the same functions.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
