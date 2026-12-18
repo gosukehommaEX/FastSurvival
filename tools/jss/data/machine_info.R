@@ -12,9 +12,9 @@
 # With options(paper.smoke = TRUE) the scripts run with few simulated trials
 # and write to a temporary folder, as a quick check before a full run.
 
-# The comparisons for the 2.1.0 plan use FastSurvival 2.0.0 from CRAN; the
-# article will use the version it describes.
-paper_fs_version <- "2.0.0"
+# The article describes FastSurvival 2.1.0 from CRAN (the comparisons for the
+# plan of 2.1.0 were run with 2.0.0 on 2026-11-27).
+paper_fs_version <- "2.1.0"
 
 if (packageVersion("FastSurvival") != paper_fs_version) {
   stop("The paper scripts expect FastSurvival ", paper_fs_version,
@@ -72,8 +72,9 @@ local({
   }
 
   pkgs <- c("FastSurvival", "lrstat", "rpact", "simtrial", "TrialSimulator",
-            "gsDesign", "survival", "mvtnorm", "dqrng", "Rcpp",
-            "RcppParallel", "future", "dplyr")
+            "gsDesign", "gsDesign2", "graphicalMCP", "gMCPLite",
+            "DesignComplexSurvival", "survival", "mvtnorm", "dqrng", "sitmo",
+            "Rcpp", "RcppParallel", "future", "dplyr", "knitr")
   # Installed versions, read from the DESCRIPTION files without loading.
   ver <- vapply(pkgs, function(p) {
     v <- suppressWarnings(utils::packageDescription(p, fields = "Version"))

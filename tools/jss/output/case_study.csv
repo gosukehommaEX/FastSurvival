@@ -1,0 +1,88 @@
+"part","procedure","quantity","estimate","se","n"
+"design","gsbound_fast","upper bound, look 1",2.96258804272757,NA,NA
+"design","gsbound_fast","upper bound, look 2",1.96859565079933,NA,NA
+"design","size_fast","final PFS events of the high dose and the control",311,NA,1000
+"design","size_fast","95% interval of the solution, lower",287,NA,1000
+"design","size_fast","95% interval of the solution, upper",335,NA,1000
+"design","size_fast","power at the solution",0.901,0.00944452222190196,1000
+"design","size_fast","futility bound, look 1",0.651663509955285,NA,1000
+"design","size_fast","futility bound, look 2",NA,NA,1000
+"design","design","PFS events of the three groups at the interim analysis",233,NA,NA
+"design","design","deaths of the patients of stage 0",250,NA,NA
+"design","design","deaths of the patients of stage 1",100,NA,NA
+"alternative","selection","share selecting the low dose",0.2445,0.00429790355871325,10000
+"alternative","selection","share selecting the high dose",0.7555,0.00429790355871325,10000
+"alternative","condpower_fast","share whose selected dose crossed the efficacy bound at the interim analysis",0.3819,0.00485852230621616,10000
+"alternative","condpower_fast","conditional power, mean",0.817580365159414,NA,6181
+"alternative","condpower_fast","conditional power, quantile 0.25",0.748780174441549,NA,6181
+"alternative","condpower_fast","conditional power, quantile 0.5",0.944121769468583,NA,6181
+"alternative","condpower_fast","conditional power, quantile 0.75",0.991152432686216,NA,6181
+"alternative","design","mean calendar time of the PFS analysis, look 1",18.1357594894491,NA,10000
+"alternative","design","mean calendar time of the PFS analysis, look 2",26.9845109971657,NA,10000
+"alternative","graph","PFS.low",0.2258,0.004181080721536,10000
+"alternative","graph","PFS.high",0.7239,0.00447066874192218,10000
+"alternative","graph","OS.low",0.034,0.00181229136730273,10000
+"alternative","graph","OS.high",0.1677,0.00373599665417409,10000
+"alternative","graph","any",0.9047,0.00293628864384958,10000
+"alternative","graph","all",0.0089,0.000939190608982011,10000
+"alternative","graph","futility",0,0,10000
+"alternative","closed_pfs","PFS.low",0.2575,0.00437257075414452,10000
+"alternative","closed_pfs","PFS.high",0.7433,0.00436812442588349,10000
+"alternative","closed_pfs","any",0.917,0.00275882221246676,10000
+"alternative","closed_pfs","all",0.0838,0.00277087639565535,10000
+"alternative","graph_os_separated","PFS.low",0.219,0.00413568615830554,10000
+"alternative","graph_os_separated","PFS.high",0.7225,0.00447765284496241,10000
+"alternative","graph_os_separated","OS.low",0.0459,0.00209268225012781,10000
+"alternative","graph_os_separated","OS.high",0.319,0.00466089047286031,10000
+"alternative","graph_os_separated","any",0.9047,0.00293628864384958,10000
+"alternative","graph_os_separated","all",0,0,10000
+"alternative","graph_os_separated","futility",0,0,10000
+"alternative","design","mean calendar time of the OS analysis of stage 0",33.2816547068329,NA,10000
+"alternative","design","mean calendar time of the OS analysis of stage 1",41.6022418455266,NA,10000
+"null","graph","PFS.low",0.0104,0.00101448706250992,10000
+"null","graph","PFS.high",0.011,0.00104302444841912,10000
+"null","graph","OS.low",4e-04,0.0001999599959992,10000
+"null","graph","OS.high",0.0014,0.000373903730925488,10000
+"null","graph","any",0.0213,0.00144382512791543,10000
+"null","graph","all",0,0,10000
+"null","graph","futility",0,0,10000
+"null","graph_os_separated","PFS.low",0.0104,0.00101448706250992,10000
+"null","graph_os_separated","PFS.high",0.011,0.00104302444841912,10000
+"null","graph_os_separated","OS.low",6e-04,0.000244875478560022,10000
+"null","graph_os_separated","OS.high",0.0015,0.000387007751860347,10000
+"null","graph_os_separated","any",0.0213,0.00144382512791543,10000
+"null","graph_os_separated","all",0,0,10000
+"null","graph_os_separated","futility",0,0,10000
+"null","closed_pfs","PFS.low",0.0129,0.00112843209809009,10000
+"null","closed_pfs","PFS.high",0.0135,0.0011540255629751,10000
+"null","closed_pfs","any",0.0262,0.00159729646590732,10000
+"null","closed_pfs","all",2e-04,0.000141407213394508,10000
+"null_markov","graph","PFS.low",0.0104,0.00101448706250992,10000
+"null_markov","graph","PFS.high",0.0099,0.000990049998737437,10000
+"null_markov","graph","OS.low",8e-04,0.000282729552753157,10000
+"null_markov","graph","OS.high",0.0011,0.000331480014480511,10000
+"null_markov","graph","any",0.0202,0.00140683900997946,10000
+"null_markov","graph","all",0,0,10000
+"null_markov","graph","futility",0,0,10000
+"null_markov","graph_os_separated","PFS.low",0.0104,0.00101448706250992,10000
+"null_markov","graph_os_separated","PFS.high",0.0099,0.000990049998737437,10000
+"null_markov","graph_os_separated","OS.low",9e-04,0.000299864969611324,10000
+"null_markov","graph_os_separated","OS.high",0.0012,0.000346202253025598,10000
+"null_markov","graph_os_separated","any",0.0202,0.00140683900997946,10000
+"null_markov","graph_os_separated","all",0,0,10000
+"null_markov","graph_os_separated","futility",0,0,10000
+"null_markov","closed_os_increments_all_patients","OS.low",0.0088,0.000933946465275178,10000
+"null_markov","closed_os_increments_all_patients","OS.high",0.0113,0.00105699148530156,10000
+"null_markov","closed_os_increments_all_patients","any",0.0201,0.00140342402715644,10000
+"null_markov","closed_os_increments_all_patients","all",0,0,10000
+"null_markov","closed_os_separated_by_stage","OS.low",0.0093,0.000959870303739,10000
+"null_markov","closed_os_separated_by_stage","OS.high",0.0102,0.00100478654449589,10000
+"null_markov","closed_os_separated_by_stage","any",0.0195,0.00138274184141509,10000
+"null_markov","closed_os_separated_by_stage","all",0,0,10000
+"time","step","1. Model",0.0149309635162354,NA,NA
+"time","step","2. Bounds and the number of PFS events",3.92291808128357,NA,NA
+"time","step","3. Interim analysis and selection of the dose",32.586443901062,NA,NA
+"time","step","4. Testing",1.28234004974365,NA,NA
+"time","step","5. Familywise error rate under the global null hypothesis",31.4011211395264,NA,NA
+"time","step","5b. Familywise error rate when progression raises the hazard of death",28.7051179409027,NA,NA
+"time","step","total",97.914605140686,NA,NA

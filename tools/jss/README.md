@@ -7,10 +7,13 @@ The R Journal are in `tools/paper/` and are not changed.
 
 The first script compares FastSurvival with lrstat and rpact, which simulate
 group-sequential log-rank designs in compiled code, and with simtrial and
-TrialSimulator, on the design of `tools/paper/data/bench_gsd.R`. Its first run
-uses FastSurvival 2.0.0 from CRAN and is used to plan FastSurvival 2.1.0; the
-article will rerun the scripts with the version it describes (set
-`paper_fs_version` in `data/machine_info.R`).
+TrialSimulator, on the design of `tools/paper/data/bench_gsd.R`. The second
+compares FastSurvival with rpact on a design that selects one of three arms
+at an interim analysis. The third runs the case study of the article, and the
+fourth collects the results of the validation scripts in `inst/validation/`.
+The article describes FastSurvival 2.1.0 from CRAN (`paper_fs_version` in
+`data/machine_info.R`); the first run of `bench_gsd.R`, on 2026-11-27, used
+FastSurvival 2.0.0 and was used to plan FastSurvival 2.1.0.
 
 Install the packages and restart R, open `FastSurvival.Rproj`, and run each
 script from the package root:
@@ -21,8 +24,14 @@ install.packages(c("FastSurvival", "lrstat", "rpact", "simtrial",
 # After restarting R:
 options(paper.smoke = TRUE)    # few simulated trials, a temporary folder
 source("tools/jss/data/bench_gsd.R")
-options(paper.smoke = FALSE)   # full run
+source("tools/jss/data/bench_adapt.R")
+source("tools/jss/data/case_study.R")
+options(paper.smoke = FALSE)   # full runs
 source("tools/jss/data/bench_gsd.R")
+source("tools/jss/data/bench_adapt.R")
+source("tools/jss/data/case_study.R")
+# After the validation scripts of inst/validation/ (see their headers):
+source("tools/jss/data/validation_summary.R")
 ```
 
 Each script sources `data/machine_info.R`, which stops if another version of
@@ -34,6 +43,9 @@ these output files.
 | Script | Content | Packages used |
 |--------|---------|---------------|
 | `data/bench_gsd.R` | Two-arm group-sequential design with two event-driven looks: power, mean Z statistic and calendar time at each look, and elapsed time per simulated trial | gsDesign, lrstat, rpact, simtrial, TrialSimulator |
+| `data/bench_adapt.R` | Three arms and a shared control; at the interim analysis the arm with the largest log-rank statistic is selected and the later patients go to it and the control; the closed Dunnett combination test at the final analysis: probabilities of selecting each arm and of rejecting each hypothesis, mean analysis times, with z statistics of the differences, and elapsed time per simulated trial (`bench_adapt.csv`, `bench_adapt_time.csv`) | rpact |
+| `data/case_study.R` | Case study of Section 4.2 (seamless phase II/III trial with the selection of a dose, PFS and OS): the design, the share selecting each dose, conditional power, the power of the graphical procedure and of the closed tests, and the familywise error rates under two global null hypotheses (`case_study.csv`) | FastSurvival only |
+| `data/validation_summary.R` | Numbers of comparisons by verdict for each validation script and reference, the date and versions of each run, the packages whose version differs from the installed one, and the numbers of test files and `test_that()` blocks (`validation_summary.csv`, `validation_runs.csv`, `validation_tests.csv`) | none (reads `inst/validation/results/`) |
 | `data/bench_versions.R` (with `data/bench_versions_worker.R`) | The FastSurvival part of `bench_gsd.R` with FastSurvival 1.2.0 and 2.0.0, each downloaded from CRAN, installed into a temporary library by `R CMD INSTALL` in a separate R process and timed in its own R process; time of `simdata_fast()` and `analysis_fast()` per simulated trial (for the plan of 2.1.0; it does not use `machine_info.R`) | FastSurvival 1.2.0 and 2.0.0 (compiled from source) |
 
 The operating characteristics of the packages should agree within Monte Carlo

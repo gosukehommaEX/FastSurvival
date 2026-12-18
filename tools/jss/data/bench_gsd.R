@@ -26,7 +26,7 @@
 # the bounds of gsDesign by reject_gs().
 #
 # Run from the package root (FastSurvival.Rproj) after installing FastSurvival
-# 2.0.0 from CRAN (checked by machine_info.R):
+# 2.1.0 from CRAN (checked by machine_info.R):
 #   source("tools/jss/data/bench_gsd.R")
 # or from the article folder with source("scripts/bench_gsd.R").
 

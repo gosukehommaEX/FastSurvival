@@ -1,0 +1,3 @@
+"package","threads","scenarios","trials_per_scenario","runs","elapsed","sec_per_trial","sec_per_trial_min","sec_per_trial_max"
+"FastSurvival",1,2,1000,5,8.76000000000022,0.000875,0.000840000000000032,0.000915000000000077
+"rpact",1,2,1000,5,17.3500000000001,0.00163000000000011,0.00155499999999984,0.00197000000000003

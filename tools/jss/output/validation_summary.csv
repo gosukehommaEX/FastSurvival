@@ -1,0 +1,46 @@
+"script","group","unit","PASS","EXPLAINED","FAIL","INFO","total","self_test"
+"validate_adapt.R","a","comparisons",251,15,0,24,290,FALSE
+"validate_adapt.R","b","comparisons",35,1,0,2,38,FALSE
+"validate_adapt.R","c","comparisons",26,0,0,23,49,FALSE
+"validate_adapt.R","d","comparisons",15,0,0,3,18,FALSE
+"validate_adapt.R","e","comparisons",13,6,0,0,19,FALSE
+"validate_bounds.R","DesignComplexSurvival","comparisons",222,0,0,0,222,FALSE
+"validate_bounds.R","gsDesign","comparisons",298,2,0,0,300,FALSE
+"validate_bounds.R","gsDesign2","comparisons",15,2,0,0,17,FALSE
+"validate_bounds.R","lrstat","comparisons",256,0,0,0,256,FALSE
+"validate_bounds.R","rpact","comparisons",286,0,0,0,286,FALSE
+"validate_bounds.R","TrialSimulator","comparisons",40,0,0,0,40,FALSE
+"validate_condpower.R","gsCP","comparisons",192,0,0,0,192,FALSE
+"validate_condpower.R","ms_cond_power","comparisons",48,0,0,0,48,FALSE
+"validate_generation.R","dcs","comparisons",264,0,0,0,264,FALSE
+"validate_generation.R","gumbel","comparisons",36,0,0,0,36,FALSE
+"validate_generation.R","ks","comparisons",54,0,0,0,54,FALSE
+"validate_generation.R","paths","comparisons",96,0,0,0,96,FALSE
+"validate_generation.R","self-test","comparisons",53,0,27,0,80,TRUE
+"validate_graph.R","binding futility, bounds -Inf","comparisons",2,0,0,0,2,FALSE
+"validate_graph.R","DesignComplexSurvival","comparisons",116,0,0,0,116,FALSE
+"validate_graph.R","DesignComplexSurvival, binding futility","comparisons",90,0,0,0,90,FALSE
+"validate_graph.R","FWER","comparisons",50,0,0,0,50,FALSE
+"validate_graph.R","FWER at the observed information","comparisons",2,0,0,0,2,FALSE
+"validate_graph.R","FWER, binding futility","comparisons",18,0,0,0,18,FALSE
+"validate_graph.R","gMCPLite","comparisons",2,0,0,0,2,FALSE
+"validate_graph.R","graphicalMCP","comparisons",12,0,0,0,12,FALSE
+"validate_graph.R","gsbound_fast","comparisons",2,0,0,0,2,FALSE
+"validate_graph.R","lrstat","comparisons",14,0,0,2,16,FALSE
+"validate_graph.R","Python","comparisons",19,0,0,0,19,FALSE
+"validate_graph.R","speed","comparisons",0,0,0,1,1,FALSE
+"validate_helpers.R","DCS","comparisons",16,0,0,0,16,FALSE
+"validate_helpers.R","simulation","comparisons",25,0,0,0,25,FALSE
+"validate_helpers.R","TrialSimulator","comparisons",23,0,0,6,29,FALSE
+"validate_helpers.R","TrialSimulator simulation","comparisons",4,0,0,0,4,FALSE
+"validate_size.R","a","comparisons",30,0,0,0,30,FALSE
+"validate_size.R","b","comparisons",9,0,0,0,9,FALSE
+"validate_size.R","c","comparisons",0,0,0,12,12,FALSE
+"validate_size.R","s","comparisons",0,0,0,9,9,FALSE
+"validate_switching.R","dcs_events","comparisons",224,0,0,0,224,FALSE
+"validate_switching.R","dcs_latent","comparisons",476,0,0,0,476,FALSE
+"validate_switching.R","python","comparisons",560,0,0,0,560,FALSE
+"validate_switching.R","self-test","comparisons",216,0,80,0,296,TRUE
+"validate_coxph.R","A regular","fits",7173,27,0,0,7200,FALSE
+"validate_coxph.R","B extreme","fits",332,654,0,0,986,FALSE
+"validate_coxph.R","C analysis_fast","fits",1000,0,0,0,1000,FALSE
