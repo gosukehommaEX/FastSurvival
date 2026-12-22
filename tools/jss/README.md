@@ -45,7 +45,7 @@ these output files.
 | `data/bench_gsd.R` | Two-arm group-sequential design with two event-driven looks: power, mean Z statistic and calendar time at each look, and elapsed time per simulated trial | gsDesign, lrstat, rpact, simtrial, TrialSimulator |
 | `data/bench_adapt.R` | Three arms and a shared control; at the interim analysis the arm with the largest log-rank statistic is selected and the later patients go to it and the control; the closed Dunnett combination test at the final analysis: probabilities of selecting each arm and of rejecting each hypothesis, mean analysis times, with z statistics of the differences, and elapsed time per simulated trial (`bench_adapt.csv`, `bench_adapt_time.csv`) | rpact |
 | `data/case_study.R` | Case study of Section 4.2 (seamless phase II/III trial with the selection of a dose, PFS and OS): the design, the share selecting each dose, conditional power, the power of the graphical procedure and of the closed tests, and the familywise error rates under two global null hypotheses (`case_study.csv`) | FastSurvival only |
-| `data/validation_summary.R` | Numbers of comparisons by verdict for each validation script and reference, the date and versions of each run, the packages whose version differs from the installed one, and the numbers of test files and `test_that()` blocks (`validation_summary.csv`, `validation_runs.csv`, `validation_tests.csv`) | none (reads `inst/validation/results/`) |
+| `data/validation_summary.R` | Numbers of comparisons by verdict for each validation script and reference, the date and versions of each run, the packages whose version differs from the installed one, the numbers of test files and `test_that()` blocks, and the largest standardized differences and simulated type I error rates (`validation_summary.csv`, `validation_runs.csv`, `validation_tests.csv`, `validation_extremes.csv`) | none (reads `inst/validation/results/`) |
 | `data/bench_versions.R` (with `data/bench_versions_worker.R`) | The FastSurvival part of `bench_gsd.R` with FastSurvival 1.2.0 and 2.0.0, each downloaded from CRAN, installed into a temporary library by `R CMD INSTALL` in a separate R process and timed in its own R process; time of `simdata_fast()` and `analysis_fast()` per simulated trial (for the plan of 2.1.0; it does not use `machine_info.R`) | FastSurvival 1.2.0 and 2.0.0 (compiled from source) |
 
 The operating characteristics of the packages should agree within Monte Carlo
@@ -54,7 +54,10 @@ the difference from FastSurvival in units of the combined standard error. The
 enrollment models differ between the packages (see the comments in the
 script), which can change the analysis times slightly. Every package runs with
 one thread; lrstat is also run with the default number of threads of
-RcppParallel (column `threads`). FastSurvival, lrstat, and rpact simulate the
+RcppParallel (column `threads`), after the setting that the runs with one
+thread leave in the R session is removed. The column `cpu_per_elapsed`, the CPU
+time of all threads divided by the elapsed time, shows that the runs used these
+numbers of threads. FastSurvival, lrstat, and rpact simulate the
 whole study in one call, and their time per simulated trial is the median over
 five runs of the whole study; simtrial and TrialSimulator are timed in batches
 of 1,000 trials, as in `tools/paper/`.

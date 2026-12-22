@@ -16,7 +16,13 @@
 # study for FastSurvival, lrstat, and rpact, which simulate all trials in one
 # call, and over batches of batch_size trials for simtrial and TrialSimulator.
 # Every package runs with one thread; lrstat is also run with the default
-# number of threads of RcppParallel (column threads).
+# number of threads of RcppParallel (column threads). lrsim(nthreads = 1)
+# sets the number of threads of RcppParallel for the rest of the R session,
+# and nthreads = 0 does not reset it, so the setting is removed before the
+# runs with the default. The column cpu_per_elapsed, the CPU time of all
+# threads divided by the elapsed time over the timed runs, shows the number
+# of threads at work: about 1 with one thread. The script stops if it is
+# above 1.2 for a run with one thread or below 1.5 for the default threads.
 #
 # lrstat and rpact stop a simulated trial at the first look at which it
 # crosses their own efficacy bound. The first look is therefore given no
@@ -69,10 +75,12 @@ reject_gs <- function(zmat, bound) {
 # One row of operating characteristics: the power and the mean Z statistic and
 # calendar time of each look, each with its Monte Carlo standard error, and the
 # timing. per_trial holds the time per simulated trial of each timed run or
-# batch, whose median is the benchmark; elapsed is the total timed seconds;
-# threads is the number of threads used.
+# batch, whose median is the benchmark; elapsed and cpu are the total timed
+# seconds and the CPU seconds of all threads in them; threads is the number of
+# threads used.
 mean_se <- function(x) sd(x) / sqrt(length(x))
-oc_row <- function(package, z, cut1, cut2, per_trial, elapsed,
+cpu_of <- function(s) s[["user.self"]] + s[["sys.self"]]
+oc_row <- function(package, z, cut1, cut2, per_trial, elapsed, cpu,
                    threads = 1L) {
   rej <- reject_gs(z, bnd)
   power <- mean(rej)
@@ -85,7 +93,7 @@ oc_row <- function(package, z, cut1, cut2, per_trial, elapsed,
     cutoff_look2 = mean(cut2), cutoff_look2_se = mean_se(cut2),
     elapsed = elapsed, sec_per_trial = median(per_trial),
     sec_per_trial_min = min(per_trial), sec_per_trial_max = max(per_trial),
-    timing_units = length(per_trial),
+    timing_units = length(per_trial), cpu_per_elapsed = cpu / elapsed,
     distinct_trials = length(unique(round(cut2, 8)))
   )
 }
@@ -106,22 +114,24 @@ results <- list()
 
 # ---- FastSurvival -----------------------------------------------------------
 # Every run simulates the same trials (seed = 1); only the time differs.
-t_fast <- numeric(n_runs)
+t_fast <- c_fast <- numeric(n_runs)
 for (r in seq_len(n_runs)) {
-  t_fast[r] <- system.time({
+  s <- system.time({
     df <- simdata_fast(nsim = nsim_fast, n = c(n_arm, n_arm),
                        a.time = c(0, acc_dur), a.rate = acc_rate,
                        e.median = list(med_ctrl, med_ctrl / hr),
                        d.hazard = drop_haz, seed = 1)
     res <- analysis_fast(df, control = 1, event.looks = looks, side = 1)
-  })[["elapsed"]]
+  })
+  t_fast[r] <- s[["elapsed"]]
+  c_fast[r] <- cpu_of(s)
 }
 # logrank.z is negative for benefit; flip to the benefit-positive scale.
 z_fast <- -matrix(res$logrank.z, ncol = length(looks), byrow = TRUE)
 results$FastSurvival <- oc_row("FastSurvival", z_fast,
                                res$cutoff[res$look == 1],
                                res$cutoff[res$look == 2],
-                               t_fast / nsim_fast, sum(t_fast))
+                               t_fast / nsim_fast, sum(t_fast), sum(c_fast))
 
 # ---- lrstat -----------------------------------------------------------------
 # lrsim() enrolls the subjects by a Poisson process with the given intensity
@@ -139,9 +149,11 @@ if (requireNamespace("lrstat", quietly = TRUE)) {
       maxNumberOfIterations = nsim_lrstat, seed = 1, nthreads = nthreads)
   }
   lr_row <- function(label, nthreads, threads) {
-    t_lr <- numeric(n_runs)
+    t_lr <- c_lr <- numeric(n_runs)
     for (r in seq_len(n_runs)) {
-      t_lr[r] <- system.time(sim <- run_lrsim(nthreads))[["elapsed"]]
+      s <- system.time(sim <- run_lrsim(nthreads))
+      t_lr[r] <- s[["elapsed"]]
+      c_lr[r] <- cpu_of(s)
     }
     sdat <- as.data.frame(sim$sumdata)
     sdat <- sdat[order(sdat$iterationNumber, sdat$stageNumber), ]
@@ -152,15 +164,15 @@ if (requireNamespace("lrstat", quietly = TRUE)) {
     if (mean(z[, 2]) < 0) z <- -z
     oc_row(label, z, sdat$analysisTime[sdat$stageNumber == 1],
            sdat$analysisTime[sdat$stageNumber == 2], t_lr / nsim_lrstat,
-           sum(t_lr), threads)
+           sum(t_lr), sum(c_lr), threads)
   }
   results$lrstat <- lr_row("lrstat", 1, 1L)
-  # nthreads = 0 uses the default number of threads of RcppParallel.
-  n_default <- if (requireNamespace("RcppParallel", quietly = TRUE)) {
-    as.integer(RcppParallel::defaultNumThreads())
-  } else {
-    NA_integer_
-  }
+  # nthreads = 0 uses the default number of threads of RcppParallel, after the
+  # setting made by the runs with one thread is removed (lrstat imports
+  # RcppParallel, so that it is installed).
+  RcppParallel::setThreadOptions(numThreads = "auto")
+  stopifnot(!nzchar(Sys.getenv("RCPP_PARALLEL_NUM_THREADS")))
+  n_default <- as.integer(RcppParallel::defaultNumThreads())
   results$lrstat_default <- lr_row("lrstat (default threads)", 0, n_default)
 }
 
@@ -175,9 +187,9 @@ if (requireNamespace("rpact", quietly = TRUE)) {
   rp_design <- rpact::getDesignGroupSequential(
     kMax = length(looks), alpha = alpha, sided = 1,
     informationRates = looks / max(looks), typeOfDesign = "noEarlyEfficacy")
-  t_rp <- numeric(n_runs)
+  t_rp <- c_rp <- numeric(n_runs)
   for (r in seq_len(n_runs)) {
-    t_rp[r] <- system.time(
+    s <- system.time(
       rp_sim <- rpact::getSimulationSurvival(
         design = rp_design, directionUpper = FALSE,
         lambda1 = log(2) / med_ctrl * hr, lambda2 = log(2) / med_ctrl,
@@ -187,7 +199,9 @@ if (requireNamespace("rpact", quietly = TRUE)) {
         dropoutRate2 = 1 - exp(-12 * drop_haz), dropoutTime = 12,
         plannedEvents = looks, maxNumberOfIterations = nsim_rpact,
         seed = 1, longTimeSimulationAllowed = TRUE)
-    )[["elapsed"]]
+    )
+    t_rp[r] <- s[["elapsed"]]
+    c_rp[r] <- cpu_of(s)
   }
   rp <- as.data.frame(rpact::getData(rp_sim))
   rp <- rp[order(rp$iterationNumber, rp$stageNumber), ]
@@ -198,21 +212,23 @@ if (requireNamespace("rpact", quietly = TRUE)) {
   results$rpact <- oc_row("rpact", z_rp,
                           rp$analysisTime[rp$stageNumber == 1],
                           rp$analysisTime[rp$stageNumber == 2],
-                          t_rp / nsim_rpact, sum(t_rp))
+                          t_rp / nsim_rpact, sum(t_rp), sum(c_rp))
 }
 
 # ---- simtrial ---------------------------------------------------------------
 if (requireNamespace("simtrial", quietly = TRUE)) {
-  # Run simtrial sequentially, as the other packages, and reproducibly.
+  # Run simtrial sequentially and with one thread of data.table, which it
+  # imports, as the other packages, and reproducibly.
   if (requireNamespace("future", quietly = TRUE)) future::plan("sequential")
+  data.table::setDTthreads(1)
   # Batch b is simulated after set.seed(b), and its trials are numbered after
   # those of the earlier batches.
   n_bt <- nsim_simtrial / batch_size
-  t_st <- numeric(n_bt)
+  t_st <- c_st <- numeric(n_bt)
   st_b <- vector("list", n_bt)
   for (b in seq_len(n_bt)) {
     set.seed(b)
-    t_st[b] <- system.time({
+    s <- system.time({
       st_b[[b]] <- simtrial::sim_gs_n(
         n_sim = batch_size, sample_size = 2 * n_arm,
         enroll_rate = data.frame(duration = acc_dur, rate = acc_rate),
@@ -224,7 +240,9 @@ if (requireNamespace("simtrial", quietly = TRUE)) {
                    fa = simtrial::create_cut(target_event_overall = looks[2])),
         weight = simtrial::fh(rho = 0, gamma = 0)
       )
-    })[["elapsed"]]
+    })
+    t_st[b] <- s[["elapsed"]]
+    c_st[b] <- cpu_of(s)
     st_b[[b]]$sim_id <- st_b[[b]]$sim_id + (b - 1) * batch_size
   }
   st <- as.data.frame(do.call(rbind, st_b))
@@ -235,7 +253,7 @@ if (requireNamespace("simtrial", quietly = TRUE)) {
   results$simtrial <- oc_row("simtrial", z_st,
                              st$cut_date[st$analysis == 1],
                              st$cut_date[st$analysis == 2],
-                             t_st / batch_size, sum(t_st))
+                             t_st / batch_size, sum(t_st), sum(c_st))
 }
 
 # ---- TrialSimulator ---------------------------------------------------------
@@ -280,12 +298,14 @@ if (requireNamespace("TrialSimulator", quietly = TRUE)) {
     )
     controller(tr, lst)
   }
-  t_ts <- numeric(nsim_ts)
+  t_ts <- c_ts <- numeric(nsim_ts)
   outs <- vector("list", nsim_ts)
   for (i in seq_len(nsim_ts)) {
     ctl <- make_ctl(i)
-    t_ts[i] <- system.time(
-      ctl$run(n = 1, plot_event = FALSE, silent = TRUE))[["elapsed"]]
+    s <- system.time(
+      ctl$run(n = 1, plot_event = FALSE, silent = TRUE))
+    t_ts[i] <- s[["elapsed"]]
+    c_ts[i] <- cpu_of(s)
     outs[[i]] <- ctl$get_output()
   }
   # Mean time per trial in consecutive batches of batch_size trials.
@@ -297,7 +317,7 @@ if (requireNamespace("TrialSimulator", quietly = TRUE)) {
   results$TrialSimulator <- oc_row("TrialSimulator", z_ts,
                                    out[["milestone_time_<ia>"]],
                                    out[["milestone_time_<fa>"]],
-                                   per_ts, sum(t_ts))
+                                   per_ts, sum(t_ts), sum(c_ts))
 }
 
 tab <- do.call(rbind, results)
@@ -315,3 +335,11 @@ print(tab)
 write.csv(tab, file.path(out_dir, "bench_gsd.csv"), row.names = FALSE)
 writeLines(capture.output(sessionInfo()),
            file.path(out_dir, "bench_gsd_sessionInfo.txt"))
+# The CPU times must agree with the numbers of threads (see the head). The runs
+# of a smoke test are too short for this check.
+bad_threads <- tab$package[ifelse(tab$threads == 1, tab$cpu_per_elapsed > 1.2,
+                                  tab$cpu_per_elapsed < 1.5)]
+if (!paper_smoke && length(bad_threads) > 0L) {
+  stop("The CPU time does not agree with the number of threads for: ",
+       paste(bad_threads, collapse = ", "), call. = FALSE)
+}

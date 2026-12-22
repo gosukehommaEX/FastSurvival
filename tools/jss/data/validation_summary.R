@@ -16,6 +16,15 @@
 #                           from the installed version
 #   validation_tests.csv    the numbers of test files and test_that() blocks
 #                           in tests/testthat
+#   validation_extremes.csv the largest standardized difference (measure "z":
+#                           the absolute difference from the reference divided
+#                           by its standard error) and the largest simulated
+#                           type I error rate (measure "error rate") among
+#                           the comparisons that PASS without a self-test, by
+#                           script and group. The mean numbers of events of
+#                           part a of validate_adapt.R, which the cyclic order
+#                           of allocation of rpact affects (reason E8 of
+#                           explained.csv), are a group of their own
 # validate_coxph.R counts its comparisons by fit in validate_coxph_summary.csv;
 # these counts are copied into validation_summary.csv with the unit "fits".
 # The script stops if a results file has a verdict other than PASS,
@@ -122,5 +131,44 @@ utils::write.csv(data.frame(quantity = c("test files", "test_that() blocks"),
                             value = c(length(test_files), n_blocks)),
                  file.path(out_dir, "validation_tests.csv"), row.names = FALSE)
 
+# Largest standardized differences and simulated type I error rates.
+num <- function(x) suppressWarnings(as.numeric(x))
+extremes <- list()
+for (i in seq_along(files)) {
+  x <- utils::read.csv(file.path(res_dir, files[i]), stringsAsFactors = FALSE)
+  g <- x[[group_col[[scripts[i]]]]]
+  if (scripts[i] == "adapt") {
+    g[g == "a" & startsWith(x$quantity, "events in stage")] <- "a, mean numbers of events"
+  }
+  # The scripts with a column z, and those that give it in other columns.
+  z <- if (scripts[i] == "graph") {
+    ifelse(x$criterion == "4se", (num(x$value) - num(x$reference_value)) / num(x$se), NA)
+  } else if (scripts[i] == "size") {
+    ifelse(x$comparison == "b", num(x$value), NA)
+  } else if (!is.null(x$z) && scripts[i] != "condpower") {
+    num(x$z)
+  } else {
+    rep(NA_real_, nrow(x))
+  }
+  # A type I error rate is compared with its level plus 4 standard errors.
+  rate <- rep(NA_real_, nrow(x))
+  is_rate <- grepl("error rate", x$quantity) & startsWith(paste0(x$criterion), "<= ")
+  if (any(is_rate)) rate[is_rate] <- num(x[[if (scripts[i] == "graph") "value" else "fastsurvival"]])[is_rate]
+  use <- x$verdict == "PASS" & !startsWith(g, "self-test")
+  for (measure in c("z", "error rate")) {
+    v <- if (measure == "z") abs(z) else rate
+    for (grp in unique(g[use & !is.na(v)])) {
+      k <- which(use & !is.na(v) & g == grp)
+      extremes[[length(extremes) + 1L]] <- data.frame(
+        script = paste0("validate_", scripts[i], ".R"), group = grp, measure = measure,
+        comparisons = length(k), largest = max(v[k]),
+        quantity = x$quantity[k][which.max(v[k])], stringsAsFactors = FALSE)
+    }
+  }
+}
+extremes <- do.call(rbind, extremes)
+utils::write.csv(extremes, file.path(out_dir, "validation_extremes.csv"), row.names = FALSE)
+
 print(summ, row.names = FALSE)
+print(extremes, row.names = FALSE)
 print(runs[, c("summary", "differs_from_installed")], row.names = FALSE)
