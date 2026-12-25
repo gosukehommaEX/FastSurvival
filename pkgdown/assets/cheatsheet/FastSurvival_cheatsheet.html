@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastSurvival cheat sheet</title>
+<meta name="description" content="Cheat sheet of the R package FastSurvival: fast survival analysis, simulation of time-to-event trials, group sequential, multi-arm and adaptive designs.">
+<style>
+/* One page of cards in two columns (one on narrow screens); printed on A4
+   landscape in two columns. The header has the colors of the package logo;
+   the color of a card is that of its step in the workflow. */
+:root {
+  color-scheme: light;
+  --bg: #F3F6F7;
+  --card: #FFFFFF;
+  --fg: #14222E;
+  --muted: #536471;
+  --rule: #D3DCE1;
+  --code-bg: #EEF3F5;
+  --navy: #0F2537;
+  --teal: #5FD0CE;
+  --analyze: #187A78;
+  --generate: #2F5D9B;
+  --design: #A8480A;
+  --font-body: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 14px; line-height: 1.5; }
+a { color: var(--generate); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--design); outline-offset: 2px; }
+code { font-family: var(--font-mono); font-size: 0.88em; font-variant-ligatures: none; white-space: nowrap; }
+.page { max-width: 1240px; margin: 0 auto; padding: 0 16px 40px; }
+
+/* Header */
+.top { background: var(--navy); color: #FFFFFF; }
+.top-in { max-width: 1240px; margin: 0 auto; padding: 18px 16px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; }
+.top-in > * { min-width: 0; }
+.title { flex: 1 1 420px; }
+.title h1 { margin: 0; font-size: 1.95rem; line-height: 1.2; }
+.title p { margin: 6px 0 0; color: #D5E3EA; max-width: 46em; }
+.curves { flex: 0 0 200px; }
+.curves svg { display: block; width: 200px; height: 74px; }
+.links { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.9rem; align-items: center; }
+.links a { color: #FFFFFF; }
+.version { font-family: var(--font-mono); font-size: 0.8rem; padding: 2px 8px; border: 1px solid var(--teal); border-radius: 3px; color: var(--teal); }
+button.print { font: inherit; font-size: 0.85rem; padding: 2px 10px; border: 1px solid var(--teal); background: transparent; color: #FFFFFF; border-radius: 3px; cursor: pointer; }
+
+/* Workflow */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 14px 0 0; }
+.step { background: var(--card); border: 1px solid var(--rule); border-top: 4px solid var(--generate); border-radius: 4px; padding: 8px 10px; min-width: 0; }
+.step.analyze { border-top-color: var(--analyze); }
+.step.design { border-top-color: var(--design); }
+.step h3 { margin: 0 0 4px; font-size: 0.95rem; }
+.step p { margin: 0; font-size: 0.82rem; }
+
+/* Cards */
+.sheet { columns: 2 520px; column-gap: 14px; margin-top: 14px; }
+.sheet > .full:last-child { margin-top: 14px; }
+.card { break-inside: avoid; background: var(--card); border: 1px solid var(--rule); border-left: 5px solid var(--generate); border-radius: 4px; padding: 10px 12px 12px; margin: 0 0 14px; }
+.card.analyze { border-left-color: var(--analyze); }
+.card.design { border-left-color: var(--design); }
+.card.full { column-span: all; }
+.card.plain { border-left-color: var(--navy); }
+.card h2 { margin: 0 0 6px; font-size: 1.08rem; }
+.card h2 .lead { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+.card p { margin: 6px 0; }
+.card ul { margin: 6px 0; padding-left: 1.3em; }
+.card li + li { margin-top: 2px; }
+.card.full ul { columns: 2 420px; column-gap: 28px; }
+.card.full li { break-inside: avoid; }
+.note { font-size: 0.82rem; color: var(--muted); }
+
+/* Tables of functions */
+table { border-collapse: collapse; width: 100%; font-size: 0.84rem; margin: 4px 0 6px; }
+th, td { text-align: left; vertical-align: top; padding: 3px 6px; border-bottom: 1px solid var(--rule); }
+th { color: var(--muted); font-weight: 600; font-size: 0.78rem; }
+td:first-child { white-space: nowrap; }
+td a { text-decoration: none; }
+.table-wrap { overflow-x: auto; }
+
+/* Code */
+pre { margin: 6px 0; padding: 7px 9px; background: var(--code-bg); border-radius: 4px; overflow-x: auto; font-family: var(--font-mono); font-size: 11.5px; line-height: 1.45; }
+pre code { font-size: inherit; white-space: pre; }
+.cm { color: #5C6B75; font-style: italic; }
+.st { color: #A8480A; }
+.fn { color: #2F5D9B; font-weight: 600; }
+.op { color: #187A78; font-weight: 600; }
+
+figure { margin: 8px 0 2px; break-inside: avoid; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 3px; background: #FFFFFF; }
+figcaption { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+
+footer { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--rule); font-size: 0.8rem; color: var(--muted); }
+footer p { margin: 3px 0; }
+
+@media (max-width: 900px) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .title h1 { font-size: 1.5rem; }
+  .curves { display: none; }
+  /* The table of the statistics becomes a list with one entry per function */
+  .stats thead { display: none; }
+  .stats tr { display: block; padding: 5px 0; border-bottom: 1px solid var(--rule); }
+  .stats td { display: block; padding: 0 4px; border: 0; }
+  .stats td:nth-child(n + 3) { display: inline-block; padding-right: 10px; }
+  .stats td:nth-child(n + 3)::before { color: var(--muted); }
+  .stats td:nth-child(3)::before { content: "Groups: "; }
+  .stats td:nth-child(4)::before { content: "Arguments: "; }
+  .stats td:nth-child(5)::before { content: "stat: "; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 8mm; }
+  :root { font-size: 11.5px; }
+  body { background: #FFFFFF; font-size: 7.6pt; line-height: 1.38; }
+  .page, .top-in { max-width: none; padding-left: 0; padding-right: 0; }
+  .page { padding-bottom: 0; }
+  .top { background: #FFFFFF; color: var(--fg); border-bottom: 2px solid var(--navy); }
+  .top-in { padding-top: 0; padding-bottom: 6px; }
+  .title p { color: var(--muted); }
+  .links a { color: inherit; }
+  .version { color: var(--fg); border-color: var(--fg); }
+  .curves, button.print { display: none; }
+  .flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .sheet { columns: 2; }
+  .card.full ul { columns: 2; }
+  .card { padding: 6px 9px 7px; margin-bottom: 9px; }
+  .sheet, .flow, .sheet > .full:last-child { margin-top: 9px; }
+  th, td { padding: 2px 5px; }
+  pre { font-size: 6.4pt; line-height: 1.36; margin: 4px 0; padding: 5px 7px; }
+  figure img { width: 68%; margin: 0 auto; }
+  figcaption { text-align: center; }
+  footer { margin-top: 0; padding-top: 5px; }
+  footer p + p { display: none; }
+  a { color: inherit; text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="title">
+      <h1>FastSurvival cheat sheet</h1>
+      <p>Fast survival analysis and simulation of time-to-event trials: estimation and tests, data generation, interim analyses, group sequential bounds, multiple testing, adaptive designs and sample size.</p>
+    </div>
+    <div class="curves" aria-hidden="true">
+      <svg viewBox="0 0 200 74" fill="none" stroke-linejoin="round" stroke-width="3">
+        <path stroke="#5FD0CE" d="M4 6H18V12H32V20H54V28H76V37H98V46H122V54H146V60H168V65H196"/>
+        <path stroke="#FFFFFF" d="M4 6H26V9H48V13H78V18H108V24H138V30H168V35H196"/>
+      </svg>
+    </div>
+    <div class="links">
+      <span class="version">FastSurvival 2.1.0</span>
+      <a href="../index.html">Website</a>
+      <a href="../reference/index.html">Reference</a>
+      <a href="../articles/FastSurvival.html">Introduction</a>
+      <a href="https://cran.r-project.org/package=FastSurvival">CRAN</a>
+      <a href="https://github.com/gosukehommaEX/FastSurvival">GitHub</a>
+      <button class="print" type="button" onclick="window.print()">Print / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+
+<div class="flow" role="group" aria-label="Workflow of a simulation study">
+  <div class="step"><h3>1. Specify</h3><p>Hazards, dropout and scenarios from medians and proportions: <code>pfsos_fast()</code>, <code>pwexp_fast()</code>, <code>dropout_fast()</code>, <code>gen_scenario_fast()</code>.</p></div>
+  <div class="step"><h3>2. Generate</h3><p>Patient data of all simulated trials in one call: <code>simdata_fast()</code>, changed by <code>switch_fast()</code> or <code>adapt_fast()</code>.</p></div>
+  <div class="step analyze"><h3>3. Analyze</h3><p>Times of the looks and statistics of every trial: <code>cutoff_fast()</code>, <code>analysis_fast()</code>, <code>pairwise_fast()</code>.</p></div>
+  <div class="step design"><h3>4. Decide</h3><p>Bounds and tests: <code>gsbound_fast()</code>, <code>condpower_fast()</code>, <code>graphtest_fast()</code>, <code>combtest_fast()</code>.</p></div>
+  <div class="step design"><h3>5. Summarize</h3><p>Power and timing with <code>simsummary_fast()</code>; events or sample size for a target power with <code>size_fast()</code>.</p></div>
+</div>
+
+<main class="sheet">
+
+<section class="card full analyze">
+  <h2>Estimation and testing <span class="lead">one data set, or the statistics of <code>analysis_fast()</code> for every simulated trial</span></h2>
+  <div class="table-wrap">
+    <table class="stats">
+      <thead><tr><th>Function</th><th>Result</th><th>Groups</th><th>Main arguments</th><th><code>stat</code> in <code>analysis_fast()</code></th></tr></thead>
+      <tbody>
+        <tr><td><a href="../reference/survfit_fast.html"><code>survfit_fast()</code></a></td><td>Kaplan-Meier estimate at one time (vectors sorted by time)</td><td>1</td><td><code>t_eval</code>, <code>conf.type</code></td><td><code>"km"</code></td></tr>
+        <tr><td><a href="../reference/survdiff_fast.html"><code>survdiff_fast()</code></a></td><td>Log-rank test, also stratified or weighted (Fleming-Harrington, modestly weighted, Gehan-Breslow, Tarone-Ware)</td><td>2</td><td><code>weight</code>, <code>rho</code>, <code>gamma</code>, <code>t_star</code>, <code>strata</code></td><td><code>"logrank"</code></td></tr>
+        <tr><td><a href="../reference/coxph_fast.html"><code>coxph_fast()</code></a></td><td>Hazard ratio of the Cox model, also stratified</td><td>2</td><td><code>ties</code>, <code>strata</code></td><td><code>"coxph"</code></td></tr>
+        <tr><td><a href="../reference/rmst_fast.html"><code>rmst_fast()</code></a></td><td>Restricted mean survival time, difference and ratio</td><td>1 or 2</td><td><code>tau</code></td><td><code>"rmst"</code></td></tr>
+        <tr><td><a href="../reference/wmst_fast.html"><code>wmst_fast()</code></a></td><td>Window mean survival time, difference</td><td>1 or 2</td><td><code>tau1</code>, <code>tau2</code></td><td><code>"wmst"</code></td></tr>
+        <tr><td><a href="../reference/milestone_fast.html"><code>milestone_fast()</code></a></td><td>Difference of the survival probabilities at a milestone</td><td>2</td><td><code>tau</code>, <code>method</code></td><td><code>"milestone"</code></td></tr>
+        <tr><td><a href="../reference/medsurv_fast.html"><code>medsurv_fast()</code></a></td><td>Median survival time, difference</td><td>1 or 2</td><td><code>conf.type</code>, <code>bw</code></td><td><code>"medsurv"</code></td></tr>
+        <tr><td><a href="../reference/maxcombo_fast.html"><code>maxcombo_fast()</code></a></td><td>Max-combo test: maximum of Fleming-Harrington statistics</td><td>2</td><td><code>rho</code>, <code>gamma</code></td><td><code>"maxcombo"</code></td></tr>
+        <tr><td><a href="../reference/rmw_fast.html"><code>rmw_fast()</code></a></td><td>Robust modestly weighted test: maximum of the log-rank and a modestly weighted statistic</td><td>2</td><td><code>s_star</code></td><td><code>"rmw"</code></td></tr>
+        <tr><td><a href="../reference/wkm_fast.html"><code>wkm_fast()</code></a></td><td>Weighted Kaplan-Meier (Pepe-Fleming) test</td><td>2</td><td><code>weight</code></td><td><code>"wkm"</code></td></tr>
+        <tr><td><a href="../reference/ahsw_fast.html"><code>ahsw_fast()</code></a></td><td>Average hazard with survival weight, ratio and difference</td><td>2</td><td><code>tau</code></td><td><code>"ahsw"</code></td></tr>
+        <tr><td><a href="../reference/ahr_fast.html"><code>ahr_fast()</code></a></td><td>Kalbfleisch-Prentice average hazard ratio</td><td>2</td><td><code>tau</code></td><td><code>"ahr"</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card full plain">
+  <h2>Conventions</h2>
+  <ul>
+    <li><strong>Groups</strong>: in the data of <code>simdata_fast()</code> the groups are 1, 2, &hellip; in the order of <code>n</code>. Give the control group first and analyze with <code>control = 1</code>.</li>
+    <li><strong>Sign</strong>: <code>logrank.z</code> and <code>cox.z</code> are negative when the treatment is better. The bounds of <code>gsbound_fast()</code> are on the scale on which a large value favors the treatment, so <code>simsummary_fast()</code> takes <code>efficacy = -bnd$upper</code>.</li>
+    <li><strong>Sides</strong>: p-values are two-sided by default (<code>side = 2</code>). The <code>alpha</code> of the bounds is one-sided, so use <code>side = 1</code> when p-values are compared with <code>nominal.p</code>.</li>
+    <li><strong>Random numbers</strong>: <code>simdata_fast()</code> has its own generator. Use its argument <code>seed</code>, not <code>set.seed()</code>, which matters only for an <code>e.fun</code> that draws random numbers in R.</li>
+    <li><strong>Per group</strong>: a list gives one element per group; a vector with breakpoints (<code>e.time</code>, last element <code>Inf</code>) gives piecewise hazards.</li>
+    <li><strong>Log scale</strong>: <code>as.data.frame()</code>, <code>coef()</code> and <code>confint()</code> report ratios on the log scale.</li>
+  </ul>
+</section>
+
+<section class="card analyze">
+  <h2>Analyze one data set</h2>
+  <p>With a <a href="../reference/formula_interface.html">formula</a> and a data frame, or with vectors. All results have <a href="../reference/as.data.frame.fastsurv.html"><code>as.data.frame()</code></a> with the same columns, and the estimates have <code>coef()</code> and <code>confint()</code>.</p>
+<pre><code class="language-r">library(FastSurvival)
+library(survival)   # for the data set ovarian
+
+fit &lt;- coxph_fast(Surv(futime, fustat) ~ rx, data = ovarian)
+fit
+as.data.frame(fit)   # log hazard ratio and its test
+exp(confint(fit))    # confidence limits of the hazard ratio
+
+ovarian |&gt; survdiff_fast(Surv(futime, fustat) ~ rx, side = 1)
+ovarian |&gt; rmst_fast(Surv(futime, fustat) ~ rx, tau = 500)
+
+# Stratified log-rank test
+survdiff_fast(Surv(futime, fustat) ~ rx + strata(resid.ds), data = ovarian)
+
+# Vectors: no formula to evaluate, for use inside loops
+coxph_fast(ovarian$futime, ovarian$fustat, ovarian$rx, control = 1)</code></pre>
+<pre><code class="language-r" data-figure="km" data-height="4">km &lt;- kmcurve_fast(Surv(futime, fustat) ~ rx, data = ovarian)
+plot(km, risk_table = TRUE, conf.style = "band")</code></pre>
+  <figure>
+    <img src="figures/km.png" alt="Kaplan-Meier curves of two groups with confidence bands and the numbers at risk below." loading="lazy">
+    <figcaption><a href="../reference/kmcurve_fast.html"><code>kmcurve_fast()</code></a>: <code>plot()</code> can also show the hazard ratio over time (<code>hr = TRUE</code>) and the restricted mean (<code>rmst = TRUE</code>, <code>tau</code>).</figcaption>
+  </figure>
+</section>
+
+<section class="card">
+  <h2>Generate trials <span class="lead"><a href="../reference/simdata_fast.html"><code>simdata_fast()</code></a></span></h2>
+  <table>
+    <tbody>
+      <tr><td>Size</td><td><code>nsim</code>, and <code>n</code>: sizes of the groups, or a total with <code>alloc</code></td></tr>
+      <tr><td>Accrual</td><td><code>a.time</code> with <code>a.rate</code> (patients per unit time) or <code>a.prop</code> (proportions)</td></tr>
+      <tr><td>Survival</td><td><code>e.hazard</code> or <code>e.median</code>, with <code>e.time</code> when piecewise; <code>e.dist</code>, <code>e.shape</code>, <code>e.scale</code> for <code>"weibull"</code>, <code>"lognormal"</code> and <code>"loglogistic"</code>; <code>e.fun</code> for a function of your own</td></tr>
+      <tr><td>Dropout</td><td><code>d.hazard</code> or <code>d.median</code>, <code>d.time</code>; <code>d.dist</code>, <code>d.shape</code>, <code>d.scale</code></td></tr>
+      <tr><td>PFS and OS</td><td><code>h01.*</code>, <code>h02.*</code>, <code>h12.*</code> of the illness-death model, or a Gumbel copula with <code>gumbel.theta</code></td></tr>
+      <tr><td>Subgroups</td><td><code>prevalence</code>, <code>fixed.alloc</code></td></tr>
+      <tr><td>Batches</td><td><code>seed</code> with <code>stream = 1, 2, ...</code> gives independent batches, one after the other or in parallel</td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r"># Proportional hazards: medians 12 and 17.1 months (hazard ratio 0.7)
+trials &lt;- simdata_fast(nsim = 2000, n = c(250, 250),
+                       a.time = c(0, 25), a.rate = 20,
+                       e.median = list(12, 12 / 0.7),
+                       d.hazard = 0.005, seed = 1)
+head(trials)
+
+# Delayed effect: the hazard of group 2 changes at month 6
+delayed &lt;- simdata_fast(nsim = 2000, n = c(250, 250),
+                        a.time = c(0, 25), a.rate = 20,
+                        e.hazard = list(log(2) / 12, log(2) / c(12, 20)),
+                        e.time = c(0, 6, Inf), seed = 2)</code></pre>
+  <p class="note">One row per patient, with <code>sim</code>, <code>group</code>, <code>accrual_time</code>, <code>tte</code> and <code>event</code>. Data of another generator with these columns can be analyzed in the same way (<a href="../articles/external-data.html">guide</a>).</p>
+</section>
+
+<section class="card">
+  <h2>Parameters from medians and proportions</h2>
+  <table>
+    <tbody>
+      <tr><td><a href="../reference/pfsos_fast.html"><code>pfsos_fast()</code></a></td><td>Transition hazards from the medians of PFS and OS; <code>model</code> is <code>"fleischer"</code> (default), <code>"markov"</code> with <code>corr</code> or <code>h12</code>, or <code>"gumbel"</code> with Kendall's <code>tau</code></td></tr>
+      <tr><td><a href="../reference/pwexp_fast.html"><code>pwexp_fast()</code></a></td><td>Piecewise hazards from survival probabilities at given times</td></tr>
+      <tr><td><a href="../reference/dropout_fast.html"><code>dropout_fast()</code></a></td><td>Dropout distribution from cumulative proportions at given times</td></tr>
+      <tr><td><a href="../reference/mixexp_fast.html"><code>mixexp_fast()</code></a></td><td>Median of a mixture of subgroups, or of one subgroup</td></tr>
+      <tr><td><a href="../reference/statediagram_fast.html"><code>statediagram_fast()</code></a></td><td>States and transitions of the data generation, with <code>plot()</code></td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r" data-figure="diagram" data-height="3">hz &lt;- pfsos_fast(median.pfs = c(6, 9), median.os = c(14, 18))
+dr &lt;- dropout_fast(time = 12, prob = 0.05, dist = "exponential")
+size &lt;- list(n = c(250, 250), a.time = c(0, 25), a.rate = 20)
+
+# PFS is endpoint 1 (e1_tte, e1_event), OS endpoint 2 (e2_tte, e2_event)
+onc &lt;- do.call(simdata_fast, c(list(nsim = 1000, seed = 3), size, hz, dr))
+
+statediagram_fast(c(size, hz)) |&gt;
+  plot(group = 1, labels = c("0" = "Progression-free",
+                             "1" = "Progressed", "2" = "Death"))</code></pre>
+  <figure>
+    <img src="figures/diagram.png" alt="Diagram of the states progression-free, progressed and death with the hazards of the transitions." loading="lazy">
+    <figcaption>Control group of <code>onc</code>: the hazards of the transitions given by <code>pfsos_fast()</code>.</figcaption>
+  </figure>
+</section>
+
+<section class="card analyze">
+  <h2>Looks and statistics</h2>
+  <p><a href="../reference/analysis_fast.html"><code>analysis_fast()</code></a> cuts every trial at its looks and computes the statistics in <code>stat</code>. The looks are <code>event.looks</code>, <code>time.looks</code>, or the <code>cutoff.looks</code> of <a href="../reference/cutoff_fast.html"><code>cutoff_fast()</code></a>, whose cutoff is the latest of</p>
+  <ul>
+    <li>the planned calendar time <code>time.looks</code>,</li>
+    <li>the time of the target number of events <code>event.looks</code>,</li>
+    <li><code>min.gap</code> after the previous look, and</li>
+    <li><code>min.followup</code> after the <code>min.enrolled</code>-th patient,</li>
+  </ul>
+  <p>but not later than <code>max.time</code>.</p>
+<pre><code class="language-r"># Looks at 165 and 330 events
+res &lt;- analysis_fast(trials, control = 1, event.looks = c(165, 330),
+                     stat = c("logrank", "coxph"), side = 1)
+head(res)
+
+# PFS and OS at the same looks: 280 PFS events, then 400 PFS events
+# or month 48, whichever comes first
+cuts &lt;- cutoff_fast(onc, event.looks = c(280, 400), max.time = c(NA, 48),
+                    tte.col = "e1_tte", event.col = "e1_event")
+pfs &lt;- analysis_fast(onc, control = 1, cutoff.looks = cuts,
+                     tte.col = "e1_tte", event.col = "e1_event")
+os &lt;- analysis_fast(onc, control = 1, cutoff.looks = cuts,
+                    tte.col = "e2_tte", event.col = "e2_event")</code></pre>
+  <ul class="note">
+    <li><code>tau</code> is needed for <code>"rmst"</code>, <code>"milestone"</code>, <code>"ahsw"</code> and <code>"ahr"</code>, <code>t.eval</code> for <code>"km"</code>, and <code>wmst.tau1</code>, <code>wmst.tau2</code> set the window of <code>"wmst"</code>.</li>
+    <li><code>strata</code> names subgroup columns for stratified tests; <code>by.subgroup = TRUE</code> repeats the analysis in every subgroup.</li>
+    <li>For <code>"maxcombo"</code>, <code>mc.alpha</code> integrates only the p-values that are not clear from simple bounds.</li>
+  </ul>
+</section>
+
+<section class="card design">
+  <h2>Group sequential bounds</h2>
+  <table>
+    <tbody>
+      <tr><td><a href="../reference/gsbound_fast.html"><code>gsbound_fast()</code></a></td><td>Efficacy bounds by alpha spending, with fixed or beta-spending futility bounds (<code>futility</code>, <code>binding</code>); <code>info</code> and <code>info.max</code> for the observed numbers of events</td></tr>
+      <tr><td><a href="../reference/gsspend_fast.html"><code>gsspend_fast()</code></a></td><td>Spending functions: <code>"OF"</code>, <code>"Pocock"</code>, <code>"HSD"</code>, <code>"power"</code>, <code>"user"</code>; <code>gsbound_fast()</code> also has <code>"HP"</code> (Haybittle-Peto)</td></tr>
+      <tr><td><a href="../reference/gsprob_fast.html"><code>gsprob_fast()</code></a></td><td>Probabilities of stopping at each look for given means</td></tr>
+      <tr><td><a href="../reference/simbound_fast.html"><code>simbound_fast()</code></a></td><td>Bounds from trials simulated under the null hypothesis, for example for the max-combo test</td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r" data-figure="bounds" data-height="3.3"># Two looks, O'Brien-Fleming type spending, one-sided alpha 0.025
+bnd &lt;- gsbound_fast(info.frac = c(0.5, 1), alpha = 0.025, sf.eff = "OF")
+bnd
+
+# Three looks with non-binding futility bounds by beta spending
+events &lt;- c(165, 248, 330)
+bnd_fut &lt;- gsbound_fast(info.frac = events / 330, futility = "beta",
+                        sf.fut = "HSD", param.fut = -2, beta = 0.1,
+                        mean = -log(0.7) * sqrt(events) / 2,
+                        events = events)
+plot(bnd_fut)</code></pre>
+  <figure>
+    <img src="figures/bounds.png" alt="Efficacy and futility bounds on the Z scale against the number of events, meeting at the final look." loading="lazy">
+    <figcaption>Bounds of <code>bnd_fut</code> on the Z scale; <code>scale = "hr"</code> or <code>"p"</code> shows hazard ratios or nominal p-values.</figcaption>
+  </figure>
+</section>
+
+<section class="card design">
+  <h2>Power and timing <span class="lead"><a href="../reference/simsummary_fast.html"><code>simsummary_fast()</code></a></span></h2>
+  <p>Compares every trial with the bounds, look by look: <code>eff.col</code> with <code>efficacy</code> (and <code>futility</code>), or p-values <code>p.col</code> with the nominal levels <code>alpha</code>. The rejection rate is the power, or the type I error when the trials are generated under the null hypothesis.</p>
+<pre><code class="language-r" data-figure="oc" data-height="3.3">oc &lt;- simsummary_fast(res, eff.col = "logrank.z", efficacy = -bnd$upper)
+oc
+plot(oc, xaxis = "events")
+
+# The same decisions from the one-sided p-values
+simsummary_fast(res, p.col = "logrank.p", alpha = bnd$nominal.p)</code></pre>
+  <figure>
+    <img src="figures/oc.png" alt="Cumulative probability of stopping for efficacy against the expected number of events at the two looks." loading="lazy">
+    <figcaption>Cumulative probability of stopping; <code>xaxis</code> is <code>"look"</code>, <code>"events"</code> or <code>"time"</code>.</figcaption>
+  </figure>
+</section>
+
+<section class="card design">
+  <h2>Events or sample size for a target power</h2>
+  <table>
+    <tbody>
+      <tr><td><a href="../reference/size_fast.html"><code>size_fast()</code></a></td><td>Solves for <code>"events"</code>, <code>"n"</code>, <code>"a.duration"</code> or <code>"followup"</code> by simulation with common random numbers, and gives an interval from the Monte Carlo error</td></tr>
+      <tr><td><a href="../reference/eventtime_fast.html"><code>eventtime_fast()</code></a></td><td>Calendar times at which numbers of events are reached</td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r" data-figure="size" data-height="3.5">design &lt;- list(nsim = 1000, n = c(250, 250), a.time = c(0, 25),
+               a.rate = 20, e.median = list(12, 12 / 0.7),
+               d.hazard = 0.005, seed = 4)
+sz &lt;- size_fast(design, looks = list(fraction = c(0.5, 1)), power = 0.9)
+sz
+plot(sz)
+
+eventtime_fast(trials, events = c(165, 330))</code></pre>
+  <figure>
+    <img src="figures/size.png" alt="Simulated power of candidate designs against the final number of events, with the target power, the solution and its interval." loading="lazy">
+    <figcaption>Candidates of the search with the solution and its interval. For the sample size: <code>solve.for = "n"</code> with <code>followup</code>.</figcaption>
+  </figure>
+</section>
+
+<section class="card design">
+  <h2>Conditional power</h2>
+  <table>
+    <tbody>
+      <tr><td><a href="../reference/condpower_fast.html"><code>condpower_fast()</code></a></td><td>Conditional power of every trial at an interim look; <code>under</code> is <code>"trend"</code> (default), <code>"hr"</code>, <code>"null"</code> or <code>"mean"</code></td></tr>
+      <tr><td><a href="../reference/zmoments_fast.html"><code>zmoments_fast()</code></a></td><td>Means, standard deviations and correlations of the statistics, for <code>under = "mean"</code></td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r">cp &lt;- condpower_fast(res, look = 1, bounds = bnd)
+head(cp)
+
+zm &lt;- zmoments_fast(res)
+cp_mean &lt;- condpower_fast(res, look = 1, bounds = bnd, under = "mean",
+                          mean = zm$mean, sigma = zm$sigma)</code></pre>
+</section>
+
+<section class="card design">
+  <h2>Several hypotheses <span class="lead">graphical procedures</span></h2>
+  <table>
+    <tbody>
+      <tr><td><a href="../reference/graph_fast.html"><code>graph_fast()</code></a></td><td>Initial weights and transition matrix (Holm, fixed sequence, fallback, gatekeeping)</td></tr>
+      <tr><td><a href="../reference/graphtest_fast.html"><code>graphtest_fast()</code></a></td><td>The procedure with group sequential tests in every trial; <code>sf.eff</code> per hypothesis, <code>futility</code>, <code>look.back</code>, <code>info.type = "observed"</code></td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r" data-figure="graph" data-height="2.9">g &lt;- graph_fast(c(PFS = 0.8, OS = 0.2), rbind(c(0, 1), c(1, 0)))
+
+os_events &lt;- tapply(os$n.event, os$look, mean)
+gt &lt;- graphtest_fast(list(PFS = pfs, OS = os), g, alpha = 0.025,
+                     info.frac = list(c(280, 400) / 400,
+                                      os_events / max(os_events)))
+gt
+plot(gt)</code></pre>
+  <figure>
+    <img src="figures/graph.png" alt="Graph of the hypotheses PFS and OS with their initial levels, transition weights and probabilities of rejection." loading="lazy">
+    <figcaption><code>plot(g)</code> shows the weights, <code>plot(gt)</code> also the probabilities of rejection.</figcaption>
+  </figure>
+</section>
+
+<section class="card analyze">
+  <h2>Several arms <span class="lead"><a href="../reference/pairwise_fast.html"><code>pairwise_fast()</code></a></span></h2>
+  <p>Compares each experimental arm with the shared control. With <code>event.looks</code>, <code>primary</code> names the arm whose comparison sets the looks. The result has a column <code>arm</code> and goes to <code>simsummary_fast()</code>, <code>graphtest_fast()</code> or <code>combtest_fast()</code>.</p>
+<pre><code class="language-r">arms &lt;- simdata_fast(nsim = 1000, n = c(150, 150, 150), a.time = c(0, 18),
+                     a.rate = 25, e.median = list(12, 16, 18), seed = 5)
+pw &lt;- pairwise_fast(arms, control = 1, event.looks = c(200, 280),
+                    primary = 3)
+
+# Holm procedure for the two comparisons
+graphtest_fast(pw, graph_fast(c("2" = 0.5, "3" = 0.5),
+                              rbind(c(0, 1), c(1, 0))))</code></pre>
+</section>
+
+<section class="card design">
+  <h2>Adaptive designs</h2>
+  <table>
+    <tbody>
+      <tr><td><a href="../reference/adapt_fast.html"><code>adapt_fast()</code></a></td><td>Changes the trials after an interim look: <code>arms</code> that continue, <code>n</code>, <code>alloc</code>, <code>a.rate</code>, enriched subgroups (<code>cells</code>), <code>stop.followup</code>. The data must come from <code>adaptable = TRUE</code></td></tr>
+      <tr><td><a href="../reference/combtest_fast.html"><code>combtest_fast()</code></a></td><td>Closed combination test with weights fixed in advance; <code>intersection</code> is <code>"bonferroni"</code>, <code>"simes"</code>, <code>"sidak"</code> or <code>"dunnett"</code>, <code>combination</code> is <code>"normal"</code> or <code>"fisher"</code>, and <code>selected</code> gives the hypotheses that continue</td></tr>
+    </tbody>
+  </table>
+<pre><code class="language-r"># More patients and events when the interim result is promising
+ad &lt;- simdata_fast(nsim = 1000, n = c(150, 150), a.time = c(0, 20),
+                   a.rate = 15, e.median = list(12, 16), seed = 6,
+                   adaptable = TRUE)
+cut1 &lt;- cutoff_fast(ad, event.looks = 100)
+cp1 &lt;- analysis_fast(ad, control = 1, cutoff.looks = cut1) |&gt;
+  condpower_fast(look = 1, bounds = bnd, events = 200)
+more &lt;- cp1$crossed == "none" &amp; cp1$cond.power &gt;= 0.36 &amp;
+  cp1$cond.power &lt; 0.8
+
+ad2 &lt;- adapt_fast(ad, cutoff = ifelse(more, cut1[, 1], NA), n = 450)
+looks &lt;- cbind(100, ifelse(more, 300, 200))
+analysis_fast(ad2, control = 1,
+              cutoff.looks = cutoff_fast(ad2, event.looks = looks)) |&gt;
+  combtest_fast(bounds = bnd)</code></pre>
+</section>
+
+<section class="card">
+  <h2>Treatment switching <span class="lead"><a href="../reference/switch_fast.html"><code>switch_fast()</code></a></span></h2>
+  <p>Changes only the outcomes after the switch. <code>when</code> is <code>"intermediate"</code> (at progression), <code>"cutoff"</code> (from a calendar time on) or <code>"later"</code> (the later of the two); <code>sims</code> limits it to the trials with a given interim result. The effect is <code>aft.factor</code>, <code>hazard</code> or <code>median</code>.</p>
+<pre><code class="language-r"># Control patients switch with probability 0.6: at progression, or at the
+# first look if they progressed before it
+sw &lt;- switch_fast(onc, group = 1, prob = 0.6, when = "later",
+                  cutoff = cuts[, 1], aft.factor = 1.3, seed = 7)
+os_sw &lt;- analysis_fast(sw, control = 1, cutoff.looks = cuts,
+                       stat = "coxph",
+                       tte.col = "e2_tte", event.col = "e2_event")
+tapply(os_sw$cox.coef, os_sw$look, function(x) exp(mean(x)))</code></pre>
+  <p class="note">Switching rules inside the illness-death model: <code>switch.prop</code>, <code>h1s.*</code>, <code>h0s.*</code> and <code>h12.switch.*</code> of <code>simdata_fast()</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Scenarios <span class="lead"><a href="../reference/gen_scenario_fast.html"><code>gen_scenario_fast()</code></a></span></h2>
+<pre><code class="language-r">scn &lt;- gen_scenario_fast(
+  scenarios = list(
+    "Null"    = list(e.median = list(12, 12), null = TRUE),
+    "PH"      = list(e.median = list(12, 12 / 0.7)),
+    "Delayed" = list(e.hazard = list(log(2) / 12, log(2) / c(12, 20)),
+                     e.time = c(0, 6, Inf))),
+  shared = list(n = c(250, 250), a.time = c(0, 25), a.rate = 20))
+scn   # plot(scn) draws the survival curves and the hazard ratio
+
+power &lt;- sapply(scn$scenarios, function(s) {
+  do.call(simdata_fast, c(s$args, list(nsim = 1000, seed = 8))) |&gt;
+    analysis_fast(control = 1, event.looks = c(165, 330), side = 1) |&gt;
+    simsummary_fast(p.col = "logrank.p", alpha = bnd$nominal.p) |&gt;
+    subset(look == "overall", select = cum.reject, drop = TRUE)
+})
+power</code></pre>
+</section>
+
+<section class="card analyze">
+  <h2>One chain with the native pipe</h2>
+<pre><code class="language-r">simdata_fast(nsim = 1000, n = c(250, 250), a.time = c(0, 25), a.rate = 20,
+             e.median = list(12, 12 / 0.7), seed = 9) |&gt;
+  analysis_fast(control = 1, side = 1,
+                cutoff.looks = \(x) cutoff_fast(x, event.looks = c(165, 330),
+                                                max.time = c(NA, 42))) |&gt;
+  simsummary_fast(p.col = "logrank.p", alpha = bnd$nominal.p)</code></pre>
+  <p class="note"><code>cutoff.looks</code> of <code>analysis_fast()</code> and <code>pairwise_fast()</code>, and <code>cutoff</code> of <code>switch_fast()</code> and <code>adapt_fast()</code>, accept a function of the data (<a href="../articles/simulation-pipe.html">guide</a>).</p>
+</section>
+
+<section class="card full plain">
+  <h2>Install and documentation</h2>
+<pre><code class="language-r" data-run="false">install.packages("FastSurvival")                       # CRAN release
+remotes::install_github("gosukehommaEX/FastSurvival")  # development version
+vignette("FastSurvival", package = "FastSurvival")</code></pre>
+  <ul>
+    <li>Basics: <a href="../articles/FastSurvival.html">introduction</a>, <a href="../articles/simulation-pipe.html">native pipe</a>, <a href="../articles/external-data.html">your own data generator</a>.</li>
+    <li>Design and testing: <a href="../articles/group-sequential-design.html">group sequential design</a>, <a href="../articles/design-calculations.html">design calculations</a>, <a href="../articles/graphical-testing.html">graphical multiple testing</a>, <a href="../articles/adaptive-designs.html">adaptive designs</a>.</li>
+    <li>Trial settings: <a href="../articles/multi-arm-pairwise.html">multi-arm trials</a>, <a href="../articles/correlated-pfs-os-gsd.html">PFS and OS</a>, <a href="../articles/treatment-switching.html">treatment switching</a>, <a href="../articles/mrct-regional-consistency.html">regional consistency</a>.</li>
+    <li>Methods: <a href="../articles/compare-logrank-rmst.html">log-rank test and RMST</a>, <a href="../articles/investigate-freidlin-and-korn.html">strong null scenario</a>, <a href="../articles/validation.html">validation</a>, <a href="../articles/speed-comparison.html">speed comparison</a>.</li>
+    <li><a href="../reference/index.html">Reference</a> of all functions and <a href="../news/index.html">changelog</a>. Issues: <a href="https://github.com/gosukehommaEX/FastSurvival/issues">github.com/gosukehommaEX/FastSurvival</a>.</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>
+  <p>FastSurvival 2.1.0, MIT license. Author: Gosuke Homma.</p>
+  <p>The code on this sheet is run, and its figures are drawn, by a script of the package development (<code>tools/cheatsheet/</code>) before each update of the sheet.</p>
+</footer>
+
+</div>
+<script>
+// Light highlighting of the R code: comments, strings, function calls and
+// the pipe. The code itself is left as written.
+document.querySelectorAll("pre > code.language-r").forEach(function (el) {
+  var src = el.textContent;
+  var re = /(#[^\n]*)|("(?:[^"\\]|\\.)*")|([A-Za-z_.][A-Za-z0-9_.]*)(?=\()|(\|>)/g;
+  var esc = function (s) {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  };
+  var out = "", last = 0, m;
+  while ((m = re.exec(src)) !== null) {
+    out += esc(src.slice(last, m.index));
+    if (m[1]) { out += '<span class="cm">' + esc(m[1]) + "</span>"; }
+    else if (m[2]) { out += '<span class="st">' + esc(m[2]) + "</span>"; }
+    else if (m[3]) { out += '<span class="fn">' + esc(m[3]) + "</span>"; }
+    else { out += '<span class="op">' + esc(m[4]) + "</span>"; }
+    last = re.lastIndex;
+  }
+  el.innerHTML = out + esc(src.slice(last));
+});
+</script>
+</body>
+</html>

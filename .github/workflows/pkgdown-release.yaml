@@ -1,0 +1,74 @@
+# Rebuild the site of a released version (the top of the site) by hand.
+#
+# pkgdown.yaml builds the site of the development version, in dev/, at every
+# push to main. This workflow builds the package of a release tag with the
+# site files (_pkgdown.yml and pkgdown/) of the branch it is started from, so
+# that changes of the site alone, such as the cheat sheet, reach the top of
+# the site without a new release. The package files of the tag are not changed.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release whose site is rebuilt
+        required: true
+        default: v2.1.0
+
+name: pkgdown-release.yaml
+
+permissions: read-all
+
+jobs:
+  pkgdown-release:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+
+      - name: Check out the site files
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          path: site-files
+          sparse-checkout: |
+            /_pkgdown.yml
+            /pkgdown/
+          sparse-checkout-cone-mode: false
+
+      - name: Use the site files with the release
+        run: |
+          rm -rf pkgdown
+          cp site-files/_pkgdown.yml _pkgdown.yml
+          cp -R site-files/pkgdown pkgdown
+          rm -rf site-files
+          git status --short
+          grep '^Version:' DESCRIPTION
+          # A development version would be built in dev/, not at the top
+          grep -Eq '^Version: [0-9]+\.[0-9]+\.[0-9]+$' DESCRIPTION
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgdown, local::.
+          needs: website
+
+      - name: Build site
+        run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
+        shell: Rscript {0}
+
+      - name: Deploy to GitHub pages
+        uses: JamesIves/github-pages-deploy-action@d92aa235d04922e8f08b40ce78cc5442fcfbfa2f # v4.8.0
+        with:
+          clean: false
+          branch: gh-pages
+          folder: docs

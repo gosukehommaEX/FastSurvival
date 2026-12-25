@@ -1,0 +1,307 @@
+FastSurvival cheat sheet: run of the code blocks
+Run at 2026-12-25 18:06:19
+R version 4.6.1 (2026-06-24 ucrt)
+FastSurvival 2.1.0 (repository: CRAN); survival 3.8.13
+Page: pkgdown/assets/cheatsheet/FastSurvival_cheatsheet.html (MD5 11a4e7eb92cfe46e2e6e601ec133385d)
+Code blocks: 16
+
+Block 1: OK, 2.99 s
+   library(FastSurvival)
+   note: package 'FastSurvival' was built under R version 4.6.2
+   note: package 'survival' was built under R version 4.6.2
+  output:
+     Cox proportional hazards model for two groups
+     
+       control = 1
+       ties = efron
+       alternative = two.sided
+     
+     Coefficients:
+              coef exp(coef) se(coef)      z Pr(>|z|)
+     group -0.5964    0.5508   0.5870 -1.016     0.31
+     
+     Hazard ratio and 95% Wald confidence interval:
+           exp(coef) exp(-coef) lower .95 upper .95
+     group    0.5508     1.8155    0.1743    1.7404
+       term estimate std.error  conf.low conf.high statistic   p.value
+     1 coef -0.59638 0.5869895 -1.746858 0.5540983 -1.015998 0.3096304
+              2.5 %   97.5 %
+     coef 0.1743207 1.740371
+     Log-rank test (two-group)
+     
+       N = 26,  control = 1
+     
+               Observed Expected (O-E)^2/E (O-E)^2/V
+     control          7   5.2335    0.5962    1.0627
+     treatment        5   6.7665    0.4612    1.0627
+     
+      Z = -1.031,  one-sided p-value = 0.1513  
+     ---
+     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+     Restricted mean survival time (two-group)
+     
+       tau = 500,  control = 1
+       alternative = two.sided
+     
+                   RMST std.err lower 95% upper 95%
+     control   373.6923 44.9504  285.5912  461.7934
+     treatment 472.5726 13.9339  445.2627  499.8826
+     
+                                          Est. lower 95% upper 95%     z Pr(>|z|)  
+     difference (treatment - control)  98.8803    6.6435  191.1172 2.101   0.0356 *
+     ratio (treatment / control)        1.2646    0.9921    1.6120 1.896   0.0580 .
+     ---
+     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+     Stratified log-rank test (two-group, 2 strata)
+     
+       N = 26,  control = 1
+     
+               Observed Expected (O-E)^2/E (O-E)^2/V
+     control          7   5.0952    0.7121    1.2796
+     treatment        5   6.9048    0.5255    1.2796
+     
+      Chi-square = 1.28 on 1 df,  p-value = 0.258  
+     ---
+     Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+     Cox proportional hazards model for two groups
+     
+       control = 1
+       ties = efron
+       alternative = two.sided
+     
+     Coefficients:
+              coef exp(coef) se(coef)      z Pr(>|z|)
+     group -0.5964    0.5508   0.5870 -1.016     0.31
+     
+     Hazard ratio and 95% Wald confidence interval:
+           exp(coef) exp(-coef) lower .95 upper .95
+     group    0.5508     1.8155    0.1743    1.7404
+
+Block 2: OK, 0.37 s, figure km
+   km <- kmcurve_fast(Surv(futime, fustat) ~ rx, data = ovarian)
+
+Block 3: OK, 1.73 s
+   # Proportional hazards: medians 12 and 17.1 months (hazard ratio 0.7)
+   note: package 'dqrng' was built under R version 4.6.2
+  output:
+       sim group accrual_time surv_time dropout_time       tte event calendar_time
+     1   1     1    0.7957623 15.009504     65.04782 15.009504     1     15.805266
+     2   1     1    9.1381564  8.495079     11.63875  8.495079     1     17.633236
+     3   1     1    3.9159635  4.038688    288.78615  4.038688     1      7.954652
+     4   1     1    8.7139982 32.920129    465.51575 32.920129     1     41.634128
+     5   1     1    5.5511137 69.062298     36.44440 36.444398     0     41.995512
+     6   1     1   21.8163239 19.789622     64.59169 19.789622     1     41.605946
+
+Block 4: OK, 0.63 s, figure diagram
+   hz <- pfsos_fast(median.pfs = c(6, 9), median.os = c(14, 18))
+
+Block 5: OK, 1.67 s
+   # Looks at 165 and 330 events
+  output:
+       sim look look.value   cutoff reached n.enrolled n.event n.dropout n.pipeline
+     1   1    1        165 21.61185    TRUE        430     165        13        252
+     2   1    2        330 37.49775    TRUE        500     330        36        134
+     3   2    1        165 22.59807    TRUE        446     165        17        264
+     4   2    2        330 39.46407    TRUE        500     330        38        132
+     5   3    1        165 20.95155    TRUE        421     165         9        247
+     6   3    2        330 37.19733    TRUE        500     330        30        140
+       logrank.z logrank.chisq    logrank.p   cox.coef    cox.hr    cox.se     cox.z
+     1 -1.657811      2.748338 4.867779e-02 -0.2585339 0.7721829 0.1563755 -1.653289
+     2 -3.112037      9.684771 9.290075e-04 -0.3433150 0.7094147 0.1108509 -3.097087
+     3 -2.389691      5.710625 8.431265e-03 -0.3737439 0.6881531 0.1572952 -2.376068
+     4 -3.104579      9.638408 9.527516e-04 -0.3423248 0.7101175 0.1107954 -3.089702
+     5 -2.982736      8.896715 1.428421e-03 -0.4669345 0.6269212 0.1579526 -2.956169
+     6 -4.084230     16.680932 2.211164e-05 -0.4497043 0.6378167 0.1110177 -4.050743
+              cox.p cox.lower cox.upper
+     1 4.913604e-02 0.5683464 1.0491250
+     2 9.771628e-04 0.5708785 0.8815698
+     3 8.749129e-03 0.5055862 0.9366449
+     4 1.001788e-03 0.5715063 0.8823471
+     5 1.557431e-03 0.4600060 0.8544023
+     6 2.552761e-05 0.5130946 0.7928561
+
+Block 6: OK, 0.27 s, figure bounds
+   # Two looks, O'Brien-Fleming type spending, one-sided alpha 0.025
+  output:
+     Group sequential bounds with 2 looks, by the normal approximation
+      look info.frac alpha.spent beta.spent upper lower nominal.p
+         1       0.5    0.001525         NA 2.963  -Inf  0.001525
+         2       1.0    0.025000         NA 1.969 1.969  0.024500
+
+Block 7: OK, 0.11 s, figure oc
+   oc <- simsummary_fast(res, eff.col = "logrank.z", efficacy = -bnd$upper)
+  output:
+     Group-Sequential Operating Characteristics (simsummary_fast)
+       Simulations: 2000
+       Boundaries: efficacy on 'logrank.z' (direction = lower)
+     
+     Stopping Boundaries: Look by Look
+      Look Info. Frac. Events (s) Sample (n) Efficacy Bound Cum. Cross. Eff.
+         1        0.50      165.0      440.3        -2.9626           0.2430
+         2        1.00      330.0      500.0        -1.9686           0.9010
+     
+     Events, Sample Size, Dropouts, Pipeline and Analysis Times: Look by Look
+      Look Info. Frac. Sample (n) Events (s) Dropouts (d) Pipeline Analysis Time
+         1        0.50      440.3      165.0         16.9    258.4         22.00
+         2        1.00      500.0      330.0         34.1    135.9         38.33
+      Cross. Eff.
+           0.2430
+           0.6580
+     
+     Overall
+       Rejection rate (efficacy):      0.9010
+       Expected events at stop:        289.9
+       Expected sample size at stop:   485.5
+       Expected analysis time at stop: 34.33
+     Group-Sequential Operating Characteristics (simsummary_fast)
+       Simulations: 2000
+       Boundaries: nominal p-value on 'logrank.p'
+     
+     Stopping Boundaries: Look by Look
+      Look Info. Frac. Events (s) Sample (n) Nominal p Cum. Cross. Eff.
+         1        0.50      165.0      440.3    0.0015           0.2430
+         2        1.00      330.0      500.0    0.0245           0.9010
+     
+     Events, Sample Size, Dropouts, Pipeline and Analysis Times: Look by Look
+      Look Info. Frac. Sample (n) Events (s) Dropouts (d) Pipeline Analysis Time
+         1        0.50      440.3      165.0         16.9    258.4         22.00
+         2        1.00      500.0      330.0         34.1    135.9         38.33
+      Cross. Eff.
+           0.2430
+           0.6580
+     
+     Overall
+       Rejection rate (efficacy):      0.9010
+       Expected events at stop:        289.9
+       Expected sample size at stop:   485.5
+       Expected analysis time at stop: 34.33
+
+Block 8: OK, 7.78 s, figure size
+   design <- list(nsim = 1000, n = c(250, 250), a.time = c(0, 25),
+  output:
+     Design solved by simulation for the final number of events (1000 simulated trials)
+     Solution: 331 (95% interval from the Monte Carlo error: 316 to 360)
+     Power for H1: 0.903 (target 0.9, standard error 0.009359)
+     Sample size: 250 + 250; end of accrual: 25; final number of events: 331; follow-up: -
+     Looks:
+      look events time cutoff.mean reached n.event.H1
+         1    166   NA       22.11       1        166
+         2    331   NA       38.56       1        331
+     Probabilities:
+      quantity probability       se
+            H1       0.903 0.009359
+           any       0.903 0.009359
+           all       0.903 0.009359
+      futility       0.000 0.000000
+       events     time reached time.mean   time.sd  time.q5 time.q25 time.q50
+     1    165 22.03124       1  22.00148 0.8244781 20.63864 21.43859 21.99761
+     2    330 38.37658       1  38.33203 1.6015494 35.75356 37.25737 38.29459
+       time.q75 time.q95
+     1 22.56863 23.37571
+     2 39.36862 41.08068
+
+Block 9: OK, 6.55 s
+   cp <- condpower_fast(res, look = 1, bounds = bnd)
+  output:
+       sim        z events        hr  crossed cond.power cond.power.nonbinding
+     1   1 1.657811    165 0.7725019     none  0.7025011             0.7025011
+     2   2 2.389691    165 0.6893029     none  0.9769986             0.9769986
+     3   3 2.982736    165 0.6285049 efficacy         NA                    NA
+     4   4 2.284437    165 0.7006923     none  0.9628580             0.9628580
+     5   5 2.210319    165 0.7088252     none  0.9491455             0.9491455
+     6   6 2.069505    165 0.7245377     none  0.9122904             0.9122904
+
+Block 10: OK, 0.29 s, figure graph
+   g <- graph_fast(c(PFS = 0.8, OS = 0.2), rbind(c(0, 1), c(1, 0)))
+  output:
+     Graphical procedure applied to 1000 simulated trials (alpha 0.025, current looks only)
+      quantity probability       se
+           PFS       0.989 0.003298
+            OS       0.549 0.015740
+           any       0.989 0.003298
+           all       0.549 0.015740
+      futility       0.000 0.000000
+     Bounds computed at 3 levels
+
+Block 11: OK, 0.59 s
+   arms <- simdata_fast(nsim = 1000, n = c(150, 150, 150), a.time = c(0, 18),
+  output:
+     Graphical procedure applied to 1000 simulated trials (alpha 0.025, current looks only)
+      quantity probability       se
+             2       0.684 0.014700
+             3       0.882 0.010200
+           any       0.907 0.009184
+           all       0.659 0.014990
+      futility       0.000 0.000000
+     Bounds computed at 4 levels
+
+Block 12: OK, 0.92 s
+   # More patients and events when the interim result is promising
+  output:
+     Closed inverse normal combination test (bonferroni intersection tests) applied to 1000 simulated trials with 2 looks
+     Weights: 0.7071, 0.7071
+     Information fractions: 0.5, 1.0
+     Bounds: 2.963, 1.969
+      quantity probability      se
+            H1       0.567 0.01567
+           any       0.567 0.01567
+           all       0.567 0.01567
+
+Block 13: OK, 0.71 s
+   # Control patients switch with probability 0.6: at progression, or at the
+  output:
+             1         2 
+     0.7741749 0.7989597 
+
+Block 14: OK, 1.59 s
+   scn <- gen_scenario_fast(
+  output:
+     A scenario_fast object with 3 scenarios (window 0 to 40)
+     
+      Scenario  Null   N Median_C Median_T HR_start HR_end Crossing
+          Null  TRUE 500       12    12.00      1.0    1.0    FALSE
+            PH FALSE 500       12    17.14      0.7    0.7    FALSE
+       Delayed FALSE 500       12    16.00      1.0    0.6    FALSE
+        Null      PH Delayed 
+       0.032   0.897   0.734 
+
+Block 15: OK, 0.25 s
+   simdata_fast(nsim = 1000, n = c(250, 250), a.time = c(0, 25), a.rate = 20,
+  output:
+     Group-Sequential Operating Characteristics (simsummary_fast)
+       Simulations: 1000
+       Boundaries: nominal p-value on 'logrank.p'
+     
+     Stopping Boundaries: Look by Look
+      Look Info. Frac. Events (s) Sample (n) Nominal p Cum. Cross. Eff.
+         1        0.50      165.0      432.8    0.0015           0.2620
+         2        1.00      330.0      500.0    0.0245           0.8900
+     
+     Events, Sample Size, Dropouts, Pipeline and Analysis Times: Look by Look
+      Look Info. Frac. Sample (n) Events (s) Dropouts (d) Pipeline Analysis Time
+         1        0.50      432.8      165.0          0.0    267.8         21.59
+         2        1.00      500.0      330.0          0.0    170.0         36.04
+      Cross. Eff.
+           0.2620
+           0.6280
+     
+     Overall
+       Rejection rate (efficacy):      0.8900
+       Expected events at stop:        286.8
+       Expected sample size at stop:   482.8
+       Expected analysis time at stop: 32.24
+
+Block 16: SKIPPED (data-run="false")
+   install.packages("FastSurvival")                       # CRAN release
+
+Figures:
+  pkgdown/assets/cheatsheet/figures/km.png (MD5 f7d72d37f5568768cc4f8711349a863a)
+  pkgdown/assets/cheatsheet/figures/diagram.png (MD5 a3d0690e5e46f4cc8b624de3451141a3)
+  pkgdown/assets/cheatsheet/figures/bounds.png (MD5 425bf127329782eea861a8b0fa4a2c96)
+  pkgdown/assets/cheatsheet/figures/oc.png (MD5 03f445d304dbc3616712ed8d973162cb)
+  pkgdown/assets/cheatsheet/figures/size.png (MD5 6f9ed44109dc97ed50df488cf4f7721d)
+  pkgdown/assets/cheatsheet/figures/graph.png (MD5 6843b44e000082dbfd7bc1be0fdabd3d)
+
+Summary: 16 blocks, 15 run, 1 skipped, 0 failed; 6 figures saved
+Self-check: planted error, warning, missing plot, unmarked plot are reported: PASS
+Result: PASS
