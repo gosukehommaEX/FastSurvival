@@ -2,6 +2,8 @@
 
 ## FastSurvival 2.1.0
 
+CRAN release: 2026-12-16
+
 ### New features
 
 - Group sequential bounds.
