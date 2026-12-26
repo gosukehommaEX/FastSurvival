@@ -1,5 +1,12 @@
 # FastSurvival (development version)
 
+* The data that `simdata_fast()` generates for a given `seed` depend on the
+  version of the dqrng package: versions after 0.4.1 generate other exponential
+  random numbers. The distribution of the data is the same. To get the same
+  data as before, use dqrng 0.4.1. The data with `adaptable = TRUE`, the data of
+  more than two groups with subgroups or with the illness-death model, and the
+  results of `size_fast()` do not depend on dqrng.
+
 # FastSurvival 2.1.0
 
 ## New features

@@ -469,7 +469,10 @@ test_that("simdata_fast without stream gives the data of FastSurvival 1.0.0", {
   # the test above). The survival times depend on the exponential draws of
   # the installed build of dqrng, which differed on the R-devel Windows
   # machine of win-builder in December 2026, so they are compared off CRAN.
+  # Versions of dqrng after 0.4.1 generate other exponential random numbers.
   skip_on_cran()
+  skip_if(packageVersion("dqrng") > "0.4.1",
+          "dqrng generates other random numbers")
   old <- simdata_fast(nsim = 10000, n = c(25, 25), a.time = c(3, 12.5),
                       a.prop = 1, e.median = list(4.3, 5.811), seed = 2)
   expect_equal(head(old$accrual_time, 6),
